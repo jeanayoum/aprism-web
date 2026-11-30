@@ -137,6 +137,16 @@
         if (inn && inn.style.transform !== tf) inn.style.transform = tf;
       }
     }
+    // 시험 단추(11/30): 누출 · 부분방전을 위험 값으로 바꿔 웅웅 테를 봄(스터디 전용, v8 반영 때는 옮기지 않음)
+    var BASE = { leak: Object.assign({}, PG['누출감지']), pd: Object.assign({}, PG['부분방전']) };
+    var CRIT = { leak: { st: 'crit', v: 76, big: '76', gap: '+21' }, pd: { st: 'crit', v: 9.9, big: '9.90', gap: '+1.30' } };
+    var hb = document.createElement('div'); hb.className = 'sv8s-ver';
+    hb.innerHTML = '<span class="t-label-2">시험</span><div class="ds-seg" role="tablist" aria-label="누출 · 부분방전 상태 시험"><button type="button" class="ds-tab" role="tab" data-hum="0" aria-selected="true"><span>데이터 그대로</span></button><button type="button" class="ds-tab" role="tab" data-hum="1" aria-selected="false"><span>누출 · 부분방전 위험</span></button></div>';
+    if (right) right.insertBefore(hb, right.firstChild.nextSibling);
+    hb.addEventListener('click', function (e) { var b = e.target.closest('[data-hum]'); if (!b) return; var on = b.dataset.hum === '1';
+      PG['누출감지'] = Object.assign({}, BASE.leak, on ? CRIT.leak : {}); PG['부분방전'] = Object.assign({}, BASE.pd, on ? CRIT.pd : {});
+      [].forEach.call(hb.querySelectorAll('[data-hum]'), function (q) { q.setAttribute('aria-selected', q === b ? 'true' : 'false'); });
+      [].forEach.call(document.querySelectorAll('#st .det.lc[data-k="누출감지"], #st .det.lc[data-k="부분방전"]'), function (c) { delete c.dataset.study; }); apply(); });
     var pend = 0, stEl = document.getElementById('st');
     if (stEl) new MutationObserver(function (recs) { if (pend) return;   // 본문 바로 아래 칸의 자리 바뀜만 봄(로봇 그림 움직임 같은 안쪽 style 변화는 무시)
       if (!recs.some(function (r) { return r.type === 'childList' || (r.target.parentElement && r.target.parentElement.matches('main.body')) || r.target.classList.contains('amap-in'); })) return; pend = requestAnimationFrame(function () { pend = 0; apply(); layout(); setTimeout(layout, 480); }); }).observe(stEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });

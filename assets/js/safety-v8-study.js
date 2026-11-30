@@ -277,15 +277,29 @@
     var A8F = { ok: '#5DA6FF', warn: '#FFCC00', crit: '#FF383C' };            // 켜진 칸(계기)
     function a8fill(st) {   // 막대 채움: 정상 = 파랑 → 하늘 → 연두(디자이너 안), 주의 · 위험 = 하늘 → 판정 색
       return st === 'ok' ? 'linear-gradient(90deg, #5DA6FF 0%, #A6CEFF 45%, #D2E64A 100%)' : st === 'warn' ? 'linear-gradient(90deg, #E8F2FF 0%, #FFE680 45%, #FFCC00 100%)' : 'linear-gradient(90deg, #FFE2DE 0%, #FFA69A 45%, #FF383C 100%)'; }
-    function a8tex(defs, id) {   // Figma TEXTURE(4) + 흐림(2) 비슷하게: 잡음으로 테를 살짝 일그러뜨리고 흐림
-      var f = el(defs, 'filter', { id: id, x: '-15%', y: '-15%', width: '130%', height: '130%' });
-      el(f, 'feTurbulence', { type: 'fractalNoise', baseFrequency: .8, numOctaves: 2, seed: 3, result: 'n' });
-      el(f, 'feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 4, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' });
+    // 웅웅(11/30): 위험일 때만 테가 일렁임 — 빛 기준(위험 = 화면 공통 2초 박자, 주의 · 정상은 멈춤). 움직임 줄이기면 멈춤
+    function a8tex(defs, id, hum) {   // Figma TEXTURE(4) + 흐림(2) 비슷하게: 잡음으로 테를 살짝 일그러뜨리고 흐림
+      var f = el(defs, 'filter', { id: id, x: '-25%', y: '-25%', width: '150%', height: '150%' });
+      el(f, 'feTurbulence', { type: 'fractalNoise', baseFrequency: hum ? .05 : .8, numOctaves: 2, seed: 3, result: 'n', 'class': hum ? 'a8humt' : '' });
+      el(f, 'feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 4, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd', 'class': hum ? 'a8hum' : '' });
       el(f, 'feGaussianBlur', { in: 'd', stdDeviation: .9 }); return 'url(#' + id + ')'; }
     function a8edge(defs, id) {   // 유리 테: 위 밝게 → 아래 사라짐
       var g = el(defs, 'linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 });
       el(g, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': .32 }); el(g, 'stop', { offset: .5, 'stop-color': '#fff', 'stop-opacity': .06 }); el(g, 'stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': .14 });
       return 'url(#' + id + ')'; }
+    (function humLoop() {
+      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+      function tick(now) {
+        var ns = document.querySelectorAll('.a8hum');
+        if (ns.length && !(rm && rm.matches)) {
+          var ph = (now % 2000) / 2000, k = Math.pow(Math.sin(Math.PI * ph), 2);   // 2초 박자: 박자 머리에서 크게 일렁이고 사이에선 잦아듦
+          [].forEach.call(ns, function (n) { n.setAttribute('scale', (4 + 10 * k).toFixed(2)); });
+          [].forEach.call(document.querySelectorAll('.a8humt'), function (n) { var b = .045 + .02 * Math.sin(now / 320); n.setAttribute('baseFrequency', b.toFixed(4)); });
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
     function a8rows(o, body) { return body + '<div class="a8x a8xc">' + a8rec(o) + '</div>'; }
 
     // 누출 — 유리 구슬 안에 물이 값만큼(0 ~ 100%), 둘레 고리 두 줄(판정 색, 흐림), 값은 구슬 안 흰색
@@ -297,7 +311,7 @@
       var wg = el(defs, 'linearGradient', { id: id + 'wg', x1: 0, y1: 0, x2: 0, y2: 1 });
       if (o.st === 'ok') { el(wg, 'stop', { offset: 0, 'stop-color': '#A6CEFF' }); el(wg, 'stop', { offset: 1, 'stop-color': '#5DA6FF' }); }
       else { el(wg, 'stop', { offset: 0, 'stop-color': sc }); el(wg, 'stop', { offset: 1, 'stop-color': sc }); }
-      var tx = a8tex(defs, id + 'tx');
+      var tx = a8tex(defs, id + 'tx', o.st === 'crit');
       el(svg, 'circle', { cx: cx, cy: cy, r: 72, fill: 'none', stroke: sc, 'stroke-width': 4, filter: tx });
       el(svg, 'circle', { cx: cx, cy: cy, r: 80.5, fill: 'none', stroke: sc, 'stroke-width': 1, filter: tx, opacity: .9 });
       el(svg, 'circle', { cx: cx, cy: cy, r: R, fill: '#2C3843' });
@@ -371,7 +385,7 @@
       var scal = function (R, n, dip) { var d = ''; for (var k = 0; k <= n; k++) { var a = -Math.PI / 2 + k * 2 * Math.PI / n, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
         if (!k) { d = 'M' + x.toFixed(2) + ' ' + y.toFixed(2); continue; } var m = a - Math.PI / n, cxp = cx + R * dip * Math.cos(m), cyp = cy + R * dip * Math.sin(m); d += ' Q' + cxp.toFixed(2) + ' ' + cyp.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2); } return d + 'Z'; };
       var defs = el(svg, 'defs', {}), bl = el(defs, 'filter', { id: id + 'sb', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(bl, 'feGaussianBlur', { stdDeviation: 1 });
-      el(svg, 'path', { d: star(71, 56.8, 24), fill: 'none', stroke: sc, 'stroke-width': 1.2, 'stroke-linejoin': 'round', filter: a8tex(defs, id + 'tx') });
+      el(svg, 'path', { d: star(71, 56.8, 24), fill: 'none', stroke: sc, 'stroke-width': 1.2, 'stroke-linejoin': 'round', filter: a8tex(defs, id + 'tx', o.st === 'crit') });
       // 안쪽 물결 원 → 유리 별(#2C3843 55%)이 덮음. Figma 유리 흐림(10)은 안쪽 원을 흐려서 대신함
       var ib = el(defs, 'filter', { id: id + 'ib', x: '-20%', y: '-20%', width: '140%', height: '140%' }); el(ib, 'feGaussianBlur', { stdDeviation: 4 });
       el(svg, 'path', { d: scal(47.2, 22, .9), fill: sc, filter: 'url(#' + id + 'ib)' });
@@ -537,6 +551,16 @@
         if (inn && inn.style.transform !== tf) inn.style.transform = tf;
       }
     }
+    // 시험 단추(11/30): 누출 · 부분방전을 위험 값으로 바꿔 웅웅 테를 봄(스터디 전용, v8 반영 때는 옮기지 않음)
+    var BASE = { leak: Object.assign({}, PG['누출감지']), pd: Object.assign({}, PG['부분방전']) };
+    var CRIT = { leak: { st: 'crit', v: 76, big: '76', gap: '+21' }, pd: { st: 'crit', v: 9.9, big: '9.90', gap: '+1.30' } };
+    var hb = document.createElement('div'); hb.className = 'sv8s-ver';
+    hb.innerHTML = '<span class="t-label-2">시험</span><div class="ds-seg" role="tablist" aria-label="누출 · 부분방전 상태 시험"><button type="button" class="ds-tab" role="tab" data-hum="0" aria-selected="true"><span>데이터 그대로</span></button><button type="button" class="ds-tab" role="tab" data-hum="1" aria-selected="false"><span>누출 · 부분방전 위험</span></button></div>';
+    if (right) right.insertBefore(hb, right.firstChild.nextSibling);
+    hb.addEventListener('click', function (e) { var b = e.target.closest('[data-hum]'); if (!b) return; var on = b.dataset.hum === '1';
+      PG['누출감지'] = Object.assign({}, BASE.leak, on ? CRIT.leak : {}); PG['부분방전'] = Object.assign({}, BASE.pd, on ? CRIT.pd : {});
+      [].forEach.call(hb.querySelectorAll('[data-hum]'), function (q) { q.setAttribute('aria-selected', q === b ? 'true' : 'false'); });
+      [].forEach.call(document.querySelectorAll('#st .det.lc[data-k="누출감지"], #st .det.lc[data-k="부분방전"]'), function (c) { delete c.dataset.study; }); apply(); });
     var pend = 0, stEl = document.getElementById('st');
     if (stEl) new MutationObserver(function (recs) { if (pend) return;   // 본문 바로 아래 칸의 자리 바뀜만 봄(로봇 그림 움직임 같은 안쪽 style 변화는 무시)
       if (!recs.some(function (r) { return r.type === 'childList' || (r.target.parentElement && r.target.parentElement.matches('main.body')) || r.target.classList.contains('amap-in'); })) return; pend = requestAnimationFrame(function () { pend = 0; apply(); layout(); setTimeout(layout, 480); }); }).observe(stEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
