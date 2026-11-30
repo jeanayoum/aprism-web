@@ -56,7 +56,7 @@
     var REND = {
       A: function (id, k) {
         var x = PG[k], o = pgBase(k);
-        if (k === '장비착용') return a8eq(id, Object.assign(o, { items: [['안전모', 0, 'helmet'], ['안전벨트', 1, 'vest'], ['안전화', 0, 'boot']] }));
+        if (k === '장비착용') { var mi = x.sp.filter(function (q) { return q[0] === x.wp; })[0][1]; return a8eq(id, Object.assign(o, { items: [['안전모', 0, 'helmet'], ['안전벨트', mi, 'vest'], ['안전화', 0, 'boot']] })); }
         return ({ '누출감지': a8leak, '이상음향': a8sound, '온도감지': a8temp, '계기인식': a8gauge, '부분방전': a8pd })[k](id, o);
       },
       B: function (id, k) {
@@ -137,16 +137,33 @@
         if (inn && inn.style.transform !== tf) inn.style.transform = tf;
       }
     }
-    // 시험 단추(11/30): 누출 · 부분방전을 위험 값으로 바꿔 웅웅 테를 봄(스터디 전용, v8 반영 때는 옮기지 않음)
-    var BASE = { leak: Object.assign({}, PG['누출감지']), pd: Object.assign({}, PG['부분방전']) };
-    var CRIT = { leak: { st: 'crit', v: 76, big: '76', gap: '+21' }, pd: { st: 'crit', v: 9.9, big: '9.90', gap: '+1.30' } };
+    // 시험 단추(11/30): 카드 6장의 단계를 [혼합(데이터 그대로) · 정상 · 주의 · 위험]으로 바꿔 봄(스터디 전용, v8 반영 때는 옮기지 않음)
+    //   장비착용은 주의 단계가 없어(미착용 1명 이상 = 위험) 주의에서는 정상으로 둠
+    var BASE = JSON.parse(JSON.stringify(PG));
+    var LV = {
+      '누출감지': { ok: [46, '46', '-9'], warn: [62, '62', '+7'], crit: [76, '76', '+21'] },
+      '이상음향': { ok: [14.2, '14.2', '-4.8'], warn: [20.4, '20.4', '+1.4'], crit: [24.1, '24.1', '+5.1'] },
+      '온도감지': { ok: [35.1, '35.1', '-4.9'], warn: [48.6, '48.6', '+8.6'], crit: [74.2, '74.2', '+34.2'] },
+      '계기인식': { ok: [.71, '0.71', '-0.09'], warn: [.82, '0.82', '+0.02'], crit: [.86, '0.86', '+0.06'] },
+      '부분방전': { ok: [6.42, '6.42', '-2.18'], warn: [9.05, '9.05', '+0.45'], crit: [9.9, '9.90', '+1.30'] }
+    };
+    function setLevel(lv) {
+      Object.keys(BASE).forEach(function (k) {
+        var x = JSON.parse(JSON.stringify(BASE[k]));
+        if (lv !== 'mix') {
+          if (k === '장비착용') { var miss = lv === 'crit' ? 1 : 0; x.st = miss ? 'crit' : 'ok'; x.sp.forEach(function (q) { if (q[0] === x.wp) q[1] = miss; }); }
+          else { var t = LV[k][lv]; x.st = lv; x.v = t[0]; x.big = t[1]; x.gap = t[2]; x.sp.forEach(function (q) { if (q[0] === x.wp) q[1] = t[0]; }); }
+        }
+        PG[k] = x;
+      });
+      [].forEach.call(document.querySelectorAll('#st .det.lc[data-k]'), function (c) { delete c.dataset.study; }); apply();
+    }
     var hb = document.createElement('div'); hb.className = 'sv8s-ver';
-    hb.innerHTML = '<span class="t-label-2">시험</span><div class="ds-seg" role="tablist" aria-label="누출 · 부분방전 상태 시험"><button type="button" class="ds-tab" role="tab" data-hum="0" aria-selected="true"><span>데이터 그대로</span></button><button type="button" class="ds-tab" role="tab" data-hum="1" aria-selected="false"><span>누출 · 부분방전 위험</span></button></div>';
+    hb.innerHTML = '<span class="t-label-2">단계</span><div class="ds-seg" role="tablist" aria-label="카드 단계 시험">' +
+      [['mix', '혼합'], ['ok', '정상'], ['warn', '주의'], ['crit', '위험']].map(function (t, n) { return '<button type="button" class="ds-tab" role="tab" data-lv="' + t[0] + '" aria-selected="' + (n === 0) + '"><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
     if (right) right.insertBefore(hb, right.firstChild.nextSibling);
-    hb.addEventListener('click', function (e) { var b = e.target.closest('[data-hum]'); if (!b) return; var on = b.dataset.hum === '1';
-      PG['누출감지'] = Object.assign({}, BASE.leak, on ? CRIT.leak : {}); PG['부분방전'] = Object.assign({}, BASE.pd, on ? CRIT.pd : {});
-      [].forEach.call(hb.querySelectorAll('[data-hum]'), function (q) { q.setAttribute('aria-selected', q === b ? 'true' : 'false'); });
-      [].forEach.call(document.querySelectorAll('#st .det.lc[data-k="누출감지"], #st .det.lc[data-k="부분방전"]'), function (c) { delete c.dataset.study; }); apply(); });
+    hb.addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (!b) return;
+      [].forEach.call(hb.querySelectorAll('[data-lv]'), function (q) { q.setAttribute('aria-selected', q === b ? 'true' : 'false'); }); setLevel(b.dataset.lv); });
     var pend = 0, stEl = document.getElementById('st');
     if (stEl) new MutationObserver(function (recs) { if (pend) return;   // 본문 바로 아래 칸의 자리 바뀜만 봄(로봇 그림 움직임 같은 안쪽 style 변화는 무시)
       if (!recs.some(function (r) { return r.type === 'childList' || (r.target.parentElement && r.target.parentElement.matches('main.body')) || r.target.classList.contains('amap-in'); })) return; pend = requestAnimationFrame(function () { pend = 0; apply(); layout(); setTimeout(layout, 480); }); }).observe(stEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
