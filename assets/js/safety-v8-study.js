@@ -579,7 +579,23 @@
     });
     function put(el, l, t, w, h) { var s = el.style, v = [l, t, w, h].map(function (n) { return n.toFixed(1) + 'px'; });
       if (s.left !== v[0]) s.left = v[0]; if (s.top !== v[1]) s.top = v[1]; if (s.width !== v[2]) s.width = v[2]; if (s.height !== v[3]) s.height = v[3]; }
+    // v8-a(11/30): 카드 405 x 242 를 지키고(폭이 모자라면 로봇 칸이 먼저 줄어 300 까지) 남는 높이를 지도에 — 창이 낮으면 지도가 줄어듦(원래는 지도 472 고정이라 카드가 눌림)
+    function layoutA() {
+      var b = document.querySelector('#st main.body'); if (!b) return;
+      var map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc'), rc = b.querySelector(':scope > .ds-robot-card');
+      if (!map || cards.length !== 6) return;
+      var P = 12, W = b.clientWidth - 24, H = b.clientHeight - 24, ch = 242, g = 12, rw = Math.max(300, Math.min(560, W - 3 * 405 - 2 * g - 24)), cw = (W - rw - g - 24) / 3, cy = H - (2 * ch + g), mh = cy - 24;
+      put(map, P, P, W, mh);
+      var redo = false;
+      [].forEach.call(cards, function (c, i) { put(c, P + (i % 3) * (cw + g), P + cy + Math.floor(i / 3) * (ch + g), cw, ch);
+        var w = Math.round(cw) + 'x' + ch; if (c.dataset.sw !== w) { c.dataset.sw = w; delete c.dataset.study; redo = true; } });   // 크기가 바뀌면 카드 그림 다시(구슬 자리 등은 칸 높이를 재서 그림)
+      if (redo) apply();
+      if (rc) put(rc, P + W - rw, P + cy, rw, 2 * ch + g);
+      var inn = map.querySelector('.amap-in'), sc = Math.min(W / 1788, mh / 476), tf = 'translateX(' + (W / 2 - 906 * sc).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+      if (inn && inn.style.transform !== tf) inn.style.transform = tf;
+    }
     function layout() {
+      if (LAY === 'a') return layoutA();
       if (LAY !== 'c') return;
       var b = document.querySelector('#st main.body'); if (!b) return;
       var rc = b.querySelector(':scope > .ds-robot-card'), map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc');

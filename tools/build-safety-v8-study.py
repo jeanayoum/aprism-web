@@ -104,6 +104,8 @@ body.sv8s-lc .sv8 .body { top: var(--space-8) !important; min-width: 0 !importan
 .sv8s .c8eq .list .row i { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #070C10; border: 1px solid #4E5C6A; font: 700 10px/1 var(--font-family-sans); font-style: normal; }
 .sv8s .c8eq .list .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv8s .c8eq .list .row em { font-style: normal; color: var(--text-tertiary); } .sv8s .c8eq .list .row em.is-bad { color: var(--status-critical-text); }
+/* v8-a: 본문이 창 높이를 따라 줄 수 있게(카드는 242 유지, 지도가 줄어듦) */
+body.sv8s-la .sv8 .body { min-height: 0 !important; }
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
 '''
