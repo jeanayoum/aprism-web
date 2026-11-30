@@ -5,7 +5,7 @@
  *     DELTA 조치 제안 카드, 조치 목록, 메모 칸, 처리 단계, 지도 도구 상자, 토스트, 상단바 미션 탭, 2D 미니맵 색(v6.css .mini-plan). 감지 아이콘 둘은 공통 CSS 아이콘 절
  *   기존 것으로 대체되지 않는 꼴은 아래 "화면 전용 꼴" 절
  *   색 = 토큰, 여백 = 여백 토큰 단계, 모서리 = 2 · 4 · 8 · 완전 둥글게, 글자 = 글자 토큰
- *   칸 자리(left, top, width, height)는 safety-v8.js 가 1836 x 1016 본문 안에 직접 놓음(본문 안쪽 12)
+ *   칸 자리(left, top, width, height)는 safety-v8.js 가 본문 안에(1836 x 1016 기준으로 짜고 창 크기에 맞춰 직접 놓음, 본문 안쪽 12)
  *   다크 테마 전용(그래프 색을 다크 토큰에서 읽음)
  * ========================================================================== */
 
@@ -26,8 +26,8 @@
 }
 .sv8 button { font-family: inherit; }
 .sv8 button:focus-visible, .sv8 [tabindex]:focus-visible { outline: var(--border-width-strong) solid var(--border-focus); outline-offset: var(--space-2); }
-/* 본문 = 창 크기를 따라 채움(오른쪽, 아래 8 띄움, v7 안전진단과 같음). 1920 x 1080 보다 작으면 1836 x 1016 을 지키고 넘침은 스크롤 */
-.sv8 .body { position: absolute; left: var(--space-0); top: var(--space-0); right: var(--space-8); bottom: var(--space-8); min-width: 1836px; min-height: 1016px; border-radius: var(--radius-8); background-color: var(--panel); }
+/* 본문 = 창 크기를 따라 채움(오른쪽, 아래 8 띄움, v7 안전진단과 같음). 11/30 최소 1836 x 1016 삭제(1080 모니터 브라우저에서도 상하좌우 스크롤이 생겼음). 폭은 v7.css 공통 규칙(1440 미만 가로 스크롤)만, 높이는 A안 감지 카드가 눌려 겹치지 않는 800(창 높이 약 864)까지만 줄고 그 아래는 세로 스크롤 */
+.sv8 .body { position: absolute; left: var(--space-0); top: var(--space-0); right: var(--space-8); bottom: var(--space-8); min-height: 800px; border-radius: var(--radius-8); background-color: var(--panel); }
 body.ver-7:has(.sb-tab.is-on:first-child) .sv8 .body { border-top-left-radius: var(--radius-none); }
 .sv8 .abs, .sv8 main.body > :is(.ds-detail, .live) { position: absolute; }
 .sv8[data-scr="all"] main.body { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bg-selected) transparent; }
