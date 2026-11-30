@@ -60,13 +60,13 @@ extra = '''
 .sv8s-robot .ds-robot-card-top { flex-direction: column-reverse; align-items: stretch; gap: var(--space-12); }
 .sv8s-robot .ds-robot-card-top > .ds-robot-card-fig { width: 100%; height: 132px; }
 .sv8s-robot .ds-robot-card-live img { display: block; width: 100%; height: auto; border-radius: var(--radius-4); }
-.sv8 { background-color: var(--bg-cell); }
+body.sv8s-lc .sv8 { background-color: var(--bg-cell); }
 .sv8s-robot .ds-robot-card-rows { align-self: stretch; width: 100%; }
 /* 카드가 405 보다 넓어지면(왼쪽 패널 접음 등) 가운데형 그림(누출 구슬 · 계기 호 · 부분방전 별)은 381 그대로 가운데에 */
 .sv8s .a8leak2, .sv8s .a8pd2 { width: 381px; flex: 1 0 auto; align-self: center; }
 .sv8s .a8gg { width: 384px; align-self: center; }
 .sv8s .v8r > svg { align-self: center; }   /* B · C 그래프(381 고정)도 넓은 카드에서 가운데 */
-.sv8 .body { top: var(--space-8) !important; min-width: 0 !important; min-height: 0 !important; border-radius: var(--radius-8) !important; background-color: var(--bg-page) !important; }   /* v7 안전진단 본문 판(.sf-main)과 같은 bg/page */
+body.sv8s-lc .sv8 .body { top: var(--space-8) !important; min-width: 0 !important; min-height: 0 !important; border-radius: var(--radius-8) !important; background-color: var(--bg-page) !important; }   /* v7 안전진단 본문 판(.sf-main)과 같은 bg/page */
 .sv8s-robot { background-color: var(--bg-panel) !important; box-shadow: inset 0 0 0 var(--border-width-thin) var(--border-default); }   /* v7 왼쪽 패널 안 카드처럼 패널보다 한 단 어둡게 */
 /* C(11/30 Figma 2259:4546) — 지점 7칸 위젯 */
 .sv8s .c8 .v8h .std { font-weight: 700; }
@@ -120,5 +120,7 @@ h = h.replace('<link rel="stylesheet" href="../assets/css/safety-v8.css?v=', '<l
 h = h.replace('  <link rel="stylesheet" href="../assets/css/safety-v8-study.css?v=0" />\n', '', 1)
 h = re.sub(r'(<link rel="stylesheet" href="../assets/css/safety-v8\.css\?v=[^"]*" />)', r'\1\n  <link rel="stylesheet" href="../assets/css/safety-v8-study.css?v=0" />', h, count=1)
 h = re.sub(r'(<script src="../assets/js/safety-v8\.js\?v=[^"]*"></script>)', r'\1\n<script src="../assets/js/safety-v8-study.js?v=0"></script>', h, count=1)
+# 레이아웃 고르기(11/30): v8-a(원래 A) · v8-b(원래 B) · v8-c(왼쪽 접기 패널, 기본). safety-v8.js 가 읽기 전에 body 에 표시
+h = h.replace('<script src="../assets/js/mini-routes.js', '<script>(function(){var L="c";try{L=localStorage.getItem("aprism.sv8study.layout")||"c";}catch(e){}document.body.dataset.sv8=L==="b"?"B":"A";document.body.classList.add("sv8s-l"+L);})();</script>\n<script src="../assets/js/mini-routes.js', 1)
 open(os.path.join(repo, 'screens/safety-v8-study.html'), 'w', encoding='utf-8', newline='').write(h)
 print('ok', len(out), 'css rules')

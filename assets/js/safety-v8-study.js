@@ -543,6 +543,15 @@
     }
     // 버전 고르기 — 상단바 오른쪽(공통 .ds-seg)
     var right = document.querySelector('.status-bar-right');
+    if (right) {   // 레이아웃 고르기(11/30) — 바꾸면 다시 불러옴(safety-v8.js 가 처음에 한 번 읽음)
+      var lb = document.createElement('div'); lb.className = 'sv8s-ver';
+      lb.innerHTML = '<span class="t-label-2">레이아웃</span><div class="ds-seg" role="tablist" aria-label="레이아웃">' +
+        [['a', 'v8-a', '위 지도, 아래 감지 6종과 로봇(safety-v8-a)'], ['b', 'v8-b', '왼쪽 목록, 오른쪽 본문(safety-v8-b)'], ['c', 'v8-c', '왼쪽 접기 패널(로봇) | 위 지도, 아래 감지 6종']].map(function (t) {
+          var cur = document.body.classList.contains('sv8s-l' + t[0]);
+          return '<button type="button" class="ds-tab" role="tab" data-lay="' + t[0] + '" title="' + t[2] + '" aria-selected="' + cur + '"><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
+      right.insertBefore(lb, right.firstChild);
+      lb.addEventListener('click', function (e) { var b = e.target.closest('[data-lay]'); if (!b) return; try { localStorage.setItem('aprism.sv8study.layout', b.dataset.lay); } catch (er) {} location.reload(); });
+    }
     if (right) {
       var box = document.createElement('div'); box.className = 'sv8s-ver';
       box.innerHTML = '<span class="t-label-2">카드</span><div class="ds-seg" role="tablist" aria-label="카드 버전">' +
@@ -557,10 +566,11 @@
       });
     }
     // [v8 반영 때 옮길 것] 왼쪽 접기 패널(로봇 카드) + 오른쪽 본문 다시 놓기(미션별: 위 지도, 아래 카드 6장 3 x 2)
+    var LAY = document.body.classList.contains('sv8s-lb') ? 'b' : document.body.classList.contains('sv8s-la') ? 'a' : 'c';
     var side = document.createElement('aside'); side.className = 'sv8s-side'; side.setAttribute('aria-label', '로봇');
     side.innerHTML = '<div class="ds-phead"><button type="button" class="sv8s-ptog" data-panel-toggle aria-expanded="true" aria-label="패널 접기">' +
       '<span class="i i-20" style="--i:var(--ic-panel-left)" aria-hidden="true"></span></button><p class="t-overline ds-phead-t">안전진단</p></div><div class="sv8s-sbody"></div>';
-    var stHost = document.getElementById('st'); if (stHost) stHost.parentNode.insertBefore(side, stHost);
+    var stHost = document.getElementById('st'); if (stHost && LAY === 'c') stHost.parentNode.insertBefore(side, stHost);
     try { if (localStorage.getItem('aprism.sv8study.fold') === '1') side.classList.add('is-fold'); } catch (e) {}
     side.querySelector('[data-panel-toggle]').addEventListener('click', function (e) {
       var f = side.classList.toggle('is-fold'); e.currentTarget.setAttribute('aria-expanded', f ? 'false' : 'true'); e.currentTarget.setAttribute('aria-label', f ? '패널 펼치기' : '패널 접기');
@@ -570,6 +580,7 @@
     function put(el, l, t, w, h) { var s = el.style, v = [l, t, w, h].map(function (n) { return n.toFixed(1) + 'px'; });
       if (s.left !== v[0]) s.left = v[0]; if (s.top !== v[1]) s.top = v[1]; if (s.width !== v[2]) s.width = v[2]; if (s.height !== v[3]) s.height = v[3]; }
     function layout() {
+      if (LAY !== 'c') return;
       var b = document.querySelector('#st main.body'); if (!b) return;
       var rc = b.querySelector(':scope > .ds-robot-card'), map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc');
       if (rc) {
