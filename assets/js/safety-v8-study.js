@@ -480,13 +480,42 @@
         apply();
       });
     }
-    // 판 색 나눔 높이: 지도 칸(.amap) 아래 + 12. 지도가 줄고 느는 동안(morph 420ms)에도 따라가게 한 번 더
-    function split() {
-      var b = document.querySelector('#st main.body'), m = b && b.querySelector('.amap'); if (!b) return;
-      if (m) b.style.setProperty('--sv8s-split', (m.offsetTop + m.offsetHeight + 12) + 'px'); else b.style.removeProperty('--sv8s-split');
+    // [v8 반영 때 옮길 것] 왼쪽 접기 패널(로봇 카드) + 오른쪽 본문 다시 놓기(미션별: 위 지도, 아래 카드 6장 3 x 2)
+    var side = document.createElement('aside'); side.className = 'sv8s-side'; side.setAttribute('aria-label', '로봇');
+    side.innerHTML = '<div class="ds-phead"><button type="button" class="sv8s-ptog" data-panel-toggle aria-expanded="true" aria-label="패널 접기">' +
+      '<span class="i i-20" style="--i:var(--ic-panel-left)" aria-hidden="true"></span></button><p class="t-overline ds-phead-t">안전진단</p></div><div class="sv8s-sbody"></div>';
+    var stHost = document.getElementById('st'); if (stHost) stHost.parentNode.insertBefore(side, stHost);
+    try { if (localStorage.getItem('aprism.sv8study.fold') === '1') side.classList.add('is-fold'); } catch (e) {}
+    side.querySelector('[data-panel-toggle]').addEventListener('click', function (e) {
+      var f = side.classList.toggle('is-fold'); e.currentTarget.setAttribute('aria-expanded', f ? 'false' : 'true'); e.currentTarget.setAttribute('aria-label', f ? '패널 펼치기' : '패널 접기');
+      try { localStorage.setItem('aprism.sv8study.fold', f ? '1' : '0'); } catch (er) {}
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 180);   // safety-v8.js 가 창 크기 바뀜에 다시 그림
+    });
+    function put(el, l, t, w, h) { var s = el.style, v = [l, t, w, h].map(function (n) { return n.toFixed(1) + 'px'; });
+      if (s.left !== v[0]) s.left = v[0]; if (s.top !== v[1]) s.top = v[1]; if (s.width !== v[2]) s.width = v[2]; if (s.height !== v[3]) s.height = v[3]; }
+    function layout() {
+      var b = document.querySelector('#st main.body'); if (!b) return;
+      var rc = b.querySelector(':scope > .ds-robot-card'), map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc');
+      if (rc) {
+        var sb = side.querySelector('.sv8s-sbody');
+        if (!sb.firstChild) { var c = rc.cloneNode(true); c.className = 'ds-robot-card sv8s-robot'; c.removeAttribute('style'); sb.appendChild(c); }
+        if (rc.style.display !== 'none') rc.style.display = 'none';
+      }
+      if (rc && map && cards.length === 6) {
+        var P = 12, W = b.clientWidth - 24, H = b.clientHeight - 24, ch = 242, g = 12, cw = (W - 2 * g) / 3, cy = H - (2 * ch + g), mh = cy - 24;
+        put(map, P, P, W, mh);
+        var redo = false;
+        [].forEach.call(cards, function (c, i) { put(c, P + (i % 3) * (cw + g), P + cy + Math.floor(i / 3) * (ch + g), cw, ch);
+          var w = String(Math.round(cw)); if (c.dataset.sw !== w) { c.dataset.sw = w; delete c.dataset.study; redo = true; } });   // 폭이 바뀌면 카드 그림을 다시(온도 바늘 등은 폭을 재서 그림)
+        if (redo) apply();
+        // 지도 = 높이에 맞춤(원래 화면과 같은 크기), 가로는 건물 가운데(그림 x 906)를 판 가운데에. 양옆 바깥 격자만 잘림
+        var inn = map.querySelector('.amap-in'), sc = mh / 466, tf = 'translateX(' + (W / 2 - 906 * sc).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+        if (inn && inn.style.transform !== tf) inn.style.transform = tf;
+      }
     }
     var pend = 0, stEl = document.getElementById('st');
-    if (stEl) new MutationObserver(function () { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; apply(); split(); setTimeout(split, 480); }); }).observe(stEl, { childList: true, subtree: true });
-    apply(); split();
-    window.addEventListener('resize', split);
+    if (stEl) new MutationObserver(function (recs) { if (pend) return;   // 본문 바로 아래 칸의 자리 바뀜만 봄(로봇 그림 움직임 같은 안쪽 style 변화는 무시)
+      if (!recs.some(function (r) { return r.type === 'childList' || (r.target.parentElement && r.target.parentElement.matches('main.body')) || r.target.classList.contains('amap-in'); })) return; pend = requestAnimationFrame(function () { pend = 0; apply(); layout(); setTimeout(layout, 480); }); }).observe(stEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    apply(); layout();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(layout, 60); });
   })();

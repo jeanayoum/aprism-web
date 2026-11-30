@@ -45,9 +45,28 @@ extra = '''
 .sv8s { display: block; width: 100%; height: 100%; text-align: left; }
 .sv8s .card { width: 100%; height: 100%; }
 .sv8s .a8eq .tl.is-on img:not([src*="helmet"]) { filter: brightness(0) invert(1); }
-/* [v8 반영 때 옮길 것] 판 색 나눔(11/30): 탭 색(bg-cell)은 그대로 두고, 위 지도 칸까지는 탭과 같은 면, 지도 아래(카드 · 로봇 칸)는 어두운 바탕(bg/panel).
-   나누는 높이 --sv8s-split 은 safety-v8-study.js 가 지도 칸 아래 + 12(지도와 카드 사이 24 의 가운데)로 넣음. 지도가 없는 화면은 원래 판 색 */
-.sv8 main.body { background: linear-gradient(to bottom, var(--bg-cell) 0, var(--bg-cell) var(--sv8s-split, 100%), var(--bg-panel) var(--sv8s-split, 100%), var(--bg-panel) 100%) !important; }
+/* [v8 반영 때 옮길 것] 레이아웃(11/30): 관제 · 보고서처럼 왼쪽 접기 패널(로봇) | 오른쪽 본문(위 지도, 아래 감지 6종)
+   - 틀(왼쪽 패널 · 본문 둘레 8) = 탭 색 bg-cell → 지금 탭과 한 면, 본문 판 = bg/panel(어두움), 카드 = bg-cell 로 떠 보임(v7 안전진단과 같은 구조)
+   - 패널 머리는 공통 .ds-phead(접기 단추 + 이름), 접으면 머리 아이콘만(보고서 .rp-body.is-fold 와 같은 폭 44) */
+.app-content:has(> .sv8s-side) { background-color: var(--bg-cell); }
+.sv8s-side { flex: none; width: 400px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg-cell); transition: width var(--ds-motion-fast, .16s) ease; }
+.sv8s-side.is-fold { width: calc(var(--size-icon-20) + var(--space-12) * 2); }
+.sv8s-side.is-fold .ds-phead-t, .sv8s-side.is-fold .sv8s-sbody { display: none; }
+.sv8s-side.is-fold .sv8s-ptog { transform: scaleX(-1); }
+.sv8s-ptog { display: grid; place-items: center; color: var(--text-secondary) !important; background: none; border: 0; padding: 0; cursor: pointer; }
+.sv8s-ptog:hover { color: var(--text-primary) !important; }
+.sv8s-sbody { flex: 1; min-height: 0; padding: var(--space-12) var(--space-8) var(--space-8) var(--space-8); overflow: auto; }
+.sv8s-robot { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; }
+.sv8s-robot .ds-robot-card-top { flex-direction: column-reverse; align-items: stretch; gap: var(--space-12); }
+.sv8s-robot .ds-robot-card-top > .ds-robot-card-fig { width: 100%; height: 132px; }
+.sv8s-robot .ds-robot-card-live img { display: block; width: 100%; height: auto; border-radius: var(--radius-4); }
+.sv8 { background-color: var(--bg-cell); }
+.sv8s-robot .ds-robot-card-rows { align-self: stretch; width: 100%; }
+/* 카드가 405 보다 넓어지면(왼쪽 패널 접음 등) 가운데형 그림(누출 구슬 · 계기 호 · 부분방전 별)은 381 그대로 가운데에 */
+.sv8s .a8leak2, .sv8s .a8pd2 { width: 381px; flex: 1 0 auto; align-self: center; }
+.sv8s .a8gg { width: 384px; align-self: center; }
+.sv8s .v8r > svg { align-self: center; }   /* B · C 그래프(381 고정)도 넓은 카드에서 가운데 */
+.sv8 .body { top: var(--space-8) !important; min-width: 0 !important; min-height: 0 !important; border-radius: var(--radius-8) !important; background-color: var(--bg-panel) !important; }
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
 '''
