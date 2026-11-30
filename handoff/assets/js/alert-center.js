@@ -190,7 +190,7 @@
     day: "today",
     time: "10:08:15",
     stamp: "2026-10-13 10:08:15",
-    title: "누출감지 · 냉각수 배관 밸브",
+    title: "누출감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브"),
     wp: "WP-03",
     place: "지하발전소 B3 냉각수 배관",
     mission: "터빈 정기점검",
@@ -220,13 +220,13 @@
     stamp: "2026-10-13 10:06:41",
     title: "부분방전 · 이상 점수 9.41",
     wp: "WP-06",
-    place: "지하발전소 B3 수배전반",
+    place: "지하발전소 B3 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반"),
     mission: "전기실 순회",
     detect: "부분방전",
     robot: "R-02",
     live: "discharge",
     lead: "재진단을 예약해 두는 편이 좋습니다.",
-    why: [ "이상 점수 9.41 · 임계 9.23 초과", "PRPD 패턴이 코로나 방전 유형과 일치", "같은 수배전반에서 8월에 같은 유형 1회" ],
+    why: [ "이상 점수 9.41 · 임계 9.23 초과", "PRPD 패턴이 코로나 방전 유형과 일치", "같은 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반") + "에서 8월에 같은 유형 1회" ],
     fp: 21,
     fpLabel: "보통",
     acts: [ {
@@ -246,9 +246,9 @@
     day: "today",
     time: "10:04:02",
     stamp: "2026-10-13 10:04:02",
-    title: "진동 상승 · 냉각 펌프 P-2",
+    title: "진동 상승 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
     wp: "WP-12",
-    place: "지하발전소 B3 냉각 펌프",
+    place: "지하발전소 B3 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프"),
     mission: "터빈 정기점검",
     detect: "진동측정",
     robot: "R-07",
@@ -274,7 +274,7 @@
     day: "today",
     time: "10:01:58",
     stamp: "2026-10-13 10:01:58",
-    title: "과열 · 발전기 베어링 68.4℃",
+    title: "과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃",
     wp: "WP-02",
     place: "지하발전소 B3 발전기",
     mission: "터빈 정기점검",
@@ -302,7 +302,7 @@
     day: "today",
     time: "09:58:30",
     stamp: "2026-10-13 09:58:30",
-    title: "압력 편차 · 공기 압축기 C-1",
+    title: "압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1"),
     wp: "WP-20",
     place: "지하발전소 B3 압축기실",
     mission: "설비 순회",
@@ -514,7 +514,7 @@
     stamp: "2026-10-12 18:40:16",
     title: "진동 센서 값 상승",
     wp: "WP-12",
-    place: "지하발전소 B3 냉각 펌프",
+    place: "지하발전소 B3 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프"),
     mission: "터빈 정기점검",
     detect: "진동측정",
     robot: "R-07 · CAM-08",
@@ -859,7 +859,13 @@
     if (sortBox && sortBox.parentNode) {
       sortBox.parentNode.removeChild(sortBox);
     }
-    colHead.innerHTML = state.tab === "done" && V7 ? '<span class="ac-dc-check" aria-hidden="true"></span>' + '<span class="ac-dc-occ" role="columnheader">발생</span>' + '<span class="ac-dc-time" role="columnheader">조치</span>' + '<span class="ac-dc-sev" role="columnheader">위험도</span>' + '<span class="ac-dc-body" role="columnheader">알림</span>' + '<span class="ac-dc-acts" role="columnheader">조치 내용</span>' + '<span class="ac-dc-stage" role="columnheader">진행상황</span>' + '<span class="ac-dc-who" role="columnheader">담당</span>' : state.tab === "done" ? '<span class="ac-dc-check" role="columnheader"><span class="ac-sr">상태</span></span>' + '<span class="ac-dc-time" role="columnheader">조치</span>' + '<span class="ac-dc-body" role="columnheader">' + (V7 ? "알림" : "알림 · 조치 내용") + '</span>' + (V7 ? '<span class="ac-dc-stage" role="columnheader">진행</span><span class="ac-dc-sev" role="columnheader">원 등급</span><span class="ac-dc-occ" role="columnheader">발생</span>' : '<span class="ac-dc-sev" role="columnheader">원 등급 · 발생</span>') + '<span class="ac-dc-who" role="columnheader">담당</span>' + (sortBox ? '<span class="ac-dc-sort" role="columnheader"></span>' : "") : '<span class="ac-c-sev" role="columnheader"><span class="ac-sr">단계</span></span>' + '<span class="ac-c-time" role="columnheader">발생</span>' + '<span class="ac-c-title" role="columnheader">알림</span>' + '<span class="ac-c-place" role="columnheader">' + (V7 ? '웨이포인트, 위치' : '웨이포인트 · 위치') + '</span>' + '<span class="ac-c-mission" role="columnheader">미션</span>' + '<span class="ac-c-act" role="columnheader"><span class="ac-sr">동작</span></span>';
+    colHead.innerHTML = state.tab === "done" && V7 ? '<span class="ac-dc-check" aria-hidden="true"></span>' + '<span class="ac-dc-occ" role="columnheader">발생</span>' + '<span class="ac-dc-time" role="columnheader">조치</span>' + '<span class="ac-dc-sev" role="columnheader">위험도</span>' + '<span class="ac-dc-body" role="columnheader">알림</span>' + '<span class="ac-dc-acts" role="columnheader">조치 내용</span>' + '<span class="ac-dc-stage" role="columnheader">진행상황</span>' + '<span class="ac-dc-who" role="columnheader">담당</span>' : state.tab === "done" ? '<span class="ac-dc-check" role="columnheader"><span class="ac-sr">상태</span></span>' + '<span class="ac-dc-time" role="columnheader">조치</span>' + '<span class="ac-dc-body" role="columnheader">' + (V7 ? "알림" : "알림 · 조치 내용") + '</span>' + (V7 ? '<span class="ac-dc-stage" role="columnheader">진행</span><span class="ac-dc-sev" role="columnheader">원 등급</span><span class="ac-dc-occ" role="columnheader">발생</span>' : '<span class="ac-dc-sev" role="columnheader">원 등급 · 발생</span>') + '<span class="ac-dc-who" role="columnheader">담당</span>' + (sortBox ? '<span class="ac-dc-sort" role="columnheader"></span>' : "") : '<span class="ac-c-sev" role="columnheader"><span class="ac-sr">단계</span></span>' + '<span class="ac-c-time" role="columnheader">발생</span>' + '<span class="ac-c-title" role="columnheader">알림</span>' + '<span class="ac-c-place" role="columnheader">' + (V7 ? "발생 위치" : "웨이포인트 · 위치") + '</span>' + '<span class="ac-c-mission" role="columnheader">미션</span>' + '<span class="ac-c-act" role="columnheader"><span class="ac-sr">동작</span></span>';
+    if (V7) {
+      colHead.classList.add("ds-table-head");
+      if (colHead.firstElementChild) {
+        colHead.firstElementChild.classList.add("ds-table-mark");
+      }
+    }
     if (sortBox) {
       var cell = $(state.tab === "done" ? ".ac-dc-sort" : ".ac-c-act", colHead);
       cell.appendChild(sortBox);
@@ -867,7 +873,7 @@
     }
   }
   function openRow(a, sel) {
-    return '<div class="ac-row' + (document.body.classList.contains("ver-7") ? " ds-table-row" : "") + '" role="row" data-id="' + a.id + '" data-sev="' + a.sev + '"' + ' tabindex="' + (sel ? "0" : "-1") + '" aria-selected="' + (sel ? "true" : "false") + '">' + '<span class="ac-stripe" aria-hidden="true"></span>' + '<span class="ac-c-sev" role="gridcell">' + icon(SEV_ICON[a.sev], 16) + '<span class="ac-sr">' + SEV_LABEL[a.sev] + '</span></span>' + '<span class="ac-c-time ac-mono" role="gridcell">' + esc(a.time) + '</span>' + '<span class="ac-c-title t-label-1" role="gridcell">' + esc(titleOf(a)) + '</span>' + '<span class="ac-c-place" role="gridcell">' + placeHtml(a, "ac-place") + '</span>' + '<span class="ac-c-mission t-caption" role="gridcell">' + esc(a.mission) + '</span>' + '<span class="ac-c-act" role="gridcell">' + (V6 ? '<a class="btn btn-ghost is-xs ac-report" href="' + esc(safetyHref(a)) + '" title="안전진단에서 이 알림의 감지 결과 보기">' + icon("--ic-shield", 16) + '<span>진단 상세</span></a>' : '<button type="button" class="btn btn-ghost is-xs" data-report>안전진단</button>') + '</span>' + '</div>';
+    return '<div class="ac-row' + (document.body.classList.contains("ver-7") ? " ds-table-row" : "") + '" role="row" data-id="' + a.id + '" data-sev="' + a.sev + '"' + ' tabindex="' + (sel ? "0" : "-1") + '" aria-selected="' + (sel ? "true" : "false") + '">' + '<span class="ac-stripe" aria-hidden="true"></span>' + '<span class="ac-c-sev' + (V7 ? " ds-table-mark" : "") + '" role="gridcell">' + icon(SEV_ICON[a.sev], 16) + '<span class="ac-sr">' + SEV_LABEL[a.sev] + '</span></span>' + '<span class="ac-c-time ac-mono" role="gridcell">' + esc(a.time) + '</span>' + '<span class="ac-c-title t-label-1" role="gridcell">' + esc(titleOf(a)) + '</span>' + '<span class="ac-c-place" role="gridcell">' + placeHtml(a, "ac-place") + '</span>' + '<span class="ac-c-mission t-caption" role="gridcell">' + esc(a.mission) + '</span>' + '<span class="ac-c-act" role="gridcell">' + (V6 ? '<a class="btn btn-ghost is-xs ac-report" href="' + esc(safetyHref(a)) + '" title="안전진단에서 이 알림의 감지 결과 보기">' + icon("--ic-shield", 16) + '<span>진단 상세</span></a>' : '<button type="button" class="btn btn-ghost is-xs" data-report>안전진단</button>') + '</span>' + '</div>';
   }
   function placeHtml(a, placeCls) {
     return (V6 && a.floor ? '<span class="floor-tag' + (document.body.classList.contains("ver-7") ? " ds-floor" : "") + '">' + esc(a.floor) + '</span>' : "") + (V7 && window.ds && /\d+/.test(a.wp || "") ? window.ds.wp(parseInt(/\d+/.exec(a.wp)[0], 10), {
@@ -934,7 +940,7 @@
   function doneRow(a, sel) {
     var d = a.done;
     if (V7 && window.ds) {
-      return '<div class="ac-done-row is-v7cols" role="row" data-id="' + a.id + '" data-sev="' + a.sev + '"' + ' tabindex="' + (sel ? "0" : "-1") + '" aria-selected="' + (sel ? "true" : "false") + '">' + '<span class="ac-dc-check" aria-hidden="true"></span>' + '<span class="ac-dc-occ ac-mono" role="gridcell">' + esc(occTime(a)) + '</span>' + '<span class="ac-dc-time ac-mono" role="gridcell">' + esc(d.at) + '</span>' + '<span class="ac-dc-sev t-caption" role="gridcell">' + window.ds.badge(a.sev === "critical" ? "crit" : "warn", SEV_LABEL[a.sev], {
+      return '<div class="ac-done-row is-v7cols ds-table-row is-done" role="row" data-id="' + a.id + '" data-sev="' + a.sev + '"' + ' tabindex="' + (sel ? "0" : "-1") + '" aria-selected="' + (sel ? "true" : "false") + '">' + '<span class="ac-dc-check ds-table-mark" aria-hidden="true"></span>' + '<span class="ac-dc-occ ac-mono" role="gridcell">' + esc(occTime(a)) + '</span>' + '<span class="ac-dc-time ac-mono" role="gridcell">' + esc(d.at) + '</span>' + '<span class="ac-dc-sev t-caption" role="gridcell">' + window.ds.badge(a.sev === "critical" ? "crit" : "warn", SEV_LABEL[a.sev], {
         plain: true,
         icon: null
       }) + '</span>' + '<span class="ac-dc-body" role="gridcell">' + detIcon(a) + '<span class="ac-dc-title t-label-2">' + esc(titleOf(a)) + '</span></span>' + '<span class="ac-dc-acts t-caption" role="gridcell">' + esc(d.picked[0] || "") + '</span>' + '<span class="ac-dc-stage t-caption" role="gridcell">' + stageHtml(a, false) + '</span>' + '<span class="ac-dc-who t-caption" role="gridcell">' + esc(d.by) + '</span>' + '</div>';
@@ -945,6 +951,9 @@
   }
   function renderList() {
     var rows = visible();
+    if (V7) {
+      list.classList.add("ds-table-body");
+    }
     renderColHead();
     slot.hidden = !(state.tab === "done" && state.handover);
     if (!rows.length) {
@@ -960,7 +969,7 @@
         var n = rows.filter(function(x) {
           return dayOf(x) === day;
         }).length;
-        html += '<div class="ac-date-row" role="row">' + '<span class="t-label-2" role="gridcell">' + esc(DAYS[day].label) + '</span>' + '<span class="ac-date-count ac-mono" role="gridcell">' + n + '</span>' + '</div>';
+        html += '<div class="ac-date-row' + (V7 ? " ds-table-group" : "") + '" role="row">' + '<span class="t-label-2" role="gridcell">' + esc(DAYS[day].label) + '</span>' + '<span class="ac-date-count ac-mono" role="gridcell">' + n + '</span>' + '</div>';
       }
       html += state.tab === "done" ? doneRow(a, a.id === picked()) : openRow(a, a.id === picked());
     });
@@ -1241,7 +1250,11 @@
   }
   function head6(a, prefix, under) {
     var r = resOf(a);
-    return '<div class="ac-d-title-block ac-d6-head' + (a.sev === "critical" ? " is-critical" : "") + '">' + '<div class="ac-d6-top">' + (prefix === null ? "" : sevBadge(a, prefix)) + '<span class="ac-d6-kind t-label-2">' + (V7 ? detIcon(a) : "") + esc(a.detect) + '</span></div>' + '<h2 class="t-title-1 ac-d6-title">' + esc(r[0]) + (r[1] ? ' <b class="ac-d6-val">' + esc(r[1]) + '</b>' : "") + function() {
+    if (V7) {
+      var vd7 = r[1] && window.APRISM_VERDICT && window.APRISM_VERDICT(a.detect, r[1]);
+      return '<div class="ac-d-title-block ac-d6-head ds-ad-head' + (a.sev === "critical" ? " is-critical" : "") + (a.done ? " is-done" : "") + '">' + '<div class="ac-d6-top ds-ad-top"><span class="ac-d6-kind ds-ad-kind t-label-2">' + detIcon(a) + esc(a.detect) + '</span>' + (prefix === null ? "" : sevBadge(a, prefix)) + '</div>' + '<h2 class="t-title-1 ac-d6-title ds-ad-title">' + esc(r[0]) + (r[1] ? ' <b class="ac-d6-val">' + esc(r[1]) + '</b>' : "") + (vd7 ? '<span class="ds-ad-verdict ' + (a.done ? "is-done" : a.sev === "critical" ? "is-critical" : "is-warning") + '">' + esc(vd7) + '</span>' : "") + '</h2>' + '</div>';
+    }
+    return '<div class="ac-d-title-block ac-d6-head' + (a.sev === "critical" ? " is-critical" : "") + '">' + '<div class="ac-d6-top">' + (V7 ? "" : prefix === null ? "" : sevBadge(a, prefix)) + '<span class="ac-d6-kind t-label-2">' + (V7 ? detIcon(a) : "") + esc(a.detect) + '</span>' + (V7 && prefix !== null ? sevBadge(a, prefix) : "") + '</div>' + '<h2 class="t-title-1 ac-d6-title">' + esc(r[0]) + (r[1] ? ' <b class="ac-d6-val">' + esc(r[1]) + '</b>' : "") + function() {
       var vd = r[1] && window.APRISM_VERDICT && window.APRISM_VERDICT(a.detect, r[1]);
       return vd ? ' <span class="ac-d6-vd">' + esc(vd) + "</span>" : "";
     }() + '</h2>' + under + '</div>';
@@ -1257,7 +1270,7 @@
     }).toString()) + '">지도에서 보기</a>' : "")) + metaRow("로봇", '<span class="ac-d-robot t-body-4">' + esc(a.robot) + '</span>');
   }
   function openHtml6(a) {
-    return '<div class="ac-detail-contents">' + head6(a, "", '<p class="ac-d-age t-caption">' + esc(a.stamp) + ' 발생</p>') + snap6(a, meta6(a, true)) + delta6(a, chosenOf(a)) + '</div>' + '<div class="ac-actions">' + '<span class="ac-head-spacer"></span>' + '<p class="ac-draft t-caption" data-ac-draft' + (draft6(a) ? "" : " hidden") + '>임시저장된 상태</p>' + '<a class="btn btn-secondary is-md" href="' + esc(safetyHref(a)) + '" data-ma-more title="안전진단에서 이 알림의 감지 결과 보기" style="text-decoration:none">진단 상세</a>' + '<button type="button" class="btn btn-accent is-md" data-ac-done' + (chosenOf(a).length ? "" : " disabled") + '>조치 요청</button>' + '</div>';
+    return '<div class="ac-detail-contents' + (V7 ? " ds-ad" : "") + '">' + head6(a, "", '<p class="ac-d-age t-caption">' + esc(a.stamp) + ' 발생</p>') + snap6(a, (V7 ? metaRow("발생", '<span class="ac-mono">' + esc(a.stamp) + '</span>') : "") + meta6(a, true)) + delta6(a, chosenOf(a)) + '</div>' + '<div class="ac-actions' + (V7 ? " ds-ad-foot" : "") + '">' + '<span class="ac-head-spacer"></span>' + '<p class="ac-draft t-caption" data-ac-draft' + (draft6(a) ? "" : " hidden") + '>임시저장된 상태</p>' + '<a class="btn btn-secondary is-md" href="' + esc(safetyHref(a)) + '" data-ma-more title="안전진단에서 이 알림의 감지 결과 보기" style="text-decoration:none">진단 상세</a>' + '<button type="button" class="btn btn-accent is-md" data-ac-done' + (chosenOf(a).length ? "" : " disabled") + '>조치 요청</button>' + '</div>';
   }
   function delta6(a, chosen) {
     var fp = a.fp || 0;
@@ -1287,9 +1300,12 @@
   function recordHtml6(a) {
     var d = a.done;
     var memoSec = '<section class="ac-record-section">' + '<h3 class="t-caption">메모</h3>' + '<p class="ac-memo-box t-body-4' + (memoOf(a) ? "" : " ac-memo-empty") + '">' + (memoOf(a) ? esc(memoOf(a)) : V7 ? "남긴 메모가 없어요" : "남긴 메모가 없습니다.") + '</p>' + '</section>';
-    return '<div class="ac-record">' + head6(a, V7 ? null : "원 등급 ", V7 ? "" : '<p class="ac-record-age">' + '<span class="ac-record-at t-label-1">' + esc(DAYS[d.day].label) + ' ' + esc(d.at) + '</span>' + '<span class="ac-record-by t-caption">' + '조치 · ' + esc(d.by) + ' · ' + esc(d.took) + '</span>' + '</p>') + snap6(a, metaRow("발생", '<span class="ac-mono">' + esc(a.stamp) + '</span>') + (V7 ? metaRow("조치", '<span class="ac-mono">' + esc(doneStamp(a)) + '</span>' + '<span class="ac-d-took t-caption">' + esc(d.took) + '</span>') : "") + meta6(a, false)) + (V7 ? "" : '<section class="ac-record-section">' + '<h3 class="t-caption">조치 내용</h3>' + '<div class="ac-chips">' + d.picked.map(function(t) {
+    if (V7) {
+      memoSec = '<div class="ds-ad-memo"><h4 class="t-caption ds-ad-panel-head">메모</h4>' + '<p class="ac-memo-box t-body-4' + (memoOf(a) ? "" : " ac-memo-empty") + '">' + (memoOf(a) ? esc(memoOf(a)) : "남긴 메모가 없어요") + '</p></div>';
+    }
+    return '<div class="ac-record' + (V7 ? " ds-ad" : "") + '">' + head6(a, V7 ? null : "원 등급 ", V7 ? "" : '<p class="ac-record-age">' + '<span class="ac-record-at t-label-1">' + esc(DAYS[d.day].label) + ' ' + esc(d.at) + '</span>' + '<span class="ac-record-by t-caption">' + '조치 · ' + esc(d.by) + ' · ' + esc(d.took) + '</span>' + '</p>') + snap6(a, metaRow("발생", '<span class="ac-mono">' + esc(a.stamp) + '</span>') + (V7 ? metaRow("조치", '<span class="ac-mono">' + esc(doneStamp(a)) + '</span>' + '<span class="ac-d-took t-caption">' + esc(d.took) + '</span>') : "") + meta6(a, false)) + (V7 ? "" : '<section class="ac-record-section">' + '<h3 class="t-caption">조치 내용</h3>' + '<div class="ac-chips">' + d.picked.map(function(t) {
       return '<span class="ac-chip-done t-label-2">' + esc(t) + '</span>';
-    }).join("") + '</div>' + '</section>') + (V7 ? "" : memoSec) + '<section class="ac-record-section">' + '<h3 class="t-caption">처리 정보</h3>' + '<dl class="ac-info">' + (V7 ? infoRow("관제", '<span class="t-body-4"><span class="done-stage is-req"><span class="done-st">조치 요청</span>' + '<span class="ac-stage-to">' + esc(d.by) + '</span></span></span>') + infoRow("현장", '<span class="t-body-4"><span class="done-stage is-' + stageOf(a).st + '"><span class="done-st">' + stageOf(a).word.replace(/^현장\s*/, "") + '</span>' + '<span class="ac-stage-to">' + esc(stageOf(a).to) + '</span></span></span>') : infoRow("담당", '<span class="t-body-4">' + esc(d.by) + '</span>') + infoRow("소요", '<span class="t-body-4">' + esc(d.took) + '</span>')) + (V7 && d.picked && d.picked.length ? infoRow("조치", infoActs(a, d)) : infoRow("DELTA", '<span class="ac-info-delta t-body-4">' + esc(deltaLine(d.delta)) + '</span>')) + '</dl>' + '</section>' + (V7 ? memoSec : "") + '</div>';
+    }).join("") + '</div>' + '</section>') + (V7 ? "" : memoSec) + '<section class="ac-record-section' + (V7 ? " ds-ad-panel" : "") + '">' + '<h3 class="t-caption' + (V7 ? " ds-ad-panel-head" : "") + '">처리 정보</h3>' + '<dl class="ac-info">' + (V7 ? infoRow("진행", '<span class="t-body-4"><span class="done-stage is-req"><span class="done-st">조치 요청</span>' + '<span class="ac-stage-to">' + esc(d.by) + '</span></span></span>') + infoRow("현장", '<span class="t-body-4"><span class="done-stage is-' + stageOf(a).st + '"><span class="done-st">' + stageOf(a).word.replace(/^현장\s*/, "") + '</span>' + '<span class="ac-stage-to">' + esc(stageOf(a).to) + '</span></span></span>') : infoRow("담당", '<span class="t-body-4">' + esc(d.by) + '</span>') + infoRow("소요", '<span class="t-body-4">' + esc(d.took) + '</span>')) + (V7 && d.picked && d.picked.length ? infoRow("조치", infoActs(a, d)) : infoRow("DELTA", '<span class="ac-info-delta t-body-4">' + esc(deltaLine(d.delta)) + '</span>')) + '</dl>' + (V7 ? memoSec : "") + '</section>' + '</div>' + (V7 ? '<div class="ac-actions ds-ad-foot"><span class="ac-head-spacer"></span>' + '<a class="btn btn-secondary is-md" href="' + esc(safetyHref(a)) + '" title="안전진단에서 이 알림의 감지 결과 보기" style="text-decoration:none">진단 상세</a></div>' : "");
   }
   function syncActions(a) {
     var chosen = chosenOf(a);

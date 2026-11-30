@@ -48,18 +48,18 @@
     }
   }, {
     sev: "warning",
-    where: "APRO 4F · WP-06 수배전반",
+    where: "APRO 4F · WP-06 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반"),
     time: "10:09:42",
     title: "부분방전 · 이상 점수 9.41",
     state: "조치 필요 · 추이 관찰 중",
     delta: {
-      line1: "WP-06 수배전반에서 부분방전 이상 점수가 올랐습니다.",
+      line1: "WP-06 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반") + "에서 부분방전 이상 점수가 올랐습니다.",
       line2: "이상 점수 9.41 로 임계 9.23 을 넘었습니다. PRPD 패턴이 코로나 방전 유형과 일치해 다음 순회에서 추이를 보겠습니다.",
       actions: [ "추이 보기", "PRPD 패턴 보기", "재진단 예약" ]
     }
   }, {
     sev: "warning",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r02") : "Robot 02") + " · 터빈 2 / Unit 03",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r02") : "Robot 02") + (" · " + (window.APRISM_AREA ? APRISM_AREA("a2") : "터빈 2 / Unit 03")),
     time: "10:06:05",
     title: "통신 불안정 · 재접속 3회 실패",
     state: "조치 필요 · 신호 확인 중",
@@ -71,7 +71,7 @@
   } ];
   var CRITICAL_1 = {
     sev: "critical",
-    where: "APRO 4F · 터빈 2 / Unit 03",
+    where: "APRO 4F · " + (window.APRISM_AREA ? APRISM_AREA("a2") : "터빈 2 / Unit 03"),
     time: "10:12:40",
     title: "지하발전소 B3 터빈 2 NG 1건 발견",
     state: "조치 필요 · 조치 입력 후 해제",
@@ -132,14 +132,14 @@
       wp: "WP-04",
       wpName: "WP-04 냉각수 배관 이음부",
       wpSub: "APRO 4F · R-01 미션 (12개 지점) · WP-04",
-      near: "WP-03 펌프 하우징 · 12 m",
+      near: "WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징") + " · 12 m",
       recent: "10:31:47 정상 · 10:29:10 확인됨"
     }, {
       id: "pd",
       sev: s,
       title: "부분방전 · WP-06",
       desc: "이상 점수 9.41 — 임계 9.23을 초과했습니다. PRPD 패턴이 코로나 방전 유형과 일치합니다.",
-      meta: "10:31:44 KST · 4분 경과 · 담당 R-02 · WP-06 수배전반",
+      meta: "10:31:44 KST · 4분 경과 · 담당 R-02 · WP-06 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반"),
       evTitle: "WP-06 부분방전 패턴",
       model: "PRPD 분류 · 41 ms",
       cam: "UHF 센서 · R-02 · 10:31:44",
@@ -153,10 +153,10 @@
         bh: 180,
         hit: true
       } ],
-      judge: "수배전반 · 코로나 방전 의심",
+      judge: (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반") + " · 코로나 방전 의심",
       judgeDesc: "임계 9.23 초과 · 최근 3회 측정 상승 추세 · 판정 기준 “임계 초과 → " + (s === "critical" ? "위험" : "주의") + "”",
       wp: "WP-06",
-      wpName: "WP-06 수배전반",
+      wpName: "WP-06 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반"),
       wpSub: "APRO 4F · R-02 미션 (8개 지점) · WP-06",
       near: "WP-05 비상 발전기실 · 18 m",
       recent: "10:24:02 정상 · 10:12:40 확인됨"
@@ -164,7 +164,7 @@
   }
   var DONE_2 = [ {
     time: "10:29:10",
-    title: "온도감지 · WP-03 펌프 하우징",
+    title: "온도감지 · WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징"),
     how: "추이 관찰 · 다음 순회 재측정",
     who: window.APRISM_NAME ? APRISM_NAME("op2") : "김현대"
   }, {
@@ -179,7 +179,7 @@
     who: window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동"
   }, {
     time: "09:47:15",
-    title: "온도감지 · WP-03 펌프 하우징",
+    title: "온도감지 · WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징"),
     how: "현장 점검 요청 · 이상 없음",
     who: window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동"
   }, {

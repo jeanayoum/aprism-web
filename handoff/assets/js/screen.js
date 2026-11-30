@@ -519,22 +519,22 @@ window.APRISM_TEXT = function() {
       result: "safe",
       read: "온도 61.8℃ · 진동 1.9 mm/s"
     }, {
-      title: "HEPA Filter 차압계",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계",
       state: "done",
       time: "09:31 – 09:52",
       duration: "21분",
       result: "caution",
       read: "온도 74.2℃ · 진동 3.4 mm/s"
     }, {
-      title: "냉각수 배관 밸브",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브",
       state: "done",
       time: "09:52 – 10:08",
       duration: "16분",
       result: "safe",
       read: "온도 63.1℃ · 진동 2.0 mm/s"
     }, {
-      title: "N₂ 배관 압력계",
-      act: "N₂ 배관 압력계 판독",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계",
+      act: (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계") + " 판독",
       state: "running",
       time: "10:08 – 10:24",
       duration: "16분",
@@ -641,7 +641,7 @@ window.APRISM_TEXT = function() {
     } ]
   }, {
     mission: "지하 3층 " + (window.APRISM_MISSION ? APRISM_MISSION("m2") : "발전기실 설비 점검"),
-    current: "발전기 베어링 진동 측정",
+    current: (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 진동 측정",
     steps: [ {
       title: "waypoint name",
       state: "done",
@@ -717,7 +717,7 @@ window.APRISM_TEXT = function() {
       read: "토출 7.9 bar · 정상 8.2~8.8"
     }, {
       title: "Generator Bearing Vibration",
-      act: "발전기 베어링 진동 측정",
+      act: (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 진동 측정",
       state: "running",
       time: "10:22 – 10:36",
       duration: "14분",
@@ -840,19 +840,19 @@ window.APRISM_TEXT = function() {
       duration: "19분",
       desc: "토출 풍속과 필터 표면 오염 여부를 확인한다."
     }, {
-      title: "HEPA Filter 차압계",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계",
       state: "done",
       time: "09:31 – 09:52",
       duration: "21분",
       desc: "차압계 표시값을 자동으로 판독하고, 교체 기준 대비 차압 상승을 확인한다."
     }, {
-      title: "냉각수 배관 밸브",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브",
       state: "done",
       time: "09:52 – 10:08",
       duration: "16분",
       desc: "밸브 개폐 상태와 연결부 누수 흔적을 확인한다."
     }, {
-      title: "N₂ 배관 압력계",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계",
       state: "done",
       time: "10:08 – 10:24",
       duration: "16분",
@@ -1067,31 +1067,31 @@ window.APRISM_TEXT = function() {
     var r01 = ROBOTS[0];
     r01.current = "WP-08 로 이동 중";
     r01.steps = r01.steps.slice(0, 3).concat([ {
-      title: "N₂ 배관 압력계",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계",
       state: "done",
       time: "10:11 – 10:13",
       duration: "2분",
       read: "압력 0.86 MPa"
     }, {
-      title: "냉각 펌프 P-2",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2",
       state: "done",
       time: "10:13 – 10:15",
       duration: "2분",
       read: "이상 점수 20.4 · 최고 48.6℃"
     }, {
-      title: "수배전반 MCC-1",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl04") : "수배전반 MCC-1",
       state: "done",
       time: "10:15 – 10:16",
       duration: "1분",
       read: "CH1 이상 점수 9.05"
     }, {
-      title: "고소 작업 발판",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판",
       state: "done",
       time: "10:16 – 10:18",
       duration: "2분",
       read: "안전벨트 미착용 1명"
     }, {
-      title: "냉각수 열교환기 HX-1",
+      title: window.APRISM_PLACE ? APRISM_PLACE("pl09") : "냉각수 열교환기 HX-1",
       act: "열교환기 출구 온도 측정",
       state: "running"
     } ]);
@@ -1124,7 +1124,7 @@ window.APRISM_TEXT = function() {
       time: "09:12"
     } ]
   }, {
-    where: "터빈 2 / Unit 03 · SPOT-DD-0209 · 192.168.10.62",
+    where: (window.APRISM_AREA ? APRISM_AREA("a2") : "터빈 2 / Unit 03") + " · SPOT-DD-0209 · 192.168.10.62",
     dbm: -78,
     last: "10:22:41 (2분 전)",
     odom: "X 12.8 / Y 44.1",
@@ -1264,7 +1264,7 @@ window.APRISM_TEXT = function() {
       tone: "warning"
     } ]
   }, {
-    where: "터빈 1 / Unit 01 · SPOT-DD-0200 · 192.168.10.52",
+    where: (window.APRISM_AREA ? APRISM_AREA("a1") : "터빈 1 / Unit 01") + " · SPOT-DD-0200 · 192.168.10.52",
     dbm: -45,
     last: "10:24:07 (방금)",
     odom: "X 19.5 / Y 05.8",

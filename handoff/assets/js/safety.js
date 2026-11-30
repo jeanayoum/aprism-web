@@ -43,7 +43,7 @@
     return [ '', `<img src="../assets/img/safety/${MV[mi + '|' + k + '|' + s3] || MDF[k].replace('%', s3)}" alt="">` ];
   };
   const LINKS = {
-    0: [ [ '이상음향', '온도감지', '같은 펌프 P-2. 베어링 이상음이 발열로 이어질 수 있다', '높음' ], [ '온도감지', '누출감지', '같은 냉각수 계통. WP-05 펌프 온도가 오르면 WP-03 밸브 이음부 압력이 오른다', '높음' ], [ '부분방전', '온도감지', '같은 펌프 전원. WP-06 수배전반 방전이 WP-05 펌프 모터 발열로 이어질 수 있다', '보통' ] ],
+    0: [ [ '이상음향', '온도감지', '같은 펌프 P-2. 베어링 이상음이 발열로 이어질 수 있다', '높음' ], [ '온도감지', '누출감지', '같은 냉각수 계통. WP-05 펌프 온도가 오르면 WP-03 밸브 이음부 압력이 오른다', '높음' ], [ '부분방전', '온도감지', '같은 펌프 전원. WP-06 ' + (window.APRISM_PLACE_S ? APRISM_PLACE_S('pl04') : '수배전반') + ' 방전이 WP-05 펌프 모터 발열로 이어질 수 있다', '보통' ] ],
     2: [ [ '온도감지', '누출감지', '같은 급수 계통. WP-B09 펌프 모터 과열이 분기부 압력 변동으로 이어질 수 있다', '보통' ] ]
   };
   const BASE = [ {
@@ -54,12 +54,12 @@
     done: 7,
     total: 20,
     r: {
-      '안전감지': [ 'crit', '안전벨트 미착용 1명', 'WP-07 고소 작업 발판', '10:16' ],
-      '누출감지': [ 'warn', '누출 의심 1곳', 'WP-03 냉각수 배관 밸브', '10:11' ],
-      '온도감지': [ 'warn', '최고 48.6 ℃', 'WP-05 냉각 펌프 P-2', '10:14' ],
-      '계기인식': [ 'crit', '압력 0.86 MPa', 'WP-04 N₂ 배관 압력계', '10:12' ],
-      '이상음향': [ 'warn', '이상 점수 20.4', 'WP-05 냉각 펌프 P-2', '10:13' ],
-      '부분방전': [ 'warn', 'CH1 이상 점수 9.05', 'WP-06 수배전반 MCC-1', '10:15' ]
+      '안전감지': [ 'crit', '안전벨트 미착용 1명', 'WP-07 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl05') : '고소 작업 발판'), '10:16' ],
+      '누출감지': [ 'warn', '누출 의심 1곳', 'WP-03 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl03') : '냉각수 배관 밸브'), '10:11' ],
+      '온도감지': [ 'warn', '최고 48.6 ℃', 'WP-05 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl02') : '냉각 펌프 P-2'), '10:14' ],
+      '계기인식': [ 'crit', '압력 0.86 MPa', 'WP-04 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl01') : 'N₂ 배관 압력계'), '10:12' ],
+      '이상음향': [ 'warn', '이상 점수 20.4', 'WP-05 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl02') : '냉각 펌프 P-2'), '10:13' ],
+      '부분방전': [ 'warn', 'CH1 이상 점수 9.05', 'WP-06 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl04') : '수배전반 MCC-1'), '10:15' ]
     }
   }, {
     mis: window.APRISM_MISSION ? APRISM_MISSION('m3') : '전기실 열화상 점검',
@@ -74,7 +74,7 @@
       '온도감지': [ 'ok', '정상 범위', '측정 3곳' ],
       '계기인식': [ 'warn', '압력 0.84 MPa', 'WP-102 압력계 PG-A3', '10:01' ],
       '이상음향': [ 'ok', '정상 범위', '측정 2곳' ],
-      '부분방전': [ 'warn', 'CH1 이상 점수 9.05', 'WP-103 수배전반', '09:58' ]
+      '부분방전': [ 'warn', 'CH1 이상 점수 9.05', 'WP-103 ' + (window.APRISM_PLACE_S ? APRISM_PLACE_S('pl04') : '수배전반'), '09:58' ]
     }
   }, {
     mis: window.APRISM_MISSION ? APRISM_MISSION('m2') : '발전기실 설비 점검',
@@ -90,7 +90,7 @@
     },
     r: {
       '안전감지': null,
-      '누출감지': [ 'crit', '누출 의심도 81%', 'WP-B04 급수 배관 분기부', '09:21' ],
+      '누출감지': [ 'crit', '누출 의심도 81%', 'WP-B04 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl16') : '급수 배관 분기부'), '09:21' ],
       '온도감지': [ 'warn', '최고 41.8 ℃', 'WP-B09 급수 펌프 모터', '10:09' ],
       '계기인식': [ 'ok', '정상 범위', '측정 3곳' ],
       '이상음향': [ 'ok', '정상 범위', '측정 4곳' ],
@@ -104,12 +104,12 @@
       '안전감지': ok(3),
       '누출감지': ok(2),
       '온도감지': ok(3),
-      '계기인식': [ 'crit', '차압 312 Pa', 'WP-02 HEPA Filter 차압계', '09:44' ],
+      '계기인식': [ 'crit', '차압 312 Pa', 'WP-02 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl06') : 'HEPA Filter 차압계'), '09:44' ],
       '이상음향': ok(2),
       '부분방전': ok(2)
     };
     BASE[1].rs = {
-      '계기인식': [ [ 'crit', '차압 312 Pa', 'WP-02 HEPA Filter 차압계', '09:44' ], [ 'warn', '압력 0.62 MPa', 'WP-04 N₂ 배관 압력계', '10:15' ] ]
+      '계기인식': [ [ 'crit', '차압 312 Pa', 'WP-02 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl06') : 'HEPA Filter 차압계'), '09:44' ], [ 'warn', '압력 0.62 MPa', 'WP-04 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl01') : 'N₂ 배관 압력계'), '10:15' ] ]
     };
     BASE[2].na = {
       '안전감지': 'scope'
@@ -117,13 +117,13 @@
     BASE[2].r = {
       '안전감지': null,
       '누출감지': ok(4),
-      '온도감지': [ 'warn', '최고 68.4 ℃', 'WP-02 발전기 베어링', '09:20' ],
-      '계기인식': [ 'warn', '압력 7.9 bar', 'WP-13 공기 압축기 C-1', '10:01' ],
-      '이상음향': [ 'warn', '이상 점수 21.6', 'WP-12 냉각 펌프 P-2', '09:56' ],
-      '부분방전': [ 'warn', '이상 점수 9.41', 'WP-06 수배전반', '09:36' ]
+      '온도감지': [ 'warn', '최고 68.4 ℃', 'WP-02 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl07') : '발전기 베어링'), '09:20' ],
+      '계기인식': [ 'warn', '압력 7.9 bar', 'WP-13 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl08') : '공기 압축기 C-1'), '10:01' ],
+      '이상음향': [ 'warn', '이상 점수 21.6', 'WP-12 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl02') : '냉각 펌프 P-2'), '09:56' ],
+      '부분방전': [ 'warn', '이상 점수 9.41', 'WP-06 ' + (window.APRISM_PLACE_S ? APRISM_PLACE_S('pl04') : '수배전반'), '09:36' ]
     };
     MV['2|이상음향|warn'] = 'm2_sound_warn.jpg';
-    LINKS[2] = [ [ '부분방전', '온도감지', '같은 발전기 계통. WP-06 수배전반 방전과 WP-02 베어링 과열이 함께 나타날 수 있다', '보통' ] ];
+    LINKS[2] = [ [ '부분방전', '온도감지', '같은 발전기 계통. WP-06 ' + (window.APRISM_PLACE_S ? APRISM_PLACE_S('pl04') : '수배전반') + ' 방전과 WP-02 베어링 과열이 함께 나타날 수 있다', '보통' ] ];
     BASE.push({
       mis: window.APRISM_MISSION ? APRISM_MISSION('m6') : '야간 순회 점검',
       fl: '지하 4층',
@@ -199,7 +199,7 @@
     });
   }
   const RQ_BTN = S7 ? '조치 요청' : '현장 조치 요청', RQ_DONE = S7 ? '요청됨' : '현장 조치 요청됨';
-  const NEWR = [ 1, '온도감지', [ 'crit', '최고 71.2 ℃', 'WP-104 변압기 TR-1', '10:15' ] ];
+  const NEWR = [ 1, '온도감지', [ 'crit', '최고 71.2 ℃', 'WP-104 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl10') : '변압기 TR-1'), '10:15' ] ];
   const RANK = {
     crit: 3,
     warn: 2,
@@ -688,7 +688,7 @@
     rep: '1명',
     wp: 'WP-07',
     std: '미착용 0명',
-    memo: 'WP-07 고소 작업 발판 안전벨트 미착용',
+    memo: 'WP-07 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl05') : '고소 작업 발판') + ' 안전벨트 미착용',
     c: {
       'WP-01': [ 'ok', '0명' ],
       'WP-04': [ 'ok', '0명' ],
@@ -1181,7 +1181,7 @@
     '온도감지': '펌프 모터',
     '계기인식': '압력계',
     '이상음향': '펌프 베어링',
-    '부분방전': '수배전반'
+    '부분방전': window.APRISM_PLACE_S ? APRISM_PLACE_S('pl04') : '수배전반'
   };
   function okLatest(i, k) {
     const ed = eData(i), r = ed.rows.find(r2 => r2.n === k);

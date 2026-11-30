@@ -8,7 +8,7 @@
     robot: 0,
     floor: "B4",
     wp: "WP-04",
-    place: "N₂ 배관 압력계",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계",
     detect: "계기인식",
     label: "압력",
     value: "0.86 MPa",
@@ -17,7 +17,7 @@
     uv: [ 0.38, 0.34 ],
     monitor: {
       live: "ppe",
-      where: "터빈 2 / Unit 03 · WP-04 N₂ 배관 압력계",
+      where: (window.APRISM_AREA ? APRISM_AREA("a2") : "터빈 2 / Unit 03") + " · WP-04 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계"),
       title: "지하발전소 터빈 2 NG 1건 발견",
       sum: "N₂ 배관 압력 0.86 MPa 로 정상 범위(0.60 ~ 0.80)를 넘었어요. 최근 3회 측정이 잇달아 올라 NG 로 판정했어요.",
       lead: "현장 점검부터 요청하세요.",
@@ -33,7 +33,7 @@
       }, {
         t: "재측정 후 판단"
       } ],
-      eq: "N₂ 압력계",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl01") : "N₂ 압력계",
       phen: "기준 초과",
       mname: "압력",
       val: "0.86",
@@ -58,7 +58,7 @@
     robot: 0,
     floor: "B4",
     wp: "WP-03",
-    place: "냉각수 배관 밸브",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브",
     detect: "누출감지",
     label: "누출 의심도",
     value: "62%",
@@ -67,8 +67,8 @@
     uv: [ 0.3, 0.52 ],
     monitor: {
       live: "discharge",
-      where: "APRO 4F · WP-03 냉각수 배관 밸브",
-      title: "누출감지 · 냉각수 배관 밸브",
+      where: "APRO 4F · WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브"),
+      title: "누출감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브"),
       sum: "밸브 이음부에서 누출 의심도 62% 로 기준 55% 를 넘었어요. 연속 2프레임에서 나왔어요.",
       lead: "구역 출입을 통제하고 설비팀에 밸브 확인을 요청하세요.",
       fp: 15,
@@ -98,7 +98,7 @@
     robot: 4,
     floor: "B3",
     wp: "WP-06",
-    place: "수배전반",
+    place: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반",
     detect: "부분방전",
     label: "부분방전 점수",
     value: "9.41",
@@ -107,7 +107,7 @@
     uv: [ 0.62, 0.22 ],
     monitor: {
       live: "discharge",
-      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-06 수배전반",
+      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-06 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반")),
       title: "부분방전 · 이상 점수 9.41",
       sum: "이상 점수 9.41 로 임계 9.23 을 넘었어요. PRPD 패턴이 코로나 방전 유형과 일치해요.",
       lead: "재진단을 예약해 PRPD 패턴을 다시 확인하세요.",
@@ -121,7 +121,7 @@
       }, {
         t: "추이 관찰"
       } ],
-      eq: "수배전반",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반",
       phen: "부분방전",
       btn: "재진단 예약"
     },
@@ -137,7 +137,7 @@
     robot: 4,
     floor: "B3",
     wp: "WP-12",
-    place: "냉각 펌프 P-2",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2",
     detect: "이상음향",
     label: "이상음향 점수",
     value: "21.6",
@@ -146,7 +146,7 @@
     uv: [ 0.64, 0.46 ],
     monitor: {
       live: "discharge",
-      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-12 냉각 펌프 P-2",
+      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-12 " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")),
       title: "이상음향 · 이상 점수 21.6",
       sum: "이상 점수 21.6 으로 기준 19.0 을 넘었어요. 저주파 대역 에너지가 늘어 베어링 마모 패턴과 비슷해요.",
       lead: "진동 정밀 측정을 요청하세요.",
@@ -160,7 +160,7 @@
       }, {
         t: "추이 관찰"
       } ],
-      eq: "냉각 펌프",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프",
       phen: "이상음",
       btn: "진동 정밀 측정 요청"
     },
@@ -176,7 +176,7 @@
     robot: 4,
     floor: "B3",
     wp: "WP-02",
-    place: "발전기 베어링",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링",
     detect: "온도감지",
     label: "최고 온도",
     value: "68.4 ℃",
@@ -185,8 +185,8 @@
     uv: [ 0.56, 0.24 ],
     monitor: {
       live: "ppe",
-      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-02 발전기 베어링",
-      title: "과열 · 발전기 베어링 68.4℃",
+      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-02 " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링")),
+      title: "과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃",
       sum: "베어링 표면 온도 68.4℃ 로 주의 기준 65℃ 를 넘었어요. 주변 온도보다 31℃ 높아요.",
       lead: "윤활 상태 점검을 요청하세요.",
       fp: 25,
@@ -199,7 +199,7 @@
       }, {
         t: "추이 관찰"
       } ],
-      eq: "발전기 베어링",
+      eq: window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링",
       phen: "과열",
       btn: "윤활 상태 점검 요청"
     },
@@ -215,7 +215,7 @@
     robot: 4,
     floor: "B4",
     wp: "WP-13",
-    place: "공기 압축기 C-1",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1",
     detect: "계기인식",
     label: "압력",
     value: "7.9 bar",
@@ -224,8 +224,8 @@
     uv: [ 0.5, 0.74 ],
     monitor: {
       live: "discharge",
-      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-13 공기 압축기 C-1",
-      title: "압력 편차 · 공기 압축기 C-1",
+      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-13 " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1")),
+      title: "압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1"),
       sum: "토출 압력 7.9 bar 로 정상 범위(8.2~8.8) 아래예요. 흡입 필터가 막혔을 가능성이 있어요.",
       lead: "흡입 필터 점검을 요청하세요.",
       fp: 30,
@@ -238,7 +238,7 @@
       }, {
         t: "추이 관찰"
       } ],
-      eq: "공기 압축기",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl08") : "공기 압축기",
       phen: "압력 낮음",
       btn: "필터 점검 요청"
     },
@@ -254,7 +254,7 @@
     robot: 0,
     floor: "B4",
     wp: "WP-05",
-    place: "냉각 펌프 P-2",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2",
     detect: "이상음향",
     label: "이상음향 점수",
     value: "20.4",
@@ -263,8 +263,8 @@
     uv: [ 0.24, 0.66 ],
     monitor: {
       live: "discharge",
-      where: "APRO 4F · WP-05 냉각 펌프 P-2",
-      title: "이상음향 · 냉각 펌프 P-2",
+      where: "APRO 4F · WP-05 " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
+      title: "이상음향 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
       sum: "이상 점수 20.4 로 기준 19.0 을 넘었어요. 저주파 대역 에너지가 늘어 베어링 마모 패턴과 비슷해요.",
       lead: "진동 정밀 측정을 요청하세요.",
       fp: 20,
@@ -275,7 +275,7 @@
       }, {
         t: "설비 정지 검토 요청"
       } ],
-      eq: "냉각 펌프",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프",
       phen: "이상음",
       btn: "진동 정밀 측정 요청"
     },
@@ -291,7 +291,7 @@
     robot: 0,
     floor: "B4",
     wp: "WP-05",
-    place: "냉각 펌프 P-2",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2",
     detect: "온도감지",
     label: "최고 온도",
     value: "48.6 ℃",
@@ -300,9 +300,9 @@
     uv: [ 0.24, 0.66 ],
     monitor: {
       live: "discharge",
-      where: "APRO 4F · WP-05 냉각 펌프 P-2",
-      title: "온도감지 · 냉각 펌프 P-2 48.6℃",
-      sum: "펌프 하우징 최고 48.6℃ 로 기준 40℃ 를 넘었어요. 평소 36.2℃ 보다 12.4℃ 높아요.",
+      where: "APRO 4F · WP-05 " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
+      title: "온도감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2") + " 48.6℃",
+      sum: (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징") + " 최고 48.6℃ 로 기준 40℃ 를 넘었어요. 평소 36.2℃ 보다 12.4℃ 높아요.",
       lead: "부하를 줄이고 점검을 요청하세요.",
       fp: 18,
       fpLabel: "낮음",
@@ -315,7 +315,7 @@
       }, {
         t: "현장 확인"
       } ],
-      eq: "냉각 펌프",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프",
       phen: "과열",
       btn: "부하 감소 요청"
     },
@@ -331,7 +331,7 @@
     robot: 0,
     floor: "B4",
     wp: "WP-06",
-    place: "수배전반 MCC-1",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl04") : "수배전반 MCC-1",
     detect: "부분방전",
     label: "부분방전 점수",
     value: "9.05",
@@ -340,7 +340,7 @@
     uv: [ 0.3, 0.78 ],
     monitor: {
       live: "discharge",
-      where: "APRO 4F · WP-06 수배전반 MCC-1",
+      where: "APRO 4F · WP-06 " + (window.APRISM_PLACE ? APRISM_PLACE("pl04") : "수배전반 MCC-1"),
       title: "부분방전 · CH1 이상 점수 9.05",
       sum: "CH1 이상 점수 9.05 로 기준 8.60 을 넘었어요. CH2 · CH3 은 정상 범위예요.",
       lead: "절연 진단을 요청하세요.",
@@ -353,7 +353,7 @@
         t: "감시 강화",
         ai: true
       } ],
-      eq: "수배전반",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반",
       phen: "부분방전",
       btn: "절연 진단 요청"
     },
@@ -369,7 +369,7 @@
     robot: 0,
     floor: "B4",
     wp: "WP-07",
-    place: "고소 작업 발판",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판",
     detect: "안전감지",
     label: "안전모 미착용",
     value: "1명",
@@ -378,9 +378,9 @@
     uv: [ 0.4, 0.62 ],
     monitor: {
       live: "ppe",
-      where: "APRO 4F · WP-07 고소 작업 발판",
+      where: "APRO 4F · WP-07 " + (window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판"),
       title: "안전감지 · 안전모 미착용 1명",
-      sum: "고소 작업 발판에서 안전모를 쓰지 않은 작업자 1명이 신뢰도 0.91 로 검출됐어요.",
+      sum: (window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판") + "에서 안전모를 쓰지 않은 작업자 1명이 신뢰도 0.91 로 검출됐어요.",
       lead: "작업자에게 즉시 착용을 안내하세요.",
       fp: 6,
       fpLabel: "낮음",
@@ -394,7 +394,7 @@
       }, {
         t: "안전관리팀 전달"
       } ],
-      eq: "작업 발판",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl05") : "작업 발판",
       phen: "안전모 미착용",
       mname: "미착용",
       val: "1명",
@@ -408,7 +408,7 @@
     },
     center: {
       img: "alert/wp07-helmet.webp",
-      why: [ "고소 작업 발판에서 안전모 미착용 1명 · 신뢰도 0.91", "연속 2프레임에서 검출", "고소 작업 중 — 착용 확인 전까지 작업을 멈추는 편이 안전함" ]
+      why: [ (window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판") + "에서 안전모 미착용 1명 · 신뢰도 0.91", "연속 2프레임에서 검출", "고소 작업 중 — 착용 확인 전까지 작업을 멈추는 편이 안전함" ]
     }
   }, {
     id: "A-3",
@@ -418,7 +418,7 @@
     robot: 10,
     floor: "B3",
     wp: "WP-02",
-    place: "HEPA Filter 차압계",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계",
     detect: "계기인식",
     label: "차압",
     value: "312 Pa",
@@ -427,8 +427,8 @@
     uv: [ 0.6, 0.5 ],
     monitor: {
       live: "ppe",
-      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + " · WP-02 HEPA Filter 차압계",
-      title: "차압 NG · HEPA Filter 차압계",
+      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + (" · WP-02 " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계")),
+      title: "차압 NG · " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계"),
       sum: "차압 312 Pa 로 교체 기준 250 Pa 를 넘었어요. 최근 3회 측정이 잇달아 올라 NG 로 판정했어요.",
       lead: "필터 교체와 현장 점검을 요청하세요.",
       fp: 9,
@@ -468,7 +468,7 @@
     robot: 10,
     floor: "B3",
     wp: "WP-04",
-    place: "N₂ 배관 압력계",
+    place: window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계",
     detect: "계기인식",
     label: "압력",
     value: "0.62 MPa",
@@ -477,8 +477,8 @@
     uv: [ 0.7, 0.64 ],
     monitor: {
       live: "discharge",
-      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + " · WP-04 N₂ 배관 압력계",
-      title: "압력 편차 · N₂ 배관 압력계",
+      where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + (" · WP-04 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계")),
+      title: "압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계"),
       sum: "압력 0.62 MPa 로 정상 범위(0.65~0.75) 아래예요. 최근 2회 측정에서 조금씩 내려가고 있어요.",
       lead: "배관 연결부 누설 점검을 요청하세요.",
       fp: 20,
@@ -491,7 +491,7 @@
       }, {
         t: "추이 관찰"
       } ],
-      eq: "N₂ 압력계",
+      eq: window.APRISM_PLACE_S ? APRISM_PLACE_S("pl01") : "N₂ 압력계",
       phen: "압력 낮음",
       btn: "누설 점검 요청"
     },

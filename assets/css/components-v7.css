@@ -1983,7 +1983,7 @@ body.ver-7 .delta3 :is(.delta3-plus, .delta3-talk) { -webkit-backdrop-filter: bl
 body.ver-7 .delta3 .ai-input { border-radius: var(--ds-field-radius) !important; }
 body.ver-7 .delta3 .ai-input::before { border-radius: calc(var(--ds-field-radius) + 2px) !important; }
 body.ver-7 .rp-page .p-hd .lg.is-wm { flex-direction: row; }
-body.ver-7 .rp-page .p-hd .lg.is-wm svg { display: block; height: 16px; width: auto; }
+body.ver-7 .rp-page .p-hd .lg.is-wm svg { display: block; height: 14px; width: auto; }   /* 11/30 GNB 워드마크(가로로 긴 꼴)라 16 → 14 */
 
 /* ===== [11/24] 전체 미션 Delta 를 미션 탭 Delta 와 같게
  * 아래 제안(위험 n건부터 조치 · 주의 n건 묶어서 확인 · 현장 점검 한꺼번에 요청)은 building-v7.html 에서 공통 칩(.ds-chips > .ds-chip)으로 씀 — 따로 규칙 두지 않음.

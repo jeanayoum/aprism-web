@@ -45,9 +45,9 @@
     floor: "B4",
     wp: "WP-03",
     live: "discharge",
-    where: "APRO 4F · WP-03 냉각수 배관 밸브",
+    where: "APRO 4F · WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브"),
     time: "10:11:19",
-    title: "누출감지 · 냉각수 배관 밸브",
+    title: "누출감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브"),
     detect: "누출감지",
     sum: "밸브 이음부에서 누출 패턴이 신뢰도 0.87 로 검출됐습니다. 임계 0.70 을 넘었고 연속 2프레임에서 나왔습니다.",
     lead: "밸브 이음부 현장 점검을 요청하세요.",
@@ -67,7 +67,7 @@
     floor: "B3",
     wp: "WP-06",
     live: "discharge",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-06 수배전반",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-06 " + (window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반")),
     time: "10:09:42",
     title: "부분방전 · 이상 점수 9.41",
     detect: "부분방전",
@@ -89,9 +89,9 @@
     floor: "B3",
     wp: "WP-12",
     live: "discharge",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-12 냉각 펌프 P-2",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-12 " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")),
     time: "10:06:05",
-    title: "진동 상승 · 냉각 펌프 P-2",
+    title: "진동 상승 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
     detect: "진동감지",
     sum: "진동 RMS 4.8 mm/s 로 주의 기준 4.5 를 넘었습니다. 최근 3회 측정에서 계속 오르고 있습니다.",
     lead: "베어링 점검을 요청하세요.",
@@ -111,9 +111,9 @@
     floor: "B3",
     wp: "WP-02",
     live: "ppe",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-02 발전기 베어링",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-02 " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링")),
     time: "10:03:27",
-    title: "과열 · 발전기 베어링 68.4℃",
+    title: "과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃",
     detect: "온도감지",
     sum: "베어링 표면 온도 68.4℃ 로 주의 기준 65℃ 를 넘었습니다. 주변 온도보다 31℃ 높습니다.",
     lead: "윤활 상태 점검을 요청하세요.",
@@ -133,9 +133,9 @@
     floor: "B4",
     wp: "WP-13",
     live: "discharge",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + " · WP-13 공기 압축기 C-1",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05") + (" · WP-13 " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1")),
     time: "10:01:12",
-    title: "압력 편차 · 공기 압축기 C-1",
+    title: "압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1"),
     detect: "계기인식",
     sum: "토출 압력 7.9 bar 로 정상 범위(8.2~8.8) 아래입니다. 흡입 필터가 막혔을 가능성이 있습니다.",
     lead: "흡입 필터 점검을 요청하세요.",
@@ -156,7 +156,7 @@
     floor: "B4",
     wp: "WP-04",
     live: "ppe",
-    where: "터빈 2 / Unit 03 · WP-04 N₂ 배관 압력계",
+    where: (window.APRISM_AREA ? APRISM_AREA("a2") : "터빈 2 / Unit 03") + " · WP-04 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계"),
     time: "10:12:40",
     title: "지하발전소 B3 터빈 2 NG 1건 발견",
     detect: "계기인식",
@@ -212,9 +212,9 @@
       floor: "B4",
       wp: "WP-05",
       live: "discharge",
-      where: "APRO 4F · WP-05 냉각 펌프 P-2",
+      where: "APRO 4F · WP-05 " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
       time: "10:13:52",
-      title: "이상음향 · 냉각 펌프 P-2",
+      title: "이상음향 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
       detect: "이상음향",
       sum: "이상 점수 20.4 로 기준 19.0 을 넘었습니다. 저주파 대역 에너지가 늘어 베어링 마모 패턴과 비슷합니다.",
       lead: "진동 정밀 측정을 요청하세요.",
@@ -232,11 +232,11 @@
       floor: "B4",
       wp: "WP-05",
       live: "discharge",
-      where: "APRO 4F · WP-05 냉각 펌프 P-2",
+      where: "APRO 4F · WP-05 " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"),
       time: "10:14:10",
-      title: "온도감지 · 냉각 펌프 P-2 48.6℃",
+      title: "온도감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2") + " 48.6℃",
       detect: "온도감지",
-      sum: "펌프 하우징 최고 48.6℃ 로 기준 40℃ 를 넘었습니다. 평소 36.2℃ 보다 12.4℃ 높습니다.",
+      sum: (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징") + " 최고 48.6℃ 로 기준 40℃ 를 넘었습니다. 평소 36.2℃ 보다 12.4℃ 높습니다.",
       lead: "부하를 줄이고 점검을 요청하세요.",
       fp: 18,
       fpLabel: "낮음",
@@ -255,7 +255,7 @@
       floor: "B4",
       wp: "WP-06",
       live: "discharge",
-      where: "APRO 4F · WP-06 수배전반 MCC-1",
+      where: "APRO 4F · WP-06 " + (window.APRISM_PLACE ? APRISM_PLACE("pl04") : "수배전반 MCC-1"),
       time: "10:15:31",
       title: "부분방전 · CH1 이상 점수 9.05",
       detect: "부분방전",
@@ -276,11 +276,11 @@
       floor: "B4",
       wp: "WP-07",
       live: "ppe",
-      where: "APRO 4F · WP-07 고소 작업 발판",
+      where: "APRO 4F · WP-07 " + (window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판"),
       time: "10:16:48",
       title: "안전감지 · 안전벨트 미착용 1명",
       detect: "안전감지",
-      sum: "고소 작업 발판에서 안전벨트를 매지 않은 작업자 1명이 신뢰도 0.91 로 검출됐습니다.",
+      sum: (window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판") + "에서 안전벨트를 매지 않은 작업자 1명이 신뢰도 0.91 로 검출됐습니다.",
       lead: "작업자에게 즉시 착용을 안내하세요.",
       fp: 6,
       fpLabel: "낮음",
@@ -302,9 +302,9 @@
     floor: "B3",
     wp: "WP-02",
     live: "ppe",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + " · WP-02 HEPA Filter 차압계",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + (" · WP-02 " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계")),
     time: "09:44:18",
-    title: "차압 NG · HEPA Filter 차압계",
+    title: "차압 NG · " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계"),
     detect: "계기인식",
     sum: "차압 312 Pa 로 교체 기준 250 Pa 를 넘었습니다. 최근 3회 측정이 잇달아 올라 NG 로 판정했습니다.",
     lead: "필터 교체와 현장 점검을 요청하세요.",
@@ -326,9 +326,9 @@
     floor: "B3",
     wp: "WP-04",
     live: "discharge",
-    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + " · WP-04 N₂ 배관 압력계",
+    where: (window.APRISM_ROBOT ? APRISM_ROBOT("r11") : "Robot 11") + (" · WP-04 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계")),
     time: "10:15:52",
-    title: "압력 편차 · N₂ 배관 압력계",
+    title: "압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계"),
     detect: "계기인식",
     sum: "압력 0.62 MPa 로 정상 범위(0.65~0.75) 아래입니다. 최근 2회 측정에서 조금씩 내려가고 있습니다.",
     lead: "배관 연결부 누설 점검을 요청하세요.",
@@ -344,7 +344,7 @@
     } ]
   } ] : [];
   if (V5) {
-    [ [ CRITICAL, "N₂ 압력계", "기준 초과", {
+    [ [ CRITICAL, window.APRISM_PLACE_S ? APRISM_PLACE_S("pl01") : "N₂ 압력계", "기준 초과", {
       mname: "압력",
       val: "0.86",
       std: "0.80",
@@ -357,21 +357,21 @@
       fix: [ "감압 밸브 설정값 확인(기준 0.80)", "하류 밸브 열림 확인", "계속 오르면 공급 밸브 잠금" ]
     } ], [ WARNINGS[0], "냉각수 밸브", "누출", {
       btn: "구역 출입 통제"
-    } ], [ WARNINGS[1], "수배전반", "부분방전", {
+    } ], [ WARNINGS[1], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반", "부분방전", {
       btn: "재진단 예약"
-    } ], [ WARNINGS[2], "냉각 펌프", "진동 상승", {
+    } ], [ WARNINGS[2], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프", "진동 상승", {
       btn: "베어링 점검 요청"
-    } ], [ WARNINGS[3], "발전기 베어링", "과열", {
+    } ], [ WARNINGS[3], window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링", "과열", {
       btn: "윤활 상태 점검 요청"
-    } ], [ WARNINGS[4], "공기 압축기", "압력 낮음", {
+    } ], [ WARNINGS[4], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl08") : "공기 압축기", "압력 낮음", {
       btn: "필터 점검 요청"
-    } ], [ R01_MORE[0], "냉각 펌프", "이상음", {
+    } ], [ R01_MORE[0], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프", "이상음", {
       btn: "진동 정밀 측정 요청"
-    } ], [ R01_MORE[1], "냉각 펌프", "과열", {
+    } ], [ R01_MORE[1], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl02") : "냉각 펌프", "과열", {
       btn: "부하 감소 요청"
-    } ], [ R01_MORE[2], "수배전반", "부분방전", {
+    } ], [ R01_MORE[2], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl04") : "수배전반", "부분방전", {
       btn: "절연 진단 요청"
-    } ], [ R01_MORE[3], "작업 발판", "벨트 미착용", {
+    } ], [ R01_MORE[3], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl05") : "작업 발판", "벨트 미착용", {
       mname: "미착용",
       val: "1명",
       std: "0명",
@@ -392,7 +392,7 @@
       cause: [ "필터 막힘", "흡입구 이물질", "팬 풍량 설정 변경" ],
       fixFirst: "필터 오염 상태부터 보는 게 가장 빨라요.",
       fix: [ "필터 오염 상태 확인", "흡입구 이물질 제거", "기준을 넘으면 필터 교체" ]
-    } ], [ ROUTE_ALERTS[1], "N₂ 압력계", "압력 낮음", {
+    } ], [ ROUTE_ALERTS[1], window.APRISM_PLACE_S ? APRISM_PLACE_S("pl01") : "N₂ 압력계", "압력 낮음", {
       btn: "누설 점검 요청"
     } ] ].forEach(function(r) {
       if (!r[0]) {
@@ -701,12 +701,12 @@
   }
   var DONE_BASE = [ {
     time: "10:29:10",
-    title: "온도감지 · WP-03 펌프 하우징",
+    title: "온도감지 · WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징"),
     how: "추이 관찰 · 다음 순회 재측정",
     who: window.APRISM_NAME ? APRISM_NAME("op2") : "김현대"
   }, {
     time: "10:18:52",
-    title: "소음 이상 · 변압기 TR-1",
+    title: "소음 이상 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl10") : "변압기 TR-1"),
     how: "현장 점검 요청 · 이상 없음",
     who: window.APRISM_NAME ? APRISM_NAME("op2") : "김현대"
   }, {
@@ -716,12 +716,12 @@
     who: window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동"
   }, {
     time: "09:47:15",
-    title: "온도감지 · WP-03 펌프 하우징",
+    title: "온도감지 · WP-03 " + (window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징"),
     how: "현장 점검 요청 · 이상 없음",
     who: window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동"
   }, {
     time: "09:30:08",
-    title: "누유 흔적 · 유압 유닛 HU-2",
+    title: "누유 흔적 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl14") : "유압 유닛 HU-2"),
     how: "청소 후 재측정 · 정상",
     who: window.APRISM_NAME ? APRISM_NAME("op2") : "김현대"
   } ];
@@ -1614,13 +1614,13 @@
       confirm.disabled = !chosen().length;
     }
     var RES6 = {
-      "누출감지 · 냉각수 배관 밸브": [ "누출 의심도", "62%" ],
-      "이상음향 · 냉각 펌프 P-2": [ "이상 점수", "20.4" ],
+      ["누출감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브")]: [ "누출 의심도", "62%" ],
+      ["이상음향 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")]: [ "이상 점수", "20.4" ],
       "지하발전소 B3 터빈 2 NG 1건 발견": [ "압력", "0.86 MPa" ],
       "지하발전소 터빈 2 NG 1건 발견": [ "압력", "0.86 MPa" ],
-      "차압 NG · HEPA Filter 차압계": [ "차압", "312 Pa" ],
-      "압력 편차 · N₂ 배관 압력계": [ "압력", "0.62 MPa" ],
-      "압력 편차 · 공기 압축기 C-1": [ "압력", "7.9 bar" ]
+      ["차압 NG · " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계")]: [ "차압", "312 Pa" ],
+      ["압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계")]: [ "압력", "0.62 MPa" ],
+      ["압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1")]: [ "압력", "7.9 bar" ]
     };
     var LAB6 = {
       "누출감지": "누출 의심도",
@@ -1832,21 +1832,21 @@
     });
     var useDeid = body.classList.contains("v2-2");
     var SHOT = {
-      "누출감지 · 냉각수 배관 밸브": "alert/wp03-leak.webp",
+      ["누출감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브")]: "alert/wp03-leak.webp",
       "부분방전 · 이상 점수 9.41": "alert/wp06-pd-941.webp",
-      "진동 상승 · 냉각 펌프 P-2": "alert/wp12-vib.webp",
+      ["진동 상승 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")]: "alert/wp12-vib.webp",
       "이상음향 · 이상 점수 21.6": "alert/wp12-sound-216.webp",
-      "과열 · 발전기 베어링 68.4℃": "alert/wp02-temp-684.webp",
-      "압력 편차 · 공기 압축기 C-1": "alert/wp13-gauge-comp.webp",
+      ["과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃"]: "alert/wp02-temp-684.webp",
+      ["압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1")]: "alert/wp13-gauge-comp.webp",
       "지하발전소 B3 터빈 2 NG 1건 발견": "alert/wp04-gauge-spiral.webp",
       "지하발전소 터빈 2 NG 1건 발견": "alert/wp04-gauge-spiral.webp",
-      "이상음향 · 냉각 펌프 P-2": "alert/wp05-sound.webp",
-      "온도감지 · 냉각 펌프 P-2 48.6℃": "alert/wp05-temp-486.webp",
+      ["이상음향 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")]: "alert/wp05-sound.webp",
+      ["온도감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2") + " 48.6℃"]: "alert/wp05-temp-486.webp",
       "부분방전 · CH1 이상 점수 9.05": "alert/wp06-pd-905.webp",
       "안전감지 · 안전벨트 미착용 1명": "safety/safety_crit.jpg",
       "안전감지 · 안전모 미착용 1명": "alert/wp07-helmet.webp",
-      "차압 NG · HEPA Filter 차압계": "alert/wp02-gauge-hepa.webp",
-      "압력 편차 · N₂ 배관 압력계": "alert/wp04-gauge-n2.webp"
+      ["차압 NG · " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계")]: "alert/wp02-gauge-hepa.webp",
+      ["압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계")]: "alert/wp04-gauge-n2.webp"
     };
     if (body.classList.contains("ver-6")) {
       SHOT["지하발전소 B3 터빈 2 NG 1건 발견"] = SHOT["지하발전소 터빈 2 NG 1건 발견"] = "safety/gauge_crit.jpg";

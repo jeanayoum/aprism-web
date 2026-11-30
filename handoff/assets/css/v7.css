@@ -631,7 +631,7 @@ body.ver-7 .status-bar-logo .i { width: 60px; height: 8px; }
 
 
 body.ver-7.ver-3.v2-2.v3 .delta3.is-open .delta3-name b.delta3-logo { display: flex; align-items: center; height: 24px; }
-body.ver-7 .delta3 .delta3-name b.delta3-logo .i { width: 78px; height: 12px; }
+body.ver-7 .delta3 .delta3-name b.delta3-logo .i { width: calc(12px * 287 / 47); height: 12px; }
 
 
 
@@ -753,7 +753,7 @@ body.ver-7 .dchat-orb { transition: transform .2s ease, opacity .2s ease, visibi
 body.ver-7.dchat-orb-off .dchat-orb { opacity: 0; transform: scale(.5); visibility: hidden; pointer-events: none; transition: transform .2s ease, opacity .16s ease, visibility 0s linear .2s; }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .dchat-orb, body.ver-7.dchat-orb-off .dchat-orb { transition: none; } }
 
-body.ver-7 .dchat-logo { position: absolute; left: 50%; top: calc(100% + var(--space-8)); width: 52px; height: 8px; transform: translateX(-50%); pointer-events: none;
+body.ver-7 .dchat-logo { position: absolute; left: 50%; top: calc(100% + var(--space-8)); width: calc(8px * 287 / 47); height: 8px; transform: translateX(-50%); pointer-events: none;
   background-color: var(--text-primary); -webkit-mask: var(--ic-brand-delta) center / contain no-repeat; mask: var(--ic-brand-delta) center / contain no-repeat; }
 body.ver-7.dchat-open .dchat-logo { display: none; }
 body.ver-7:not(.dchat-open) .dchat { padding-bottom: var(--space-16); }
@@ -1388,28 +1388,14 @@ body.ver-7 .ac-dc-time { width: 72px; color: var(--text-tertiary); white-space: 
 body.ver-7 .ac-col-head :is(.ac-dc-acts, .ac-dc-time) { color: inherit; }
 body.ver-7 .ac-done-row.is-v7cols .ac-dc-sev .ds-badge { margin-left: calc(var(--space-4) * -1); }
 
-body.ver-7 .ac-list { scrollbar-gutter: stable; }
-:root body.ver-7 .ac-col-head { padding-right: calc(var(--space-20) + 12px); }
 
 :root body.ver-7 .ac-handover-list { gap: var(--space-4); }
 
-:root body.ver-7 .ac-list .ac-date-row {
-  height: 32px;
-  align-items: flex-end;
-  padding: var(--space-12) var(--space-20) 2px var(--space-16);
-  background-color: transparent;
-  border-bottom: 0;
-}
-:root body.ver-7 .ac-list .ac-date-row > .t-label-2 { color: var(--text-tertiary); }
-
 body.ver-7 .ac-done-row.is-v7cols .ac-dc-body { display: flex; align-items: center; gap: var(--space-6, 6px); min-width: 0; }
-body.ver-7 .ac-done-row.is-v7cols .ac-dc-ic { flex: none; color: var(--text-tertiary); }
+body.ver-7 .ac-done-row.is-v7cols .ac-dc-ic { flex: none; width: 14px; height: 14px; color: var(--text-disabled); }
 
 body.ver-7 .ac-d-meta .ac-d-took { margin-left: var(--space-8); color: var(--text-tertiary); }
 body.ver-7 .ac-info-row > dt { width: 40px; white-space: nowrap; }
-body.ver-7 .ac-d6-kind { display: inline-flex; align-items: center; gap: var(--space-6, 6px); }
-body.ver-7 .ac-d6-kind > .ac-dc-ic { color: var(--text-secondary); }
-body.ver-7 .ac-record .ac-d6-vd { display: block; margin-top: var(--space-4); font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: 500; color: var(--text-secondary) !important; }
 
 body.ver-7 .ac-info .done-stage { display: inline-flex; align-items: center; gap: var(--space-12); }
 body.ver-7 .ac-info .done-stage .ac-stage-to { color: var(--text-secondary); padding-left: var(--space-12); border-left: var(--border-width-thin) solid var(--border-divider); line-height: 1; }

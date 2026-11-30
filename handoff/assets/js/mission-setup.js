@@ -158,6 +158,9 @@
       spec: ROBOTS[key] || ROBOTS["ROBOT 04"] || ROBOTS["ROBOT 01"]
     };
   }
+  if (window.APRISM_BASE) {
+    window.APRISM_BASE.fill(list);
+  }
   var WPS = $$(".check-row", list).map(function(row) {
     return {
       id: row.getAttribute("data-wp"),
