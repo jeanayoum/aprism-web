@@ -654,7 +654,7 @@
   /* ---------- A안: 원래 구조 A(위 지도, 아래 감지 6종과 로봇) + 상세 A(지도와 탭) ---------- */
   // 본문 안 여백 12 에 맞춘 배율(화면들은 1788×976 기준으로 짜여 있다)
   const PAD = 12, FXc = (1836 - PAD * 2) / 1788, FYc = (1016 - PAD * 2) / 976, EASE = 'cubic-bezier(.2,.7,.2,1)';
-  // [11/24 v8] 본문은 창 크기를 따라감(최소 1836 x 1016, safety-v8.css). 칸 자리와 지도 배율은 지금 본문 안쪽 크기(1920 x 1080 화면에서 1812 x 992)에서 셈
+  // [11/24 v8] 본문은 창 크기를 따라감(11/30 최소 1836 x 1016 삭제, 폭은 v7.css 공통 1440, 높이 최소 800, safety-v8.css). 칸 자리와 지도 배율은 지금 본문 안쪽 크기(1920 x 1080 화면에서 1812 x 992)에서 셈
   function BOX(){ const b = st.querySelector('main.body'); return b ? {W:b.clientWidth - PAD * 2, H:b.clientHeight - PAD * 2} : {W:1812, H:992}; }
   const KM = () => { const {W, H} = BOX(); return Math.max(1, Math.min(W / 1812, H / 992)); };   // A안 지도 판 배율(1920 x 1080 = 1)
   const MH = small => Math.round((small ? 344 : 472) * KM());                                     // A안 지도 판 높이(미션별 472, 상세 344)
