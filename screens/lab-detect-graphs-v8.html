@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" />
   <link rel="stylesheet" href="../assets/css/tokens.css?v=d79c1b24" />
   <link rel="stylesheet" href="../assets/css/icons-outline.css?v=a43f9b9f" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=15c42d24" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=6fd5d730" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; padding: 32px; background: var(--bg-page); color: var(--text-primary); font-family: var(--font-family-sans); -webkit-font-smoothing: antialiased; }
@@ -167,6 +167,12 @@
     .a8wp { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #4E5C6A; background: #2C3843; color: var(--text-secondary); font-size: 12px; line-height: 12px; font-weight: 500; }
     .a8wp.is-warn { border-color: var(--status-warning-icon); background: var(--bg-raised); color: var(--status-warning-text); font-weight: 700; }
     .a8wp.is-crit { border-color: var(--status-critical-icon); background: var(--bg-raised); color: var(--status-critical-icon); font-weight: 700; }
+    /* A 11/30 단순화 안: 누출 구슬 · 부분방전 별 · 값 그림자 */
+    .a8v .num { text-shadow: 0 2px 6px rgba(23,23,25,.14); }
+    .a8leak2, .a8pd2 { position: relative; flex: 1; min-height: 0; overflow: hidden; } .a8leak2 svg, .a8pd2 svg { position: absolute; left: 0; top: 0; }
+    .a8bub { position: absolute; width: 126px; height: 126px; border-radius: 50%; display: grid; place-items: center; background: rgba(44,56,67,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .a8pv { position: absolute; left: 50%; top: 61px; transform: translate(-50%, -50%); }
+    .a8ts.is-lit .lab.is-ok { position: absolute; left: 8px; top: 7px; color: #4E5C6A; z-index: 1; }
   </style>
 </head>
 <body class="ver-7">
@@ -507,23 +513,25 @@
     function a8svg(w, h) { var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 ' + w + ' ' + h); s.setAttribute('width', w); s.setAttribute('height', h); return s; }
     function a8glow(svg, id, sd) { var defs = svg.querySelector('defs') || el(svg, 'defs', {}); var f = el(defs, 'filter', { id: id, x: '-50%', y: '-50%', width: '200%', height: '200%' }); el(f, 'feGaussianBlur', { stdDeviation: sd || 4 }); return 'url(#' + id + ')'; }
 
-    // 누출 — 가운데 아래 반원 고리: 회색 고리 = 주의 55 · 위험 70, 굵은 빛 고리 = 지금 값(판정 색)
+    // 누출 — 11/30 단순화 안(Figma 2207:2767): 가운데 유리 구슬 안에 물이 값만큼 참(0 ~ 100%), 물높이에 가로 선(양 끝 ▸ ◂), 바깥 고리 두 줄은 꾸밈
     function a8leak(id, o) {
-      var host = a8card(id, o, '<div class="a8g a8leak"></div><div class="a8x a8xa">' + a8rec(o) + '</div>');
-      var box = host.querySelector('.a8leak'), W = 381, H = box.clientHeight || 122, cx = W / 2, R = 179;   // 85% = 152 → 위험 고리가 "70" 눈금 자리(디자이너 안 그대로)
-      var svg = a8svg(W, H), r = function (val) { return R * a8z(val, o.w, o.c); }, base = H - 2, P = a8pal(o.st);
-      var arc = function (rr) { return 'M' + (cx - rr) + ' ' + base + ' A' + rr + ' ' + rr + ' 0 0 1 ' + (cx + rr) + ' ' + base; };
-      el(svg, 'line', { x1: 0, x2: W, y1: base, y2: base, stroke: A8C.neutral, 'stroke-width': 1 });
-      [o.w, o.c].forEach(function (t) { el(svg, 'path', { d: arc(r(t)), fill: 'none', stroke: A8C.neutral, 'stroke-width': 1 }); });
-      var rv = r(o.v), g = grad(svg, id + 'lg', [P[3], 1], [P[3], 1]); var gn = svg.querySelector('#' + id + 'lg');
-      gn.innerHTML = ''; [[0, P[3]], [.5, P[4]], [1, P[3]]].forEach(function (s) { el(gn, 'stop', { offset: s[0], 'stop-color': s[1] }); });
-      el(svg, 'path', { d: arc(rv), fill: 'none', stroke: P[3], 'stroke-width': 10, opacity: .55, filter: a8glow(svg, id + 'lgw', 5) });
-      el(svg, 'path', { d: arc(rv), fill: 'none', stroke: g, 'stroke-width': 7, 'stroke-linecap': 'butt' });
-      el(svg, 'path', { d: arc(rv - 2), fill: 'none', stroke: '#FFFFFF', 'stroke-width': 1, opacity: .45 });
+      var host = a8card(id, o, '<div class="a8g a8leak2"></div><div class="a8x">' + a8rec(o) + '</div>');
+      var box = host.querySelector('.a8leak2'), W = 381, H = box.clientHeight || 122, cx = W / 2, R = 63, cy = H + 2 - R;
+      var f = Math.max(0, Math.min(1, o.v / 100)), wy = cy + R - f * 2 * R, svg = a8svg(W, H);
+      var bot = o.st === 'crit' ? '#FFA69A' : '#A6CEFF', top = o.st === 'crit' ? '#FF383C' : o.st === 'warn' ? '#FFCC00' : '#5DA6FF';
+      var defs = el(svg, 'defs', {}), cp = el(defs, 'clipPath', { id: id + 'wc' }); el(cp, 'circle', { cx: cx, cy: cy, r: R });
+      var wg = el(defs, 'linearGradient', { id: id + 'wg', x1: 0, y1: 1, x2: 0, y2: 0 }); el(wg, 'stop', { offset: 0, 'stop-color': bot }); el(wg, 'stop', { offset: 1, 'stop-color': top });
+      var bl = el(defs, 'filter', { id: id + 'rb', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(bl, 'feGaussianBlur', { stdDeviation: 1 });
+      el(svg, 'ellipse', { cx: cx, cy: cy + .5, rx: 80, ry: 76.5, fill: 'none', stroke: '#37434E', 'stroke-width': 8, filter: 'url(#' + id + 'rb)' });
+      el(svg, 'ellipse', { cx: cx, cy: cy + .5, rx: 88, ry: 83.5, fill: 'none', stroke: '#37434E', 'stroke-width': 1, filter: 'url(#' + id + 'rb)' });
+      // 물높이 선: 양 끝 세모(안쪽을 가리킴), 선은 구슬 뒤로 지나감
+      el(svg, 'rect', { x: 8, y: wy - .5, width: W - 16, height: 1, fill: '#F7F9FA', stroke: '#37434E', 'stroke-width': 2, 'paint-order': 'stroke' });
+      [[0, 1], [W, -1]].forEach(function (t) { var x = t[0], d = t[1];
+        el(svg, 'path', { d: 'M' + (x + d * 1) + ' ' + (wy - 4) + ' L' + (x + d * 8) + ' ' + wy + ' L' + (x + d * 1) + ' ' + (wy + 4) + 'Z', fill: '#F7F9FA', stroke: '#37434E', 'stroke-width': 2, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }); });
+      el(svg, 'circle', { cx: cx, cy: cy, r: R, fill: '#2C3843' });
+      el(svg, 'rect', { x: cx - R, y: wy, width: 2 * R, height: cy + R - wy, fill: 'url(#' + id + 'wg)', 'clip-path': 'url(#' + id + 'wc)' });
       box.appendChild(svg);
-      box.insertAdjacentHTML('beforeend', '<div class="a8lv">' + a8val(o, true) + '</div>');
-      var ax = host.querySelector('.a8xa');
-      [[0, 'is-ok'], [o.w, 'is-warn'], [o.c, 'is-crit']].forEach(function (t) { ax.insertAdjacentHTML('beforeend', '<i class="' + t[1] + '" style="left:' + (cx + r(t[0])) + 'px">' + t[0] + '</i>'); });
+      box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(Object.assign({}, o, { st: 'ok' }), true) + '</div>');   // 구슬 안 값은 흰색(물 색이 판정을 보여 줌, 노랑 물 위 노랑 글자는 안 읽힘)
     }
 
     // 이상음향 — 왼쪽 값, 오른쪽 세로 구간 기둥(아래 정상 55% · 주의 30% · 위험 15%), 지금 구간만 빛, 가로 바늘 = 값 자리
@@ -544,9 +552,10 @@
       var Z = [['ok', .55, null], ['warn', .30, o.w], ['crit', .15, o.c]];
       var seg = Z.map(function (z) {
         var lit = z[0] === o.st, P = a8pal(z[0]);
-        return '<div class="a8ts' + (lit ? ' is-lit' : '') + '" style="flex:' + z[1] + ';' + (lit ? '--z0:' + P[0] + ';--z1:' + P[1] + ';--zg:' + P[2] : '') + '">' + (!lit && z[2] != null ? '<span class="lab is-' + z[0] + '">' + z[2] + '</span>' : '') + '<i class="lt"></i></div>';
+        var lb = z[0] === 'ok' ? '0℃' : z[2];
+        return '<div class="a8ts' + (lit ? ' is-lit' : '') + '" style="flex:' + z[1] + ';' + (lit ? '--z0:' + P[0] + ';--z1:' + P[1] + ';--zg:' + P[2] : '') + '">' + (lb != null && (!lit || z[0] === 'ok') ? '<span class="lab is-' + z[0] + '">' + lb + '</span>' : '') + '<i class="lt"></i></div>';
       }).join('');
-      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8tt">' + seg + '<span class="a8tn"></span></div><div class="a8x a8x3"><span>0℃</span>' + a8rec(o) + '<span></span></div></div>');
+      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8tt">' + seg + '<span class="a8tn"></span></div><div class="a8x">' + a8rec(o) + '</div></div>');
       var tt = host.querySelector('.a8tt'), W = tt.clientWidth - 4, y = a8z(o.v, o.w, o.c);
       var px = y <= .55 ? y * W : y <= .85 ? .55 * W + 2 + (y - .55) * W : .85 * W + 4 + (y - .85) * W;
       host.querySelector('.a8tn').style.left = (px - 4) + 'px';
@@ -577,31 +586,16 @@
       box.insertAdjacentHTML('beforeend', '<div class="a8gv">' + a8val(o, true) + '</div>');
     }
 
-    // 부분방전 — 세모 격자(로고 Δ). 가운데 아래 0 에서 정삼각형으로 퍼짐: 회색 선 = 주의 300 · 위험 600 자리, 지금 값까지 칸 채움(판정 색)
+    // 부분방전 — 11/30 단순화 안(Figma 2232:3200): 가운데 톱니 별(세모 여덟 장을 돌려 겹친 꼴, 꾸밈) 안에 값
     function a8pd(id, o) {
-      var host = a8card(id, o, a8val(o) + '<div class="a8pg"></div><div class="a8x a8xa">' + a8rec(o) + '</div>');
-      var box = host.querySelector('.a8pg'), W = 381, H = box.clientHeight || 58, cx = W / 2, R = 190, s = 15, S3 = Math.sqrt(3), h = s * S3 / 2;
-      // 세모 밑변 반폭을 격자 꼭짓점(cx ± s/2 + k·s)에 맞춤 — 세모 변이 격자 선과 겹쳐 선이 두 겹으로 보이지 않게
-      var snap = function (bb) { return bb <= 0 ? 0 : s / 2 + Math.max(0, Math.round((bb - s / 2) / s)) * s; };
-      var b = function (val) { return snap(R * a8z(val, o.w, o.c)); }, bv = o.v > 0 ? b(o.v) : 0, P = a8pal(o.st);
-      var svg = a8svg(W, H), tri = function (bb) { return (cx - bb) + ',' + H + ' ' + cx + ',' + (H - bb * S3).toFixed(2) + ' ' + (cx + bb) + ',' + H; };
-      var lines = function (g, st, sw) {
-        var d = '', L = H + h;
-        for (var n = 0; n * h <= H; n++) d += 'M0 ' + (H - n * h).toFixed(2) + 'H' + W;
-        for (var k = -40; k <= 40; k++) { var x = cx - s / 2 + k * s; d += 'M' + x + ' ' + H + 'L' + (x + L / S3).toFixed(2) + ' ' + (H - L) + 'M' + x + ' ' + H + 'L' + (x - L / S3).toFixed(2) + ' ' + (H - L); }
-        el(g, 'path', { d: d, fill: 'none', stroke: st, 'stroke-width': sw });
-      };
-      lines(svg, A8C.lat, 1);
-      if (bv > 0) {
-        var defs = el(svg, 'defs', {}), cp = el(defs, 'clipPath', { id: id + 'tc' }); el(cp, 'polygon', { points: tri(bv) });
-        el(svg, 'polygon', { points: tri(bv), fill: P[3] });
-        lines(el(svg, 'g', { 'clip-path': 'url(#' + id + 'tc)' }), '#2C3843', 1.2);
-      }
-      [o.w, o.c].forEach(function (t) { el(svg, 'polyline', { points: tri(b(t)), fill: 'none', stroke: A8C.neutral, 'stroke-width': 1.2 }); });
-      if (o.st !== 'ok') el(svg, 'polyline', { points: tri(bv), fill: 'none', stroke: P[3], 'stroke-width': 3, opacity: .5, filter: a8glow(svg, id + 'pw', 3) });
+      var host = a8card(id, o, '<div class="a8g a8pd2"></div><div class="a8x">' + a8rec(o) + '</div>');
+      var box = host.querySelector('.a8pd2'), W = 381, H = box.clientHeight || 122, cx = W / 2, cy = 61, svg = a8svg(W, H);
+      var R = 68.7, pts = [];
+      for (var k = 0; k < 8; k++) { var t = '';
+        for (var j = 0; j < 3; j++) { var a = (k * 15 + j * 120 - 90) * Math.PI / 180; t += (cx + R * Math.cos(a)).toFixed(2) + ',' + (cy + R * Math.sin(a)).toFixed(2) + ' '; }
+        el(svg, 'polygon', { points: t.trim(), fill: o.st === 'crit' ? 'rgba(255,56,60,.35)' : o.st === 'warn' ? 'rgba(255,204,0,.30)' : '#37434E' }); }
       box.appendChild(svg);
-      var ax = host.querySelector('.a8xa');
-      [[0, 'is-ok'], [o.w, 'is-warn'], [o.c, 'is-crit']].forEach(function (t) { ax.insertAdjacentHTML('beforeend', '<i class="' + t[1] + '" style="left:' + (cx + (t[0] ? b(t[0]) : 0)) + 'px">' + t[0] + '</i>'); });
+      box.insertAdjacentHTML('beforeend', '<div class="a8pv">' + a8val(o, true) + '</div>');
     }
 
     // 장비착용 — 장비 셋(인원 · 아이콘 · 이름). 미착용 있는 장비만 빨강 타일(판정은 위험 하나)

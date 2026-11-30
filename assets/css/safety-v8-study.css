@@ -125,6 +125,12 @@
 .sv8s .a8wp { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #4E5C6A; background: #2C3843; color: var(--text-secondary); font-size: 12px; line-height: 12px; font-weight: 500; }
 .sv8s .a8wp.is-warn { border-color: var(--status-warning-icon); background: var(--bg-raised); color: var(--status-warning-text); font-weight: 700; }
 .sv8s .a8wp.is-crit { border-color: var(--status-critical-icon); background: var(--bg-raised); color: var(--status-critical-icon); font-weight: 700; }
+.sv8s .a8v .num { text-shadow: 0 2px 6px rgba(23,23,25,.14); }
+.sv8s .a8leak2, .sv8s .a8pd2 { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.sv8s .a8leak2 svg, .sv8s .a8pd2 svg { position: absolute; left: 0; top: 0; }
+.sv8s .a8bub { position: absolute; width: 126px; height: 126px; border-radius: 50%; display: grid; place-items: center; background: rgba(44,56,67,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sv8s .a8pv { position: absolute; left: 50%; top: 61px; transform: translate(-50%, -50%); }
+.sv8s .a8ts.is-lit .lab.is-ok { position: absolute; left: 8px; top: 7px; color: #4E5C6A; z-index: 1; }
 
 /* 안전진단 카드 단추 안에 끼움: 단추 자체 면 · 여백은 빼고 카드 그림이 칸을 채움 */
 .sv8 .det.lc.is-study { padding: 0 !important; background: none !important; overflow: hidden; border-radius: 8px; }
