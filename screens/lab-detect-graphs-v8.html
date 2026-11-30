@@ -100,6 +100,72 @@
     svg text { font-family: var(--font-family-mono); }
     .det-fold { margin: 8px 0 32px; } .det-fold > summary { cursor: pointer; color: var(--text-secondary); }
     .det-fold[open] > summary { margin-bottom: 16px; }
+    /* A · 11/30 Figma 안(2194:3967) — 정상 · 주의 */
+    .a8r { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 0 12px 8px; min-height: 0; }
+    .a8r:has(.a8gg) { gap: 0; justify-content: space-between; }
+    .a8v { display: flex; gap: 4px; align-items: flex-start; flex: none; }
+    .a8v .num { margin: 0; font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -0.96px; white-space: nowrap; }
+    .a8v .num.is-ok { color: var(--text-primary); } .a8v .num.is-warn { color: var(--status-warning-text); } .a8v .num.is-crit { color: var(--status-critical-text); }
+    .a8v .u { font-family: var(--font-family-mono); font-size: 20px; line-height: 28px; font-weight: 500; } .a8v .u.b { font-weight: 700; }
+    .a8v .gap { align-self: stretch; display: flex; align-items: flex-end; padding: 7px 0; font-family: var(--font-family-mono); font-size: 13px; line-height: 18px; color: var(--text-secondary); white-space: nowrap; }
+    .a8v.a8col { flex-direction: column; align-items: center; gap: 0; } .a8v.a8col .num { margin-bottom: -5px; } .a8v.a8col .gap { padding: 0; align-self: auto; }
+    .a8rec { display: inline-flex; align-items: center; gap: 4px; color: var(--text-tertiary); white-space: nowrap; letter-spacing: 0; }
+    .a8rec span { font-family: var(--font-family-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
+    .a8rec b { font-family: var(--font-family-mono); font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 1.08px; }
+    .a8x { position: relative; flex: none; display: flex; align-items: center; height: 18px; font-family: var(--font-family-mono); font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 1.08px; color: var(--text-tertiary); }
+    .a8x i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; }
+    .a8x .is-ok { color: var(--text-tertiary); } .a8x .is-warn { color: var(--status-warning-text); } .a8x .is-crit { color: var(--status-critical-text); }
+    .a8x3 > * { flex: 1; min-width: 0; } .a8x3 > .a8rec { justify-content: center; } .a8x3 > .r { text-align: right; }
+    .a8xc { justify-content: center; }
+    /* 누출 */
+    .a8leak { position: relative; flex: 1; min-height: 0; } .a8leak svg { position: absolute; left: 0; top: 0; }
+    .a8lv { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+    /* 이상음향 */
+    .a8snd { flex: 1; display: flex; gap: 8px; min-height: 0; }
+    .a8sl { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .a8sr { flex: 1; position: relative; display: flex; justify-content: flex-end; min-width: 0; }
+    .a8zc { width: 76px; height: 100%; display: flex; flex-direction: column; gap: 2px; }
+    .a8zb { position: relative; min-height: 0; border-radius: 4px; background: #37434E; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+    .a8zb .lab, .a8ts .lab { position: relative; font-family: var(--font-family-mono); font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 1.08px; }
+    .a8zb .lab.is-ok, .a8ts .lab.is-ok { color: var(--text-tertiary); } .a8zb .lab.is-warn, .a8ts .lab.is-warn { color: var(--status-warning-text); } .a8zb .lab.is-crit, .a8ts .lab.is-crit { color: var(--status-critical-text); }
+    .a8zb.is-lit { background: linear-gradient(0deg, var(--z0), var(--z1));
+      box-shadow: inset 6px 0 3px rgba(0,0,0,.25), inset 14px 0 12px var(--zg), inset -6px 0 3px rgba(0,0,0,.25), inset -14px 0 12px var(--zg); }
+    .a8zb.is-lit::before { content: ""; position: absolute; inset: 0 14px; background: rgba(255,255,255,.2); filter: blur(5px); mix-blend-mode: plus-lighter; }
+    .a8zb.is-lit .lab { color: #4E5C6A; }
+    .a8nd { position: absolute; left: 0; right: 0; height: 8px; pointer-events: none; }
+    .a8nd::before { content: ""; position: absolute; left: 0; top: 0; border-left: 7px solid #D7DEE5; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+    .a8nd::after { content: ""; position: absolute; left: 6px; right: 0; top: 3px; height: 2px; background: #D7DEE5; box-shadow: 0 0 0 1px rgba(27,31,37,.35); }
+    /* 온도 */
+    .a8tg { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+    .a8tt { position: relative; display: flex; gap: 2px; height: 32px; flex: none; }
+    .a8ts { position: relative; min-width: 0; border-radius: 4px; background: #37434E; display: flex; align-items: center; padding: 0 8px; }
+    .a8ts .lt { display: none; }
+    .a8ts.is-lit { padding: 0; background: linear-gradient(90deg, var(--z0), var(--z1));
+      box-shadow: inset 0 3px 3px rgba(7,12,16,.55), inset 0 6px 3px rgba(0,0,0,.25), inset 0 14px 12px var(--zg), inset 0 -3px 3px rgba(7,12,16,.55), inset 0 -6px 3px rgba(0,0,0,.25), inset 0 -14px 12px var(--zg); }
+    .a8ts.is-lit .lt { display: block; position: absolute; left: 0; right: 0; top: 8.5px; height: 15px; background: rgba(255,255,255,.2); filter: blur(5px); mix-blend-mode: plus-lighter; }
+    .a8tn { position: absolute; top: -6px; width: 8px; height: 38px; pointer-events: none; }
+    .a8tn::before { content: ""; position: absolute; left: 0; top: 0; z-index: 1; border-top: 7px solid #F7F9FA; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+    .a8tn::after { content: ""; position: absolute; left: 2.5px; width: 3px; top: 4px; bottom: 0; background: #F7F9FA; box-shadow: 0 0 0 1px rgba(27,31,37,.8); }
+    /* 계기 */
+    .a8gg { position: relative; flex: none; height: 126px; margin: 0 -1.5px; } .a8gg svg { position: absolute; left: 0; top: 0; }
+    .a8gv { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); }
+    /* 부분방전 */
+    .a8pg { position: relative; flex: 1; min-height: 0; overflow: hidden; border-bottom: 1px solid #667685; } .a8pg svg { position: absolute; left: 0; top: 0; }
+    /* 장비착용 */
+    .a8eq { flex: 1; display: flex; gap: 8px; min-height: 0; }
+    .a8eq .tl { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; border-radius: 8px; color: var(--text-secondary); }
+    .a8eq .tl b { font-size: 20px; line-height: 32px; font-weight: 600; color: var(--text-primary); }
+    .a8eq .tl svg { width: 48px; height: 48px; }
+    .a8eq .tl span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text-secondary); }
+    .a8eq .tl.is-on { color: #F7F9FA;
+      background: radial-gradient(135px 68.6px at 50% 100%, #FF6B72 0%, #DC4B45 20.9%, #CB3B2F 31.4%, #B92B18 41.8%, rgba(150,46,35,.887) 56.4%, rgba(115,50,46,.775) 70.9%, rgba(79,53,56,.662) 85.5%, rgba(44,56,67,.549) 100%);
+      box-shadow: 0 8px 24px rgba(0,0,0,.4), inset 0 -3px 3px -1px rgba(255,255,255,.14), inset 0 2px 3px -1px rgba(255,255,255,.14); }
+    .a8eq .tl.is-on b { color: var(--status-critical-text); } .a8eq .tl.is-on span { color: var(--text-primary); }
+    /* 위치 줄 */
+    .a8f { position: relative; box-shadow: 0 -4px 4px -3px rgba(0,0,0,.25); } .a8f .cnt { font-weight: 400; }
+    .a8wp { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #4E5C6A; background: #2C3843; color: var(--text-secondary); font-size: 12px; line-height: 12px; font-weight: 500; }
+    .a8wp.is-warn { border-color: var(--status-warning-icon); background: var(--bg-raised); color: var(--status-warning-text); font-weight: 700; }
+    .a8wp.is-crit { border-color: var(--status-critical-icon); background: var(--bg-raised); color: var(--status-critical-icon); font-weight: 700; }
   </style>
 </head>
 <body class="ver-7">
@@ -109,7 +175,9 @@
     <h2 class="gal-h">6종 · 버전별</h2>
     <div class="ver"><p class="ver-t">v7 · 코드(safety-v7) — 사진 카드</p><div class="crop" style="width:1311px;height:872px"><iframe src="safety-v7.html" title="v7 안전진단" style="left:-396px;top:-64px;transform:scale(.865);transform-origin:396px 64px"></iframe></div></div>
     <div class="ver"><p class="ver-t">v8 · 코드(safety-v8-a) — 시안 첫 판</p><div class="crop" style="width:1240px;height:496px"><iframe src="safety-v8-a.html" title="v8 안전진단" style="left:-88px;top:-564px"></iframe></div></div>
-    <div class="ver"><p class="ver-t">A · v8 디자이너 디자인 — 최근 측정 지점 1건</p><div class="grid6" id="galA">
+    <div class="ver"><p class="ver-t">A · 11/30 Figma 안 — 정상(구간 비율 = 주의 55% · 위험 85%, 계기는 0.4 ~ 1.0 직선 눈금)</p><div class="grid6" id="galA8ok"><div class="card" id="galA8ok-eq"></div><div class="card" id="galA8ok-leak"></div><div class="card" id="galA8ok-sound"></div><div class="card" id="galA8ok-temp"></div><div class="card" id="galA8ok-gauge"></div><div class="card" id="galA8ok-pd"></div></div></div>
+    <div class="ver"><p class="ver-t">A · 11/30 Figma 안 — 주의(장비착용은 주의 단계가 없어 위험)</p><div class="grid6" id="galA8warn"><div class="card" id="galA8warn-eq"></div><div class="card" id="galA8warn-leak"></div><div class="card" id="galA8warn-sound"></div><div class="card" id="galA8warn-temp"></div><div class="card" id="galA8warn-gauge"></div><div class="card" id="galA8warn-pd"></div></div></div>
+    <div class="ver"><p class="ver-t">A · 이전 안(11/26) — 최근 측정 지점 1건</p><div class="grid6" id="galA">
       <div class="card" id="gA-eq"></div><div class="card" id="gA-leak"></div><div class="card" id="gA-sound"></div>
       <div class="card" id="gA-temp"></div><div class="card" id="gA-gauge"></div><div class="card" id="gA-pd"></div></div></div>
     <div class="ver"><p class="ver-t">B · 같은 디자인 — 이번 순회 지점별(위젯형: 감지마다 다른 표시 — 칸 · 번호 줄 · 상태 색은 같음)</p><div class="grid6" id="galB">
@@ -417,6 +485,154 @@
     }
 
     cardB = fitB(cardB); dropB = fitB(dropB); heatB = fitB(heatB); dotB = fitB(dotB); gaugeB = fitB(gaugeB);
+
+    // ---------- A · 11/30 Figma 안(2194:3967) — 정상 · 주의 두 벌. 구간 비율 = 주의 55% · 위험 85%(B 와 같은 규칙), 계기만 0.4 ~ 1.0 직선 눈금 ----------
+    var A8C = { blue0: '#5DA6FF', blue1: '#A6CEFF', yel0: '#FFCC00', yel1: '#FFE680', red0: '#FF383C', red1: '#FFA69A', track: '#37434E', neutral: '#667685', lat: 'rgba(158,173,187,.22)' };
+    function a8z(v, w, c) { return v <= w ? .55 * v / w : v < c ? .55 + .30 * (v - w) / (c - w) : Math.min(1, .85 + .15 * (v - c) / (c * .5)); }   // 값 → 0~1 자리
+    function a8st(v, w, c) { return v >= c ? 'crit' : v >= w ? 'warn' : 'ok'; }
+    // [시작 색, 끝 색, 안쪽 빛, 주 색, 밝은 색] — 디자이너 안: 정상 #5DA6FF → #A6CEFF, 주의 #A6CEFF → #FFCC00(위험은 같은 꼴로 빨강)
+    function a8pal(st) { return st === 'crit' ? ['#FFA69A', A8C.red0, 'rgba(255,56,60,.5)', A8C.red0, A8C.red1] : st === 'warn' ? [A8C.blue1, A8C.yel0, 'rgba(255,204,0,.5)', A8C.yel0, A8C.yel1] : [A8C.blue0, A8C.blue1, 'rgba(118,180,255,.5)', A8C.blue0, A8C.blue1]; }
+    function a8card(id, o, body) {
+      var host = document.getElementById(id); host.className = 'card a8';
+      host.innerHTML = '<div class="v8h"><span class="lab"><span class="i" style="--m:' + o.icon + '"></span>' + o.k + '</span><span class="std">' + o.std + '</span></div>' +
+        '<div class="a8r">' + body + '</div>' +
+        '<div class="v8f a8f"><span class="a8wp is-' + o.st + '">' + o.wp + '</span><span class="eq">' + o.eq + '</span><span class="cnt">' + o.n + '</span></div>';
+      return host;
+    }
+    function a8val(o, col) {   // 큰 값(판정 색) + 단위 + 기준과 차이
+      return '<div class="a8v' + (col ? ' a8col' : '') + '"><p class="num is-' + o.st + '">' + o.big + (o.unit ? '<span class="u' + (o.ub ? ' b' : '') + '">' + o.unit + '</span>' : '') + '</p><span class="gap">' + o.gap + '</span></div>';
+    }
+    function a8rec(o) { return '<span class="a8rec"><span>최근 측정:</span><b>' + o.t + '</b></span>'; }
+    function a8svg(w, h) { var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 ' + w + ' ' + h); s.setAttribute('width', w); s.setAttribute('height', h); return s; }
+    function a8glow(svg, id, sd) { var defs = svg.querySelector('defs') || el(svg, 'defs', {}); var f = el(defs, 'filter', { id: id, x: '-50%', y: '-50%', width: '200%', height: '200%' }); el(f, 'feGaussianBlur', { stdDeviation: sd || 4 }); return 'url(#' + id + ')'; }
+
+    // 누출 — 가운데 아래 반원 고리: 회색 고리 = 주의 55 · 위험 70, 굵은 빛 고리 = 지금 값(판정 색)
+    function a8leak(id, o) {
+      var host = a8card(id, o, '<div class="a8g a8leak"></div><div class="a8x a8xa">' + a8rec(o) + '</div>');
+      var box = host.querySelector('.a8leak'), W = 381, H = box.clientHeight || 122, cx = W / 2, R = 179;   // 85% = 152 → 위험 고리가 "70" 눈금 자리(디자이너 안 그대로)
+      var svg = a8svg(W, H), r = function (val) { return R * a8z(val, o.w, o.c); }, base = H - 2, P = a8pal(o.st);
+      var arc = function (rr) { return 'M' + (cx - rr) + ' ' + base + ' A' + rr + ' ' + rr + ' 0 0 1 ' + (cx + rr) + ' ' + base; };
+      var foot = function (rr) { return 'M' + (cx - rr - 9) + ' ' + base + ' Q' + (cx - rr) + ' ' + base + ' ' + (cx - rr) + ' ' + (base - 9) + ' M' + (cx + rr + 9) + ' ' + base + ' Q' + (cx + rr) + ' ' + base + ' ' + (cx + rr) + ' ' + (base - 9); };
+      el(svg, 'line', { x1: 0, x2: W, y1: base, y2: base, stroke: A8C.neutral, 'stroke-width': 1 });
+      [o.w, o.c].forEach(function (t) { el(svg, 'path', { d: arc(r(t)), fill: 'none', stroke: A8C.neutral, 'stroke-width': 1 }); el(svg, 'path', { d: foot(r(t)), fill: 'none', stroke: A8C.neutral, 'stroke-width': 1 }); });
+      var rv = r(o.v), g = grad(svg, id + 'lg', [P[3], 1], [P[3], 1]); var gn = svg.querySelector('#' + id + 'lg');
+      gn.innerHTML = ''; [[0, P[3]], [.5, P[4]], [1, P[3]]].forEach(function (s) { el(gn, 'stop', { offset: s[0], 'stop-color': s[1] }); });
+      el(svg, 'path', { d: arc(rv), fill: 'none', stroke: P[3], 'stroke-width': 10, opacity: .55, filter: a8glow(svg, id + 'lgw', 5) });
+      el(svg, 'path', { d: arc(rv), fill: 'none', stroke: g, 'stroke-width': 7, 'stroke-linecap': 'butt' });
+      el(svg, 'path', { d: arc(rv - 2), fill: 'none', stroke: '#FFFFFF', 'stroke-width': 1, opacity: .45 });
+      box.appendChild(svg);
+      box.insertAdjacentHTML('beforeend', '<div class="a8lv">' + a8val(o, true) + '</div>');
+      var ax = host.querySelector('.a8xa');
+      [[0, 'is-ok'], [o.w, 'is-warn'], [o.c, 'is-crit']].forEach(function (t) { ax.insertAdjacentHTML('beforeend', '<i class="' + t[1] + '" style="left:' + (cx + r(t[0])) + 'px">' + t[0] + '</i>'); });
+    }
+
+    // 이상음향 — 왼쪽 값, 오른쪽 세로 구간 기둥(아래 정상 55% · 주의 30% · 위험 15%), 지금 구간만 빛, 가로 바늘 = 값 자리
+    function a8sound(id, o) {
+      var Z = [['crit', .15, o.c], ['warn', .30, o.w], ['ok', .55, 0]], cur = o.st;
+      var col = Z.map(function (z) {
+        var lit = z[0] === cur, P = a8pal(z[0]);
+        return '<div class="a8zb' + (lit ? ' is-lit' : '') + '" style="flex:' + z[1] + ';' + (lit ? '--z0:' + P[0] + ';--z1:' + P[1] + ';--zg:' + P[2] : '') + '"><span class="lab is-' + z[0] + '">' + (z[0] === 'ok' ? '0' : z[2].toFixed(1)) + '</span></div>';
+      }).join('');
+      var host = a8card(id, o, '<div class="a8snd"><div class="a8sl">' + a8val(o) + a8rec(o) + '</div><div class="a8sr"><div class="a8zc">' + col + '</div><span class="a8nd"></span></div></div>');
+      var zc = host.querySelector('.a8zc'), H = zc.clientHeight, gapT = 4, inner = H - gapT, y = a8z(o.v, o.w, o.c);
+      var px = y <= .55 ? y * inner : y <= .85 ? .55 * inner + 2 + (y - .55) * inner : .85 * inner + 4 + (y - .85) * inner;
+      host.querySelector('.a8nd').style.bottom = (px - 4) + 'px';
+    }
+
+    // 온도 — 가로 구간 띠(정상 55% · 주의 30% · 위험 15%), 지금 구간만 빛, 세로 바늘 = 값 자리
+    function a8temp(id, o) {
+      var Z = [['ok', .55, null], ['warn', .30, o.w], ['crit', .15, o.c]];
+      var seg = Z.map(function (z) {
+        var lit = z[0] === o.st, P = a8pal(z[0]);
+        return '<div class="a8ts' + (lit ? ' is-lit' : '') + '" style="flex:' + z[1] + ';' + (lit ? '--z0:' + P[0] + ';--z1:' + P[1] + ';--zg:' + P[2] : '') + '">' + (!lit && z[2] != null ? '<span class="lab is-' + z[0] + '">' + z[2] + '</span>' : '') + '<i class="lt"></i></div>';
+      }).join('');
+      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8tt">' + seg + '<span class="a8tn"></span></div><div class="a8x a8x3"><span>0℃</span>' + a8rec(o) + '<span></span></div></div>');
+      var tt = host.querySelector('.a8tt'), W = tt.clientWidth - 4, y = a8z(o.v, o.w, o.c);
+      var px = y <= .55 ? y * W : y <= .85 ? .55 * W + 2 + (y - .55) * W : .85 * W + 4 + (y - .85) * W;
+      host.querySelector('.a8tn').style.left = (px - 4) + 'px';
+    }
+
+    // 계기 — 넓은 호(0.4 ~ 1.0 직선 눈금) 다섯 구간: 위험 · 주의 · 정상 · 주의 · 위험, 지금 구간만 빛, 바깥 ▼ = 값 자리
+    function a8gauge(id, o) {
+      var host = a8card(id, o, '<div class="a8gg"></div><div class="a8x a8x3"><span>0.4MPa</span>' + a8rec(o) + '<span class="r">1.0MPa</span></div>');
+      var box = host.querySelector('.a8gg'), W = 384, H = 126, cx = 192, cy = 239, R = 217, TW = 22, A0 = 145.2, A1 = 34.8;   // 호 꼭대기 y 11 · 양 끝 y 115(디자이너 안), 위 ▼ 자리 남김
+      var svg = a8svg(W, H), ang = function (val) { return (A0 - (val - .4) / .6 * (A0 - A1)) * Math.PI / 180; };
+      var pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+      var arcP = function (v1, v2, rr) { var a = pt(ang(v1), rr), b = pt(ang(v2), rr); return 'M' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + ' A' + rr + ' ' + rr + ' 0 0 1 ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2); };
+      var Z = [[.4, .55, 'crit'], [.55, .6, 'warn'], [.6, .8, 'ok'], [.8, .85, 'warn'], [.85, 1.0, 'crit']], gap = .0035;
+      var curZ = Z.filter(function (z) { return o.v >= z[0] && (o.v < z[1] || z[1] === 1.0); })[0];
+      Z.forEach(function (z, i) {
+        var lit = z === curZ, P = a8pal(z[2]), d = arcP(z[0] + (i ? gap : 0), z[1] - (i < 4 ? gap : 0), R);
+        if (lit) {
+          el(svg, 'path', { d: d, fill: 'none', stroke: P[3], 'stroke-width': TW + 6, opacity: .45, filter: a8glow(svg, id + 'gw', 5) });
+          var gid = id + 'gz'; grad(svg, gid, [P[4], 1], [P[3], 1]); var gn = svg.querySelector('#' + gid); gn.setAttribute('x1', 0); gn.setAttribute('x2', 0); gn.setAttribute('y1', 0); gn.setAttribute('y2', 1);
+          el(svg, 'path', { d: d, fill: 'none', stroke: 'url(#' + gid + ')', 'stroke-width': TW });
+          el(svg, 'path', { d: arcP(z[0] + gap, z[1] - gap, R + TW / 2 - 2), fill: 'none', stroke: '#FFFFFF', 'stroke-width': 1.5, opacity: .5 });
+        } else el(svg, 'path', { d: d, fill: 'none', stroke: A8C.track, 'stroke-width': TW });
+      });
+      for (var t = .4; t <= 1.0001; t += .05) { var p = pt(ang(t), R); el(svg, 'circle', { cx: p[0].toFixed(2), cy: p[1].toFixed(2), r: 1.3, fill: '#FFFFFF', opacity: curZ && t > curZ[0] && t < curZ[1] ? .9 : .55 }); }
+      var a = ang(o.v), tip = pt(a, R + TW / 2 + 3), b1 = pt(a + .022, R + TW / 2 + 10), b2 = pt(a - .022, R + TW / 2 + 10);
+      el(svg, 'path', { d: 'M' + tip.join(' ') + ' L' + b1.join(' ') + ' L' + b2.join(' ') + 'Z', fill: '#F7F9FA', stroke: '#1B1F25', 'stroke-width': .8 });
+      box.appendChild(svg);
+      box.insertAdjacentHTML('beforeend', '<div class="a8gv">' + a8val(o, true) + '</div>');
+    }
+
+    // 부분방전 — 세모 격자(로고 Δ). 가운데 아래 0 에서 정삼각형으로 퍼짐: 회색 선 = 주의 300 · 위험 600 자리, 지금 값까지 칸 채움(판정 색)
+    function a8pd(id, o) {
+      var host = a8card(id, o, a8val(o) + '<div class="a8pg"></div><div class="a8x a8xa">' + a8rec(o) + '</div>');
+      var box = host.querySelector('.a8pg'), W = 381, H = box.clientHeight || 58, cx = W / 2, R = 190, s = 15, h = s * Math.sqrt(3) / 2, S3 = Math.sqrt(3);
+      var svg = a8svg(W, H), b = function (val) { return R * a8z(val, o.w, o.c); }, bv = b(o.v), P = a8pal(o.st);
+      var inside = function (x, yb, bb) { return Math.abs(x - cx) <= bb - yb / S3; };
+      var cells = el(svg, 'g', {}), lit = 0;
+      for (var row = 0; row * h < H + h; row++) {
+        var yb0 = row * h, yb1 = yb0 + h, off = row % 2 ? s / 2 : 0;
+        for (var k = -16; k <= 16; k++) {
+          var xl = cx - s / 2 + k * s + off;   // 위 꼭짓점 세모: 밑변 xl ~ xl+s
+          [[0, xl], [1, xl + s / 2]].forEach(function (q) {
+            var up = q[0] === 0, x0 = q[1], pts, cxm, cym;
+            if (up) { pts = [[x0, H - yb0], [x0 + s, H - yb0], [x0 + s / 2, H - yb1]]; cym = yb0 + h / 3; }
+            else { pts = [[x0, H - yb1], [x0 + s, H - yb1], [x0 + s / 2, H - yb0]]; cym = yb0 + 2 * h / 3; }
+            cxm = x0 + s / 2;
+            var on = o.v > 0 && (inside(cxm, cym, bv) || (row === 0 && Math.abs(cxm - cx) < s * .6));   // 값이 아주 작아도 가운데 세 칸(▼▲▼)은 켬 — 디자이너 안
+            if (on) lit++;
+            el(cells, 'polygon', { points: pts.map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' '),
+              fill: on ? (cym < 2 * h && Math.abs(cxm - cx) < bv - cym / S3 - s ? P[4] : P[3]) : 'none', stroke: on ? '#2C3843' : A8C.lat, 'stroke-width': on ? 1.2 : 1 });
+          });
+        }
+      }
+      [o.w, o.c].forEach(function (t) { var bb = b(t), ht = bb * S3; el(svg, 'path', { d: 'M' + (cx - bb) + ' ' + H + ' L' + cx + ' ' + (H - ht) + ' L' + (cx + bb) + ' ' + H, fill: 'none', stroke: A8C.neutral, 'stroke-width': 1.2 }); });
+      if (o.st !== 'ok') { var hb = bv * S3; el(svg, 'path', { d: 'M' + (cx - bv) + ' ' + H + ' L' + cx + ' ' + (H - hb) + ' L' + (cx + bv) + ' ' + H, fill: 'none', stroke: P[3], 'stroke-width': 3, opacity: .5, filter: a8glow(svg, id + 'pw', 3) }); }
+      box.appendChild(svg);
+      var ax = host.querySelector('.a8xa');
+      [[0, 'is-ok'], [o.w, 'is-warn'], [o.c, 'is-crit']].forEach(function (t) { ax.insertAdjacentHTML('beforeend', '<i class="' + t[1] + '" style="left:' + (cx + b(t[0])) + 'px">' + t[0] + '</i>'); });
+    }
+
+    // 장비착용 — 장비 셋(인원 · 아이콘 · 이름). 미착용 있는 장비만 빨강 타일(판정은 위험 하나)
+    function a8eq(id, o) {
+      a8card(id, o, '<div class="a8eq">' + o.items.map(function (t) {
+        var on = t[1] > 0;
+        return '<div class="tl' + (on ? ' is-on' : '') + '"><b>' + t[1] + '명</b>' + EQ_ICON[t[2]].replace('fill="currentColor"', on && t[2] === 'helmet' ? 'fill="url(#hg)"' : 'fill="currentColor"') + '<span>' + t[0] + '</span></div>';
+      }).join('') + '</div><div class="a8x a8xc">' + a8rec(o) + '</div>');
+    }
+
+    var A8 = {
+      eq: { k: '장비착용', icon: 'var(--ic-cone)', std: '미착용 1명 이상', wp: 7, eq: '고소 작업 발판', n: '3/6', t: '20:13' },
+      leak: { k: '누출감지', icon: ICON.drop, std: '55% 미만', unit: '%', wp: 3, eq: '냉각수 배관 밸브', n: '3/6', t: '20:13', w: 55, c: 70 },
+      sound: { k: '이상음향', icon: ICON.sound, std: '19.0 미만', wp: 5, eq: '냉각 펌프 P-2', n: '2/6', t: '20:13', w: 19, c: 22.8 },
+      temp: { k: '온도감지', icon: ICON.temp, std: '45 ℃ 미만', unit: '℃', wp: 6, eq: '수배전반 MCC-1', n: '4/7', t: '20:13', w: 45, c: 60 },
+      gauge: { k: '계기인식', icon: 'var(--ic-gauge)', std: '0.60 ~ 0.80 MPa', unit: 'MPa', wp: 4, eq: 'N₂ 배관 압력계', n: '2/5', t: '20:13' },
+      pd: { k: '부분방전', icon: ICON.bolt, std: '300pC 미만', unit: 'pC', ub: 1, wp: 6, eq: '수배전반 MCC-1', n: '1/4', t: '20:13', w: 300, c: 600 }
+    };
+    function a8o(k, add) { return Object.assign({}, A8[k], add); }
+    [['ok', 'galA8ok'], ['warn', 'galA8warn']].forEach(function (set) {
+      var W = set[0] === 'warn', p = set[1] + '-';
+      a8eq(p + 'eq', a8o('eq', { st: W ? 'crit' : 'ok', items: W ? [['안전모', 1, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']] : [['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']] }));
+      a8leak(p + 'leak', a8o('leak', W ? { v: 62, big: '62', gap: '+7', st: 'warn' } : { v: 46, big: '46', gap: '-9', st: 'ok' }));
+      a8sound(p + 'sound', a8o('sound', W ? { v: 20.4, big: '20.4', gap: '+1.4', st: 'warn' } : { v: 14.2, big: '14.2', gap: '-4.8', st: 'ok' }));
+      a8temp(p + 'temp', a8o('temp', W ? { v: 48.6, big: '48.6', gap: '+3.6', st: 'warn' } : { v: 35.1, big: '35.1', gap: '-9.9', st: 'ok' }));
+      a8gauge(p + 'gauge', a8o('gauge', W ? { v: 0.82, big: '0.82', gap: '+0.02', st: 'warn' } : { v: 0.71, big: '0.71', gap: '-0.09', st: 'ok' }));
+      a8pd(p + 'pd', a8o('pd', W ? { v: 420, big: '420', gap: '+120', st: 'warn' } : { v: 16, big: '16', gap: '-284', st: 'ok' }));
+    });
 
     // ---------- 버전별 모음 자료(v8 코드 safety-v8.js 의 이번 미션 값) ----------
     var GZ = { lo: 0.4, hi: 1.0, ax: 'MPa', zones: [[0.4, 0.6, C.warn], [0.6, 0.8, C.b4], [0.8, 0.85, C.warn], [0.85, 1.0, C.crit]], marks: [0.6, 0.8, 0.85] };
