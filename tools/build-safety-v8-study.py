@@ -114,6 +114,10 @@ body.sv8s-lc .sv8 .body { top: var(--space-8) !important; min-width: 0 !importan
 .sv8s .c8eq .list .row em { font-style: normal; color: var(--text-tertiary); } .sv8s .c8eq .list .row em.is-bad { color: var(--status-critical-text); }
 /* v8-a: 본문이 창 높이를 따라 줄 수 있게(카드는 242 유지, 지도가 줄어듦) */
 body.sv8s-la .sv8 .body { min-height: 0 !important; }
+/* v8-c 왼쪽 패널 = v7 관제 오른쪽 로봇 패널(12/01) — 뜬 패널을 몸에 그대로, 자리 잡기만 덮음 */
+.sv8s-rp { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+.sv8s-rp > .right-panel { position: relative !important; inset: auto !important; width: 100% !important; height: 100% !important; max-height: none !important; margin: 0 !important; }
+.sv8s-body.is-rp { padding-top: 0; }
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
 '''
@@ -130,6 +134,9 @@ h = h.replace('<link rel="stylesheet" href="../assets/css/safety-v8.css?v=', '<l
 h = h.replace('  <link rel="stylesheet" href="../assets/css/safety-v8-study.css?v=0" />\n', '', 1)
 h = re.sub(r'(<link rel="stylesheet" href="../assets/css/safety-v8\.css\?v=[^"]*" />)', r'\1\n  <link rel="stylesheet" href="../assets/css/safety-v8-study.css?v=0" />', h, count=1)
 h = re.sub(r'(<script src="../assets/js/safety-v8\.js\?v=[^"]*"></script>)', r'\1\n<script src="../assets/js/safety-v8-study.js?v=0"></script>', h, count=1)
+# v8-c 왼쪽 패널 = v7 관제 오른쪽 로봇 패널(12/01): 그 꼴(monitor.css)과 뜬 패널(tools/export-v7-robot-panel.mjs → safety-v8-study-robot.js)
+h = re.sub(r'(<link rel="stylesheet" href="../assets/css/text-parts\.css\?v=[^"]*" />)', r'\1\n  <link rel="stylesheet" href="../assets/css/monitor.css?v=0" />', h, count=1)
+h = h.replace('<script src="../assets/js/safety-v8-study.js?v=0"></script>', '<script src="../assets/js/safety-v8-study-robot.js?v=0"></script>\n<script src="../assets/js/safety-v8-study.js?v=0"></script>', 1)
 # 레이아웃 고르기(11/30): v8-a(원래 A) · v8-b(원래 B) · v8-c(왼쪽 접기 패널, 기본). safety-v8.js 가 읽기 전에 body 에 표시
 h = h.replace('<script src="../assets/js/mini-routes.js', '<script>(function(){var L="c";try{L=localStorage.getItem("aprism.sv8study.layout")||"c";}catch(e){}document.body.dataset.sv8=L==="b"?"B":"A";document.body.classList.add("sv8s-l"+L);})();</script>\n<script src="../assets/js/mini-routes.js', 1)
 open(os.path.join(repo, 'screens/safety-v8-study.html'), 'w', encoding='utf-8', newline='').write(h)
