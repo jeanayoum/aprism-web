@@ -48,7 +48,9 @@ extra = '''
 /* [v8 반영 때 옮길 것] 레이아웃(11/30): 관제 · 보고서처럼 왼쪽 접기 패널(로봇) | 오른쪽 본문(위 지도, 아래 감지 6종)
    - 틀(왼쪽 패널 · 본문 둘레 8) = 탭 색 bg-cell → 지금 탭과 한 면, 본문 판 = bg/panel(어두움), 카드 = bg-cell 로 떠 보임(v7 안전진단과 같은 구조)
    - 패널 머리는 공통 .ds-phead(접기 단추 + 이름), 접으면 머리 아이콘만(보고서 .rp-body.is-fold 와 같은 폭 44) */
-.app-content:has(> .sv8s-side) { background-color: var(--bg-cell); }
+/* GNB 자리는 칠하지 않음(v7 처럼 GNB = 가장 어두운 바탕) — 왼쪽 패널부터 면이 시작, 왼쪽 위 모서리 8(첫 탭이 지금 탭이면 0) */
+.sv8s-side { border-top-left-radius: var(--radius-8); }
+body:has(.sb-tab.is-on:first-child) .sv8s-side { border-top-left-radius: 0; }
 /* v7 관제 왼쪽 패널(monitor.css .v2 .context-panel)과 같게: 폭 320(관제 실측), 머리 45 + 아래 border/default, 접으면 44, 몸은 320 고정 + 흐려짐 */
 .sv8s-side { flex: 0 0 320px; width: auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg-cell); transition: flex-basis 200ms ease; }
 .sv8s-side.is-fold { flex-basis: calc(var(--size-icon-20) + var(--space-12) * 2); }
