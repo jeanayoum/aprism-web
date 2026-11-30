@@ -45,6 +45,8 @@ extra = '''
 .sv8s { display: block; width: 100%; height: 100%; text-align: left; }
 .sv8s .card { width: 100%; height: 100%; }
 .sv8s .a8eq .tl.is-on img:not([src*="helmet"]) { filter: brightness(0) invert(1); }
+/* 카드 뒤 판: Figma 에서 카드가 놓인 바탕(bg/panel = gray-800)과 같게. 원래 v8 화면 판(--panel = bg-cell)은 카드 윗색과 같아 카드 면이 판에 묻힘 */
+.sv8 .body { background-color: var(--bg-panel) !important; }
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
 '''
