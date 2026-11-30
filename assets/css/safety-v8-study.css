@@ -159,6 +159,7 @@
 .sv8s .a8leak2, .sv8s .a8pd2 { width: 381px; flex: 1 0 auto; align-self: center; }
 .sv8s .a8gg { width: 384px; align-self: center; }
 .sv8s .v8r > svg { align-self: center; }   /* B · C 그래프(381 고정)도 넓은 카드에서 가운데 */
-.sv8 .body { top: var(--space-8) !important; min-width: 0 !important; min-height: 0 !important; border-radius: var(--radius-8) !important; background-color: var(--bg-panel) !important; }
+.sv8 .body { top: var(--space-8) !important; min-width: 0 !important; min-height: 0 !important; border-radius: var(--radius-8) !important; background-color: var(--bg-page) !important; }   /* v7 안전진단 본문 판(.sf-main)과 같은 bg/page */
+.sv8s-robot { background-color: var(--bg-panel) !important; box-shadow: inset 0 0 0 var(--border-width-thin) var(--border-default); }   /* v7 왼쪽 패널 안 카드처럼 패널보다 한 단 어둡게 */
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
