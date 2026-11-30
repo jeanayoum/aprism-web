@@ -237,5 +237,18 @@ body.sv8s-lc .sv8 .body { top: var(--space-8) !important; min-width: 0 !importan
 .sv8s .c8eq .list .row em { font-style: normal; color: var(--text-tertiary); } .sv8s .c8eq .list .row em.is-bad { color: var(--status-critical-text); }
 /* v8-a: 본문이 창 높이를 따라 줄 수 있게(카드는 242 유지, 지도가 줄어듦) */
 body.sv8s-la .sv8 .body { min-height: 0 !important; }
+/* v8-c 왼쪽 패널 = v7 관제 로봇 패널 부품(12/01) — 자리 잡기만 덮음 */
+.sv8s-rp { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.sv8s-rp > .right-panel { position: relative !important; inset: auto !important; width: 100% !important; height: 100% !important; max-height: none !important; margin: 0 !important; }
+.sv8s-body.is-rp { padding-top: 0; }
+.sv8s-live { padding: var(--space-12) var(--space-12) 0; }
+.sv8s-live .ds-robot-card-live { position: relative; border-radius: var(--radius-4); overflow: hidden; }
+.sv8s-live .ds-robot-card-live img { display: block; width: 100%; height: auto; }
+.sv8s-live .ds-badge.is-live { position: absolute; left: 8px; top: 8px; }
+.sv8s-tl .rail-line { display: none; }
+body.ver-7 .sv8s-tl .timeline-item .step-title-row::after { content: none !important; display: none !important; }   /* 관제의 [출발] · [도착] 꼬리표는 여기선 뺌(두 줄만 보여 줌) */
+.sv8s-tl .timeline-item.is-pending .rail-dot { background: var(--text-tertiary) !important; box-shadow: none !important; }
+.sv8s-tl .timeline-item.is-pending .rail-mark { filter: grayscale(1) brightness(.8); }
+.sv8s-tl .rr-st:not(.is-blue) .rr-st-l { color: var(--text-secondary) !important; }
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }

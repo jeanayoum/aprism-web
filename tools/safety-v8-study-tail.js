@@ -91,6 +91,9 @@
         '<div class="c8wp"><span class="lb">지점</span>' + slots + '</div></div>' + foot;
     }
 
+    // [12/01] v8-c 왼쪽 패널 로봇 데이터(safety-v8.js 로봇 카드 값: 상태 WP-08 온도감지 측정 중 · 다음 이상음향 · 배터리 82% · 7/20곳). 지점 이름은 관제 v7 과 같은 예시 기준
+    var SV8S_RB = { name: 'Robot 01', bat: 82, done: 7, total: 20,
+      now: { wp: 8, place: '냉각수 열교환기 HX-1', what: '온도감지' }, next: { wp: 8, place: '냉각수 열교환기 HX-1', what: '이상음향' } };
     var REND = {
       A: function (id, k) {
         var x = PG[k], o = pgBase(k);
@@ -180,9 +183,36 @@
       if (LAY !== 'c') return;
       var b = document.querySelector('#st main.body'); if (!b) return;
       var rc = b.querySelector(':scope > .ds-robot-card'), map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc');
+      if (rc && !side.querySelector('.sv8s-rp')) {   // [12/01] 안전진단 로봇 데이터를 v7 관제 로봇 패널 부품(로봇 줄 · 로봇 카드 · 진행 막대 · 웨이포인트 줄)으로 다시 그림
+        var fig = rc.querySelector('.robot-thumb'), live = rc.querySelector('.ds-robot-card-live'), R = SV8S_RB;
+        var step = function (no, title, tone, label, meta) {
+          return '<article class="timeline-item ' + (tone === 'blue' ? 'is-running is-active' : 'is-pending') + '" tabindex="0"><span class="rail-capsule"><span class="rail-stub"></span><span class="rail-mark"><span class="rail-dot"></span></span><span class="rail-line"></span></span>' +
+            '<div class="step-wrap"><div class="step-card ds-card is-step"><div class="step-head"><div class="step-title-row"><span class="step-no t-label-1 ds-wp">' + no + '</span><span class="t-label-1 step-title">' + title + '</span></div></div>' +
+            '<div class="rr-notes"><div class="rr-st' + (tone === 'blue' ? ' is-blue' : '') + '"><span class="rr-st-l">' + label + '</span><span class="rr-st-m num">' + meta + '</span></div></div></div></div></article>'; };
+        var bd = side.querySelector('.sv8s-body'); bd.classList.add('is-rp');
+        bd.innerHTML = '<div class="sv8s-rp v2 v3"><section class="right-panel" aria-label="로봇"><div class="panel-card"><div class="robot-list">' +
+          '<div class="robot-bar"><p class="robot-counts t-caption"><span class="i i-16" style="--i:var(--ic-bot)" aria-hidden="true"></span><span class="robot-head-name t-label-1">' + R.name + '</span></p><button type="button" class="btn btn-ghost ds-bleed">전체 로봇 보기</button></div>' +
+          '<div class="rc-box ds-card is-robot"><div class="robot-carousel"><div class="robot-strip is-carousel" role="group">' +
+            '<button type="button" class="robot-card" aria-pressed="true"><span class="label"><span class="t-label-1 robot-id">' + R.name + '</span></span>' +
+            '<span class="robot-thumb" aria-hidden="true" data-r2="walk">' + (fig ? fig.innerHTML : '') + '</span>' +
+            '<span class="robot-lists">' +
+              '<span class="robot-row"><span class="t-caption">미션</span><span class="badge badge-info t-caption ds-badge is-plain is-info ds-i-play"><span class="badge-dot"></span>수행 중</span></span>' +
+              '<span class="robot-row"><span class="t-caption">배터리</span><span class="battery ds-battery"><span class="battery-body"><span class="battery-fill" style="width:' + R.bat + '%"></span></span><span class="battery-tip"></span><span class="t-caption num">' + R.bat + '%</span></span></span>' +
+              '<span class="robot-row"><span class="t-caption">신호</span><span class="battery ds-battery"><span class="signal-bars" data-level="4"><i></i><i></i><i></i><i></i></span><span class="t-caption">강함</span></span></span>' +
+            '</span></button></div>' +
+            '<div class="rc-side"><div class="rc-actions"><button type="button" class="btn is-xs btn-secondary">자동복귀</button><button type="button" class="btn is-xs btn-danger">E-STOP</button></div></div></div>' +
+            '<div class="mission-header"><div class="progress-bar"><div class="progress-track ds-progress is-card" role="img" aria-label="' + R.total + '곳 중 ' + R.done + '곳 측정" style="--progress:' + Math.round(R.done / R.total * 100) + '%">' +
+              '<span class="progress-fill ds-progress-fill"></span><span class="progress-knob ds-progress-cursor is-glass"><span class="i i-16 ds-progress-icon" style="--i:var(--ic-way)"></span></span></div>' +
+              '<div class="progress-meta"><div class="progress-titles"><span class="progress-title"><span class="pt-head"><span class="pt-nm">' + R.now.what + '</span></span> <span class="pt-act">측정 중</span></span>' +
+              '<span class="progress-left">' + R.now.place + ' · ' + R.done + '/' + R.total + '곳 측정</span></div><span class="progress-percent num">' + Math.round(R.done / R.total * 100) + '<span class="pp-unit">%</span></span></div></div></div>' +
+          '</div>' + (live ? '<div class="sv8s-live">' + live.outerHTML + '</div>' : '') + '</div></div>' +
+          '<div class="panel-card is-fill"><div class="rr-wp-head"><button type="button" class="rr-wp-toggle ds-bleed ds-title-row" aria-expanded="true">웨이포인트 <span class="rr-wp-n num">' + R.done + '/' + R.total + '</span></button></div>' +
+          '<div class="timeline sv8s-tl">' + step(R.now.wp, R.now.place, 'blue', '상태 · ' + R.now.what + ' 측정 중', '') + step(R.next.wp, R.next.place, 'gray', '다음 · ' + R.next.what + ' 측정', '') + '</div></div>' +
+          '</section></div>';
+      }
       if (rc) {
         var sb = side.querySelector('.sv8s-sbody');
-        if (!sb.firstChild) { var c = rc.cloneNode(true); c.className = 'ds-robot-card sv8s-robot'; c.removeAttribute('style'); sb.appendChild(c); }
+        if (sb && !sb.firstChild) { var c = rc.cloneNode(true); c.className = 'ds-robot-card sv8s-robot'; c.removeAttribute('style'); sb.appendChild(c); }
         if (rc.style.display !== 'none') rc.style.display = 'none';
       }
       if (rc && map && cards.length === 6) {
