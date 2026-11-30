@@ -290,12 +290,17 @@
     (function humLoop() {
       var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
       function tick(now) {
-        var ns = document.querySelectorAll('.a8hum'), nw = document.querySelectorAll('.a8humw');
+        var ns = document.querySelectorAll('.a8hum'), nw = document.querySelectorAll('.a8humw');   // (물결 .a8rip 은 아래에서 따로)
         if ((ns.length || nw.length) && !(rm && rm.matches)) {
           var ph = (now % 2000) / 2000, k = Math.pow(Math.sin(Math.PI * ph), 2);   // 위험 2초 박자: 박자 머리에서 크게 일렁이고 사이에선 잦아듦
           var kw = .5 + .5 * Math.sin(now / 6000 * 2 * Math.PI);                    // 주의 6초: 작게 천천히
           [].forEach.call(ns, function (n) { n.setAttribute('scale', (4 + 10 * k).toFixed(2)); });
           [].forEach.call(nw, function (n) { n.setAttribute('scale', (3 + 4 * kw).toFixed(2)); });
+        }
+        var rp = document.querySelectorAll('.a8rip');
+        if (rp.length && !(rm && rm.matches)) {   // 물결: 구슬 가장자리(66)에서 바깥(100)으로, 퍼질수록 가늘고 옅게
+          [].forEach.call(rp, function (n) { var P = +n.getAttribute('data-p'), f = ((now % P) / P + +n.getAttribute('data-k')) % 1;
+            n.setAttribute('r', (66 + 34 * f).toFixed(2)); n.setAttribute('stroke-width', (4.5 - 3.5 * f).toFixed(2)); n.setAttribute('opacity', (Math.min(1, f * 6) * (1 - f)).toFixed(3)); });
           [].forEach.call(document.querySelectorAll('.a8humt'), function (n) { var b = .045 + .02 * Math.sin(now / 320); n.setAttribute('baseFrequency', b.toFixed(4)); });
         }
         requestAnimationFrame(tick);
@@ -312,10 +317,16 @@
       var defs = el(svg, 'defs', {}), lg = el(defs, 'linearGradient', { id: id + 'rg', x1: 0, y1: 0, x2: 1, y2: 0 });
       [[0, 1], [.25, 0], [.75, 0], [1, 1]].forEach(function (t) { el(lg, 'stop', { offset: t[0], 'stop-color': sc, 'stop-opacity': t[1] }); });
       var fl;
-      if (rough || o.st !== 'ok') fl = a8tex(defs, id + 'tx', o.st !== 'ok' && o.st);
+      if (rough) fl = a8tex(defs, id + 'tx', o.st !== 'ok' && o.st);
       else { var bl = el(defs, 'filter', { id: id + 'rb', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(bl, 'feGaussianBlur', { stdDeviation: 1 }); fl = 'url(#' + id + 'rb)'; }
-      el(svg, 'circle', { cx: cx, cy: cy, r: 72, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
-      el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl });
+      if (!rough && o.st !== 'ok') {   // 누출 주의 · 위험 = 물결(ripple): 구슬 가장자리에서 고리 셋이 차례로 퍼지며 옅어짐(위험 2초 박자 · 주의 4초)
+        var bl2 = el(defs, 'filter', { id: id + 'rb', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(bl2, 'feGaussianBlur', { stdDeviation: 1 });
+        for (var q = 0; q < 3; q++) el(svg, 'circle', { cx: cx, cy: cy, r: 72 + q * 9, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': q ? 1.5 : 4, filter: 'url(#' + id + 'rb)',
+          'class': 'a8rip', 'data-k': q / 3, 'data-p': o.st === 'crit' ? 2000 : 4000 });
+      } else {
+        el(svg, 'circle', { cx: cx, cy: cy, r: 72, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
+        el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl });
+      }
       box.appendChild(svg);
       box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(Object.assign({}, o, { st: 'ok' }), true) + '</div>');
     }
