@@ -617,8 +617,11 @@
         el(g, 'path', { d: d, fill: lit ? A8F[o.st] : 'rgba(44,56,67,.55)', filter: 'url(#' + id + 'gs)' });
         el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' });
         el(g, 'path', { d: d, fill: 'none', stroke: eg, 'stroke-width': 1 }); });
-      var arcR = R, a0 = ang(.4), a1 = ang(1.0), q0 = pt(a0, arcR), q1 = pt(a1, arcR);
-      el(g, 'path', { d: 'M' + q0[0] + ' ' + q0[1] + ' A' + arcR + ' ' + arcR + ' 0 0 1 ' + q1[0] + ' ' + q1[1], fill: 'none', stroke: '#E0EDFA', 'stroke-width': 1.8, 'stroke-dasharray': '1.8 41.2', 'stroke-linecap': 'round' });
+      // 눈금 점: 0.02 MPa 마다(전 0.05 쯤 → 더 촘촘), 칸 경계(0.6 · 0.8 · 0.85)와 양 끝에서 6px 안쪽 점은 뺌
+      var edges = [.4, .6, .8, .85, 1.0];
+      for (var t = .41; t < 1.0; t += .02) { var a2 = ang(t);
+        if (edges.some(function (e) { return Math.abs(ang(e) - a2) * R < 7; })) continue;
+        var q = pt(a2, R); el(g, 'circle', { cx: q[0].toFixed(2), cy: q[1].toFixed(2), r: .95, fill: '#E0EDFA' }); }
       var a = ang(o.v), tip = pt(a, R - TW / 2 + 2), b1 = pt(a + .022, R - TW / 2 + 9), b2 = pt(a - .022, R - TW / 2 + 9);
       el(svg, 'path', { d: 'M' + tip.join(' ') + ' L' + b1.join(' ') + ' L' + b2.join(' ') + 'Z', fill: '#F7F9FA', stroke: '#37434E', 'stroke-width': 2, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
       box.appendChild(svg);
