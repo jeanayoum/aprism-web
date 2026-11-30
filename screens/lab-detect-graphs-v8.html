@@ -601,7 +601,7 @@
         el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl }); }
       }
       box.appendChild(svg);
-      box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(Object.assign({}, o, { st: 'ok' }), true) + '</div>');
+      box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(o, true) + '</div>');
     }
     function a8leak(id, o) { a8ring(id, o, false); }
 
@@ -668,7 +668,7 @@
       el(bar, 'rect', { x: -5, y: -L / 2, width: 10, height: L, rx: 5, fill: 'url(#' + id + 'gb)', stroke: 'rgba(255,255,255,.85)', 'stroke-width': 1.5 });
       el(bar, 'rect', { x: -3, y: -L / 2 + 2, width: 6, height: 3, rx: 1.5, fill: '#fff', opacity: .4 });
       box.appendChild(svg);
-      box.insertAdjacentHTML('beforeend', '<div class="a8gv">' + a8val(Object.assign({}, o, { st: 'ok' }), true) + '</div>');
+      box.insertAdjacentHTML('beforeend', '<div class="a8gv">' + a8val(o, true) + '</div>');
     }
 
     function a8pd(id, o) { a8ring(id, o, true); }
