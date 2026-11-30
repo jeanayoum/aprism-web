@@ -180,13 +180,9 @@
       if (LAY !== 'c') return;
       var b = document.querySelector('#st main.body'); if (!b) return;
       var rc = b.querySelector(':scope > .ds-robot-card'), map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc');
-      if (rc && window.SV8S_ROBOT && !side.querySelector('.sv8s-rp')) {   // v7 관제 로봇 패널을 왼쪽 패널 몸에(로봇 카드 · "로봇 현황" 제목 대신)
-        var bd = side.querySelector('.sv8s-body'); bd.classList.add('is-rp'); bd.innerHTML = '<div class="sv8s-rp v2 v3">' + window.SV8S_ROBOT.html + '</div>';
-        var df = document.createElement('div'); df.hidden = true; df.setAttribute('aria-hidden', 'true'); df.innerHTML = window.SV8S_ROBOT.defs; document.body.appendChild(df);
-      }
       if (rc) {
         var sb = side.querySelector('.sv8s-sbody');
-        if (sb && !sb.firstChild) { var c = rc.cloneNode(true); c.className = 'ds-robot-card sv8s-robot'; c.removeAttribute('style'); sb.appendChild(c); }
+        if (!sb.firstChild) { var c = rc.cloneNode(true); c.className = 'ds-robot-card sv8s-robot'; c.removeAttribute('style'); sb.appendChild(c); }
         if (rc.style.display !== 'none') rc.style.display = 'none';
       }
       if (rc && map && cards.length === 6) {
