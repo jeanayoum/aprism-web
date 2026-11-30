@@ -46,6 +46,7 @@
     .gal { max-width: 1640px; margin-bottom: 32px; }
     .gal-h { font-size: 16px; line-height: 24px; margin: 0 0 12px; }
     .ver { margin-bottom: 28px; }
+    .gal .ds-tab-line { margin: 0 0 16px; border-bottom: 1px solid var(--border-divider); }
     .ver-t { margin: 0 0 8px; font-size: 13px; line-height: 20px; font-weight: 700; color: var(--text-secondary); }
     .crop { position: relative; overflow: hidden; border-radius: 8px; background: var(--bg-page); }
     .crop iframe { position: absolute; width: 1920px; height: 1080px; border: 0; pointer-events: none; }
@@ -173,14 +174,14 @@
   <p class="lead">왼쪽 카드는 관제 상황판 문법: 순회마다 잰 값의 추이 + 주의 · 위험 기준선 + 단계 색(현장 DCS · 예지보전 상황판과 같은 문법). 오른쪽은 상세 화면에 둘 현장 전문 그림. 값은 현장 형식에 맞춘 시연용 값이고 장비 · 단위는 실제로 쓰는 것으로 골랐음.</p>
   <section class="gal">
     <h2 class="gal-h">6종 · 버전별</h2>
-    <div class="ver"><p class="ver-t">v7 · 코드(safety-v7) — 사진 카드</p><div class="crop" style="width:1311px;height:872px"><iframe src="safety-v7.html" title="v7 안전진단" style="left:-396px;top:-64px;transform:scale(.865);transform-origin:396px 64px"></iframe></div></div>
-    <div class="ver"><p class="ver-t">v8 · 코드(safety-v8-a) — 시안 첫 판</p><div class="crop" style="width:1240px;height:496px"><iframe src="safety-v8-a.html" title="v8 안전진단" style="left:-88px;top:-564px"></iframe></div></div>
-    <div class="ver"><p class="ver-t">A · 11/30 Figma 안 — 정상(구간 비율 = 주의 55% · 위험 85%, 계기는 0.4 ~ 1.0 직선 눈금)</p><div class="grid6" id="galA8ok"><div class="card" id="galA8ok-eq"></div><div class="card" id="galA8ok-leak"></div><div class="card" id="galA8ok-sound"></div><div class="card" id="galA8ok-temp"></div><div class="card" id="galA8ok-gauge"></div><div class="card" id="galA8ok-pd"></div></div></div>
-    <div class="ver"><p class="ver-t">A · 11/30 Figma 안 — 주의(장비착용은 주의 단계가 없어 위험)</p><div class="grid6" id="galA8warn"><div class="card" id="galA8warn-eq"></div><div class="card" id="galA8warn-leak"></div><div class="card" id="galA8warn-sound"></div><div class="card" id="galA8warn-temp"></div><div class="card" id="galA8warn-gauge"></div><div class="card" id="galA8warn-pd"></div></div></div>
-    <div class="ver"><p class="ver-t">A · 이전 안(11/26) — 최근 측정 지점 1건</p><div class="grid6" id="galA">
+    <div class="ver" data-tab="v7" data-tab-name="v7 코드"><p class="ver-t">v7 · 코드(safety-v7) — 사진 카드</p><div class="crop" style="width:1311px;height:872px"><iframe src="safety-v7.html" title="v7 안전진단" style="left:-396px;top:-64px;transform:scale(.865);transform-origin:396px 64px"></iframe></div></div>
+    <div class="ver" data-tab="v8" data-tab-name="v8 코드 첫 판"><p class="ver-t">v8 · 코드(safety-v8-a) — 시안 첫 판</p><div class="crop" style="width:1240px;height:496px"><iframe src="safety-v8-a.html" title="v8 안전진단" style="left:-88px;top:-564px"></iframe></div></div>
+    <div class="ver" data-tab="a-ok" data-tab-name="A 정상(11/30)"><p class="ver-t">A · 11/30 Figma 안 — 정상(구간 비율 = 주의 55% · 위험 85%, 계기는 0.4 ~ 1.0 직선 눈금)</p><div class="grid6" id="galA8ok"><div class="card" id="galA8ok-eq"></div><div class="card" id="galA8ok-leak"></div><div class="card" id="galA8ok-sound"></div><div class="card" id="galA8ok-temp"></div><div class="card" id="galA8ok-gauge"></div><div class="card" id="galA8ok-pd"></div></div></div>
+    <div class="ver" data-tab="a-warn" data-tab-name="A 주의(11/30)"><p class="ver-t">A · 11/30 Figma 안 — 주의(장비착용은 주의 단계가 없어 위험)</p><div class="grid6" id="galA8warn"><div class="card" id="galA8warn-eq"></div><div class="card" id="galA8warn-leak"></div><div class="card" id="galA8warn-sound"></div><div class="card" id="galA8warn-temp"></div><div class="card" id="galA8warn-gauge"></div><div class="card" id="galA8warn-pd"></div></div></div>
+    <div class="ver" data-tab="a-old" data-tab-name="A 이전 안(11/26)"><p class="ver-t">A · 이전 안(11/26) — 최근 측정 지점 1건</p><div class="grid6" id="galA">
       <div class="card" id="gA-eq"></div><div class="card" id="gA-leak"></div><div class="card" id="gA-sound"></div>
       <div class="card" id="gA-temp"></div><div class="card" id="gA-gauge"></div><div class="card" id="gA-pd"></div></div></div>
-    <div class="ver"><p class="ver-t">B · 같은 디자인 — 이번 순회 지점별(위젯형: 감지마다 다른 표시 — 칸 · 번호 줄 · 상태 색은 같음)</p><div class="grid6" id="galB">
+    <div class="ver" data-tab="b" data-tab-name="B 지점별"><p class="ver-t">B · 같은 디자인 — 이번 순회 지점별(위젯형: 감지마다 다른 표시 — 칸 · 번호 줄 · 상태 색은 같음)</p><div class="grid6" id="galB">
       <div class="card" id="gB-eq"></div><div class="card" id="gB-leak"></div><div class="card" id="gB-sound"></div>
       <div class="card" id="gB-temp"></div><div class="card" id="gB-gauge"></div><div class="card" id="gB-pd"></div></div></div>
   </section>
@@ -773,6 +774,28 @@
       ['10/04', '10/19', '11/02'].forEach(function (d, i) { txt(s, X([0, 15, D - 1][i]), H - 8, d, { 'text-anchor': i === 0 ? 'start' : i === 2 ? 'end' : 'middle' }); });
       txt(s, L, T - 2, 'pC', {}); txt(s, W - R + 6, T - 2, '펄스/초', {});
     })();
+  })();
+  </script>
+  <script>
+  // 버전 모음 = 탭(11/30): 스크롤 대신 한 번에 한 판만. 카드 그림은 위 스크립트가 다 그린 뒤 숨김(크기를 재는 카드가 있어서)
+  (function () {
+    var gal = document.querySelector('section.gal'); if (!gal) return;
+    var vers = [].slice.call(gal.querySelectorAll(':scope > .ver[data-tab]'));
+    var bar = document.createElement('div'); bar.className = 'ds-tab-line'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '카드 버전');
+    vers.forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-tab'; b.setAttribute('role', 'tab');
+      b.textContent = v.getAttribute('data-tab-name'); b.dataset.key = v.getAttribute('data-tab');
+      b.addEventListener('click', function () { show(b.dataset.key, true); }); bar.appendChild(b);
+    });
+    gal.querySelector('.gal-h').after(bar);
+    function show(key, save) {
+      if (!vers.some(function (v) { return v.getAttribute('data-tab') === key; })) key = 'a-ok';
+      vers.forEach(function (v) { v.hidden = v.getAttribute('data-tab') !== key; });
+      [].forEach.call(bar.children, function (b) { b.setAttribute('aria-selected', b.dataset.key === key ? 'true' : 'false'); });
+      if (save) { try { localStorage.setItem('lab-detect-tab', key); } catch (e) {} history.replaceState(null, '', '#' + key); }
+    }
+    var first = location.hash.slice(1); if (!first) { try { first = localStorage.getItem('lab-detect-tab'); } catch (e) {} }
+    show(first || 'a-ok', false);
   })();
   </script>
 </body>
