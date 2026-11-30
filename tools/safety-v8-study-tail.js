@@ -124,7 +124,7 @@
     if (right) {
       var box = document.createElement('div'); box.className = 'sv8s-ver';
       box.innerHTML = '<span class="t-label-2">카드</span><div class="ds-seg" role="tablist" aria-label="카드 버전">' +
-        [['A', 'A 실험실', '실험실 A — 11/30 Figma 안, 최근 지점 1건'], ['B', 'B Figma', 'Figma B — 지점별 막대, 지금 지점 오른쪽'], ['C', 'C 위젯형', 'Figma C(11/30) — 지점 7칸, 감지마다 다른 칸 꼴']].map(function (t) {
+        [['A', 'A', '실험실 A — 11/30 Figma 안, 최근 지점 1건'], ['B', 'B', 'Figma B — 지점별 막대, 지금 지점 오른쪽'], ['C', 'C', 'Figma C(11/30) — 지점 7칸, 감지마다 다른 칸 꼴']].map(function (t) {
           return '<button type="button" class="ds-tab" role="tab" data-ver="' + t[0] + '" title="' + t[2] + '" aria-selected="' + (t[0] === VER) + '"><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
       right.insertBefore(box, right.firstChild);
       box.addEventListener('click', function (e) {

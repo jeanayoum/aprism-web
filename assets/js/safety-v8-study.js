@@ -324,8 +324,10 @@
         for (var q = 0; q < 3; q++) el(svg, 'circle', { cx: cx, cy: cy, r: 72 + q * 9, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': q ? 1.5 : 4, filter: 'url(#' + id + 'rb)',
           'class': 'a8rip', 'data-k': q / 3, 'data-p': o.st === 'crit' ? 2000 : 4000 });
       } else {
+        if (o.st === 'ok') el(svg, 'circle', { cx: cx, cy: cy, r: 65, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });   // 정상 = 구슬에 붙은 테 하나(Figma 11/30)
+        else {
         el(svg, 'circle', { cx: cx, cy: cy, r: 72, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
-        el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl });
+        el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl }); }
       }
       box.appendChild(svg);
       box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(Object.assign({}, o, { st: 'ok' }), true) + '</div>');
@@ -544,7 +546,7 @@
     if (right) {
       var box = document.createElement('div'); box.className = 'sv8s-ver';
       box.innerHTML = '<span class="t-label-2">카드</span><div class="ds-seg" role="tablist" aria-label="카드 버전">' +
-        [['A', 'A 실험실', '실험실 A — 11/30 Figma 안, 최근 지점 1건'], ['B', 'B Figma', 'Figma B — 지점별 막대, 지금 지점 오른쪽'], ['C', 'C 위젯형', 'Figma C(11/30) — 지점 7칸, 감지마다 다른 칸 꼴']].map(function (t) {
+        [['A', 'A', '실험실 A — 11/30 Figma 안, 최근 지점 1건'], ['B', 'B', 'Figma B — 지점별 막대, 지금 지점 오른쪽'], ['C', 'C', 'Figma C(11/30) — 지점 7칸, 감지마다 다른 칸 꼴']].map(function (t) {
           return '<button type="button" class="ds-tab" role="tab" data-ver="' + t[0] + '" title="' + t[2] + '" aria-selected="' + (t[0] === VER) + '"><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
       right.insertBefore(box, right.firstChild);
       box.addEventListener('click', function (e) {

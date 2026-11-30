@@ -595,8 +595,10 @@
         for (var q = 0; q < 3; q++) el(svg, 'circle', { cx: cx, cy: cy, r: 72 + q * 9, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': q ? 1.5 : 4, filter: 'url(#' + id + 'rb)',
           'class': 'a8rip', 'data-k': q / 3, 'data-p': o.st === 'crit' ? 2000 : 4000 });
       } else {
+        if (o.st === 'ok') el(svg, 'circle', { cx: cx, cy: cy, r: 65, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });   // 정상 = 구슬에 붙은 테 하나(Figma 11/30)
+        else {
         el(svg, 'circle', { cx: cx, cy: cy, r: 72, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
-        el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl });
+        el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl }); }
       }
       box.appendChild(svg);
       box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(Object.assign({}, o, { st: 'ok' }), true) + '</div>');
