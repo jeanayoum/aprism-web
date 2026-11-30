@@ -371,13 +371,14 @@
       var sh = el(defs, 'filter', { id: id + 'gs', x: '-10%', y: '-10%', width: '120%', height: '140%' });
       el(sh, 'feDropShadow', { dx: 0, dy: 3.7, stdDeviation: 1.8, 'flood-color': '#070C10', 'flood-opacity': .55 });
       var hl = el(defs, 'linearGradient', { id: id + 'hl', x1: 0, y1: 0, x2: 0, y2: 1 }); el(hl, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': .16 }); el(hl, 'stop', { offset: .45, 'stop-color': '#fff', 'stop-opacity': 0 });
-      var g = el(svg, 'g', { mask: 'url(#' + id + 'mk)' }), gap = .006, eg = a8edge(defs, id + 'eg');
+      var g = el(svg, 'g', { mask: 'url(#' + id + 'mk)' }), gap = .006;
+      var isf = el(defs, 'filter', { id: id + 'is', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(isf, 'feOffset', { dy: 2, result: 'o' }); el(isf, 'feGaussianBlur', { in: 'o', stdDeviation: 2 });   // 홈 안쪽 그림자(다른 트랙과 같게)
       var Z = [[.4, .6, 'warn'], [.6, .8, 'ok'], [.8, .85, 'warn'], [.85, 1.0, 'crit']];
       var cur = Z.filter(function (z) { return o.v >= z[0] && (o.v < z[1] || z[1] === 1.0); })[0];
       Z.forEach(function (z, i) { var d = band(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0)), lit = z === cur;
-        el(g, 'path', { d: d, fill: lit ? A8F[o.st] : 'rgba(44,56,67,.55)', filter: 'url(#' + id + 'gs)' });
-        el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' });
-        el(g, 'path', { d: d, fill: 'none', stroke: eg, 'stroke-width': 1 }); });
+        if (lit) { el(g, 'path', { d: d, fill: A8F[o.st], filter: 'url(#' + id + 'gs)' }); el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' }); }
+        else { el(g, 'path', { d: d, fill: '#202C38' }); el(g, 'path', { d: d, fill: 'none', stroke: '#070C10', 'stroke-opacity': .55, 'stroke-width': 3, filter: 'url(#' + id + 'is)', 'clip-path': 'url(#' + id + 'c' + i + ')' });
+          var cpi = el(defs, 'clipPath', { id: id + 'c' + i }); el(cpi, 'path', { d: d }); } });
       // 눈금 점: 0.02 MPa 마다(전 0.05 쯤 → 더 촘촘), 칸 경계(0.6 · 0.8 · 0.85)와 양 끝에서 6px 안쪽 점은 뺌
       var edges = [.4, .6, .8, .85, 1.0];
       for (var t = .41; t < 1.0; t += .02) { var a2 = ang(t);

@@ -183,16 +183,16 @@
     .a8sb.is-lit .lab { color: #4E5C6A; }
     .a8sb .lt { position: absolute; left: 14px; right: 14px; top: 0; bottom: 0; background: rgba(255,255,255,.2); filter: blur(5px); mix-blend-mode: plus-lighter; }
     .a8st { position: relative; display: flex; gap: 2px; flex: none; }
-    .a8pill { position: relative; flex: none; height: 32px; border-radius: 9999px; overflow: hidden; background: rgba(44,56,67,.55);
+    .a8pill { position: relative; flex: none; height: 32px; border-radius: 9999px; overflow: visible; background: rgba(44,56,67,.55);
       box-shadow: 0 4px 4px rgba(7,12,16,.55), inset 0 9px 8px -3px rgba(255,255,255,.14); }
     .a8pill > span { z-index: 1; } .a8pill .fill { z-index: 0; position: absolute; left: 0; top: 0; bottom: 0; }
     .a8pill .z0, .a8pill .zw, .a8pill .zc { position: absolute; top: 7px; font-family: var(--font-family-mono); font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 1.08px; }
     .a8pill .z0 { left: 8px; color: #4E5C6A; } .a8pill .zw { color: var(--status-warning-text); } .a8pill .zc { color: var(--status-critical-text); }
-    .a8nd2 { position: absolute; top: 0; width: 8px; height: 32px; pointer-events: none; z-index: 2; }
-    .a8st .a8nd2 { top: -6px; height: 38px; }
-    .a8nd2::after { content: ""; position: absolute; left: 2.5px; width: 3px; top: 0; bottom: 0; background: #F7F9FA; box-shadow: 0 0 0 1px rgba(55,67,78,.9); }
-    .a8st .a8nd2::before { content: ""; position: absolute; left: 0; top: 0; z-index: 1; border-top: 7px solid #F7F9FA; border-left: 4px solid transparent; border-right: 4px solid transparent; }
-    .a8st .a8nd2::after { top: 4px; }
+    .a8nd2 { position: absolute; top: -3px; width: 8px; height: 38px; pointer-events: none; z-index: 2; }
+    .a8nd2::after { content: ""; position: absolute; left: -1px; width: 10px; top: 0; bottom: 0; border-radius: 9999px;   /* 지금 값 = 유리 막대(Figma 측정 표시) */
+      background: linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,.35) 40%, rgba(255,255,255,.12)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), inset 0 2px 2px rgba(255,255,255,.4), 0 2px 4px rgba(7,12,16,.45); }
+    .a8st .a8nd2 { top: -3px; height: 38px; }
     .a8pstar { position: absolute; width: 118px; height: 118px; background: rgba(44,56,67,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
     .a8eq .tl { position: relative; height: 100%; background: rgba(44,56,67,.55); box-shadow: inset 0 3px 4px rgba(7,12,16,.55); padding: 0 8px; }
     .a8eq .tl b { text-shadow: 0 2px 6px rgba(23,23,25,.14); }
@@ -200,7 +200,7 @@
     .a8sb:not(.is-lit) { background: #202C38 !important; box-shadow: inset 0 3px 4px rgba(7,12,16,.55) !important; }
     .a8sb.is-lit { box-shadow: inset 0 9px 8px -3px rgba(255,255,255,.14) !important; }
     .a8pill { border-radius: 4px !important; background: #202C38 !important; box-shadow: inset 0 3px 4px rgba(7,12,16,.55) !important; }
-    .a8pill .fill { border-radius: 4px 0 0 4px; box-shadow: inset 0 9px 8px -3px rgba(255,255,255,.14); }
+    .a8pill .fill { border-radius: 4px 0 0 4px; max-width: 100%; box-shadow: inset 0 9px 8px -3px rgba(255,255,255,.14); }
     .a8sb, .a8pill { border-top: 0 !important; }
   </style>
 </head>
@@ -642,13 +642,14 @@
       var sh = el(defs, 'filter', { id: id + 'gs', x: '-10%', y: '-10%', width: '120%', height: '140%' });
       el(sh, 'feDropShadow', { dx: 0, dy: 3.7, stdDeviation: 1.8, 'flood-color': '#070C10', 'flood-opacity': .55 });
       var hl = el(defs, 'linearGradient', { id: id + 'hl', x1: 0, y1: 0, x2: 0, y2: 1 }); el(hl, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': .16 }); el(hl, 'stop', { offset: .45, 'stop-color': '#fff', 'stop-opacity': 0 });
-      var g = el(svg, 'g', { mask: 'url(#' + id + 'mk)' }), gap = .006, eg = a8edge(defs, id + 'eg');
+      var g = el(svg, 'g', { mask: 'url(#' + id + 'mk)' }), gap = .006;
+      var isf = el(defs, 'filter', { id: id + 'is', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(isf, 'feOffset', { dy: 2, result: 'o' }); el(isf, 'feGaussianBlur', { in: 'o', stdDeviation: 2 });   // 홈 안쪽 그림자(다른 트랙과 같게)
       var Z = [[.4, .6, 'warn'], [.6, .8, 'ok'], [.8, .85, 'warn'], [.85, 1.0, 'crit']];
       var cur = Z.filter(function (z) { return o.v >= z[0] && (o.v < z[1] || z[1] === 1.0); })[0];
       Z.forEach(function (z, i) { var d = band(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0)), lit = z === cur;
-        el(g, 'path', { d: d, fill: lit ? A8F[o.st] : 'rgba(44,56,67,.55)', filter: 'url(#' + id + 'gs)' });
-        el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' });
-        el(g, 'path', { d: d, fill: 'none', stroke: eg, 'stroke-width': 1 }); });
+        if (lit) { el(g, 'path', { d: d, fill: A8F[o.st], filter: 'url(#' + id + 'gs)' }); el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' }); }
+        else { el(g, 'path', { d: d, fill: '#202C38' }); el(g, 'path', { d: d, fill: 'none', stroke: '#070C10', 'stroke-opacity': .55, 'stroke-width': 3, filter: 'url(#' + id + 'is)', 'clip-path': 'url(#' + id + 'c' + i + ')' });
+          var cpi = el(defs, 'clipPath', { id: id + 'c' + i }); el(cpi, 'path', { d: d }); } });
       // 눈금 점: 0.02 MPa 마다(전 0.05 쯤 → 더 촘촘), 칸 경계(0.6 · 0.8 · 0.85)와 양 끝에서 6px 안쪽 점은 뺌
       var edges = [.4, .6, .8, .85, 1.0];
       for (var t = .41; t < 1.0; t += .02) { var a2 = ang(t);

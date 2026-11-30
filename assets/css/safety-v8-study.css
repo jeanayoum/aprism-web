@@ -143,25 +143,23 @@
 .sv8s .a8sb.is-lit .lab { color: #4E5C6A; }
 .sv8s .a8sb .lt { position: absolute; left: 14px; right: 14px; top: 0; bottom: 0; background: rgba(255,255,255,.2); filter: blur(5px); mix-blend-mode: plus-lighter; }
 .sv8s .a8st { position: relative; display: flex; gap: 2px; flex: none; }
-.sv8s .a8pill { position: relative; flex: none; height: 32px; border-radius: 9999px; overflow: hidden; background: rgba(44,56,67,.55); box-shadow: 0 4px 4px rgba(7,12,16,.55), inset 0 9px 8px -3px rgba(255,255,255,.14); }
+.sv8s .a8pill { position: relative; flex: none; height: 32px; border-radius: 9999px; overflow: visible; background: rgba(44,56,67,.55); box-shadow: 0 4px 4px rgba(7,12,16,.55), inset 0 9px 8px -3px rgba(255,255,255,.14); }
 .sv8s .a8pill > span { z-index: 1; }
 .sv8s .a8pill .fill { z-index: 0; position: absolute; left: 0; top: 0; bottom: 0; }
 .sv8s .a8pill .z0, .sv8s .a8pill .zw, .sv8s .a8pill .zc { position: absolute; top: 7px; font-family: var(--font-family-mono); font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 1.08px; }
 .sv8s .a8pill .z0 { left: 8px; color: #4E5C6A; }
 .sv8s .a8pill .zw { color: var(--status-warning-text); }
 .sv8s .a8pill .zc { color: var(--status-critical-text); }
-.sv8s .a8nd2 { position: absolute; top: 0; width: 8px; height: 32px; pointer-events: none; z-index: 2; }
-.sv8s .a8st .a8nd2 { top: -6px; height: 38px; }
-.sv8s .a8nd2::after { content: ""; position: absolute; left: 2.5px; width: 3px; top: 0; bottom: 0; background: #F7F9FA; box-shadow: 0 0 0 1px rgba(55,67,78,.9); }
-.sv8s .a8st .a8nd2::before { content: ""; position: absolute; left: 0; top: 0; z-index: 1; border-top: 7px solid #F7F9FA; border-left: 4px solid transparent; border-right: 4px solid transparent; }
-.sv8s .a8st .a8nd2::after { top: 4px; }
+.sv8s .a8nd2 { position: absolute; top: -3px; width: 8px; height: 38px; pointer-events: none; z-index: 2; }
+.sv8s .a8nd2::after { content: ""; position: absolute; left: -1px; width: 10px; top: 0; bottom: 0; border-radius: 9999px; background: linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,.35) 40%, rgba(255,255,255,.12)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), inset 0 2px 2px rgba(255,255,255,.4), 0 2px 4px rgba(7,12,16,.45); }
+.sv8s .a8st .a8nd2 { top: -3px; height: 38px; }
 .sv8s .a8pstar { position: absolute; width: 118px; height: 118px; background: rgba(44,56,67,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .sv8s .a8eq .tl { position: relative; height: 100%; background: rgba(44,56,67,.55); box-shadow: inset 0 3px 4px rgba(7,12,16,.55); padding: 0 8px; }
 .sv8s .a8eq .tl b { text-shadow: 0 2px 6px rgba(23,23,25,.14); }
 .sv8s .a8sb:not(.is-lit) { background: #202C38 !important; box-shadow: inset 0 3px 4px rgba(7,12,16,.55) !important; }
 .sv8s .a8sb.is-lit { box-shadow: inset 0 9px 8px -3px rgba(255,255,255,.14) !important; }
 .sv8s .a8pill { border-radius: 4px !important; background: #202C38 !important; box-shadow: inset 0 3px 4px rgba(7,12,16,.55) !important; }
-.sv8s .a8pill .fill { border-radius: 4px 0 0 4px; box-shadow: inset 0 9px 8px -3px rgba(255,255,255,.14); }
+.sv8s .a8pill .fill { border-radius: 4px 0 0 4px; max-width: 100%; box-shadow: inset 0 9px 8px -3px rgba(255,255,255,.14); }
 .sv8s .a8sb, .sv8s .a8pill { border-top: 0 !important; }
 
 /* 안전진단 카드 단추 안에 끼움: 단추 자체 면 · 여백은 빼고 카드 그림이 칸을 채움 */
