@@ -53,6 +53,44 @@
       });
     }
 
+    // ---------- C(11/30 Figma 2259:4546): 지점 7칸(맨 오른쪽 = 지금), 감지마다 다른 칸 꼴, 지나온 지점은 그 지점 판정 색 ----------
+    var C8 = { ok: '#667685', warn: '#EEDA6B', crit: '#FF6B72', cur: '#F7F9FA', well: '#202C38', dim: '#37434E' };
+    function c8st(k, v) { var x = PG[k];
+      if (k === '계기인식') return (v >= .85 || v <= .55) ? 'crit' : (v > .8 || v < .6) ? 'warn' : 'ok';
+      if (k === '장비착용') return v > 0 ? 'crit' : 'ok';
+      return v >= x.c ? 'crit' : v >= x.w ? 'warn' : 'ok'; }
+    function c8col(st, cur) { return cur && st === 'ok' ? C8.cur : C8[st]; }
+    var BOLT = 'M13.2 0 L0 15 H8.6 L6.9 26 L20.8 10.4 H12 Z';
+    function c8glyph(k, v, st, cur) {   // 24 x 60 칸 안 그림(빈 지점은 v == null)
+      var on = v != null, col = on ? c8col(st, cur) : null, lv = st === 'crit' ? 3 : st === 'warn' ? 2 : 1;
+      if (k === '누출감지') { var h = on ? Math.max(6, Math.min(56, 60 * v / 100)) : 0;
+        return '<span class="c8pill' + (cur ? ' is-cur' : '') + '">' + (on ? '<i style="height:' + h + 'px;background:' + (cur && st === 'ok' ? '#AFBCC8' : col) + '"><b></b></i>' : '') + '</span>'; }
+      if (k === '이상음향') return '<span class="c8ring">' + [3, 2, 1].map(function (n) { var lit = on && n === lv; return '<i class="r' + n + (lit ? ' is-on' : '') + '"' + (lit ? ' style="background:' + col + '"' : '') + '></i>'; }).join('') + '</span>';
+      if (k === '온도감지') return '<span class="c8stack">' + [3, 2, 1].map(function (n) { var lit = on && n <= lv; return '<i' + (lit ? ' style="background:' + col + '"' : '') + (n === 3 && !lit ? ' class="t"' : '') + '></i>'; }).join('') + '</span>';
+      if (k === '계기인식') return '<span class="c8bar"' + (on ? ' style="background:' + col + ';box-shadow:none"' : '') + '></span>';
+      return '<span class="c8bolt' + (on && cur ? ' is-cur' : '') + '"><svg viewBox="-1.5 -1 24 28" width="21" height="26"><path d="' + BOLT + '" fill="' + (on ? col : C8.well) + '"' + (on ? '' : ' class="w"') + '/></svg></span>';
+    }
+    function c8(id, k) {
+      var x = PG[k], host = document.getElementById(id), done = x.sp.filter(function (q) { return q[0] <= x.wp; }), N = 7, off = N - done.length;
+      var unit = { '누출감지': '%', '온도감지': '℃', '계기인식': 'MPa', '부분방전': '', '이상음향': '' }[k];
+      host.className = 'card c8';
+      var head = '<div class="v8h"><span class="lab">' + k + '</span><span class="std">' + x.std + '</span></div>';
+      var foot = '<div class="v8f a8f"><span class="a8wp is-' + x.st + '">' + (+x.wp.slice(3)) + '</span><span class="eq">' + x.at + '</span><span class="cnt">' + pgN(x) + '</span></div>';
+      if (k === '장비착용') {
+        var now = done[done.length - 1], bad = now[1] > 0, past = done.slice(0, -1).reverse();
+        var items = [['안전모', 'helmet', 0], ['안전조끼', 'vest', now[1]], ['안전화', 'boot', 0]];
+        host.innerHTML = head + '<div class="c8r c8eq"><div class="now' + (bad ? ' is-bad' : '') + '"><b>' + now[1] + '명</b>' +
+          items.map(function (t) { return '<span class="row"><img src="../assets/img/detect/eq-' + t[1] + '.svg" alt=""><span>' + t[0] + '</span><em>' + t[2] + '명</em></span>'; }).join('') + '</div>' +
+          '<div class="list">' + past.map(function (q) { return '<span class="row"><i>' + (+q[0].slice(3)) + '</i><span>' + (q[3] || '') + '</span><em' + (q[1] ? ' class="is-bad"' : '') + '>미착용 ' + q[1] + '명</em></span>'; }).join('') + '</div></div>' + foot;
+        return;
+      }
+      var slots = '';
+      for (var i = 0; i < N; i++) { var q = done[i - off], cur = i === N - 1, st = q ? c8st(k, q[1]) : 'ok';
+        slots += '<span class="c8s"><span class="g">' + c8glyph(k, q ? q[1] : null, st, cur && !!q) + '</span><span class="n' + (cur ? ' is-cur' : '') + '">' + (q ? q[0].slice(3) : '') + '</span></span>'; }
+      host.innerHTML = head + '<div class="c8r"><div class="a8v"><p class="num is-' + x.st + '">' + x.big + (unit ? '<span class="u b">' + unit + '</span>' : '') + '</p><span class="gap">' + x.gap + '</span></div>' +
+        '<div class="c8wp"><span class="lb">지점</span>' + slots + '</div></div>' + foot;
+    }
+
     var REND = {
       A: function (id, k) {
         var x = PG[k], o = pgBase(k);
@@ -64,15 +102,7 @@
         if (k === '장비착용') return equipB(id, Object.assign(o, { std: '미착용 0명', wps: eqWps(x) }));
         return figB(id, o, x);
       },
-      C: function (id, k) {
-        var x = PG[k], o = pgBase(k), wps = pgWps(x);
-        if (k === '장비착용') return equipB(id, Object.assign(o, { std: '미착용 0명', wps: eqWps(x) }));
-        if (k === '누출감지') return dropB(id, Object.assign(o, { gap: o.gap + '%p', warn: 55, crit: 70, max: 80, wps: wps }));
-        if (k === '이상음향') return cardB(id, Object.assign(o, { warn: 19, crit: 22.8, max: 26, wps: wps }));
-        if (k === '온도감지') return heatB(id, Object.assign(o, { wps: wps.map(function (w) { return w.plan ? w : Object.assign(w, { warn: 40, crit: 70 }); }), max: 75 }));
-        if (k === '계기인식') return gaugeB(id, Object.assign(o, { lo: 0.4, hi: 1.0, ok: [0.6, 0.8], crit: 0.85, wps: wps }));
-        return dotB(id, Object.assign(o, { warn: 8.6, crit: 9.6, max: 11, wps: wps }));
-      }
+      C: function (id, k) { return c8(id, k); }
     };
 
     var VER = 'A'; try { VER = localStorage.getItem('aprism.sv8study') || 'A'; } catch (e) {}
@@ -94,7 +124,7 @@
     if (right) {
       var box = document.createElement('div'); box.className = 'sv8s-ver';
       box.innerHTML = '<span class="t-label-2">카드</span><div class="ds-seg" role="tablist" aria-label="카드 버전">' +
-        [['A', 'A 실험실', '실험실 A — 11/30 Figma 안, 최근 지점 1건'], ['B', 'B Figma', 'Figma B — 지점별 막대, 지금 지점 오른쪽'], ['C', 'C 위젯형', '실험실 B(위젯형) — 감지마다 다른 표시']].map(function (t) {
+        [['A', 'A 실험실', '실험실 A — 11/30 Figma 안, 최근 지점 1건'], ['B', 'B Figma', 'Figma B — 지점별 막대, 지금 지점 오른쪽'], ['C', 'C 위젯형', 'Figma C(11/30) — 지점 7칸, 감지마다 다른 칸 꼴']].map(function (t) {
           return '<button type="button" class="ds-tab" role="tab" data-ver="' + t[0] + '" title="' + t[2] + '" aria-selected="' + (t[0] === VER) + '"><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
       right.insertBefore(box, right.firstChild);
       box.addEventListener('click', function (e) {
