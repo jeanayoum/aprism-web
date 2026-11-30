@@ -146,12 +146,15 @@
     // [v8 반영 때 옮길 것] 왼쪽 접기 패널(로봇 카드) + 오른쪽 본문 다시 놓기(미션별: 위 지도, 아래 카드 6장 3 x 2)
     var LAY = document.body.classList.contains('sv8s-lb') ? 'b' : document.body.classList.contains('sv8s-la') ? 'a' : 'c';
     var side = document.createElement('aside'); side.className = 'sv8s-side'; side.setAttribute('aria-label', '로봇');
-    side.innerHTML = '<div class="ds-phead"><button type="button" class="sv8s-ptog" data-panel-toggle aria-expanded="true" aria-label="패널 접기">' +
-      '<span class="i i-20" style="--i:var(--ic-panel-left)" aria-hidden="true"></span></button><p class="t-overline ds-phead-t">안전진단</p></div><div class="sv8s-sbody"></div>';
+    // v7 관제 왼쪽 패널과 같은 짜임(11/30): 머리 = 이름 왼쪽 + 접기 단추 오른쪽(panel-head ds-phead), 몸 = 340 고정(ah-body), 칸 제목 Title/2 + 칸
+    side.className = 'sv8s-side context-panel';
+    side.innerHTML = '<div class="panel-head ds-phead"><p class="t-overline section-label ds-phead-t">안전진단</p><button type="button" class="sv8s-ptog" data-panel-toggle aria-expanded="true" aria-label="안전진단 패널 접기">' +
+      '<span class="i i-20" style="--i:var(--ic-panel-left)" aria-hidden="true"></span></button></div>' +
+      '<div class="sv8s-body"><div class="sv8s-head"><h2 class="t-title-2">로봇 현황</h2></div><div class="sv8s-sbody"></div></div>';
     var stHost = document.getElementById('st'); if (stHost && LAY === 'c') stHost.parentNode.insertBefore(side, stHost);
-    try { if (localStorage.getItem('aprism.sv8study.fold') === '1') side.classList.add('is-fold'); } catch (e) {}
+    try { if (localStorage.getItem('aprism.sv8study.fold') === '1') side.classList.add('is-fold', 'is-collapsed'); } catch (e) {}
     side.querySelector('[data-panel-toggle]').addEventListener('click', function (e) {
-      var f = side.classList.toggle('is-fold'); e.currentTarget.setAttribute('aria-expanded', f ? 'false' : 'true'); e.currentTarget.setAttribute('aria-label', f ? '패널 펼치기' : '패널 접기');
+      var f = side.classList.toggle('is-fold'); side.classList.toggle('is-collapsed', f); e.currentTarget.setAttribute('aria-expanded', f ? 'false' : 'true'); e.currentTarget.setAttribute('aria-label', f ? '안전진단 패널 펼치기' : '안전진단 패널 접기');
       try { localStorage.setItem('aprism.sv8study.fold', f ? '1' : '0'); } catch (er) {}
       setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 180);   // safety-v8.js 가 창 크기 바뀜에 다시 그림
     });

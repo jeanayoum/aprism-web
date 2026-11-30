@@ -49,13 +49,19 @@ extra = '''
    - 틀(왼쪽 패널 · 본문 둘레 8) = 탭 색 bg-cell → 지금 탭과 한 면, 본문 판 = bg/panel(어두움), 카드 = bg-cell 로 떠 보임(v7 안전진단과 같은 구조)
    - 패널 머리는 공통 .ds-phead(접기 단추 + 이름), 접으면 머리 아이콘만(보고서 .rp-body.is-fold 와 같은 폭 44) */
 .app-content:has(> .sv8s-side) { background-color: var(--bg-cell); }
-.sv8s-side { flex: none; width: 400px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg-cell); transition: width var(--ds-motion-fast, .16s) ease; }
-.sv8s-side.is-fold { width: calc(var(--size-icon-20) + var(--space-12) * 2); }
-.sv8s-side.is-fold .ds-phead-t, .sv8s-side.is-fold .sv8s-sbody { display: none; }
+/* v7 관제 왼쪽 패널(monitor.css .v2 .context-panel)과 같게: 폭 320(관제 실측), 머리 45 + 아래 border/default, 접으면 44, 몸은 320 고정 + 흐려짐 */
+.sv8s-side { flex: 0 0 320px; width: auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg-cell); transition: flex-basis 200ms ease; }
+.sv8s-side.is-fold { flex-basis: calc(var(--size-icon-20) + var(--space-12) * 2); }
+.sv8s-side .ds-phead::after { opacity: 1; } .sv8s-side.is-fold .ds-phead::after { opacity: 0 !important; }
+.sv8s-side.is-fold .ds-phead-t { display: none; }
 .sv8s-side.is-fold .sv8s-ptog { transform: scaleX(-1); }
-.sv8s-ptog { display: grid; place-items: center; color: var(--text-secondary) !important; background: none; border: 0; padding: 0; cursor: pointer; }
+.sv8s-ptog { display: grid; place-items: center; width: 20px; height: 20px; color: var(--text-secondary) !important; background: none; border: 0; padding: 0; cursor: pointer; }
 .sv8s-ptog:hover { color: var(--text-primary) !important; }
-.sv8s-sbody { flex: 1; min-height: 0; padding: var(--space-12) var(--space-8) var(--space-8) var(--space-8); overflow: auto; }
+.sv8s-body { flex: 1 1 auto; min-height: 0; width: 320px; display: flex; flex-direction: column; padding-top: var(--space-16); transition: opacity 140ms ease; }
+.sv8s-side.is-fold .sv8s-body { opacity: 0; pointer-events: none; }
+.sv8s-head { flex: none; display: flex; align-items: center; gap: var(--space-8); min-height: 28px; padding: 0 var(--space-12); }
+.sv8s-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-primary); }
+.sv8s-sbody { flex: 1; min-height: 0; padding: var(--space-12) var(--space-8) var(--space-8); overflow: auto; }
 .sv8s-robot { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; }
 .sv8s-robot .ds-robot-card-top { flex-direction: column-reverse; align-items: stretch; gap: var(--space-12); }
 .sv8s-robot .ds-robot-card-top > .ds-robot-card-fig { width: 100%; height: 132px; }
