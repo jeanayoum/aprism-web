@@ -104,7 +104,13 @@
         apply();
       });
     }
+    // 판 색 나눔 높이: 지도 칸(.amap) 아래 + 12. 지도가 줄고 느는 동안(morph 420ms)에도 따라가게 한 번 더
+    function split() {
+      var b = document.querySelector('#st main.body'), m = b && b.querySelector('.amap'); if (!b) return;
+      if (m) b.style.setProperty('--sv8s-split', (m.offsetTop + m.offsetHeight + 12) + 'px'); else b.style.removeProperty('--sv8s-split');
+    }
     var pend = 0, stEl = document.getElementById('st');
-    if (stEl) new MutationObserver(function () { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; apply(); }); }).observe(stEl, { childList: true, subtree: true });
-    apply();
+    if (stEl) new MutationObserver(function () { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; apply(); split(); setTimeout(split, 480); }); }).observe(stEl, { childList: true, subtree: true });
+    apply(); split();
+    window.addEventListener('resize', split);
   })();

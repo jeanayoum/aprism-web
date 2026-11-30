@@ -138,9 +138,8 @@
 .sv8s { display: block; width: 100%; height: 100%; text-align: left; }
 .sv8s .card { width: 100%; height: 100%; }
 .sv8s .a8eq .tl.is-on img:not([src*="helmet"]) { filter: brightness(0) invert(1); }
-/* [v8 반영 때 옮길 것] 카드 뒤 판: Figma 에서 카드가 놓인 바탕(bg/panel = gray-800)과 같게. 원래 v8 화면 판(--panel = bg-cell)은 카드 윗색과 같아 카드 면이 판에 묻힘 */
-.sv8 .body { background-color: var(--bg-panel) !important; }
-/* 지금 탭 색 = 아래 판 색(v7 처럼 탭과 판이 한 면으로 이어지게). 탭 발(둥근 바닥)도 같은 변수를 씀 — v8 반영 때 옮길 것 */
-body.ver-7 { --sb-tab-on: var(--bg-panel); }
+/* [v8 반영 때 옮길 것] 판 색 나눔(11/30): 탭 색(bg-cell)은 그대로 두고, 위 지도 칸까지는 탭과 같은 면, 지도 아래(카드 · 로봇 칸)는 어두운 바탕(bg/panel).
+   나누는 높이 --sv8s-split 은 safety-v8-study.js 가 지도 칸 아래 + 12(지도와 카드 사이 24 의 가운데)로 넣음. 지도가 없는 화면은 원래 판 색 */
+.sv8 main.body { background: linear-gradient(to bottom, var(--bg-cell) 0, var(--bg-cell) var(--sv8s-split, 100%), var(--bg-panel) var(--sv8s-split, 100%), var(--bg-panel) 100%) !important; }
 /* 상단바 버전 고르기 */
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
