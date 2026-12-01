@@ -258,7 +258,7 @@
     // [시작 색, 끝 색, 안쪽 빛, 주 색, 밝은 색] — 디자이너 안: 정상 #5DA6FF → #A6CEFF, 주의 #A6CEFF → #FFCC00(위험은 같은 꼴로 빨강)
     function a8pal(st) { return st === 'crit' ? ['#FFA69A', A8C.red0, 'rgba(255,56,60,.5)', A8C.red0, A8C.red1] : st === 'warn' ? [A8C.blue1, A8C.yel0, 'rgba(255,204,0,.5)', A8C.yel0, A8C.yel1] : [A8C.blue0, A8C.blue1, 'rgba(118,180,255,.5)', A8C.blue0, A8C.blue1]; }
     function a8card(id, o, body) {
-      var host = document.getElementById(id); host.className = 'card a8 is-' + o.st;   // 12/01 Figma 2278:3729: 주의 · 위험은 카드 바탕이 아래로 판정 색에 물듦
+      var host = document.getElementById(id); host.className = 'card a8 is-' + o.st + (o.x ? ' x' : '');   // 12/01 Figma 2278:3729: 주의 · 위험은 카드 바탕이 아래로 판정 색에 물듦
       host.innerHTML = '<div class="v8h"><span class="lab"><span class="i" style="--m:' + o.icon + '"></span>' + o.k + '</span><span class="std">' + o.std + '</span></div>' +
         '<div class="a8r">' + body + '</div>' +
         '<div class="v8f a8f"><span class="a8wp is-' + o.st + '">' + o.wp + '</span><span class="eq">' + o.eq + '</span><span class="cnt">' + o.n + '</span></div>';
@@ -313,6 +313,17 @@
       }
       requestAnimationFrame(tick);
     })();
+    // [다음 안 ①] 막대(이상음향 칸 · 온도 길) 속 점 눈금 8px 마다 — 숫자 글자 · 바늘 둘레는 비움 / 위 자 눈금(2.5% 마다 짧게, 구간 경계 길게)
+    function a8thin(bar, W, nx, cut) {
+      var H = bar.clientHeight, bx = bar.getBoundingClientRect(), skip = [].map.call(bar.querySelectorAll('.lab, .z0, .zw, .zc'), function (t) { var r = t.getBoundingClientRect(); return [r.left - bx.left - 4, r.right - bx.left + 5]; });
+      skip.push([nx - 7, nx + 7]);
+      var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'a8dots'); sv.setAttribute('width', W); sv.setAttribute('height', H + 12); sv.setAttribute('viewBox', '0 -12 ' + W + ' ' + (H + 12));
+      for (var x = 6; x < W - 3; x += 8) { if (skip.some(function (k) { return x > k[0] && x < k[1]; })) continue;
+        el(sv, 'circle', { cx: x, cy: H / 2, r: .85, fill: '#E0EDFA', 'fill-opacity': .32 }); }
+      for (var i = 0; i <= 40; i++) { var f = i / 40, big = cut.some(function (c) { return Math.abs(c - f) < .001; }), tx = Math.min(W - .5, Math.max(.5, f * W));
+        el(sv, 'line', { x1: tx, x2: tx, y1: -4 - (big ? 4 : 1.5), y2: -4, stroke: '#E0EDFA', 'stroke-opacity': big ? .32 : .14, 'stroke-width': 1 }); }
+      bar.appendChild(sv);
+    }
     function a8rows(o, body) { return body + '<div class="a8x a8xc">' + a8rec(o) + '</div>'; }
 
     // 누출 · 부분방전 공통(11/30 3차): 가운데 유리 구슬(값) + 둘레 고리 두 줄 — 고리는 왼쪽 · 오른쪽에서만 보이고 위 · 아래로 사라짐(판정 색)
@@ -335,6 +346,11 @@
         el(svg, 'circle', { cx: cx, cy: cy, r: 74, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
         el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl }); }
       }
+      if (o.x) {   // [다음 안 ②] 구슬 양옆 다이얼 눈금: 왼 · 오른쪽 ±40° 안에서 5° 마다(20° 마다 길게), 가로 쪽이 진하고 위아래로 옅어짐 — 무채색
+        [0, 180].forEach(function (base) { for (var dd = -40; dd <= 40; dd += 5) { var big = dd % 20 === 0, r1 = 90, r2 = big ? 96 : 93, t2 = (base + dd) * Math.PI / 180;
+          el(svg, 'line', { x1: (cx + r1 * Math.cos(t2)).toFixed(2), y1: (cy + r1 * Math.sin(t2)).toFixed(2), x2: (cx + r2 * Math.cos(t2)).toFixed(2), y2: (cy + r2 * Math.sin(t2)).toFixed(2),
+            stroke: '#E0EDFA', 'stroke-opacity': ((big ? .34 : .2) * (1 - Math.abs(dd) / 52)).toFixed(3), 'stroke-width': 1, 'stroke-linecap': 'round' }); } });
+      }
       box.appendChild(svg);
       box.insertAdjacentHTML('beforeend', '<div class="a8bub" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px">' + a8val(o, true) + '</div>');
     }
@@ -351,6 +367,7 @@
       var tt = host.querySelector('.a8st'), W = tt.clientWidth - 4, y = a8z(o.v, o.w, o.c);
       var px = y <= .55 ? y * W : y <= .85 ? .55 * W + 2 + (y - .55) * W : .85 * W + 4 + (y - .85) * W;
       host.querySelector('.a8nd2, .a8ndl').style.left = (px - 4) + 'px';
+      if (o.x) a8thin(tt, tt.clientWidth, px, [0, .55, .85, 1]);
     }
 
     // 온도 — 알약 길 하나(유리), 0 에서 값까지 채움(정상 파랑 → 연두, 주의 · 위험은 판정 색), 끝에 흰 바늘. 기준 숫자는 구간 시작 자리에
@@ -362,6 +379,7 @@
       fl.style.background = 'linear-gradient(90deg, ' + (o.st === 'ok' ? '#8DB8EE' : '#4C8FE0') + ' 0%, #EEDA6B 46%, #FF6B72 100%) 0 0 / ' + W + 'px 100% no-repeat';
       pl.querySelector('.zw').style.left = (W * .55 + 8) + 'px'; pl.querySelector('.zc').style.left = (W * .85 + 8) + 'px';
       pl.querySelector('.a8nd2').style.left = (x - 4) + 'px';
+      if (o.x) a8thin(pl, W, x, [0, .55, .85, 1]);
       ['zw', 'zc'].forEach(function (k, i) { if (x > W * (i ? .85 : .55) + 8) pl.querySelector('.' + k).style.color = '#4E5C6A'; });   // 채움 위 숫자는 짙게(0℃ 와 같게)
     }
 
@@ -396,6 +414,13 @@
       for (var t = .41; t < 1.0; t += .02) { var a2 = ang(t);
         if (edges.some(function (e) { return Math.abs(ang(e) - a2) * R < 7; })) continue;
         var q = pt(a2, R); el(g, 'circle', { cx: q[0].toFixed(2), cy: q[1].toFixed(2), r: .95, fill: '#E0EDFA' }); }
+      if (o.x) {   // [다음 안 ③] 계기 안쪽 가는 호(양 끝 흐림 = 같은 가림) + 구간 경계에서 안쪽으로 짧은 눈금
+        var ri2 = R - TW / 2 - 6, p0 = pt(ang(.4), ri2), p1 = pt(ang(1.0), ri2);
+        el(g, 'path', { d: 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + ri2 + ' ' + ri2 + ' 0 0 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2), fill: 'none', stroke: '#E0EDFA', 'stroke-opacity': .14, 'stroke-width': 1 });
+        [.6, .8, .85].forEach(function (e) { var q1 = pt(ang(e), ri2), q2 = pt(ang(e), ri2 - 5); el(g, 'line', { x1: q1[0].toFixed(2), y1: q1[1].toFixed(2), x2: q2[0].toFixed(2), y2: q2[1].toFixed(2), stroke: '#E0EDFA', 'stroke-opacity': .32, 'stroke-width': 1 }); });
+        for (var tq = .45; tq < 1.0; tq += .05) { if ([.6, .8, .85].some(function (e) { return Math.abs(e - tq) < .02; })) continue; var m1 = pt(ang(tq), ri2), m2 = pt(ang(tq), ri2 - 2.5);
+          el(g, 'line', { x1: m1[0].toFixed(2), y1: m1[1].toFixed(2), x2: m2[0].toFixed(2), y2: m2[1].toFixed(2), stroke: '#E0EDFA', 'stroke-opacity': .16, 'stroke-width': 1 }); }
+      }
       // 지금 값 = 호 바깥의 작은 흰 세모(12/01 Figma: 8 x 7, 테 #37434E 2, 그림자) — 호를 가리키도록 바깥에서 안쪽으로
       var a = ang(o.v), deg = 90 - a * 180 / Math.PI, m = pt(a, R + TW / 2 + 6);
       var ds = el(defs, 'filter', { id: id + 'gd', x: '-100%', y: '-100%', width: '300%', height: '300%' });

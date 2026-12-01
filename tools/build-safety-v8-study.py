@@ -7,7 +7,7 @@ lab = open(os.path.join(repo, 'screens/lab-detect-graphs-v8.html'), encoding='ut
 i = lab.index('  <script>\n  (function () {')
 j = lab.index('    // ---------- 버전별 모음 자료(v8 코드')
 body = lab[i + len('  <script>\n'):j]
-a = body.index("    [['ok', 'galA8ok'], ['warn', 'galA8warn']].forEach(")
+a = body.index("    [['ok', 'galA8ok'], ['warn', 'galA8warn']")
 b = body.index('    });\n', a) + len('    });\n')
 body = body[:a] + body[b:]
 head = ('/*\n * v8 GUI 스터디(11/30) — 안전진단 미션별 화면의 감지 카드 6장을 버전별 그림(A · B · C)으로 바꿔 끼움. screens/safety-v8-study.html 만 씀\n'
