@@ -59,7 +59,8 @@ body.ver-8 .status-bar-left { display: flex; }   /* 상단바 왼쪽 = 로고 + 
 .sv8 .mp-box .mini-plan { width: 100%; height: 100%; display: block; }
 .sv8 .mp-box.only :is(.mp-ok, .mp-plan, .mp-c, .mp-w) { display: none; }   /* 상세 작은 지도: 고른 감지 표식만 */
 .sv8 .sv8-maplg { left: var(--space-24); bottom: var(--space-20); }   /* 상세 지도 범례 자리(꼴은 공통 .ds-mapbar.lg) */
-.sv8 .amap-in { position: absolute; left: var(--space-0); top: var(--space-0); width: 1788px; height: 0; transform-origin: 0 0; }
+.sv8 .amap-svg { position: absolute; inset: 0; }   /* A안 지도 그림 자리(12/01, safety-v8.js fitA 가 공통 2D 지도를 판 크기로 그림) */
+.sv8 .amap-svg > svg { display: block; }
 /* A안: 감지 카드에 올리면 지도에서 그 감지 핀만 또렷하게 */
 .sv8 :is(.ds-detect-pin, .ds-detect-pin > .ds-detect-mark) { transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1.2); }
 .sv8 .ds-detect-pin > .ds-detect-mark { cursor: pointer; }

@@ -591,6 +591,7 @@
     function apply() {
       var st = document.getElementById('st'); if (!st) return;
       [].forEach.call(st.querySelectorAll('button.det.lc[data-k]'), function (b) {
+        b.dataset.pst = (PG[b.dataset.k] || {}).st || '';   // 위계 후: 정상 카드 회색(css)
         if (b.dataset.study === VER) return;
         var k = b.dataset.k; if (!PG[k]) return;
         var id = 'svs' + (++seq);
@@ -638,6 +639,30 @@
       try { localStorage.setItem('aprism.sv8study.fold', f ? '1' : '0'); } catch (er) {}
       setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 180);   // safety-v8.js 가 창 크기 바뀜에 다시 그림
     });
+    // [12/01 시안] 위계 후(상단바 '위계' 칸, 브라우저에 기억): 정상 카드 회색, 위험/주의 카드 앞으로, 지도 핀 바닥에 지점 번호(카드 아래 줄 번호와 같음). 지도 위 먼저 볼 곳 줄은 사용자 요청으로 삭제
+    var HIER = true; try { HIER = localStorage.getItem('aprism.sv8study.hier') !== '0'; } catch (e) {}
+    document.body.classList.toggle('sv8s-h', HIER);
+    if (right) {
+      var hh = document.createElement('div'); hh.className = 'sv8s-ver';
+      hh.innerHTML = '<span class="t-label-2">위계</span><div class="ds-seg" role="tablist" aria-label="위계 시안">' +
+        [['0', '전'], ['1', '후']].map(function (t) { return '<button type="button" class="ds-tab" role="tab" data-hier="' + t[0] + '" aria-selected="' + ((t[0] === '1') === HIER) + '"><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
+      right.insertBefore(hh, right.firstChild);
+      hh.addEventListener('click', function (e) { var b = e.target.closest('[data-hier]'); if (!b) return; try { localStorage.setItem('aprism.sv8study.hier', b.dataset.hier); } catch (er) {} location.reload(); });
+    }
+    var RANK = { crit: 0, warn: 1, info: 1, ok: 2 };
+    function rankOf(c) { var x = PG[c.dataset.k]; return x && x.st in RANK ? RANK[x.st] : 2; }
+    function ord(cs) { var a = [].slice.call(cs); if (!HIER) return a;
+      return a.map(function (c, i) { return [c, i]; }).sort(function (p, q) { return rankOf(p[0]) - rankOf(q[0]) || p[1] - q[1]; }).map(function (p) { return p[0]; }); }
+    function hier() {
+      if (!HIER) return;
+      var b = document.querySelector('#st main.body'); if (!b) return;
+      var map = b.querySelector(':scope > .amap'); if (!map || !b.querySelector(':scope > button.det.lc')) return;   // 미션별 화면만
+      [].forEach.call(map.querySelectorAll(':scope > .ds-detect-pin[data-pw]'), function (p) {
+        var nx = p.nextElementSibling; if (nx && nx.classList.contains('sv8s-no')) return;
+        var st = p.querySelector('.ds-detect-mark.is-crit') ? ' is-crit' : p.querySelector('.ds-detect-mark.is-warn') ? ' is-warn' : '', n = p.dataset.pw;   // 정상만 있는 핀은 기본 번호 원
+        p.insertAdjacentHTML('afterend', '<span class="ds-wp is-map is-s' + st + ' sv8s-no" data-pw="' + n + '" style="left:' + p.style.left + ';top:' + p.style.top + '" aria-hidden="true">' + n + '</span>');
+      });
+    }
     function put(el, l, t, w, h) { var s = el.style, v = [l, t, w, h].map(function (n) { return n.toFixed(1) + 'px'; });
       if (s.left !== v[0]) s.left = v[0]; if (s.top !== v[1]) s.top = v[1]; if (s.width !== v[2]) s.width = v[2]; if (s.height !== v[3]) s.height = v[3]; }
     // v8-a(11/30): 카드 405 x 242 를 지키고(폭이 모자라면 로봇 칸이 먼저 줄어 300 까지) 남는 높이를 지도에 — 창이 낮으면 지도가 줄어듦(원래는 지도 472 고정이라 카드가 눌림)
@@ -645,17 +670,17 @@
       var b = document.querySelector('#st main.body'); if (!b) return;
       var map = b.querySelector(':scope > .amap'), cards = b.querySelectorAll(':scope > button.det.lc'), rc = b.querySelector(':scope > .ds-robot-card');
       if (!map || cards.length !== 6) return;
-      var P = 12, W = b.clientWidth - 24, H = b.clientHeight - 24, ch = 242, g = 12, rw = Math.max(300, Math.min(560, W - 3 * 405 - 2 * g - 24)), cw = (W - rw - g - 24) / 3, cy = H - (2 * ch + g), mh = cy - 24;
+      var P = 12, W = b.clientWidth - 24, H = b.clientHeight - 24, ch = 242, g = 12, rw = Math.max(300, Math.min(560, W - 3 * 405 - 2 * g - 24)), cw = (W - rw - g - 24) / 3, cy = H - (2 * ch + g), mh = cy - 24;   // 12/01 카드 높이 242 고정(창이 커져도 키우지 않음 = 밀도 유지), 남는 높이는 지도 판(지도 그림도 1920 배율보다 키우지 않음, safety-v8.js fitA)
       put(map, P, P, W, mh);
       var redo = false;
-      [].forEach.call(cards, function (c, i) { put(c, P + (i % 3) * (cw + g), P + cy + Math.floor(i / 3) * (ch + g), cw, ch);
+      ord(cards).forEach(function (c, i) { put(c, P + (i % 3) * (cw + g), P + cy + Math.floor(i / 3) * (ch + g), cw, ch);
         var w = Math.round(cw) + 'x' + ch; if (c.dataset.sw !== w) { c.dataset.sw = w; delete c.dataset.study; redo = true; } });   // 크기가 바뀌면 카드 그림 다시(구슬 자리 등은 칸 높이를 재서 그림)
       if (redo) apply();
       if (rc) put(rc, P + W - rw, P + cy, rw, 2 * ch + g);
-      var inn = map.querySelector('.amap-in'), sc = Math.min(W / 1788, mh / 476), tf = 'translateX(' + (W / 2 - 906 * sc).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
-      if (inn && inn.style.transform !== tf) inn.style.transform = tf;
     }
     function layout() {
+      var bk = document.querySelector('#st [data-back].btn-secondary'); if (bk) bk.classList.replace('btn-secondary', 'btn-ghost');   // 돌아가기 = 고스트 버튼(12/01)
+      hier();
       if (LAY === 'a') return layoutA();
       if (LAY !== 'c') return;
       var b = document.querySelector('#st main.body'); if (!b) return;
@@ -666,15 +691,13 @@
         if (rc.style.display !== 'none') rc.style.display = 'none';
       }
       if (rc && map && cards.length === 6) {
-        var P = 12, W = b.clientWidth - 24, H = b.clientHeight - 24, ch = 242, g = 12, cw = (W - 2 * g) / 3, cy = H - (2 * ch + g), mh = cy - 24;
+        var P = 12, W = b.clientWidth - 24, H = b.clientHeight - 24, ch = 242, g = 12, cw = (W - 2 * g) / 3, cy = H - (2 * ch + g), mh = cy - 24;   // 12/01 카드 높이 242 고정(창이 커져도 키우지 않음 = 밀도 유지), 남는 높이는 지도 판(지도 그림도 1920 배율보다 키우지 않음, safety-v8.js fitA)
         put(map, P, P, W, mh);
         var redo = false;
-        [].forEach.call(cards, function (c, i) { put(c, P + (i % 3) * (cw + g), P + cy + Math.floor(i / 3) * (ch + g), cw, ch);
-          var w = String(Math.round(cw)); if (c.dataset.sw !== w) { c.dataset.sw = w; delete c.dataset.study; redo = true; } });   // 폭이 바뀌면 카드 그림을 다시(온도 바늘 등은 폭을 재서 그림)
+        ord(cards).forEach(function (c, i) { put(c, P + (i % 3) * (cw + g), P + cy + Math.floor(i / 3) * (ch + g), cw, ch);
+          var w = Math.round(cw) + 'x' + Math.round(ch); if (c.dataset.sw !== w) { c.dataset.sw = w; delete c.dataset.study; redo = true; } });   // 폭이 바뀌면 카드 그림을 다시(온도 바늘 등은 폭을 재서 그림)
         if (redo) apply();
-        // 지도 = 높이에 맞춤(원래 화면과 같은 크기), 가로는 건물 가운데(그림 x 906)를 판 가운데에. 양옆 바깥 격자만 잘림
-        var inn = map.querySelector('.amap-in'), sc = mh / 466, tf = 'translateX(' + (W / 2 - 906 * sc).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
-        if (inn && inn.style.transform !== tf) inn.style.transform = tf;
+        // 지도 그림은 판 크기를 따라 safety-v8.js(fitA)가 다시 그림(12/01, 예전 scale 맞춤 삭제)
       }
     }
     // 시험 단추(11/30): 카드 6장의 단계를 [혼합(데이터 그대로) · 정상 · 주의 · 위험]으로 바꿔 봄(스터디 전용, v8 반영 때는 옮기지 않음)

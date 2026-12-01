@@ -115,6 +115,11 @@ body.sv8s-lc .sv8 .body { top: var(--space-8) !important; min-width: 0 !importan
 /* v8-a: 본문이 창 높이를 따라 줄 수 있게(카드는 242 유지, 지도가 줄어듦) */
 body.sv8s-la .sv8 .body { min-height: 0 !important; }
 /* 상단바 버전 고르기 */
+/* 상세 돌아가기(12/01) = 고스트 버튼, 글자는 흰색(공통 고스트 글자색 파랑을 이 버튼만 덮음) */
+.sv8 .tabsx .btn-ghost.back { --comp-button-ghost-text-default: var(--text-primary); }
+/* [12/01 시안] 위계 후(body.sv8s-h): 정상 카드 회색, 지도 핀 바닥 지점 번호 */
+.sv8s-h #st .det.lc[data-pst="ok"] .sv8s .card { filter: grayscale(1); }
+.sv8 .amap > .sv8s-no { position: absolute; z-index: 2; transform: translate(-50%, -50%); pointer-events: none; }
 .sv8s-ver { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; color: var(--text-secondary); }
 '''
 hdr = '/* v8 GUI 스터디(11/30) — 실험실 lab-detect-graphs-v8.html 카드 규칙을 .sv8s 아래로 옮김(tools/build-safety-v8-study.py 로 뽑음). screens/safety-v8-study.html 만 씀 */\n'

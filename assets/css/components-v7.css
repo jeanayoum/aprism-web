@@ -2155,3 +2155,18 @@ body.ver-7 .ds-ad-panel-head { margin: 0 !important; color: var(--text-tertiary)
 body.ver-7 .ds-ad-memo { display: flex !important; flex-direction: column !important; gap: var(--space-8) !important; }
 body.ver-7 .ds-ad-memo > .ds-ad-panel-head + * { margin: 0 !important; }
 body.ver-7 .ds-ad-foot { display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: var(--space-8) !important; }
+
+/* ---------- 탭 신호색 (12/01, 안전진단 v8 상세): 점(.ds-dot) 대신 아이콘, 글자, 밑줄에 신호색 ----------
+ * 감지 탭 .ds-tab-chip > .ds-tab.is-crit | is-warn | is-info : 아이콘만 신호색(위험, 주의, 요청됨). 글자는 그대로
+ * 지점 줄 .ds-tab-line > .ds-tab.is-crit | is-warn : 글자 신호색, 고른 탭은 밑줄도 같은 신호색. 정상은 기본(고른 탭 = 기본 밑줄) */
+body.ver-7 .ds-tab-chip > .ds-tab.is-crit > .i { color: var(--status-critical-icon) !important; }
+body.ver-7 .ds-tab-chip > .ds-tab.is-warn > .i { color: var(--status-warning-icon) !important; }
+body.ver-7 .ds-tab-chip > .ds-tab.is-info > .i { color: var(--status-info-icon) !important; }
+body.ver-7 .ds-tab-line > .ds-tab.is-crit { color: var(--status-critical-text) !important; }
+body.ver-7 .ds-tab-line > .ds-tab.is-warn { color: var(--status-warning-text) !important; }
+body.ver-7 .ds-tab-line > .ds-tab.is-crit:is([aria-selected="true"], .on, .is-on) { border-bottom-color: var(--status-critical-icon) !important; }
+body.ver-7 .ds-tab-line > .ds-tab.is-warn:is([aria-selected="true"], .on, .is-on) { border-bottom-color: var(--status-warning-icon) !important; }
+
+/* ---------- 기간 고르기 큰 크기 (12/01, .ds-seg.is-l): 칸 높이 32(칩 Large 와 같은 높이), 글자 14, 좌우 16, 칸 최소 폭 80. 넓은 그래프 위(안전진단 v8 측정 이력) ---------- */
+body.ver-7 .ds-seg.is-l { --ds-seg-item-h: 32px; --ds-seg-item-pad-x: var(--space-16); --ds-seg-font-size: var(--font-size-14); }
+body.ver-7 .ds-seg.is-l > .ds-tab { min-width: 80px !important; }

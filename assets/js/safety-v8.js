@@ -106,11 +106,10 @@
     const a = R.pts[i-1], b = R.pts[i], f = (s - R.cum[i-1]) / ((R.cum[i] - R.cum[i-1]) || 1), xx = a[0] + (b[0] - a[0]) * f, yy = a[1] + (b[1] - a[1]) * f; return {u:(yy - 90) / 1150 * 100, v:(530 - xx) / 520 * 100}; }
   const marksAll = () => { const m = {}; D.forEach(x => x.sp.forEach(s => { const over = x.g === 'count' ? s[1] > 0 : x.range ? (s[1] > x.range[1]) : s[1] >= x.w; if(over){ const n = +s[0].slice(3) - 1; if(m[n] !== 'crit') m[n] = x.st; } })); return m; };
   const plan = (w, marks, robot) => fix(APRISM_MINI.svg({floor:'B4', n:20, done:7, robot: robot !== false, marks, land:true, mission:(window.APRISM_MISSION ? APRISM_MISSION('m1') : '정기 순회 점검'), w})).replace('viewBox="-24 -864 1418 888"', 'viewBox="90 -530 1150 520"');
-  function mapRef(box){ // 구조 A — 레퍼런스 꼴 지도
-    const [l, t, w, h] = box, k = w / 1804, pins = {'WP-03':[1237,430,'warn'],'WP-04':[1312,430,'crit'],'WP-05':[1147,430,'warn'],'WP-06':[991,393,'warn'],'WP-07':[916,298,'crit']};
-    return `<div class="abs" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:4px;overflow:hidden;background:#26282c">${REFMAP.replace('<svg ', '<svg style="position:absolute;left:0;top:0;width:100%;height:auto" ')}
-      ${pinsHtml(pins, k)}
-      <span class="abs" style="left:${916 * k - 32}px;top:${147 * k - 32}px;width:64px;height:64px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center"><img src="${IMG['robot-top-spot.png']}" alt=(window.APRISM_ROBOT ? APRISM_ROBOT("r01") : "Robot 01") width="44" height="44"></span>
+  function mapRef(box){ // 구조 A — 지도 판(그림은 fitA 가 판 크기에 맞춰 그림, 12/01)
+    const [l, t, w, h] = box, pins = ['WP-03','WP-04','WP-05','WP-06','WP-07'];
+    return `<div class="abs" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:4px;overflow:hidden;background:var(--ds-map-bg)"><div class="amap-svg"></div>
+      ${pinsHtml(pins)}
       <span class="abs ds-mapbar" style="left:24px;top:24px"><span class="ds-badge is-plain is-crit">위험 2건</span><span class="ds-badge is-plain is-warn">주의 2건</span><span class="ds-badge is-plain is-neutral ds-i-none">남은 지점 12곳</span></span>
       <span class="abs ds-maptools sv8-zoom" style="right:24px;bottom:24px"><button type="button" class="icon-button" aria-label="지도 확대">${ico('zoom-in', 'i-20')}</button><button type="button" class="icon-button" aria-label="지도 축소">${ico('zoom-out', 'i-20')}</button></span></div>`;
   }
@@ -189,7 +188,7 @@
     const h = hist0(x);   // 표 / 그래프 전환 없음(그래프 하나)
     if(hv === 'table') return h;
     const ser = histSeries(x, hp);
-    const bar = `<div class="ds-seg ds-history-range" role="group" aria-label="기간">${Object.keys(HP).map(p => `<button type="button" data-hpp="${p}" class="ds-tab${hp === p ? ' on' : ''}" aria-pressed="${hp === p}">${p}</button>`).join('')}</div>`;
+    const bar = `<div class="ds-seg is-l ds-history-range" role="group" aria-label="기간">${Object.keys(HP).map(p => `<button type="button" data-hpp="${p}" class="ds-tab${hp === p ? ' on' : ''}" aria-pressed="${hp === p}">${p}</button>`).join('')}</div>`;
     return h.replace(/측정 이력<span>[^<]*<\/span>/, `측정 이력<span>${HP[hp][0]}</span>`)
       .replace(/<div class="ds-history">[^]*$/, `<div class="ds-history">${bar}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div></div>`);
   }
@@ -269,8 +268,8 @@
       <label class="memo" for="memo">메모 (선택)</label><textarea id="memo" class="ds-memo" placeholder="현장에 전달할 내용"></textarea></div>
       <button type="button" class="btn btn-accent is-md rqb" data-req="${x.k}">현장 조치 요청</button></div>`; }
   const metaRow = x => `<div class="ds-meta"><div><span>발생 위치</span><b>${x.at || x.wp}</b></div><div><span>측정 시각</span><b>${x.t}</b></div><div><span>조치 상태</span><b>${RQ[x.k] ? RQW[RQ[x.k]] : x.st === 'ok' ? '조치 필요 없음' : '요청 전'}</b></div><div><span>다음 측정</span><b>오늘 14:00</b></div></div>`;
-  const pinsHtml = (pins, k) => Object.entries(pins).map(([wp, [x, y]]) => { const ds = D.filter(d => d.wp === wp);
-    return `<span class="ds-detect-pin" style="left:${x * k}px;top:${y * k}px" role="img" aria-label="${wp} ${ds.map(d => d.k + ' ' + WORD[d.st]).join(', ')}">${ds.map(d => `<span class="ds-detect-mark is-${d.st}${scr === 'd' && d.k === view ? ' is-sel' : ''}" data-k="${d.k}">${ico(d.ic)}</span>`).join('')}</span>`; }).join('');
+  const pinsHtml = pins => pins.map(wp => { const ds = D.filter(d => d.wp === wp);
+    return `<span class="ds-detect-pin is-s" data-pw="${+wp.slice(3)}" role="img" aria-label="${wp} ${ds.map(d => d.k + ' ' + WORD[d.st]).join(', ')}">${ds.map(d => `<span class="ds-detect-mark is-${d.st}${scr === 'd' && d.k === view ? ' is-sel' : ''}" data-k="${d.k}">${ico(d.ic)}</span>`).join('')}</span>`; }).join('');
   const seqOf = x => { const n = x.sp.length + (x.k === '온도감지' ? 1 : 0), t = x.sp.length + x.plan.length; return `<span class="k-seq" aria-label="이 미션에서 ${t}회 중 ${n}번째">${n}/${t}</span>`; };
 
   /* ================= 가로형 시안 ================= */
@@ -644,7 +643,6 @@
     const sub = [...st.querySelectorAll('main.body span')].find(s => s.textContent === ((window.APRISM_ROBOT ? APRISM_ROBOT('r01') : 'Robot 01') + ', 7/20곳 측정')); if(sub) sub.remove();
     if(L.length !== kids.length) return inset();
     st.querySelectorAll('.v7c .gr svg').forEach(svg => { try { const b = svg.getBBox(); if(b.width && b.height){ svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); svg.removeAttribute('width'); svg.removeAttribute('height'); } } catch(e) {} });
-    const innA = S.s === 'A' && scr === 'd' && st.querySelector('.amap-in'); if(innA) innA.style.transform = mapT(true);
     kids.forEach((el, i) => { const b = L[i], s = el.style; s.left = (P + b.l).toFixed(1) + 'px'; s.top = (P + b.t).toFixed(1) + 'px'; s.right = ''; s.width = b.w.toFixed(1) + 'px'; s.height = b.h === null ? '' : b.h.toFixed(1) + 'px'; });
   }
   // 카드 그래프의 임계치 숫자(주의 40, 위험 70, 19, 22.8, 0.60 …)는 빼고 선만 남긴다(사용자 지정). '평균' 같은 값 설명은 그대로
@@ -656,48 +654,70 @@
   const PAD = 12, FXc = (1836 - PAD * 2) / 1788, FYc = (1016 - PAD * 2) / 976, EASE = 'cubic-bezier(.2,.7,.2,1)';
   // [11/24 v8] 본문은 창 크기를 따라감(11/30 최소 1836 x 1016 삭제, 폭은 v7.css 공통 1440, 높이 최소 800, safety-v8.css). 칸 자리와 지도 배율은 지금 본문 안쪽 크기(1920 x 1080 화면에서 1812 x 992)에서 셈
   function BOX(){ const b = st.querySelector('main.body'); return b ? {W:b.clientWidth - PAD * 2, H:b.clientHeight - PAD * 2} : {W:1812, H:992}; }
-  const KM = () => { const {W, H} = BOX(); return Math.max(1, Math.min(W / 1812, H / 992)); };   // A안 지도 판 배율(1920 x 1080 = 1)
-  const MH = small => Math.round((small ? 344 : 472) * KM());                                     // A안 지도 판 높이(미션별 472, 상세 344)
+  const MH = small => small ? 344 : 472;   // A안 지도 판 높이(미션별 472, 상세 344). 12/01 창이 커져도 키우지 않음(예전 KM 배율은 1920 보다 큰 창에서 판과 그림을 같이 키웠다)
   /*
    * A안 지도 — 미션별과 상세가 같은 지도 하나를 쓴다. 상세에서는 판 높이만 476 → 340 으로 줄고 지도 그림이 그만큼 작아진다.
    * 화면을 갈아 끼우지 않고 지도가 줄어드는 것처럼 보이게, 넘어갈 때 앞 화면의 크기에서 시작해 새 크기로 옮긴다(morph).
    */
-  const mapT = small => { const {W} = BOX(), s = FXc * KM() * (small ? 340 / 476 : 1), bw = small && !dlClosed() ? W - 432 : W; return `translateX(${((bw - 1788 * s) / 2).toFixed(1)}px) scale(${s.toFixed(4)})`; };
+  /*
+   * [12/01] A안 지도 그림 = 공통 2D 지도(mini-plan.js 의 B4 평면, 길 띠, 경로 네 구간, 로봇)를 가로로 눕혀 판에 맞춤.
+   *   예전에는 아티팩트 A 그림(1804 x 480)을 scale 로 통째 키워서 판이 커지면 선과 표식이 같이 굵어졌다(길 띠 22, 핀 40 이 1.36배까지).
+   *   이제 판 크기가 바뀔 때마다(ResizeObserver) 다시 그려 선 굵기는 공통 값(--ds-map-*, 화면 px), 감지 표식과 로봇은 공통 크기 그대로.
+   *   감지 표식(data-pw = 지점 번호)은 그림 위 HTML 층에 화면 px 로 놓음
+   */
+  const AMG = {t:16, b:16, l:24, r:24};   // 판 가장자리 여백. 층 전체(평면 바깥 벽)를 판에 넣음 = 관제 메인 2D 지도와 같은 보기(12/01)
+  const AMS = 0.52;                        // 지도 배율 상한(화면 px / 평면 단위) = 1920 x 1080 안전진단 미션별 지도 판에서의 값. 창이 커져도 키우지 않음(밀도 유지), 판이 작으면 줄어듦
+  const ROBOT_U = 74;                      // 로봇 크기(평면 단위) = 관제 메인 2D 지도의 로봇 : 층 비율(로봇 약 50px : 층 짧은 변 840 = 568px). 지도와 같이 커지고 작아짐
+  const rot = (x, y) => [y, -x];            // 평면 → 가로(mini-plan land 와 같은 방향, rotate(-90))
+  function fitA(el){
+    const W = el.clientWidth, H = el.clientHeight, box = el.querySelector('.amap-svg'); if(!W || !H || !box || !window.APRISM_MINI) return;
+    const RL = L(), M = APRISM_MINI, P = M.PLAN2.B4, done = 7;
+    const q = [].concat(P.wall, P.equipment).flatMap(r => [rot(r[0], r[1]), rot(r[0] + r[2], r[1] + r[3])]), xs = q.map(p => p[0]), ys = q.map(p => p[1]);   // 층 바깥 경계
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const s = Math.min(AMS, (W - AMG.l - AMG.r) / (x1 - x0), (H - AMG.t - AMG.b) / (y1 - y0));
+    const vx = (x0 + x1) / 2 - (AMG.l + (W - AMG.l - AMG.r) / 2) / s, vy = (y0 + y1) / 2 - (AMG.t + (H - AMG.t - AMG.b) / 2) / s;
+    const u = v => +(v / s).toFixed(2);
+    const sR = RL.sAt[done], sNext = sR;   // 로봇 = WP-08 에서 측정 중(로봇 칸 상태 줄과 같음)
+    const dots = RL.sAt.map(sv => M.pos2(RL, sv));
+    let g = `<svg class="amap-plan" width="${W}" height="${H}" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${(W / s).toFixed(1)} ${(H / s).toFixed(1)}" aria-hidden="true"><defs><filter id="amap-bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${u(2.2)}"/></filter></defs><g transform="rotate(-90)">`;
+    g += M.road(RL, u);
+    P.equipment.forEach(r => { if(r[2] >= 12 && r[3] >= 12) g += M.eqRects(r, u); });
+    P.wall.forEach(r => { g += M.wallRect(r); });
+    g += M.route(RL, sR, sNext, u, dots);
+    const rq = M.pos2(RL, sR), S = ROBOT_U, hh = (S / 2).toFixed(2), rk = S / 30;   // 로봇 = 공통 2D 지도 로봇 그림(그림자 포함), 크기만 평면 단위
+    g += `<g transform="translate(${rq.x.toFixed(1)},${rq.y.toFixed(1)}) rotate(${(rq.ang * 180 / Math.PI).toFixed(1)})"><ellipse class="ds-map-robot-sh" cx="${(rk).toFixed(1)}" cy="${(1.5 * rk).toFixed(1)}" rx="${(13 * rk).toFixed(1)}" ry="${(8 * rk).toFixed(1)}" filter="url(#amap-bl)"/><image href="${IMG['robot-top-spot.png'] || '../assets/img/safety/robot-top-spot.png'}" x="-${hh}" y="-${hh}" width="${S}" height="${S}" transform="rotate(90)"/></g>`;
+    box.innerHTML = g + '</g></svg>';
+    el.querySelectorAll('[data-pw]').forEach(p => { const d = dots[+p.dataset.pw - 1]; if(!d) return; const [X, Y] = rot(d.x, d.y);
+      p.style.left = ((X - vx) * s).toFixed(1) + 'px'; p.style.top = ((Y - vy) * s).toFixed(1) + 'px'; });
+  }
+  const amRO = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fitA(e.target))) : null;
   /*
    * 상세 지도 = 고른 감지의 지점만 — 위험 · 주의(넘은 곳), 완료(재고 정상 범위), 예정(아직 안 잰 곳). 다른 감지의 표시는 뺀다.
-   * A안 지도(REFMAP)에는 지점 자리가 다섯 곳만 적혀 있어, 순회 길 위 자리(mini-routes)를 WP-07 · WP-04 두 점에 맞춰 옮겨 쓴다.
    */
-  function refPos(n){
-    const R = L(), at = s => { let i = 1; while(i < R.pts.length - 1 && R.cum[i] < s) i++;
-      const a = R.pts[i - 1], b = R.pts[i], f = (s - R.cum[i - 1]) / ((R.cum[i] - R.cum[i - 1]) || 1); return [a[1] + (b[1] - a[1]) * f, -(a[0] + (b[0] - a[0]) * f)]; };
-    const p7 = at(R.sAt[6]), p4 = at(R.sAt[3]), p = at(R.sAt[n - 1]), kk = (1312 - 916) / (p4[0] - p7[0]);
-    return [916 + (p[0] - p7[0]) * kk, 298 + (p[1] - p7[1]) * kk];
-  }
   // 표시마다 그 감지의 아이콘을 넣는다 — 어느 감지의 지점인지 표시만 보고 알게. 상태는 면으로: 위험 빨강, 주의 노랑, 완료 회색, 예정은 테만
   const mkIn = (x, c) => { const [st0, sz] = c.split(' '); return `<span class="ds-detect-mark is-${st0}${sz ? ' is-s' : ''}">${ico(x.ic)}</span>`; };
   const lg4 = x => [['crit','위험'],['warn','주의'],['done','완료'],['plan','예정']].map(([c, l]) => `<span class="ds-badge is-plain is-neutral ds-i-none is-mark">${mkIn(x, c + ' lgm')}${l}</span>`).join('');
   function detPins(){
-    const x = KD[view], k = 1788 / 1804;
+    const x = KD[view];
     const selW = wpData().w;
-    const mk = (wp, cls, inner, label) => { const [px, py] = refPos(+wp.slice(3)); return `<span class="${cls}${wp === selW ? ' is-sel' : ''}" data-w="${wp}" style="left:${(px * k).toFixed(1)}px;top:${(py * k).toFixed(1)}px" role="button" tabindex="0" aria-label="${wp} ${label}, 이 지점 보기">${inner}</span>`; };
-    return x.plan.map(w => mk(w, 'ds-detect-at', mkIn(x, 'plan'), x.k + ' 예정')).join('') + x.sp.filter(s => !isOver(x, s)).map(s => mk(s[0], 'ds-detect-at', mkIn(x, 'done'), x.k + ' 완료')).join('')
-      + x.sp.filter(s => isOver(x, s)).map(s => mk(s[0], 'ds-detect-pin', `<span class="ds-detect-mark is-${x.st}">${ico(x.ic)}</span>`, WORD[x.st])).join('');
+    const mk = (wp, cls, inner, label) => `<span class="${cls}${wp === selW ? ' is-sel' : ''}" data-w="${wp}" data-pw="${+wp.slice(3)}" role="button" tabindex="0" aria-label="${wp} ${label}, 이 지점 보기">${inner}</span>`;
+    return x.plan.map(w => mk(w, 'ds-detect-at', mkIn(x, 'plan s'), x.k + ' 예정')).join('') + x.sp.filter(s => !isOver(x, s)).map(s => mk(s[0], 'ds-detect-at', mkIn(x, 'done s'), x.k + ' 완료')).join('')
+      + x.sp.filter(s => isOver(x, s)).map(s => mk(s[0], 'ds-detect-pin is-s', `<span class="ds-detect-mark is-${x.st}">${ico(x.ic)}</span>`, WORD[x.st])).join('');
   }
   function mapA(small){
     let s = mapRef([24, 20, 1788, small ? 340 : 476]);
     if(small){ const x = KD[view];
-      s = s.replace(/<span class="ds-detect-pin"[^>]*>(?:<span class="ds-detect-mark[^>]*><span class="i[^>]*><\/span><\/span>)*<\/span>/g, '').replace('<span class="abs ds-mapbar"', detPins() + '<span class="abs ds-mapbar"')
+      s = s.replace(/<span class="ds-detect-pin[^"]*"[^>]*>(?:<span class="ds-detect-mark[^>]*><span class="i[^>]*><\/span><\/span>)*<\/span>/g, '').replace('<span class="abs ds-mapbar"', detPins() + '<span class="abs ds-mapbar"')
         .replace(/(<span class="abs ds-mapbar" style="left:24px;top:24px">)[^]*?<\/span><\/span>/, `$1<b>${view}</b><span class="ds-badge is-plain is-neutral ds-i-none">측정 ${x.sp.length}곳</span><span class="ds-badge is-plain is-neutral ds-i-none">예정 ${x.plan.length}곳</span></span><span class="abs ds-mapbar sv8-maplg">${lg4(x)}</span>`); }
-    const open = s.indexOf('>') + 1, cut = s.indexOf('<span class="abs ds-mapbar"');
-    return s.slice(0, open).replace('class="abs"', 'class="abs amap"') + `<div class="amap-in" style="transform:${mapT(small)}">` + s.slice(open, cut) + '</div>' + s.slice(cut);
+    return s.replace('class="abs"', 'class="abs amap"');
   }
   function morph(from){
-    const el = st.querySelector('.amap'), inn = el && el.querySelector('.amap-in'); if(!el) return;
-    const was = from === 'd', hNow = el.style.height, wNow = el.style.width, tNow = inn.style.transform;
-    el.style.height = MH(was) + 'px'; el.style.width = (was && !dlClosed() ? BOX().W - 432 : BOX().W) + 'px'; inn.style.transform = mapT(was);
+    const el = st.querySelector('.amap'); if(!el) return;
+    const was = from === 'd', hNow = el.style.height, wNow = el.style.width;
+    el.style.height = MH(was) + 'px'; el.style.width = (was && !dlClosed() ? BOX().W - 432 : BOX().W) + 'px';
     el.getBoundingClientRect();
-    el.style.transition = 'height 420ms ' + EASE + ', width 420ms ' + EASE; inn.style.transition = 'transform 420ms ' + EASE;
-    el.style.height = hNow; el.style.width = wNow; inn.style.transform = tNow;
+    el.style.transition = 'height 420ms ' + EASE + ', width 420ms ' + EASE;
+    el.style.height = hNow; el.style.width = wNow;
     st.querySelectorAll('main.body > :not(.amap)').forEach(n => n.animate([{opacity:0, transform:`translateY(${was ? -56 : 56}px)`}, {opacity:1, transform:'none'}], {duration:420, easing:EASE}));
   }
   function missionOrigA(){
@@ -710,7 +730,7 @@
   }
   function detailOrigA(){ const x = KD[view];
     let h = mapA(true);
-    h += `<div class="abs tabsx" style="left:24px;top:376px;right:24px"><button type="button" class="btn btn-secondary back" data-back>${ico('chevron-left')}돌아가기</button><span class="ds-tab-chip" role="tablist" aria-label="감지">${D.map(d => { const s = RQ[d.k] ? 'info' : d.st; return `<button type="button" class="ds-tab${d.k === view ? ' on' : ''}" role="tab" aria-selected="${d.k === view}" data-k="${d.k}">${ico(d.ic)}${d.k}${s !== 'ok' ? `<span class="ds-dot is-${s}" aria-hidden="true"></span>` : ''}</button>`; }).join('')}</span>
+    h += `<div class="abs tabsx" style="left:24px;top:376px;right:24px"><button type="button" class="btn btn-secondary back" data-back>${ico('chevron-left')}돌아가기</button><span class="ds-tab-chip" role="tablist" aria-label="감지">${D.map(d => { const s = RQ[d.k] ? 'info' : d.st; return `<button type="button" class="ds-tab${d.k === view ? ' on' : ''}${s !== 'ok' ? ' is-' + s : ''}" role="tab" aria-selected="${d.k === view}" data-k="${d.k}">${ico(d.ic)}${d.k}</button>`; }).join('')}</span>
       <span style="flex:1"></span></div>`;
     h += `<div class="ds-detail" style="left:24px;top:440px;width:1348px;height:556px"><div class="ds-verdict">${chip(x.st, x.k)}<span class="ds-verdict-val">${x.head}</span><span class="ds-verdict-gap" style="color:${TXT[x.st]}">${x.gap}</span></div>${metaRow(x).replace('<span>발생 위치</span>', `<span>발생 위치<span class="qtip"><button type="button" class="icon-button is-xs" aria-label="기준 비교 보기" aria-describedby="qtip-b"><span class="i i-16" style="--i:var(--ic-info)" aria-hidden="true"></span></button><span class="qtip-b ds-pop" id="qtip-b" role="tooltip">${track(x)}</span></span></span>`)}
       <div class="ds-detail-cols" style="grid-template-columns:1.1fr 1fr">${photoOrNum(x)}<div class="ds-sec" style="gap:20px">${hist(x)}</div></div></div>`;
@@ -748,7 +768,7 @@
   function wpRow(sel){
     const x = D.find(d => d.k === view), all = x.sp.map(s => ({w:s[0], s})).concat(x.plan.map(w => ({w}))).sort((a, b) => a.w < b.w ? -1 : 1);
     return `<div class="ds-tab-line ds-detail-tabs" role="tablist" aria-label="${x.k} 지점">${all.map(o => { const c = !o.s ? 'plan' : isOver(x, o.s) ? x.st : 'done';
-      return `<button type="button" role="tab" aria-selected="${o.w === sel}" class="ds-tab wpc${o.w === sel ? ' on' : ''}${c === 'plan' ? ' is-plan' : ''}" data-w="${o.w}" aria-label="${o.w} ${o.s ? wpVal(x, o.s) : '예정'}">${c === 'plan' ? '' : c === 'done' ? '<span class="ds-dot is-neutral" aria-hidden="true"></span>' : `<span class="ds-dot is-${c}" aria-hidden="true"></span>`}<b>${o.w}</b></button>`; }).join('')}</div>`;
+      return `<button type="button" role="tab" aria-selected="${o.w === sel}" class="ds-tab wpc${o.w === sel ? ' on' : ''}${c === 'plan' ? ' is-plan' : c === 'crit' || c === 'warn' ? ' is-' + c : ''}" data-w="${o.w}" aria-label="${o.w} ${o.s ? wpVal(x, o.s) : '예정'}"><b>${o.w}</b></button>`; }).join('')}</div>`;
   }
   function wpWrap(build){
     const info = wpData(), k = view, x0 = info.x, H0 = build();
@@ -789,6 +809,7 @@
     const h = scr === 'all' ? (A ? allA() : allB()) : scr === 'm' ? (A ? missionOrigA() : missionB()) : wpWrap(A ? detailOrigA : detailB2);
     st.innerHTML = shell3(h, scr === 'all' ? 'all' : 'm'); keep();
     inset2();
+    st.querySelectorAll('.amap').forEach(el => { fitA(el); if(amRO) amRO.observe(el); });   // A안 지도 그림(판 크기를 따라 다시 그림)
     drawHG();
     pinTiles();
   }
@@ -823,11 +844,10 @@
   }
   function act(e){
     const dlo = e.target.closest('[data-dlo]'), dlc = e.target.closest('[data-dlc]');
-    if(dlo || dlc){ const sel = ['.amap', '.tabsx', 'main.body > .ds-detail'], old = sel.map(q => { const n = st.querySelector(q); return n && n.style.width; }), oi = st.querySelector('.amap-in'), ot = oi && oi.style.transform;
+    if(dlo || dlc){ const sel = ['.amap', '.tabsx', 'main.body > .ds-detail'], old = sel.map(q => { const n = st.querySelector(q); return n && n.style.width; });
       dlOpen = !!dlo; render();
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
         sel.forEach((q, i) => { const n = st.querySelector(q); if(n && old[i] && old[i] !== n.style.width) n.animate([{width:old[i]}, {width:n.style.width}], {duration:320, easing:EASE}); });
-        const ni = st.querySelector('.amap-in'); if(ni && ot) ni.animate([{transform:ot}, {transform:ni.style.transform}], {duration:320, easing:EASE});
         const d = st.querySelector(dlOpen ? 'main.body > .dl' : 'main.body > .dlh'); if(d) d.animate(dlMode === 'float' ? [{opacity:0, transform:'translateY(-8px) scale(.94)'}, {opacity:1, transform:'none'}] : [{opacity:0, transform:'translateX(24px)'}, {opacity:1, transform:'none'}], {duration:dlMode === 'float' ? 220 : 320, easing:EASE}); }
       return; }
     if(e.target.closest('[data-back]')) return show('m');
