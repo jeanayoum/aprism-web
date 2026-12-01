@@ -257,6 +257,7 @@
     function a8st(v, w, c) { return v >= c ? 'crit' : v >= w ? 'warn' : 'ok'; }
     // [시작 색, 끝 색, 안쪽 빛, 주 색, 밝은 색] — 디자이너 안: 정상 #5DA6FF → #A6CEFF, 주의 #A6CEFF → #FFCC00(위험은 같은 꼴로 빨강)
     function a8pal(st) { return st === 'crit' ? ['#FFA69A', A8C.red0, 'rgba(255,56,60,.5)', A8C.red0, A8C.red1] : st === 'warn' ? [A8C.blue1, A8C.yel0, 'rgba(255,204,0,.5)', A8C.yel0, A8C.yel1] : [A8C.blue0, A8C.blue1, 'rgba(118,180,255,.5)', A8C.blue0, A8C.blue1]; }
+    var A8L = { ok: '#D6E8FF', warn: '#FFF6C4', crit: '#FFD6D1' };   // 12/01 세밀한 하이라이트: 판정 색 위에 얹는 밝은 심
     function a8card(id, o, body) {
       var host = document.getElementById(id); host.className = 'card a8 x is-' + o.st;   // x = 12/01 얇은 점 · 선 · 재질   // 12/01 Figma 2278:3729: 주의 · 위험은 카드 바탕이 아래로 판정 색에 물듦
       host.innerHTML = '<div class="v8h"><span class="lab"><span class="i" style="--m:' + o.icon + '"></span>' + o.k + '</span><span class="std">' + o.std + '</span></div>' +
@@ -306,7 +307,7 @@
         var rp = document.querySelectorAll('.a8rip');
         if (rp.length && !(rm && rm.matches)) {   // 물결: 구슬 가장자리(66)에서 바깥(100)으로, 퍼질수록 가늘고 옅게
           [].forEach.call(rp, function (n) { var P = +n.getAttribute('data-p'), f = ((now % P) / P + +n.getAttribute('data-k')) % 1;
-            n.setAttribute('r', (66 + 34 * f).toFixed(2)); n.setAttribute('stroke-width', (4.5 - 3.5 * f).toFixed(2)); n.setAttribute('opacity', (Math.min(1, f * 6) * (1 - f)).toFixed(3)); });
+            n.setAttribute('r', (66 + 34 * f).toFixed(2)); n.setAttribute('stroke-width', ((4.5 - 3.5 * f) * (n.getAttribute('data-core') ? .26 : 1)).toFixed(2)); n.setAttribute('opacity', (Math.min(1, f * 6) * (1 - f)).toFixed(3)); });
           [].forEach.call(document.querySelectorAll('.a8humt'), function (n) { var b = .045 + .02 * Math.sin(now / 320); n.setAttribute('baseFrequency', b.toFixed(4)); });
         }
         requestAnimationFrame(tick);
@@ -332,6 +333,9 @@
       var box = host.querySelector('.a8leak2'), W = 381, H = box.clientHeight || 122, cx = W / 2, R = 63, cy = H + 2 - R, svg = a8svg(W, H), sc = A8S[o.st];
       var defs = el(svg, 'defs', {}), lg = el(defs, 'linearGradient', { id: id + 'rg', x1: 0, y1: 0, x2: 1, y2: 0 });
       [[0, 1], [.25, 0], [.75, 0], [1, 1]].forEach(function (t) { el(lg, 'stop', { offset: t[0], 'stop-color': sc, 'stop-opacity': t[1] }); });
+      var lh = el(defs, 'linearGradient', { id: id + 'rh', x1: 0, y1: 0, x2: 1, y2: 0 });   // 밝은 심: 가로 끝에서 가장 밝고 테보다 일찍 사라짐
+      [[0, .95], [.16, 0], [.84, 0], [1, .95]].forEach(function (t) { el(lh, 'stop', { offset: t[0], 'stop-color': A8L[o.st], 'stop-opacity': t[1] }); });
+      var core = function (r, extra) { return el(svg, 'circle', Object.assign({ cx: cx, cy: cy, r: r, fill: 'none', stroke: 'url(#' + id + 'rh)', 'stroke-width': 1.1 }, extra || {})); };
       var fl;
       if (rough) fl = a8tex(defs, id + 'tx', o.st !== 'ok' && o.st);
       else { var bl = el(defs, 'filter', { id: id + 'rb', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(bl, 'feGaussianBlur', { stdDeviation: 1 }); fl = 'url(#' + id + 'rb)'; }
@@ -339,10 +343,12 @@
         var bl2 = el(defs, 'filter', { id: id + 'rb', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(bl2, 'feGaussianBlur', { stdDeviation: 1 });
         for (var q = 0; q < 3; q++) el(svg, 'circle', { cx: cx, cy: cy, r: 72 + q * 9, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': q ? 1.5 : 4, filter: 'url(#' + id + 'rb)',
           'class': 'a8rip', 'data-k': q / 3, 'data-p': o.st === 'crit' ? 2000 : 4000 });
+        core(72, { 'class': 'a8rip', 'data-k': 0, 'data-p': o.st === 'crit' ? 2000 : 4000, 'data-core': 1 });   // 첫 물결에 밝은 심
       } else {
         if (o.st === 'ok') el(svg, 'circle', { cx: cx, cy: cy, r: rough ? 64 : 63, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });   // 정상 = 구슬 가장자리에 겹친 테 하나(Figma 12/01: 누출 126 · 부분방전 128)
+        if (o.st === 'ok') core(rough ? 64 : 63, rough ? { filter: fl } : {});
         else {
-        el(svg, 'circle', { cx: cx, cy: cy, r: 74, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
+        el(svg, 'circle', { cx: cx, cy: cy, r: 74, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl }); core(74, { filter: fl });
         el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl }); }
       }
       {   // 12/01 얇은 선: 구슬 양옆 다이얼 눈금: 왼 · 오른쪽 ±40° 안에서 5° 마다(20° 마다 길게), 가로 쪽이 진하고 위아래로 옅어짐 — 무채색
@@ -408,7 +414,11 @@
       var cur = Z.filter(function (z) { return o.v >= z[0] && (o.v < z[1] || z[1] === 1.0); })[0];
       // 12/01 Figma: 빈 칸 = #0A1015 50%, 정상일 때만 지금 칸을 #4C8FE0 로 켬(주의 · 위험은 칸을 켜지 않고 바탕 · 세모 · 값 색으로 알림)
       Z.forEach(function (z, i) { var d = band(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0)), lit = z === cur;   // 12/01 사용자: 주의 · 위험도 지금 칸을 판정 색(진한 톤)으로 채움
-        if (lit) { el(g, 'path', { d: d, fill: o.st === 'ok' ? '#4C8FE0' : A8F[o.st] }); el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' }); }
+        if (lit) { el(g, 'path', { d: d, fill: o.st === 'ok' ? '#4C8FE0' : A8F[o.st] });
+          var e0 = pt(ang(z[0] + (i ? gap : 0)) - .012, R + TW / 2 - 1.5), e1 = pt(ang(z[1] - (i < 3 ? gap : 0)) + .012, R + TW / 2 - 1.5);   // 12/01 켜진 칸 바깥 가장자리 밝은 심
+          var eg = el(defs, 'linearGradient', { id: id + 'eg', gradientUnits: 'userSpaceOnUse', x1: e0[0].toFixed(2), y1: 0, x2: e1[0].toFixed(2), y2: 0 });
+          [[0, 0], [.2, .85], [.8, .85], [1, 0]].forEach(function (t) { el(eg, 'stop', { offset: t[0], 'stop-color': A8L[o.st], 'stop-opacity': t[1] }); });
+          el(g, 'path', { d: 'M' + e0[0].toFixed(2) + ' ' + e0[1].toFixed(2) + ' A' + (R + TW / 2 - 1.5) + ' ' + (R + TW / 2 - 1.5) + ' 0 0 1 ' + e1[0].toFixed(2) + ' ' + e1[1].toFixed(2), fill: 'none', stroke: 'url(#' + id + 'eg)', 'stroke-width': 1, 'stroke-linecap': 'round' }); el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' }); }
         else el(g, 'path', { d: d, fill: '#0A1015', 'fill-opacity': .5 }); });
       // 눈금 점: 0.02 MPa 마다(전 0.05 쯤 → 더 촘촘), 칸 경계(0.6 · 0.8 · 0.85)와 양 끝에서 6px 안쪽 점은 뺌
       var edges = [.4, .6, .8, .85, 1.0];
@@ -429,6 +439,8 @@
       var ds = el(defs, 'filter', { id: id + 'gd', x: '-100%', y: '-100%', width: '300%', height: '300%' });
       el(ds, 'feDropShadow', { dx: 0, dy: 4, stdDeviation: 2, 'flood-color': '#000', 'flood-opacity': .25 });
       var n1 = pt(a, R + TW / 2 + 5), n2 = pt(a, R - TW / 2);   // 12/01 세모 + 줄 통일: 칸을 가로지르는 가는 줄(테 #37434E)
+      var ng = el(defs, 'filter', { id: id + 'ng', x: '-200%', y: '-50%', width: '500%', height: '200%' }); el(ng, 'feGaussianBlur', { stdDeviation: 1.8 });   // 12/01 바늘 줄 은은한 빛
+      el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#fff', 'stroke-opacity': .55, 'stroke-width': 3, filter: 'url(#' + id + 'ng)' });
       el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#37434E', 'stroke-width': 3, 'stroke-linecap': 'round' });
       el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#F7F9FA', 'stroke-width': 1, 'stroke-linecap': 'round' });
       var tri = el(svg, 'g', { transform: 'translate(' + m[0].toFixed(2) + ' ' + m[1].toFixed(2) + ') rotate(' + deg.toFixed(2) + ')', filter: 'url(#' + id + 'gd)' });

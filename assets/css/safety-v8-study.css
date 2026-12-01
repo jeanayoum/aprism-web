@@ -184,6 +184,10 @@
 .sv8s .a8eq .tl { border-radius: var(--radius-4) !important; }
 .sv8s .a8sb, .sv8s .a8pill { border-radius: var(--radius-2) !important; }
 .sv8s .a8pill .fill { border-radius: var(--radius-2) 0 0 var(--radius-2) !important; }
+.sv8s .a8ndl { filter: drop-shadow(0 0 1px #37434E) drop-shadow(0 0 .5px #37434E) drop-shadow(0 0 3px rgba(255,255,255,.5)) !important; }
+.sv8s .a8eq .tl.is-on { overflow: hidden; }
+.sv8s .a8eq .tl.is-on::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(255,214,209,0), rgba(255,214,209,.95) 50%, rgba(255,214,209,0)); box-shadow: 0 0 6px 1px rgba(255,107,114,.7); }
+.sv8s .a8eq .tl.is-on::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 10px; background: radial-gradient(50% 100% at 50% 100%, rgba(255,214,209,.45), rgba(255,214,209,0)); pointer-events: none; }
 .sv8s .a8ndl::after { content: ""; position: absolute; left: 3.5px; width: 1px; top: 6px; bottom: 0; background: #F7F9FA; }
 
 /* 안전진단 카드 단추 안에 끼움: 단추 자체 면 · 여백은 빼고 카드 그림이 칸을 채움 */
