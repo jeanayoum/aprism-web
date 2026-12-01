@@ -345,6 +345,13 @@
         el(svg, 'circle', { cx: cx, cy: cy, r: 74, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 4, filter: fl });
         el(svg, 'circle', { cx: cx, cy: cy, r: 81, fill: 'none', stroke: 'url(#' + id + 'rg)', 'stroke-width': 1, filter: fl }); }
       }
+      {   // 12/01 흐려지는 선(레퍼런스 BPM 카드): 구슬 뒤를 지나는 납작한 궤도 타원 — 양 끝으로 사라지고, 가운데는 구슬에 가려짐
+        var og = el(defs, 'linearGradient', { id: id + 'og', x1: 0, y1: 0, x2: 1, y2: 0 });
+        [[0, 0], [.25, .38], [.5, .38], [.75, .38], [1, 0]].forEach(function (t) { el(og, 'stop', { offset: t[0], 'stop-color': '#E0EDFA', 'stop-opacity': t[1] }); });
+        var ob = el(defs, 'filter', { id: id + 'ob', x: '-10%', y: '-50%', width: '120%', height: '200%' }); el(ob, 'feGaussianBlur', { stdDeviation: 1.6 });
+        el(svg, 'ellipse', { cx: cx, cy: cy + 6, rx: 172, ry: 26, fill: 'none', stroke: 'url(#' + id + 'og)', 'stroke-width': 3, 'stroke-opacity': .25, filter: 'url(#' + id + 'ob)' });
+        el(svg, 'ellipse', { cx: cx, cy: cy + 6, rx: 172, ry: 26, fill: 'none', stroke: 'url(#' + id + 'og)', 'stroke-width': .8 });
+      }
       {   // 12/01 얇은 선: 구슬 양옆 다이얼 눈금: 왼 · 오른쪽 ±40° 안에서 5° 마다(20° 마다 길게), 가로 쪽이 진하고 위아래로 옅어짐 — 무채색
         [0, 180].forEach(function (base) { for (var dd = -40; dd <= 40; dd += 5) { var big = dd % 20 === 0, r1 = 90, r2 = big ? 96 : 93, t2 = (base + dd) * Math.PI / 180;
           el(svg, 'line', { x1: (cx + r1 * Math.cos(t2)).toFixed(2), y1: (cy + r1 * Math.sin(t2)).toFixed(2), x2: (cx + r2 * Math.cos(t2)).toFixed(2), y2: (cy + r2 * Math.sin(t2)).toFixed(2),
@@ -362,7 +369,7 @@
       var hot = { warn: 'linear-gradient(90deg, #BCE6D0 0%, #F0EE55 30%, #FFDE12 100%)', crit: 'linear-gradient(90deg, #FFD3CC 0%, #FF6B72 30%, #FF383C 100%)' };
       var seg = Z.map(function (z) { var lit = z[0] === o.st;
         return '<div class="a8sb' + (lit ? ' is-lit' + (z[0] !== 'ok' ? ' is-hot' : '') : '') + '" style="flex:' + z[1] + ';' + (lit ? 'background:' + (hot[z[0]] || a8fill(z[0])) : '') + '"><span class="lab is-' + z[0] + '">' + z[2] + '</span>' + (lit && z[0] === 'ok' ? '<i class="lt"></i>' : '') + '</div>'; }).join('');
-      var host = a8card(id, o, a8val(o) + '<div class="a8tg">' + '<div class="a8st">' + seg + '<span class="a8ndl"></span></div>' + '<div class="a8x a8xc">' + a8rec(o) + '</div></div>');
+      var host = a8card(id, o, a8val(o) + '<div class="a8tg">' + '<div class="a8st">' + seg + '<span class="a8ndl"><i></i></span></div>' + '<div class="a8x a8xc">' + a8rec(o) + '</div></div>');
       var tt = host.querySelector('.a8st'), W = tt.clientWidth - 4, y = a8z(o.v, o.w, o.c);
       var px = y <= .55 ? y * W : y <= .85 ? .55 * W + 2 + (y - .55) * W : .85 * W + 4 + (y - .85) * W;
       host.querySelector('.a8ndl').style.left = (px - 4) + 'px';
@@ -371,7 +378,7 @@
 
     // 온도 — 알약 길 하나(유리), 0 에서 값까지 채움(정상 파랑 → 연두, 주의 · 위험은 판정 색), 끝에 흰 바늘. 기준 숫자는 구간 시작 자리에
     function a8temp(id, o) {
-      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8pill"><span class="fill"></span><span class="z0">0℃</span><span class="zw">' + o.w + '</span><span class="zc">' + o.c + '</span><span class="a8ndl"></span></div><div class="a8x a8xc">' + a8rec(o) + '</div></div>');
+      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8pill"><span class="fill"></span><span class="z0">0℃</span><span class="zw">' + o.w + '</span><span class="zc">' + o.c + '</span><span class="a8ndl"><i></i></span></div><div class="a8x a8xc">' + a8rec(o) + '</div></div>');
       var pl = host.querySelector('.a8pill'), W = pl.clientWidth, x = W * a8z(o.v, o.w, o.c);
       // 12/01 Figma: 채움 = 길 전체 눈금 색(왼쪽 파랑 → 46% 노랑 #EEDA6B → 끝 #FF6B72)을 값까지만 — 정상은 왼쪽이 옅은 파랑 #8DB8EE, 주의 · 위험은 #4C8FE0
       var fl = pl.querySelector('.fill'); fl.style.width = x + 'px';
@@ -426,6 +433,9 @@
       var n1 = pt(a, R + TW / 2 + 5), n2 = pt(a, R - TW / 2);   // 12/01 세모 + 줄 통일: 칸을 가로지르는 가는 줄(테 #37434E)
       el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#37434E', 'stroke-width': 3, 'stroke-linecap': 'round' });
       el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#F7F9FA', 'stroke-width': 1, 'stroke-linecap': 'round' });
+      var fg = el(defs, 'linearGradient', { id: id + 'fg', gradientUnits: 'userSpaceOnUse', x1: n2[0].toFixed(2), y1: n2[1].toFixed(2), x2: pt(a, R - TW / 2 - 14)[0].toFixed(2), y2: pt(a, R - TW / 2 - 14)[1].toFixed(2) });
+      el(fg, 'stop', { offset: 0, 'stop-color': '#F7F9FA', 'stop-opacity': .5 }); el(fg, 'stop', { offset: 1, 'stop-color': '#F7F9FA', 'stop-opacity': 0 });
+      var n3 = pt(a, R - TW / 2 - 14); el(svg, 'line', { x1: n2[0].toFixed(2), y1: n2[1].toFixed(2), x2: n3[0].toFixed(2), y2: n3[1].toFixed(2), stroke: 'url(#' + id + 'fg)', 'stroke-width': 1 });   // 12/01 흐려지는 선: 줄이 안쪽으로 이어지며 사라짐
       var tri = el(svg, 'g', { transform: 'translate(' + m[0].toFixed(2) + ' ' + m[1].toFixed(2) + ') rotate(' + deg.toFixed(2) + ')', filter: 'url(#' + id + 'gd)' });
       el(tri, 'path', { d: 'M-4 -3.5 L4 -3.5 L0 3.5 Z', fill: '#F7F9FA', stroke: '#37434E', 'stroke-width': 2, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
       box.appendChild(svg);
