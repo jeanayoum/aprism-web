@@ -25,7 +25,7 @@
     function pgBase(k) { var x = PG[k]; return { k: k, icon: x.icon, std: x.std, st: x.st, wp: +x.wp.slice(3), eq: x.at, n: pgN(x), t: x.t, unit: x.unit, big: x.big, gap: x.gap, v: x.v, w: x.w, c: x.c }; }
     function pgWps(x) { return pgAll(x).map(function (w) { var s = x.sp.filter(function (q) { return q[0] === w; })[0]; return s ? { wp: w, v: s[1], cur: w === x.wp ? 1 : 0 } : { wp: w, plan: 1 }; }); }
     function eqWps(x) { return pgAll(x).map(function (w) { var s = x.sp.filter(function (q) { return q[0] === w; })[0];
-      return s ? { wp: w, at: s[3], total: s[2], miss: s[1] ? [['안전벨트', s[1], 'vest']] : [] } : { wp: w, plan: 1 }; }); }
+      return s ? { wp: w, at: s[3], total: s[2], miss: s[1] ? [['안전조끼', s[1], 'vest']] : [] } : { wp: w, plan: 1 }; }); }
 
     // B — Figma B(2194:4110): 7칸 고정, 지금 지점 맨 오른쪽, 왼쪽으로 지나온 지점. 높이 = 주의 55% · 위험 85%(계기는 0.55 · 0.60 · 0.80 · 0.85 → 54 · 42 · 18 · 6)
     function figB(id, o, x) {
@@ -94,7 +94,7 @@
     var REND = {
       A: function (id, k) {
         var x = PG[k], o = pgBase(k);
-        if (k === '장비착용') { var mi = x.sp.filter(function (q) { return q[0] === x.wp; })[0][1]; return a8eq(id, Object.assign(o, { items: [['안전모', 0, 'helmet'], ['안전벨트', mi, 'vest'], ['안전화', 0, 'boot']] })); }
+        if (k === '장비착용') { var mi = x.sp.filter(function (q) { return q[0] === x.wp; })[0][1]; return a8eq(id, Object.assign(o, { items: [['안전모', 0, 'helmet'], ['안전조끼', mi, 'vest'], ['안전화', 0, 'boot']] })); }
         return ({ '누출감지': a8leak, '이상음향': a8sound, '온도감지': a8temp, '계기인식': a8gauge, '부분방전': a8pd })[k](id, o);
       },
       B: function (id, k) {
