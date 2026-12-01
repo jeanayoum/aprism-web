@@ -10,7 +10,13 @@
  */
 (function () {
   "use strict";
-  var MODES = [["run", "이동 중"], ["inspect", "지점 측정 중"], ["alert", "위험 감지"], ["pause", "일시정지"],
+  /*
+   * [12/01] 글은 바뀔 때만 쓴다 — decorate 가 화면 갱신마다(초당 60번) "약 3초 남음" 같은 글을 같은 값으로 다시 썼다.
+   *   글을 다시 쓰면 글 마디가 빠지고 새로 들어가, :has() 규칙(body · 우측 패널 · 목록 칸) 때문에 화면 전체 스타일을 다시 계산했다
+   *   (요소 934개 전부, 초당 160번 — 느린 노트북 버벅임의 주원인).
+   */
+  function setTxt(el, s) { s = s == null ? "" : String(s); if (el.textContent !== s) { el.textContent = s; } }
+  var MODES =[["run", "이동 중"], ["inspect", "지점 측정 중"], ["alert", "위험 감지"], ["pause", "일시정지"],
     ["estop", "긴급정지"], ["return", "자동복귀"], ["lost", "통신 끊김"], ["done", "미션 완료"]];
   var box = document.createElement("section");
   box.className = "rsim";
@@ -97,7 +103,7 @@
     if (!api) { return; }
     var t = api.total() || 1, f = Math.max(0, Math.min(1, api.get() / t));
     range.value = Math.round(f * 1000);
-    pct.textContent = Math.round(f * 100) + "%";
+    setTxt(pct, Math.round(f * 100) + "%");
   }
   function stop() { playing = false; dwell = null; play.textContent = "재생"; }
   function setMode(m) {
@@ -267,13 +273,13 @@
     var p = items.length ? done / items.length * 100 : 0;
     var track = document.querySelector("[data-progress-track]");
     if (track) { track.style.setProperty("--progress", p + "%"); }
-    var pe = document.querySelector("[data-progress-percent]"); if (pe) { pe.textContent = Math.round(p) + "%"; }
-    var ce = document.querySelector("[data-progress-count]"); if (ce) { ce.textContent = done + "/" + items.length; }
+    var pe = document.querySelector("[data-progress-percent]"); if (pe) { setTxt(pe, Math.round(p) + "%"); }
+    var ce = document.querySelector("[data-progress-count]"); if (ce) { setTxt(ce, done + "/" + items.length); }
     var te = document.querySelector("[data-progress-title]");
-    if (te && run) { te.textContent = document.body.classList.contains("ver-6") ? wpAct(run.textContent.trim(), mode !== "inspect") : run.textContent + " 판독"; }
+    if (te && run) { setTxt(te, document.body.classList.contains("ver-6") ? wpAct(run.textContent.trim(), mode !== "inspect") : run.textContent + " 판독"); }
     // [11/06 v6] 위험 감지 땐 아랫줄이 지금 행동 — 제목이 바뀐 뒤에 따라 적는다(먼저 적으면 지난 행동이 남는다)
     var lf = document.querySelector("[data-progress-left]");
-    if (te && lf && mode === "alert" && document.body.classList.contains("ver-6")) { lf.textContent = te.textContent; }
+    if (te && lf && mode === "alert" && document.body.classList.contains("ver-6")) { setTxt(lf, te.textContent); }
   }
   /*
    * [11/06 v6] 진행 막대 제목 = 로봇이 지금 하는 일 하나(디자이너 "이동 중인데 판독 중이라 행동이 둘").
@@ -379,7 +385,7 @@
       var ttl = document.querySelector("[data-progress-title]");
       var V7T = document.body.classList.contains("ver-7") && document.documentElement.lang !== "en";   // [11/23] v7 은 상단 시계(10:20:00)에 맞춘 시각 — 11:16 은 시계보다 뒤였다
       var left6 = { alert: ttl && ttl.textContent, estop: "정지 시각 " + (V7T ? "10:19:30" : "11:16:42"), pause: "남은 시간 멈춤", lost: "마지막 통신 " + (V7T ? "10:18:00" : "11:16:42"), done: spent() + " 소요" };   // [11/06] 제목이 상태를 말하니 아랫줄은 그다음 정보
-      left.textContent = (v6 && left6[m] || LEFTTXT[m]) || left.getAttribute("data-rr-orig");   // [11/05 v6] 통신 끊김은 남은 시간 자리에 마지막 통신 시각
+      setTxt(left, (v6 && left6[m] || LEFTTXT[m]) || left.getAttribute("data-rr-orig"));   // [11/05 v6] 통신 끊김은 남은 시간 자리에 마지막 통신 시각
     }
     var rec = document.querySelector("[data-recall-button]"), es = document.querySelector('.rc-actions [data-modal-open="estop"]');
     if (rec) { rec.classList.toggle("rr-on", m === "return"); }
@@ -418,7 +424,7 @@
     }
     if (chip) { chip.disabled = home || dm === "done"; chip.title = chip.disabled ? "마지막 지점 뒤에서는 자동복귀가 의미 없어요" : ""; }
     var left = document.querySelector("[data-progress-left]");
-    if (left && home) { left.textContent = "점검 끝, 충전 스테이션으로 이동 중"; }
+    if (left && home) { setTxt(left, "점검 끝, 충전 스테이션으로 이동 중"); }
     else { badgeMode = null; }   // 다시 앞쪽으로 오면 robotCard 가 원래 글로 되돌린다
   }
 
@@ -435,7 +441,7 @@
     var sigTxt = null; if (sig) { Array.prototype.forEach.call(sig, function (n) { if (/^(Strong|Good|Weak|Fair|강함|보통|약함|끊김|Lost)$/.test(n.textContent.trim())) { sigTxt = n; } }); }
     if (sigTxt) {
       if (!sigTxt.hasAttribute("data-rr-orig")) { sigTxt.setAttribute("data-rr-orig", sigTxt.textContent); }
-      sigTxt.textContent = m === "lost" ? "끊김" : sigTxt.getAttribute("data-rr-orig");
+      setTxt(sigTxt, m === "lost" ? "끊김" : sigTxt.getAttribute("data-rr-orig"));
       sigTxt.classList.toggle("rr-sig-lost", m === "lost");
     }
     // E-STOP 버튼 글
@@ -628,7 +634,7 @@
     alertLine(mode);
     if (mode === "return") {
       var he = document.querySelector('[data-rr="home-eta"]');
-      if (he) { var sec = Math.max(1, Math.round(api.get() / (api.total() / SPEED_SEC))); var hs = (sec >= 60 ? Math.floor(sec / 60) + "분 " : "") + (sec % 60) + "초"; he.textContent = document.body.classList.contains("ver-7") ? "약 " + hs + " 남음" : "도착 약 " + hs; }   // [11/12 v7] 이동 중과 같은 말투
+      if (he) { var sec = Math.max(1, Math.round(api.get() / (api.total() / SPEED_SEC))); var hs = (sec >= 60 ? Math.floor(sec / 60) + "분 " : "") + (sec % 60) + "초"; setTxt(he, document.body.classList.contains("ver-7") ? "약 " + hs + " 남음" : "도착 약 " + hs); }   // [11/12 v7] 이동 중과 같은 말투
     }
     // 우측 카드 상태 줄
     var card = mode === "return" ? null : placeNote(mode);
@@ -641,19 +647,19 @@
         var fr = Math.min(1, (e % 4500) / 3000), v = card.querySelector(".rr-note .val, .rr-st .val"), pe = card.querySelector('[data-rr="pct"]');
         var circ = document.body.classList.contains("ver-7") ? +CIRC7 : CIRC;
         if (v) { v.setAttribute("stroke-dashoffset", (circ * (1 - fr)).toFixed(2)); }
-        if (pe) { pe.textContent = Math.round(fr * 100) + "%"; }
+        if (pe) { setTxt(pe, Math.round(fr * 100) + "%"); }
         if (no7) { no7.classList.add("is-measuring"); no7.style.setProperty("--ds-wp-progress", (fr * 100).toFixed(1)); }
       } else if (mode === "run" || mode === "alert") {
         var s = api.get(), next = api.stops().filter(function (x) { return x > s + 1e-6; })[0], eta = card.querySelector('[data-rr="eta"]');
         var etaSec = next === undefined ? 0 : Math.max(1, Math.round((next - s) / (api.total() / SPEED_SEC)));
         // [11/06 디자이너 v7] "도착 약 n초" → "약 n초 남음" — 마지막 카드 [도착] 꼬리표와 말이 겹치지 않게, 진행 줄 "약 1시간 57분 남음"과 같은 말투. v6 는 그대로
-        if (eta) { eta.textContent = next === undefined ? "" : document.body.classList.contains("ver-7") ? "약 " + etaSec + "초 남음" : "도착 약 " + etaSec + "초"; }
+        if (eta) { setTxt(eta, next === undefined ? "" : document.body.classList.contains("ver-7") ? "약 " + etaSec + "초 남음" : "도착 약 " + etaSec + "초"); }
       } else if (mode === "pause") {
         var held = 84 + e / 1000, he = card.querySelector('[data-rr="held"]'), au = card.querySelector('[data-rr="auto"]');
-        if (he) { he.textContent = mmss(held); }
-        if (au) { au.textContent = mmss(600 - held); }
+        if (he) { setTxt(he, mmss(held)); }
+        if (au) { setTxt(au, mmss(600 - held)); }
         // [11/12 v7 디자이너] 자동복귀까지 남은 시간은 위 진행 글 칸 아랫줄("남은 시간 멈춤" 자리) — 일시정지라는 말과 겹치는 글 대신 다음 일
-        if (document.body.classList.contains("ver-7")) { var lf7 = document.querySelector("[data-progress-left]"); if (lf7) { lf7.textContent = "자동복귀까지 " + mmss(600 - held); } }
+        if (document.body.classList.contains("ver-7")) { var lf7 = document.querySelector("[data-progress-left]"); if (lf7) { setTxt(lf7, "자동복귀까지 " + mmss(600 - held)); } }
       }
     }
     syncProgress();

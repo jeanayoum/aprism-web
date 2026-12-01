@@ -13,21 +13,26 @@
     tl = tl || document.querySelector("[data-timeline]");
     if (!tl) { return; }
     // [11/03] 지나온 길 점선 위상 — 칸 선 · 칸 머리 · 표식 자리가 따로 점선을 시작해 경계마다 간격이 어긋났다. 목록 맨 위에서 6 마다 오게 맞춘다
+    // [12/01] 다 재고 나서 한꺼번에 쓴다 — 하나 쓰고 다음 것을 재면 그때마다 화면 전체 배치를 다시 계산했다(느린 노트북 버벅임)
     var hb = tl.getBoundingClientRect();
-    tl.querySelectorAll(".timeline-item.is-done .rail-stub, .timeline-item.is-done .rail-line, .timeline-item.is-done .rail-mark").forEach(function (el) {
+    var dys = Array.prototype.map.call(tl.querySelectorAll(".timeline-item.is-done .rail-stub, .timeline-item.is-done .rail-line, .timeline-item.is-done .rail-mark"), function (el) {
       var y = el.getBoundingClientRect().top - hb.top + tl.scrollTop;
-      el.style.setProperty("--dy", (-(((y % 6) + 6) % 6)).toFixed(2) + "px");
+      return [el, (-(((y % 6) + 6) % 6)).toFixed(2) + "px"];
     });
     var run = tl.querySelector(".timeline-item.is-running"), prev = run && run.previousElementSibling;
     var a = prev && (prev.querySelector(".rail-mark") || prev.querySelector(".rail-capsule"));
     var b = run && run.querySelector(".rail-mark");
     if (!flow) { flow = document.createElement("span"); flow.className = "rail-flow"; flow.setAttribute("aria-hidden", "true"); }
-    if (!a || !b) { flow.hidden = true; return; }
-    if (flow.parentNode !== tl) { tl.appendChild(flow); }
-    var host = tl.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    var write = function () {
+      dys.forEach(function (d) { if (d[0].style.getPropertyValue("--dy") !== d[1]) { d[0].style.setProperty("--dy", d[1]); } });
+    };
+    if (!a || !b) { write(); flow.hidden = true; return; }
+    var host = hb, ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     var pd = prev.querySelector(".rail-dot"), top = (pd ? pd.getBoundingClientRect().bottom : ra.top + ra.height / 2) - host.top + tl.scrollTop,   // [11/03] 지나온 표식(세모 · 점) 아랫변에서 시작 — 빛이 표식 위로 지나지 않게
       bottom = (run.querySelector(".rail-dot") || b).getBoundingClientRect().top - host.top + tl.scrollTop;   // 고리 윗변에서 끝 — 고리 안으로 빛이 새지 않게
     var cx = rb.left + rb.width / 2 - host.left + tl.scrollLeft;
+    write();
+    if (flow.parentNode !== tl) { tl.appendChild(flow); }
     flow.hidden = false;
     flow.style.top = top + "px";
     flow.style.height = Math.max(0, bottom - top) + "px";
@@ -36,14 +41,33 @@
   }
   function later() { if (!raf) { raf = requestAnimationFrame(place); } }
 
+  /*
+   * [12/01] 목록의 클래스는 경로 재생(route-sim)이 박자마다 다시 써서, 바뀐 것이 없어도 관찰이 초당 수십 번 깨웠다.
+   *   그때마다 자리를 재느라 화면 전체 스타일을 다시 계산했다(CPU 4배 늦춤 측정에서 CPU 의 23%).
+   *   지나온 칸 · 지금 칸 차림이 실제로 바뀌었을 때와 칸 크기가 바뀌었을 때만 다시 잰다. 클래스만 읽으니 배치 계산이 없다.
+   */
+  var sig = "", ro = null;
+  function look() {
+    var items = tl.querySelectorAll(".timeline-item"), s = items.length + ":";
+    for (var i = 0; i < items.length; i++) {
+      var c = items[i].classList;
+      s += c.contains("is-running") ? "r" : c.contains("is-done") ? "d" : "-";
+    }
+    if (s === sig) { return; }
+    sig = s;
+    if (ro) { ro.disconnect(); for (var k = 0; k < items.length; k++) { ro.observe(items[k]); } }
+    later();
+  }
+
   function start() {
     if (!document.body.classList.contains("ver-6")) { return; }   // <head> 에서 읽혀 body 를 여기서 본다
     tl = document.querySelector("[data-timeline]");
     if (!tl) { setTimeout(start, 300); return; }
     if (getComputedStyle(tl).position === "static") { tl.style.position = "relative"; }
-    new MutationObserver(later).observe(tl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    if (window.ResizeObserver) { ro = new ResizeObserver(later); }   // 칸 높이가 바뀌면(글이 늘어남 등) 다시 잰다
+    new MutationObserver(look).observe(tl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", later);
-    later();
+    look();
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", start); } else { start(); }
 })();

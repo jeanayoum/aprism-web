@@ -77,7 +77,7 @@
  */
 (function () {
   var HEIGHTS = [5, 8, 11, 14];
-  function draw(b) {
+  function draw(b, force) {
     var d = window.devicePixelRatio || 1;
     var w = Math.round(3 * d), g = Math.round(2 * d);
     var hs = HEIGHTS.map(function (h) { return Math.round(h * d); });
@@ -93,6 +93,10 @@
       svg.setAttribute("aria-hidden", "true");
       b.appendChild(svg);
     }
+    // [12/01] 같은 단계 · 배율이면 다시 그리지 않는다 — innerHTML 을 다시 쓰면 그것이 또 아래 관찰을 깨워 0.03초마다 끝없이 다시 그렸다
+    var key = level + "|" + d;
+    if (!force && svg.getAttribute("data-key") === key) { return; }   // 창 크기 · 배율이 바뀔 때(force)는 자리 보정까지 다시
+    svg.setAttribute("data-key", key);
     svg.setAttribute("width", String(W / d));
     svg.setAttribute("height", String(H / d));
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
@@ -110,17 +114,20 @@
     var oy = (Math.round(r.top * d) - r.top * d) / d;
     if (Math.abs(ox) > 0.001 || Math.abs(oy) > 0.001) { svg.style.transform = "translate(" + ox.toFixed(4) + "px," + oy.toFixed(4) + "px)"; }
   }
-  function all() { Array.prototype.forEach.call(document.querySelectorAll(".signal-bars"), draw); }
+  function all(force) { Array.prototype.forEach.call(document.querySelectorAll(".signal-bars"), function (b) { draw(b, force === true); }); }
+  function allForce() { all(true); }
   var t = null;
   function later() { clearTimeout(t); t = setTimeout(all, 30); }
+  var tf = null;
+  function laterForce() { clearTimeout(tf); tf = setTimeout(allForce, 30); }   // 따로 잰다 — 보통 다시 그리기(later)가 이 예약을 지우지 않게
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", all); } else { all(); }
-  window.addEventListener("load", later);
-  window.addEventListener("resize", later);
+  window.addEventListener("load", laterForce);
+  window.addEventListener("resize", laterForce);
   // 배율이 바뀌면(창을 다른 모니터로) 다시 그린다. 단계(data-level)가 바뀌어도 다시 그린다.
   if (window.matchMedia) {
     (function watch() {
       var mq = window.matchMedia("(resolution: " + (window.devicePixelRatio || 1) + "dppx)");
-      var on = function () { if (mq.removeEventListener) { mq.removeEventListener("change", on); } else { mq.removeListener(on); } all(); watch(); };
+      var on = function () { if (mq.removeEventListener) { mq.removeEventListener("change", on); } else { mq.removeListener(on); } all(true); watch(); };
       if (mq.addEventListener) { mq.addEventListener("change", on); } else if (mq.addListener) { mq.addListener(on); }
     })();
   }
@@ -129,7 +136,7 @@
       for (var i = 0; i < ms.length; i += 1) {
         var m = ms[i];
         if (m.type === "attributes" && m.target.classList && m.target.classList.contains("signal-bars")) { draw(m.target); }
-        else if (m.type === "childList") { later(); }
+        else if (m.type === "childList" && !(m.target.closest && m.target.closest(".signal-bars"))) { later(); }   // [12/01] 막대 안(제가 그린 SVG)의 바뀜은 빼고
       }
     }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-level"] });
   }

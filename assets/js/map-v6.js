@@ -469,8 +469,28 @@
   }
   window.APRISM_MAP_GOV = GOV;   // ?fps 배지와 확인용
 
+  /*
+   * [12/01] 지도 칸 자리 — 한 번 그리는 동안은 한 번만 잰다.
+   *   핀 · 이름표 · 로봇 표식을 하나 옮길 때마다(style 쓰기) 다음 것이 칸 자리를 다시 재면(getBoundingClientRect)
+   *   브라우저가 그때마다 화면 전체 스타일 · 배치를 새로 계산했다 — 한 번 그릴 때 100번 가까이(초당 6천 번).
+   *   CPU 를 4배 늦춘 측정에서 지도가 초당 6번밖에 못 그렸다(LG gram 버벅임의 주원인). 핀은 칸 안에서만 움직이니 칸 자리는 그대로다.
+   *   frame() 밖(마우스 등)에서 부르면 늘 새로 잰다.
+   */
+  var boxMemo = null, inFrame = false;
+  function boxes() {
+    if (boxMemo) { return boxMemo; }
+    var r = { v: view.getBoundingClientRect(), c: hit.getBoundingClientRect(), W: hit.clientWidth, H: hit.clientHeight };
+    if (inFrame) { boxMemo = r; }
+    return r;
+  }
+
   var sizeW = 0, sizeH = 0, sizePr = 0;
   function frame() {
+    if (inFrame) { return frameBody(); }   // 그리는 중에 다시 불리면(재귀) 잰 자리를 그대로 쓴다
+    inFrame = true; boxMemo = null;
+    try { frameBody(); } finally { inFrame = false; boxMemo = null; }
+  }
+  function frameBody() {
     if (!renderer) { return; }
     var w = view.clientWidth, h = view.clientHeight;
     if (!w || !h) { return; }
@@ -544,8 +564,8 @@
      * 한가운데로 오도록 카메라가 보는 지점을 그만큼 밀어 준다.
      */
     var s = (baseSize / zoom) / h;
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;
+    var c = boxes().c;
     var dx = (c.left + c.width / 2) - (v.left + v.width / 2);
     var dy = (c.top + c.height / 2) - (v.top + v.height / 2);
     var look = target.clone()
@@ -1549,8 +1569,8 @@
       (b.min.z + b.max.z) / 2
     ).project(camera);
 
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;   // [12/01] 한 번 그리는 동안 한 번만 잰다(boxes)
+    var c = boxes().c;
     var x = (spot.x * 0.5 + 0.5) * v.width + v.left - c.left;
     var y = (-spot.y * 0.5 + 0.5) * v.height + v.top - c.top;
 
@@ -2923,8 +2943,8 @@
     botBox.style.visibility = away ? "hidden" : "";
     if (away) { return; }
 
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;   // [12/01] 한 번 그리는 동안 한 번만 잰다(boxes)
+    var c = boxes().c;
     var a = onLane.here.clone().project(camera);
     var b = onLane.ahead.clone().project(camera);
     var ax = (a.x * 0.5 + 0.5) * v.width + v.left - c.left;
@@ -3250,8 +3270,8 @@
     if (!found) { return; }
 
     var p = found.spot.clone().project(camera);
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;   // [12/01] 한 번 그리는 동안 한 번만 잰다(boxes)
+    var c = boxes().c;
     var x = (p.x * 0.5 + 0.5) * v.width + v.left - c.left;
     var y = (-p.y * 0.5 + 0.5) * v.height + v.top - c.top;
 
@@ -4636,7 +4656,7 @@
    * 바닥 점이 화면 밖이면 그대로 둔다(칸이 잘라 숨긴다).
    */
   function rrPinEdge(w, pz) {
-    var el = w.pinEl, q = onCanvas(w.spot), W = hit.clientWidth, H = hit.clientHeight, m = 4;
+    var el = w.pinEl, q = onCanvas(w.spot), W = boxes().W, H = boxes().H, m = 4;
     el.style.removeProperty("--hx"); el.style.removeProperty("--stem"); el.classList.remove("is-low"); el.style.removeProperty("opacity");
     var s = 20 * pz, st = (el.classList.contains("is-buried") ? 44 : 20) * pz;
     if (q.x < 0 || q.x > W) { el.style.opacity = "0"; return; }   // 바닥 점이 좌우 밖 — 머리만 걸쳐 잘려 보이지 않게
@@ -5949,7 +5969,7 @@
   }
 
   function onCanvas(world) {
-    var v = view.getBoundingClientRect(), c = hit.getBoundingClientRect();
+    var R = boxes(), v = R.v, c = R.c;
     var a = world.clone().project(camera);
     return { x: (a.x * 0.5 + 0.5) * v.width + v.left - c.left, y: (-a.y * 0.5 + 0.5) * v.height + v.top - c.top };
   }
