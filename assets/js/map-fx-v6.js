@@ -38,6 +38,9 @@
     vignette: 0.3,   // 10/30 디자이너 0.25 → 0.3
     shadow: 2048, shadowSoft: 5,
     res: 1,   // 후처리 판 배율 — 1 이면 효과 없던 때(2)의 ¼ 픽셀
+    // [12/01 성능 실험실] 품질 단계 — 운영은 high 그대로. tier() 로 바꾼다(screens/lab-perf-v7.html)
+    bloomScale: 1,   // 블룸을 몇 배 크기 판에서 계산하나(0.5 = 반 크기, 계산량 ¼)
+    msaa: 4,         // 효과 판 모서리 다듬기 표본 수(0 = 끔)
     // AO 굽기 — 11/03 운영 AO(GTAO 대신)
     bake: true, bakeR: 1.6, bakeAmt: 1.4, bakeFade: 1.2, bakeDirect: 0.6, bakeOff: 0.12, bakeRes: 2048, bakeView: false
   };
@@ -60,7 +63,31 @@
   var fps = { n: 0, t0: 0, v: 0 };
   var pr0 = 0, shSig = "";   // 효과 없던 때의 캔버스 배율 · 그림자를 마지막으로 구운 때의 덩이 상태
 
-  window.APRISM_MAP_FX = { init: init, render: render, S: S };
+  window.APRISM_MAP_FX = { init: init, render: render, S: S, tier: tier, stats: stats };
+
+  /*
+   * [12/01 성능 실험실] 품질 단계 — 느린 기기에서 덜 보이는 것부터 줄인다(레이싱 게임 Project Endurance 의 단계 방식 참고).
+   *   high 운영 그대로 · mid 블룸을 반 크기 판에서, 모서리 다듬기 2 · low 블룸 끔, 모서리 다듬기 끔 · off 효과 없이 직접 그리기(예전 운영)
+   */
+  var TIERS = {
+    high: { on: true, bloom: true, bloomScale: 1, msaa: 4 },
+    mid: { on: true, bloom: true, bloomScale: 0.5, msaa: 2 },
+    low: { on: true, bloom: false, bloomScale: 0.5, msaa: 0 },
+    off: { on: false }
+  };
+  function tier(name) {
+    var t = TIERS[name];
+    if (!t) { return; }
+    Object.keys(t).forEach(function (k) { S[k] = t[k]; });
+    if (composer) {
+      [composer.renderTarget1, composer.renderTarget2].forEach(function (r) { if (r.samples !== S.msaa) { r.samples = S.msaa; r.dispose(); } });
+      size = { w: 0, h: 0, pr: 0 };   // 다음 그리기에서 판 크기(블룸 배율 포함)를 다시 잡는다
+    }
+    sync();
+  }
+  // 한 번 그릴 때 그리기 명령 수 · 삼각형 수(실험실 배지)
+  var info = { calls: 0, tris: 0 };
+  function stats() { return { fps: fps.v, calls: info.calls, tris: info.tris }; }
 
   function init(c) {
     ctx = c;
@@ -84,7 +111,7 @@
      * 후처리 판은 기본이 안티에일리어싱 없음이라 모서리 선이 계단진다.
      * WebGL2 의 MSAA(samples 4)를 판에 건다. HalfFloat 은 블룸 · 톤 매핑이 1 을 넘는 밝기를 다뤄야 해서다.
      */
-    rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 });
+    rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: S.msaa });
     composer = new m[0].EffectComposer(r, rt);
 
     P.render = new m[1].RenderPass(ctx.scene, ctx.camera);
@@ -137,6 +164,8 @@
     composer.addPass(P.ao);
 
     P.bloom = new m[3].UnrealBloomPass(new T.Vector2(1, 1), S.bloomAmt, S.bloomRadius, S.bloomTh);
+    var bloomSize = P.bloom.setSize;
+    P.bloom.setSize = function (w, h) { bloomSize.call(this, Math.max(1, Math.round(w * S.bloomScale)), Math.max(1, Math.round(h * S.bloomScale))); };
     composer.addPass(P.bloom);
 
     P.out = new m[4].OutputPass();   // 톤 매핑 · sRGB 변환 — renderer.toneMapping 을 읽는다
@@ -270,7 +299,11 @@
     if (sh !== shSig) { shSig = sh; ctx.renderer.shadowMap.needsUpdate = true; }
     var cam = ctx.camera, n0 = cam.near, f0 = cam.far, z = depthSpan();
     if (z) { cam.near = Math.max(n0, z[0]); cam.far = Math.min(f0, z[1]); cam.updateProjectionMatrix(); }
+    var ri = ctx.renderer.info;
+    ri.autoReset = false; ri.reset();
     composer.render();
+    info.calls = ri.render.calls; info.tris = ri.render.triangles;
+    ri.autoReset = true;
     if (z) { cam.near = n0; cam.far = f0; cam.updateProjectionMatrix(); }
     tick();
     return true;

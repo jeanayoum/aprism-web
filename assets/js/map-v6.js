@@ -7202,10 +7202,31 @@
      * 이 캔버스를 잘라 작은 지도로 옮겨 그리려면 판이 지워지지 않아야 한다.
      * 메모리를 조금 더 쓰므로 필요한 화면에서만 켠다.
      */
-    renderer = new THREE.WebGLRenderer({
-      canvas: canvas, antialias: true, alpha: true,
+    /*
+     * [12/01 성능 실험실] screens/lab-perf-v7.html 만 window.APRISM_PERF 를 둔다(perf-lab-v7.js). 운영 화면은 그대로.
+     *   opaque — 캔버스를 불투명으로(브라우저가 아래 화면과 섞지 않는다). 바탕색은 지도 칸 뒤 색으로 칠한다
+     *   power  — 그래픽 칩이 둘인 노트북에서 성능 쪽을 달라고 한다
+     */
+    var PERF = window.APRISM_PERF || {};
+    var glOpts = {
+      canvas: canvas, antialias: true, alpha: !PERF.opaque,
+      powerPreference: PERF.power ? "high-performance" : "default",
       preserveDrawingBuffer: canvas.hasAttribute("data-map-keep")
-    });
+    };
+    // three r160 은 alpha 값과 상관없이 늘 투명 판(alpha: true)을 잡는다 — 불투명은 판을 직접 잡아 넘긴다
+    if (PERF.opaque) {
+      glOpts.context = canvas.getContext("webgl2", { alpha: false, antialias: true, depth: true, stencil: true, powerPreference: glOpts.powerPreference, preserveDrawingBuffer: glOpts.preserveDrawingBuffer });
+    }
+    renderer = new THREE.WebGLRenderer(glOpts);
+    if (PERF.opaque) {
+      var bgEl = view, bgC = "";
+      while (bgEl && bgEl !== document.documentElement) {
+        bgC = getComputedStyle(bgEl).backgroundColor;
+        if (bgC && bgC !== "transparent" && !/rgba\(.*,\s*0\)$/.test(bgC)) { break; }
+        bgC = ""; bgEl = bgEl.parentElement;
+      }
+      renderer.setClearColor(new THREE.Color(bgC || getComputedStyle(document.body).backgroundColor || "#070a10"), 1);
+    }
     /*
      * v2.2 는 배율 1 모니터에서도 2배로 그려 줄여 보인다(2026-10-14 디자이너).
      * 2px 점선은 점 끝이 셰이더에서 칼같이 잘려(discard) 안티에일리어싱을 못 받는다 —
@@ -7213,7 +7234,7 @@
      * 2배로 그리면 브라우저가 줄이면서 끝을 부드럽게 섞는다. 외곽선 계단도 같이 준다.
      */
     renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, THEMED ? 2 : 1), 2));
-    renderer.setClearAlpha(0);
+    if (!PERF.opaque) { renderer.setClearAlpha(0); }
 
     /*
      * 그림자 — 덩이가 바닥에서 떠 있는 것으로 읽히게 하는 것이 전부다.
