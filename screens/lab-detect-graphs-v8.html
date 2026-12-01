@@ -706,8 +706,17 @@
         return 'M' + f(pt(a - dao, ro)) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + f(pt(b + dao, ro)) + ' Q' + f(pt(b, ro)) + ' ' + f(pt(b, ro - rr)) +
           ' L' + f(pt(b, ri + rr)) + ' Q' + f(pt(b, ri)) + ' ' + f(pt(b + dai, ri)) + ' A' + ri + ' ' + ri + ' 0 0 0 ' + f(pt(a - dai, ri)) +
           ' Q' + f(pt(a, ri)) + ' ' + f(pt(a, ri + rr)) + ' L' + f(pt(a, ro - rr)) + ' Q' + f(pt(a, ro)) + ' ' + f(pt(a - dao, ro)) + 'Z'; };
+      // 12/01 끝 모양: 호의 양 끝(0.4 · 1.0 쪽)은 비스듬한 반지름 방향 대신 바닥과 나란한 수평으로 자름, 나머지 칸 끝은 모서리 2
+      var yb = H - 4, hx = function (r, sd) { return cx + sd * Math.sqrt(r * r - (cy - yb) * (cy - yb)); };
+      var bandF = function (v1, v2, f1, f2) { var a = ang(v1), b = ang(v2), ro = R + TW / 2, ri = R - TW / 2, rr = 2, dao = rr / ro, dai = rr / ri, f = function (q) { return q[0].toFixed(2) + ' ' + q[1].toFixed(2); };
+        var so = f1 ? [hx(ro, -1), yb] : pt(a - dao, ro), eo = f2 ? [hx(ro, 1), yb] : pt(b + dao, ro), si = f1 ? [hx(ri, -1), yb] : pt(a - dai, ri);
+        var d = 'M' + f(so) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + f(eo);
+        d += f2 ? ' L' + f([hx(ri, 1), yb]) : ' Q' + f(pt(b, ro)) + ' ' + f(pt(b, ro - rr)) + ' L' + f(pt(b, ri + rr)) + ' Q' + f(pt(b, ri)) + ' ' + f(pt(b + dai, ri));
+        d += ' A' + ri + ' ' + ri + ' 0 0 0 ' + f(si);
+        d += f1 ? ' Z' : ' Q' + f(pt(a, ri)) + ' ' + f(pt(a, ri + rr)) + ' L' + f(pt(a, ro - rr)) + ' Q' + f(pt(a, ro)) + ' ' + f(so) + ' Z';
+        return d; };
       var defs = el(svg, 'defs', {});
-      var mg = el(defs, 'linearGradient', { id: id + 'mg', x1: 0, x2: 1, y1: 0, y2: 0 }); [[0, 0], [.07, 1], [.93, 1], [1, 0]].forEach(function (t) { el(mg, 'stop', { offset: t[0], 'stop-color': '#fff', 'stop-opacity': t[1] }); });
+      var mg = el(defs, 'linearGradient', { id: id + 'mg', x1: 0, x2: 1, y1: 0, y2: 0 }); [[0, 1], [1, 1]].forEach(function (t) { el(mg, 'stop', { offset: t[0], 'stop-color': '#fff', 'stop-opacity': t[1] }); });
       var mk = el(defs, 'mask', { id: id + 'mk' }); el(mk, 'rect', { x: 0, y: -14, width: W, height: H + 14, fill:'url(#' + id + 'mg)' });
       var sh = el(defs, 'filter', { id: id + 'gs', x: '-10%', y: '-10%', width: '120%', height: '140%' });
       el(sh, 'feDropShadow', { dx: 0, dy: 3.7, stdDeviation: 1.8, 'flood-color': '#070C10', 'flood-opacity': .55 });
@@ -717,7 +726,7 @@
       var Z = [[.4, .6, 'warn'], [.6, .8, 'ok'], [.8, .85, 'warn'], [.85, 1.0, 'crit']];
       var cur = Z.filter(function (z) { return o.v >= z[0] && (o.v < z[1] || z[1] === 1.0); })[0];
       // 12/01 Figma: 빈 칸 = #0A1015 50%, 정상일 때만 지금 칸을 #4C8FE0 로 켬(주의 · 위험은 칸을 켜지 않고 바탕 · 세모 · 값 색으로 알림)
-      Z.forEach(function (z, i) { var d = band(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0)), lit = z === cur;   // 12/01 사용자: 주의 · 위험도 지금 칸을 판정 색(진한 톤)으로 채움
+      Z.forEach(function (z, i) { var d = bandF(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0), i === 0, i === 3), lit = z === cur;   // 12/01 사용자: 주의 · 위험도 지금 칸을 판정 색(진한 톤)으로 채움
         if (lit) { el(g, 'path', { d: d, fill: o.st === 'ok' ? '#4C8FE0' : A8F[o.st] });
           var e0 = pt(ang(z[0] + (i ? gap : 0)) - .012, R + TW / 2 - 1.5), e1 = pt(ang(z[1] - (i < 3 ? gap : 0)) + .012, R + TW / 2 - 1.5);   // 12/01 켜진 칸 바깥 가장자리 밝은 심
           var eg = el(defs, 'linearGradient', { id: id + 'eg', gradientUnits: 'userSpaceOnUse', x1: e0[0].toFixed(2), y1: 0, x2: e1[0].toFixed(2), y2: 0 });
