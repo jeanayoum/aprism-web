@@ -504,7 +504,8 @@
     var c = ctx.renderer.domElement;
     tag.textContent = LAB
       ? (S.on ? "효과 켜짐" + (fps.v ? " · " + fps.v + " fps" : "") : "효과 꺼짐 · 운영 화면과 같음") + "  ·  B 로 전환"
-      : "지도 " + (fps.v || "–") + " fps · 화면 배율 " + window.devicePixelRatio + " · 캔버스 " + c.width + "×" + c.height + (S.on ? "" : " · 효과 꺼짐");
+      : "지도 " + (fps.v || "–") + " fps · 화면 배율 " + window.devicePixelRatio + " · 캔버스 " + c.width + "×" + c.height + (S.on ? "" : " · 효과 꺼짐")
+        + (window.APRISM_MAP_GOV && window.APRISM_MAP_GOV.cap ? ", 느린 기기 30fps 묶음" : "");   // [12/01] map-v6.js 느린 기기 박자
     tag.classList.toggle("is-off", !S.on);
   }
 

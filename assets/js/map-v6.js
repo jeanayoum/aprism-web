@@ -425,14 +425,49 @@
    * 하나 걸러 · 두셋 걸러 들쭉날쭉 그려 미세하게 끊겼다(10/29). 늦게 온 콜백의 변경은 다음 갱신에 같이 그려진다.
    */
   var tickAt = -1, tickTail = 0;
+  /*
+   * [12/01] 느린 기기 박자 — 내장 그래픽 노트북(LG gram 등, 클라이언트 검토 기기)에서 화면 전체가 버벅였다.
+   *   로봇개 · 걸음 · 경로 흐름이 지도를 모니터 주사율대로 다시 그려 그래픽이 꽉 차고, 같은 화면의 CSS 모션까지 끊겼다.
+   *   애니메이션 박자의 간격을 재서 초당 50번을 못 그리는 기기로 보이면 그 화면에서는 30번으로 묶는다(한 번 묶으면 그대로).
+   *   빠른 기기는 간격이 짧아 묶이지 않는다 — 보이는 모양은 그대로다. 처음 3초(굽기 · 셰이더 준비)는 재지 않는다.
+   *   ?fpscap=30 이면 처음부터 묶고, ?fpscap=0 이면 묶지 않는다(비교용).
+   */
+  var GOV = { cap: 0, auto: true, t0: 0, prev: 0, iv: [], ivAt: 0 };
+  (function () {
+    var m = /[?&]fpscap=(\d+)/.exec(window.location.search);
+    if (m) { GOV.auto = false; GOV.cap = +m[1] > 0 ? 1000 / +m[1] : 0; }
+  })();
+  function govWatch(t) {
+    if (!GOV.auto) { return; }
+    if (!GOV.t0) { GOV.t0 = t; }
+    var d = GOV.prev ? t - GOV.prev : 0;
+    GOV.prev = t;
+    // 멈췄다 다시 도는 틈(0.4초 넘게)은 빼고 이어 그리는 간격만 본다. 아주 느린 기기는 한 번에 0.1~0.3초가 걸려 이것도 센다
+    if (t - GOV.t0 < 3000 || !d || d > 400) { return; }
+    if (!GOV.iv.length) { GOV.ivAt = t; }
+    GOV.iv.push(d);
+    if (GOV.iv.length < 60 && !(GOV.iv.length >= 20 && t - GOV.ivAt > 4000)) { return; }   // 60번 또는 4초 동안 20번이 모이면 판단
+    var s = GOV.iv.slice().sort(function (a, b) { return a - b; }), mid = s[s.length >> 1];
+    GOV.mid = Math.round(mid);
+    GOV.iv = [];
+    if (mid > 20) { GOV.cap = 1000 / 30; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "30"); }
+  }
   function frameTick(t) {
     if (t === tickAt) {
       if (!tickTail) { tickTail = window.requestAnimationFrame(function (t2) { tickTail = 0; frameTick(t2); }); }
       return;
     }
+    // 묶였으면 간격이 덜 찬 박자는 다음 갱신으로 미룬다(바뀐 것은 그때 같이 그려진다). 4ms 는 주사율 흔들림 여유
+    if (GOV.cap && tickAt >= 0 && t - tickAt < GOV.cap - 4) {
+      if (!tickTail) { tickTail = window.requestAnimationFrame(function (t2) { tickTail = 0; frameTick(t2); }); }
+      return;
+    }
+    govWatch(t);
     tickAt = t;
+    GOV.n = (GOV.n || 0) + 1;   // 박자로 그린 횟수(확인용)
     frame();
   }
+  window.APRISM_MAP_GOV = GOV;   // ?fps 배지와 확인용
 
   var sizeW = 0, sizeH = 0, sizePr = 0;
   function frame() {
