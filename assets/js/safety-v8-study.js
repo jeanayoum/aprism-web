@@ -389,7 +389,7 @@
       var svg = a8svg(W, H), ang = function (val) { return (A0 - (val - .4) / .6 * (A0 - A1)) * Math.PI / 180; };
       var pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
       // 칸 = 호 띠, 네 모서리 둥글게 4(다른 그래프 칸과 같은 모서리)
-      var band = function (v1, v2) { var a = ang(v1), b = ang(v2), ro = R + TW / 2, ri = R - TW / 2, rr = 4, f = function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); };
+      var band = function (v1, v2) { var a = ang(v1), b = ang(v2), ro = R + TW / 2, ri = R - TW / 2, rr = 2, f = function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); };
         var dao = rr / ro, dai = rr / ri;
         return 'M' + f(pt(a - dao, ro)) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + f(pt(b + dao, ro)) + ' Q' + f(pt(b, ro)) + ' ' + f(pt(b, ro - rr)) +
           ' L' + f(pt(b, ri + rr)) + ' Q' + f(pt(b, ri)) + ' ' + f(pt(b + dai, ri)) + ' A' + ri + ' ' + ri + ' 0 0 0 ' + f(pt(a - dai, ri)) +
