@@ -661,22 +661,22 @@
       var hot = { warn: 'linear-gradient(90deg, #BCE6D0 0%, #F0EE55 30%, #FFDE12 100%)', crit: 'linear-gradient(90deg, #FFD3CC 0%, #FF6B72 30%, #FF383C 100%)' };
       var seg = Z.map(function (z) { var lit = z[0] === o.st;
         return '<div class="a8sb' + (lit ? ' is-lit' + (z[0] !== 'ok' ? ' is-hot' : '') : '') + '" style="flex:' + z[1] + ';' + (lit ? 'background:' + (hot[z[0]] || a8fill(z[0])) : '') + '"><span class="lab is-' + z[0] + '">' + z[2] + '</span>' + (lit && z[0] === 'ok' ? '<i class="lt"></i>' : '') + '</div>'; }).join('');
-      var host = a8card(id, o, a8val(o) + '<div class="a8tg">' + '<div class="a8st">' + seg + '<span class="' + (o.st === 'ok' ? 'a8nd2' : 'a8ndl') + '"></span></div>' + '<div class="a8x a8xc">' + a8rec(o) + '</div></div>');
+      var host = a8card(id, o, a8val(o) + '<div class="a8tg">' + '<div class="a8st">' + seg + '<span class="a8ndl"></span></div>' + '<div class="a8x a8xc">' + a8rec(o) + '</div></div>');
       var tt = host.querySelector('.a8st'), W = tt.clientWidth - 4, y = a8z(o.v, o.w, o.c);
       var px = y <= .55 ? y * W : y <= .85 ? .55 * W + 2 + (y - .55) * W : .85 * W + 4 + (y - .85) * W;
-      host.querySelector('.a8nd2, .a8ndl').style.left = (px - 4) + 'px';
+      host.querySelector('.a8ndl').style.left = (px - 4) + 'px';
       var lit = tt.querySelector('.a8sb.is-lit'); a8thin(tt, tt.clientWidth, px, lit ? [[lit.offsetLeft, lit.offsetLeft + lit.offsetWidth]] : []);
     }
 
     // 온도 — 알약 길 하나(유리), 0 에서 값까지 채움(정상 파랑 → 연두, 주의 · 위험은 판정 색), 끝에 흰 바늘. 기준 숫자는 구간 시작 자리에
     function a8temp(id, o) {
-      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8pill"><span class="fill"></span><span class="z0">0℃</span><span class="zw">' + o.w + '</span><span class="zc">' + o.c + '</span><span class="a8nd2"></span></div><div class="a8x a8xc">' + a8rec(o) + '</div></div>');
+      var host = a8card(id, o, a8val(o) + '<div class="a8tg"><div class="a8pill"><span class="fill"></span><span class="z0">0℃</span><span class="zw">' + o.w + '</span><span class="zc">' + o.c + '</span><span class="a8ndl"></span></div><div class="a8x a8xc">' + a8rec(o) + '</div></div>');
       var pl = host.querySelector('.a8pill'), W = pl.clientWidth, x = W * a8z(o.v, o.w, o.c);
       // 12/01 Figma: 채움 = 길 전체 눈금 색(왼쪽 파랑 → 46% 노랑 #EEDA6B → 끝 #FF6B72)을 값까지만 — 정상은 왼쪽이 옅은 파랑 #8DB8EE, 주의 · 위험은 #4C8FE0
       var fl = pl.querySelector('.fill'); fl.style.width = x + 'px';
       fl.style.background = 'linear-gradient(90deg, ' + (o.st === 'ok' ? '#8DB8EE' : '#4C8FE0') + ' 0%, #EEDA6B 46%, #FF6B72 100%) 0 0 / ' + W + 'px 100% no-repeat';
       pl.querySelector('.zw').style.left = (W * .55 + 8) + 'px'; pl.querySelector('.zc').style.left = (W * .85 + 8) + 'px';
-      pl.querySelector('.a8nd2').style.left = (x - 4) + 'px';
+      pl.querySelector('.a8ndl').style.left = (x - 4) + 'px';   // 12/01 지금 값 표시 = 세모 + 줄로 통일(이상음향 · 온도 · 계기)
       a8thin(pl, W, x, [[0, x]]);
       ['zw', 'zc'].forEach(function (k, i) { if (x > W * (i ? .85 : .55) + 8) pl.querySelector('.' + k).style.color = '#4E5C6A'; });   // 채움 위 숫자는 짙게(0℃ 와 같게)
     }
@@ -722,6 +722,9 @@
       var a = ang(o.v), deg = 90 - a * 180 / Math.PI, m = pt(a, R + TW / 2 + 10);   // 세모는 가는 호 바로 바깥, 끝이 호에 닿게
       var ds = el(defs, 'filter', { id: id + 'gd', x: '-100%', y: '-100%', width: '300%', height: '300%' });
       el(ds, 'feDropShadow', { dx: 0, dy: 4, stdDeviation: 2, 'flood-color': '#000', 'flood-opacity': .25 });
+      var n1 = pt(a, R + TW / 2 + 5), n2 = pt(a, R - TW / 2);   // 12/01 세모 + 줄 통일: 칸을 가로지르는 가는 줄(테 #37434E)
+      el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#37434E', 'stroke-width': 3, 'stroke-linecap': 'round' });
+      el(svg, 'line', { x1: n1[0].toFixed(2), y1: n1[1].toFixed(2), x2: n2[0].toFixed(2), y2: n2[1].toFixed(2), stroke: '#F7F9FA', 'stroke-width': 1, 'stroke-linecap': 'round' });
       var tri = el(svg, 'g', { transform: 'translate(' + m[0].toFixed(2) + ' ' + m[1].toFixed(2) + ') rotate(' + deg.toFixed(2) + ')', filter: 'url(#' + id + 'gd)' });
       el(tri, 'path', { d: 'M-4 -3.5 L4 -3.5 L0 3.5 Z', fill: '#F7F9FA', stroke: '#37434E', 'stroke-width': 2, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
       box.appendChild(svg);
