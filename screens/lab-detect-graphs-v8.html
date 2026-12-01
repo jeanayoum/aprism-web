@@ -699,26 +699,27 @@
       var sh = el(defs, 'filter', { id: id + 'gs', x: '-10%', y: '-10%', width: '120%', height: '140%' });
       el(sh, 'feDropShadow', { dx: 0, dy: 3.7, stdDeviation: 1.8, 'flood-color': '#070C10', 'flood-opacity': .55 });
       var hl = el(defs, 'linearGradient', { id: id + 'hl', x1: 0, y1: 0, x2: 0, y2: 1 }); el(hl, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': .16 }); el(hl, 'stop', { offset: .45, 'stop-color': '#fff', 'stop-opacity': 0 });
-      var g = el(svg, 'g', { mask: 'url(#' + id + 'mk)' }), gap = .006;
+      var g = el(svg, 'g', { mask: 'url(#' + id + 'mk)' }), gap = .0015;   // 12/01 칸 사이 ≈ 2px(이상음향 칸 사이와 같게)
       var isf = el(defs, 'filter', { id: id + 'is', x: '-10%', y: '-10%', width: '120%', height: '120%' }); el(isf, 'feOffset', { dy: 2, result: 'o' }); el(isf, 'feGaussianBlur', { in: 'o', stdDeviation: 2 });   // 홈 안쪽 그림자(다른 트랙과 같게)
       var Z = [[.4, .6, 'warn'], [.6, .8, 'ok'], [.8, .85, 'warn'], [.85, 1.0, 'crit']];
       var cur = Z.filter(function (z) { return o.v >= z[0] && (o.v < z[1] || z[1] === 1.0); })[0];
       // 12/01 Figma: 빈 칸 = #0A1015 50%, 정상일 때만 지금 칸을 #4C8FE0 로 켬(주의 · 위험은 칸을 켜지 않고 바탕 · 세모 · 값 색으로 알림)
-      Z.forEach(function (z, i) { var d = band(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0)), lit = z === cur && o.st === 'ok';
-        if (lit) { el(g, 'path', { d: d, fill: '#4C8FE0' }); el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' }); }
+      Z.forEach(function (z, i) { var d = band(z[0] + (i ? gap : 0), z[1] - (i < 3 ? gap : 0)), lit = z === cur;   // 12/01 사용자: 주의 · 위험도 지금 칸을 판정 색(진한 톤)으로 채움
+        if (lit) { el(g, 'path', { d: d, fill: o.st === 'ok' ? '#4C8FE0' : A8F[o.st] }); el(g, 'path', { d: d, fill: 'url(#' + id + 'hl)' }); }
         else el(g, 'path', { d: d, fill: '#0A1015', 'fill-opacity': .5 }); });
       // 눈금 점: 0.02 MPa 마다(전 0.05 쯤 → 더 촘촘), 칸 경계(0.6 · 0.8 · 0.85)와 양 끝에서 6px 안쪽 점은 뺌
       var edges = [.4, .6, .8, .85, 1.0];
       for (var t = .41; t < 1.0; t += .02) { var a2 = ang(t);
         if (edges.some(function (e) { return Math.abs(ang(e) - a2) * R < 7; })) continue;
-        var q = pt(a2, R); el(g, 'circle', { cx: q[0].toFixed(2), cy: q[1].toFixed(2), r: .95, fill: '#E0EDFA' }); }
+        var q = pt(a2, R), onL = cur && t > cur[0] && t < cur[1];   // 채워진 칸 위 점은 어둡게(막대와 같은 색 반전)
+        el(g, 'circle', { cx: q[0].toFixed(2), cy: q[1].toFixed(2), r: .95, fill: onL ? '#0A1015' : '#E0EDFA', 'fill-opacity': onL ? .4 : 1 }); }
       // 12/01 얇은 선: 계기 칸 바깥(위) 가는 호(양 끝 흐림 = 같은 가림) + 0.05 마다 바깥쪽 짧은 눈금, 구간 경계는 길게 — 지금 값 세모는 칸과 이 호 사이
-      var ro2 = R + TW / 2 + 12, p0 = pt(ang(.4), ro2), p1 = pt(ang(1.0), ro2);
+      var ro2 = R + TW / 2 + 4, p0 = pt(ang(.4), ro2), p1 = pt(ang(1.0), ro2);   // 12/01 칸과 가는 호 사이 4
       el(g, 'path', { d: 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + ro2 + ' ' + ro2 + ' 0 0 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2), fill: 'none', stroke: '#E0EDFA', 'stroke-opacity': .14, 'stroke-width': 1 });
       for (var tq = .4; tq < 1.001; tq += .05) { var big2 = [.6, .8, .85].some(function (e) { return Math.abs(e - tq) < .001; }), m1 = pt(ang(tq), ro2), m2 = pt(ang(tq), ro2 + (big2 ? 4 : 2.5));
         el(g, 'line', { x1: m1[0].toFixed(2), y1: m1[1].toFixed(2), x2: m2[0].toFixed(2), y2: m2[1].toFixed(2), stroke: '#E0EDFA', 'stroke-opacity': big2 ? .32 : .16, 'stroke-width': 1 }); }
       // 지금 값 = 호 바깥의 작은 흰 세모(12/01 Figma: 8 x 7, 테 #37434E 2, 그림자) — 호를 가리키도록 바깥에서 안쪽으로
-      var a = ang(o.v), deg = 90 - a * 180 / Math.PI, m = pt(a, R + TW / 2 + 6);
+      var a = ang(o.v), deg = 90 - a * 180 / Math.PI, m = pt(a, R + TW / 2 + 10);   // 세모는 가는 호 바로 바깥, 끝이 호에 닿게
       var ds = el(defs, 'filter', { id: id + 'gd', x: '-100%', y: '-100%', width: '300%', height: '300%' });
       el(ds, 'feDropShadow', { dx: 0, dy: 4, stdDeviation: 2, 'flood-color': '#000', 'flood-opacity': .25 });
       var tri = el(svg, 'g', { transform: 'translate(' + m[0].toFixed(2) + ' ' + m[1].toFixed(2) + ') rotate(' + deg.toFixed(2) + ')', filter: 'url(#' + id + 'gd)' });
