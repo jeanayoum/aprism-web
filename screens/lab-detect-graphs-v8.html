@@ -611,12 +611,13 @@
       requestAnimationFrame(tick);
     })();
     // 12/01 얇은 점: 막대(이상음향 칸 · 온도 길) 속 점 눈금 8px 마다 — 숫자 글자 · 바늘 둘레는 비움
-    function a8thin(bar, W, nx) {
+    function a8thin(bar, W, nx, fill) {   // fill = 채워진 구간 [[x0, x1]] — 그 위 점은 어둡게(색 반전)
       var H = bar.clientHeight, bx = bar.getBoundingClientRect(), skip = [].map.call(bar.querySelectorAll('.lab, .z0, .zw, .zc'), function (t) { var r = t.getBoundingClientRect(); return [r.left - bx.left - 4, r.right - bx.left + 5]; });
       skip.push([nx - 7, nx + 7]);
       var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'a8dots'); sv.setAttribute('width', W); sv.setAttribute('height', H); sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       for (var x = 6; x < W - 3; x += 8) { if (skip.some(function (k) { return x > k[0] && x < k[1]; })) continue;
-        el(sv, 'circle', { cx: x, cy: H / 2, r: .85, fill: '#E0EDFA', 'fill-opacity': .32 }); }
+        var on = (fill || []).some(function (f) { return x > f[0] + 2 && x < f[1] - 2; });
+        el(sv, 'circle', { cx: x, cy: H / 2, r: on ? .95 : .85, fill: on ? '#0A1015' : '#E0EDFA', 'fill-opacity': on ? .38 : .32 }); }
       bar.appendChild(sv);
     }
     function a8rows(o, body) { return body + '<div class="a8x a8xc">' + a8rec(o) + '</div>'; }
@@ -662,7 +663,7 @@
       var tt = host.querySelector('.a8st'), W = tt.clientWidth - 4, y = a8z(o.v, o.w, o.c);
       var px = y <= .55 ? y * W : y <= .85 ? .55 * W + 2 + (y - .55) * W : .85 * W + 4 + (y - .85) * W;
       host.querySelector('.a8nd2, .a8ndl').style.left = (px - 4) + 'px';
-      a8thin(tt, tt.clientWidth, px);
+      var lit = tt.querySelector('.a8sb.is-lit'); a8thin(tt, tt.clientWidth, px, lit ? [[lit.offsetLeft, lit.offsetLeft + lit.offsetWidth]] : []);
     }
 
     // 온도 — 알약 길 하나(유리), 0 에서 값까지 채움(정상 파랑 → 연두, 주의 · 위험은 판정 색), 끝에 흰 바늘. 기준 숫자는 구간 시작 자리에
@@ -674,7 +675,7 @@
       fl.style.background = 'linear-gradient(90deg, ' + (o.st === 'ok' ? '#8DB8EE' : '#4C8FE0') + ' 0%, #EEDA6B 46%, #FF6B72 100%) 0 0 / ' + W + 'px 100% no-repeat';
       pl.querySelector('.zw').style.left = (W * .55 + 8) + 'px'; pl.querySelector('.zc').style.left = (W * .85 + 8) + 'px';
       pl.querySelector('.a8nd2').style.left = (x - 4) + 'px';
-      a8thin(pl, W, x);
+      a8thin(pl, W, x, [[0, x]]);
       ['zw', 'zc'].forEach(function (k, i) { if (x > W * (i ? .85 : .55) + 8) pl.querySelector('.' + k).style.color = '#4E5C6A'; });   // 채움 위 숫자는 짙게(0℃ 와 같게)
     }
 
