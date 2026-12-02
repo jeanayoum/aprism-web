@@ -492,8 +492,32 @@
    *   기계실 원점 = 방 왼쪽 앞 모서리, 8 × 6 m — 구역 가운데에 놓고 rot 도 돌림. 지도 1 단위 = NAV.unit m
    */
   var TWIN = window.APRISM_TWIN_SLOT || null, twinGroup = null;
+  /*
+   * [12/02] 단면 높이 — 실험실이 TWIN.cutH(m)를 주면 바닥에 선 벽, 설비 덩이를 그 높이에서 자른다(바닥에서 위로 눌러 줄임).
+   *   지도는 실제 미터(층 높이 4.5 m)라, 로봇을 실제 크기로 줄이자 벽이 절벽처럼 보였다(디자이너 "맵 높이가 너무 크지?").
+   *   도면처럼 정한 높이에서 자른 단면 — 트윈 기계실 벽(1.25 m)과 같은 값. 바닥에서 떠 있는 것(보, 배관)은 그대로라 길찾기 장애물이 늘지 않는다
+   *   지오메트리를 직접 눌러 효과(fx)의 그늘 굽기, 광선 가속(BVH)도 새 높이를 쓴다
+   */
+  function cutHeights(h) {
+    var n = 0;
+    meshes.forEach(function (it) {
+      if (it.key !== "wall" && it.key !== "equipment") { return; }
+      var g = it.mesh.geometry, d = deckOf(it.floor), bb = g.boundingBox;
+      if (!bb || bb.min.y - d > 0.3 / NAV.unit) { return; }   // 바닥에 서 있는 것만
+      var top = bb.max.y - d, cap = h / NAV.unit;
+      if (top <= cap) { return; }
+      var m = new THREE.Matrix4().makeTranslation(0, d, 0).multiply(new THREE.Matrix4().makeScale(1, cap / top, 1)).multiply(new THREE.Matrix4().makeTranslation(0, -d, 0));
+      g.applyMatrix4(m); g.computeBoundingBox(); g.computeBoundingSphere();
+      it.mesh.children.forEach(function (c) { if (c.geometry) { c.geometry.applyMatrix4(m); c.geometry.computeBoundingSphere(); } });
+      if (Bvh && g.computeBoundsTree) { g.computeBoundsTree(); }
+      it.center = g.boundingBox.getCenter(new THREE.Vector3());
+      n += 1;
+    });
+    return n;
+  }
   function twinSlot() {
     if (!TWIN || !GltfCls) { return null; }
+    if (TWIN.cutH) { cutHeights(TWIN.cutH); }
     var z = TWIN.zone, pad = 0.6, hide = new Set(), u = new THREE.Box3();
     meshes.forEach(function (it) {
       if (it.key !== "equipment" || it.floor !== TWIN.floor) { return; }
