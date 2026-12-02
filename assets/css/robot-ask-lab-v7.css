@@ -177,3 +177,27 @@ body.ver-7 .talk-chip em { font-style: normal; font-variant-numeric: tabular-num
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-photo { transition: none; } }
 body.ver-7 .talk-say, body.ver-7 .talk-def, body.ver-7 .talk-acts span { word-break: keep-all; }
 body.ver-7 .talk-link, body.ver-7 .talk-chip { white-space: nowrap; }
+
+/* ---------- 신호 정리(12/02 점검 A1~C1) — html[data-sig="on"] 일 때만. ?sig=off 로 정리 전 ---------- */
+/* 대화형 머리: 다른 미션 이름, +N건(누르면 다음 것) */
+body.ver-7 .talk-mis { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--text-secondary); font-weight: var(--font-weight-medium, 500); }
+body.ver-7 .talk-more { margin-left: var(--space-4); padding: var(--space-0) var(--space-8); height: 22px; border: 0; border-radius: var(--radius-2); background: color-mix(in srgb, var(--color-gray-900, #0b0e13) 60%, transparent); color: var(--text-primary); font: inherit; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-variant-numeric: tabular-nums; cursor: pointer; text-shadow: none; }
+body.ver-7 .talk-more:hover { background: color-mix(in srgb, #fff 14%, transparent); }
+body.ver-7 .talk-say.is-sys { font-size: var(--font-size-16); line-height: var(--font-line-height-24); color: var(--text-secondary); }
+
+/* A1 위험 빨강 한 겹 — 엣지 글로우(테 링 + 뛰는 선)는 새 위험 순간(.sig-flash 2.6초)만 */
+html[data-sig="on"] body.ver-7 .two-col > .edge-light { display: none !important; }
+html[data-sig="on"] body.ver-7 .two-col.sig-flash.is-critical > .edge-light, html[data-sig="on"] body.ver-7 .two-col.sig-flash.is-warning > .edge-light { display: block !important; }
+html[data-sig="on"] body.ver-7 .two-col::after { transition: opacity var(--ds-motion-exit, 300ms) ease; }
+html[data-sig="on"] body.ver-7 .two-col:not(.sig-flash)::after { opacity: 0 !important; }
+
+/* A2 건수는 필터 칩 한 곳 — Delta 첫 줄("위험 N건, 주의 N건이 있어요.") 뺌, "무엇부터"만 */
+html[data-sig="on"] body.ver-7 .delta3-body .dl1 { display: none !important; }
+
+/* A3 오른쪽 패널 상태 글은 진행 카드 제목 한 곳 — 로봇 카드 "미션" 줄, 지점 카드 상태 이름 뺌(남은 시간 등 보조 정보는 둠) */
+html[data-sig="on"] body.ver-7 .robot-row.sig-mrow { display: none !important; }
+html[data-sig="on"] body.ver-7 .rr-st .rr-st-l, html[data-sig="on"] body.ver-7 .rr-st .rr-st-ic { display: none !important; }
+
+/* B1 미션 탭 점 — 할 일 있음 파랑(상태 색), 통신 끊김 회색. 감지 세모(▲)와 섞이지 않게 점 */
+.sig-tab-dot { display: inline-block; width: 6px; height: 6px; margin: 0 var(--space-4) 0 calc(var(--space-4) * -1); border-radius: 50%; vertical-align: top; background: var(--status-info-icon, #5da6ff); }
+.sig-tab-dot.is-lost { background: var(--text-tertiary); }
