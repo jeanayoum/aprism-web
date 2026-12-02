@@ -347,6 +347,7 @@
   var floorY = 0;         // 바닥 높이 — 발자국 테두리를 여기에 놓는다
   var THREE = null;
   var merge = null;       // BufferGeometryUtils.mergeGeometries
+  var GltfCls = null;     // [12/02 트윈 구역] GLTFLoader — window.APRISM_TWIN_SLOT 이 있을 때만 씀
   var Fat = null;         // 굵은 선 셋 — Line2 · LineMaterial · LineGeometry
   var Bvh = null;         // three-mesh-bvh — 없으면 null
 
@@ -484,6 +485,63 @@
     return r;
   }
 
+  /*
+   * [12/02] 트윈 구역 — 성능, 트윈 실험실 screens/lab-twin-map-v7.html 이 window.APRISM_TWIN_SLOT 을 두면,
+   *   그 층 그 구역(도면 m)의 설비 덩이를 감추고 디지털 트윈 기계실(assets/twin/eq20.glb + 그늘 eq20-ao.png)을 그 자리에 놓는다. 운영 화면은 그대로
+   *   감춘 덩이는 meshes 에 남아 길찾기 장애물로 쓰인다(로봇 길이 기계실을 지나지 않음). 효과(fx)의 바닥 그늘 굽기에서는 뺀다(유령 그늘 방지)
+   *   기계실 원점 = 방 왼쪽 앞 모서리, 8 × 6 m — 구역 가운데에 놓고 rot 도 돌림. 지도 1 단위 = NAV.unit m
+   */
+  var TWIN = window.APRISM_TWIN_SLOT || null, twinGroup = null;
+  function twinSlot() {
+    if (!TWIN || !GltfCls) { return null; }
+    var z = TWIN.zone, pad = 0.6, hide = new Set(), u = new THREE.Box3();
+    meshes.forEach(function (it) {
+      if (it.key !== "equipment" || it.floor !== TWIN.floor) { return; }
+      var c = toPlan(it.center);
+      if (c.X < z.X - pad || c.X > z.X + z.W + pad || c.Y < z.Y - pad || c.Y > z.Y + z.H + pad) { return; }
+      hide.add(it);
+      it.mat.visible = false; it.edgeMat.visible = false; it.mesh.castShadow = false;
+      it.title = TWIN.title || it.title;
+      u.union(it.mesh.geometry.boundingBox);
+    });
+    var mid = hide.size ? u.getCenter(new THREE.Vector3()) : toWorld(z.X + z.W / 2, z.Y + z.H / 2, TWIN.floor);
+    var room = TWIN.room || [8, 6], s = 1 / NAV.unit;
+    Promise.all([
+      new GltfCls().loadAsync(TWIN.glb),
+      new THREE.TextureLoader().loadAsync(TWIN.ao)
+    ]).then(function (res) {
+      var gl = res[0], tex = res[1];
+      tex.flipY = false; tex.colorSpace = THREE.NoColorSpace;
+      gl.scene.updateMatrixWorld(true);
+      var buckets = {};
+      gl.scene.traverse(function (o) {
+        if (!o.isMesh) { return; }
+        var k = o.material.name;
+        if (!buckets[k]) { buckets[k] = { mat: o.material, geos: [] }; }
+        var g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); buckets[k].geos.push(g);
+      });
+      var inner = new THREE.Group();
+      inner.position.set(-room[0] / 2, 0, room[1] / 2);   // 방 가운데를 원점으로
+      Object.keys(buckets).forEach(function (k) {
+        var mat = buckets[k].mat.clone();
+        mat.aoMap = tex; mat.aoMapIntensity = 1;
+        if (TWIN.tone) { mat.color.multiplyScalar(TWIN.tone); }   // 지도 조명에 맞춰 한 단 어둡게(블룸 문턱 아래로)
+        var m = new THREE.Mesh(merge(buckets[k].geos, false), mat);
+        m.receiveShadow = true;
+        inner.add(m);
+      });
+      twinGroup = new THREE.Group();
+      twinGroup.add(inner);
+      twinGroup.scale.setScalar(s);
+      twinGroup.rotation.y = THREE.MathUtils.degToRad(TWIN.rot || 0);
+      twinGroup.position.set(mid.x, deckOf(TWIN.floor) + 0.004 * s, mid.z);
+      scene.add(twinGroup);
+      if (TWIN.focus && target) { target.copy(twinGroup.position); zoom = TWIN.focus; }   // 실험실이 기계실을 크게 보며 열림 — [화면 맞춤]으로 전체
+      frame();
+    }).catch(function (e) { console.warn("[트윈 구역] 못 불러옴", e); });
+    return hide;
+  }
+
   var sizeW = 0, sizeH = 0, sizePr = 0;
   function frame() {
     if (inFrame) { return frameBody(); }   // 그리는 중에 다시 불리면(재귀) 잰 자리를 그대로 쓴다
@@ -521,6 +579,7 @@
     travelSync();   // 층 이동 — 층마다 선을 켜고 끄고 표식을 놓는다
     rrRibbons();    // [10/29] 경로 실선 · 흰 테 · 점선 바탕 띠 = 바닥에 깐 띠 — 선의 자리 · 색 · 보이기를 따라간다
     rrHalo();       // [10/29] 로봇 둘레 바닥 투사(라이팅 A · 4방위 아크형) — 지도 장면 바닥에 깔아 벽에 가려지고 블룸을 받는다
+    if (twinGroup) { twinGroup.visible = floorNow === TWIN.floor; }   // [12/02 트윈 구역] 그 층에서만
     if (!(fx && fx.render(w, h))) { renderer.render(scene, camera); }   // 효과가 아직 안 섰거나 꺼져 있으면 그냥 그린다
     rrDog();           // [10/29 v5] 로봇 = 3D SPOT(robot-spot.js) — 깊이를 지우고 맨 위에 한 번 더 그린다
     placeCard();
@@ -7254,9 +7313,11 @@
     cam.near = span * 0.2; cam.far = span * 4;
     cam.updateProjectionMatrix();
 
+    var twinOut = twinSlot();   // [12/02] 실험실(lab-twin-map-v7)만 — 없으면 null
     if (window.APRISM_MAP_FX) {
       fx = window.APRISM_MAP_FX;
-      fx.init({ THREE: THREE, renderer: renderer, scene: scene, camera: camera, view: view, key: key, meshes: meshes, span: span, box: box, isLight: isLight, redraw: frame });
+      fx.init({ THREE: THREE, renderer: renderer, scene: scene, camera: camera, view: view, key: key,
+        meshes: twinOut ? meshes.filter(function (it) { return !twinOut.has(it); }) : meshes, span: span, box: box, isLight: isLight, redraw: frame });
     }
 
     plan();
@@ -7311,6 +7372,7 @@
       var proto = Fat.LineSegmentsGeometry.prototype, orig = proto.setPositions;
       proto.setPositions = function (a) { var r = orig.call(this, a); delete this._maxInstanceCount; return r; };
     })();
+    GltfCls = mods[1].GLTFLoader;
     var loader = new mods[1].GLTFLoader();
     loader.parse(decode(window.APRISM_MAP_GLB), "", function (gltf) {
       start(mods[0], mods[2], gltf);
