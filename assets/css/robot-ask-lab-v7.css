@@ -131,14 +131,12 @@ body.ver-7 .ask-tag::after { content: ""; position: absolute; left: 50%; top: 10
 /* 실험실은 움직임 시뮬레이션 판을 숨김(카드가 지도 아래쪽을 씀) — 로봇 멈춤, 재생은 이 판 단추를 코드로 누름 */
 html body .rsim { visibility: hidden !important; }
 
-/* ---------- 대화형(12/02 기본) — 판, 상자 없이 요소만 장면 위에. 읽히는 것은 아래에서 올라오는 옅은 그늘과 글자 그림자로 ---------- */
+/* ---------- 대화형(12/02 기본, 얼굴 그림은 12/02 디자이너 결정으로 뺌) — 판, 상자 없이 요소만 장면 위에. 읽히는 것은 아래에서 올라오는 옅은 그늘과 글자 그림자로 ---------- */
 body.ver-7 .talk { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-0) var(--space-32) var(--space-24); pointer-events: none; color: var(--text-primary); }
 body.ver-7 .talk[hidden], body.ver-7 .talk.is-empty { display: none; }
 body.ver-7 .talk::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(100% + 96px); background: linear-gradient(to top, color-mix(in srgb, var(--color-gray-900, #0b0e13) 88%, transparent) 0%, color-mix(in srgb, var(--color-gray-900, #0b0e13) 60%, transparent) 55%, transparent 100%); pointer-events: none; }
 body.ver-7 .talk > * { pointer-events: auto; }
-body.ver-7 .talk-row { display: grid; grid-template-columns: 80px minmax(0, 400px) auto 300px; column-gap: var(--space-24); align-items: end; text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
-body.ver-7 .talk-face { align-self: end; width: 80px; }
-body.ver-7 .talk-face svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%)); }
+body.ver-7 .talk-row { display: grid; grid-template-columns: minmax(0, 440px) auto 300px; column-gap: var(--space-24); align-items: end; text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
 body.ver-7 .talk-main { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 body.ver-7 .talk-who { display: flex; align-items: baseline; gap: var(--space-12); }
 body.ver-7 .talk-who > b { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-extrabold, 800); }

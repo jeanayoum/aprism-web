@@ -8,7 +8,7 @@
  *     - 기본값(가안, 에이프로 로봇 상태 목록 오면 확정): 통로 막힘, 측정 실패 = 스킵 / 배터리 부족 = 도킹 / 계단 위험 = 대기
  *     - [대기]: 상황이 풀리면 스스로 다시 감, 2분 지나도 그대로면 다시 질문
  *     - 확인 창 없음(도킹도 다시 시작할 수 있어 한 번 누름)
- *     - [12/02 오후] 기본 = 대화형(.talk): 상자 없이 요소만(얼굴, 이름, 남은 초, 로봇 1인칭 말, 사진, 세로 선택지), 지도 중앙 하단. 로봇 말투는 시험(규칙은 시험 뒤)
+ *     - [12/02 오후] 기본 = 대화형(.talk): 상자 없이 요소만(이름, 남은 초, 로봇 1인칭 말, 사진, 세로 선택지), 지도 중앙 하단. 로봇 말투는 시험(규칙은 시험 뒤)
  *     - 카드 자리는 지도 중앙 하단과 오른쪽 패널을 비교(12/02, 로봇 옆 카드는 지도를 가려 뺌), 지도 로봇 위엔 꼬리표만. 여럿이면 먼저 생긴 질문이 앞, 나머지는 작게
  *     - 로봇 시점으로 저절로 바꾸지 않음 — 카드 안 [로봇 시점으로 보기]
  *     - 기본값 진행 뒤 10초 동안 [다른 선택]
@@ -331,7 +331,7 @@
     if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
   }
   function talkHTML(q) {
-    var k = KIND[q.kind], st = q.st, face = window.APRISM_ROBOT2D ? window.APRISM_ROBOT2D.svg("dog") : "";
+    var k = KIND[q.kind], st = q.st;
     var who = '<div class="talk-who"><b>' + q.robot + "</b>" + (st === "ask" ? '<span class="talk-left"><b data-tleft></b>초</span>' : "") + "</div>";
     var body;
     if (st === "ask" || st === "change") {
@@ -349,8 +349,7 @@
     } else if (st === "auto") {
       acts = '<div class="talk-acts is-after"><button type="button" class="talk-link" data-ask="change">다른 선택</button><i class="talk-undo"></i></div>';
     }
-    return '<div class="talk-face" aria-hidden="true">' + face + "</div>" +
-      '<div class="talk-main">' + who + body + (st === "ask" && q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : "") + "</div>" +
+    return '<div class="talk-main">' + who + body + (st === "ask" && q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : "") + "</div>" +
       (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +
       acts;
   }
