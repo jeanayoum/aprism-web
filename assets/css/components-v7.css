@@ -1970,6 +1970,11 @@ body.ver-7.is-surge .two-col.is-critical > .edge-light { background-image: radia
 :root[data-lite] body.ver-7.is-surge .two-col.is-critical::before { display: none !important; }
 :root[data-lite] body.ver-7.is-surge .two-col.is-critical > .edge-light { animation: none !important; background-image: none !important; }
 :root[data-lite][data-delta="glass"] body.ver-7 :is(.delta-dots rect, .delta3-card, .delta3) { animation: none !important; }
+/* [12/02] 가벼운 버전 평면 지도(map-v6.js litePlanDraw) — 지도 칸 맨 아래 판. 평면을 보는 동안 3D 위 표식(핀, 이름표, 로봇, 도크, 층 이동 표시)은 숨김. 판 바탕은 2D 지도 판(.ds-map-panel)과 같음 */
+body.ver-7 .lite-plan { display: none; }
+:root[data-lite][data-lite-view="plan"] body.ver-7 .lite-plan { display: block; position: absolute; inset: var(--space-0); z-index: 1; background-color: var(--bg-map-chip); }
+:root[data-lite][data-lite-view="plan"] body.ver-7 .lite-plan > svg { display: block; width: 100%; height: 100%; }
+:root[data-lite][data-lite-view="plan"] body.ver-7 .map-canvas > :is(.rr-pins, .rr-labels, .map-bot, .rr-dock, .rr-alert-pulse, .tr-pill, .tr-badge, .tr-chip, .floor-note, svg) { visibility: hidden !important; }
 
 /* ===== [11/24 브랜딩] 숫자 글꼴 — 잰 값은 Mono, UI 숫자는 SUIT 고정폭
  * 잰 값 = 센서 값 · 시각 · 좌표(층 꼬리표 포함). 건수 · 퍼센트 진행률 · 쪽수 · 순번 같은 UI 숫자는 SUIT tabular-nums.

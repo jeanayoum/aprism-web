@@ -440,6 +440,25 @@
    */
   window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
   if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
+  /*
+   * [12/02] 가벼운 버전 기본 = 평면 지도(mini-plan.js svgHQ 를 지도 칸 크기로, litePlanDraw). 3D 는 화면이 다 뜬 뒤 뒤에서 불러오고(boot3d),
+   *   평면을 보는 동안엔 3D 를 그리지 않는다. [2D] = 평면, [3D] = 3D(불러오기가 끝나면 켜짐). html[data-lite-view] = plan | 3d
+   */
+  if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite-view", "plan"); }
+  function liteFlat() { return !!window.APRISM_LITE && document.documentElement.getAttribute("data-lite-view") !== "3d"; }
+  function liteSet(v) {
+    document.documentElement.setAttribute("data-lite-view", v);
+    var t = document.querySelector("[data-map-top]"), b = document.querySelector("[data-map-3d]");
+    if (t) { t.setAttribute("aria-pressed", String(v !== "3d")); }
+    if (b) { b.setAttribute("aria-pressed", String(v === "3d")); }
+    if (v === "3d") { frame(); } else { litePlanDraw(); }
+  }
+  function liteReady() {
+    window.APRISM_LITE_3D = true;
+    // 셰이더 준비를 미리 — 평면을 보는 동안 한 번만 그려 두어 [3D] 를 눌렀을 때 첫 그림을 기다리지 않게
+    window.APRISM_LITE_WARM = true; try { frame(); } finally { window.APRISM_LITE_WARM = false; }
+    var b = document.querySelector("[data-map-3d]"); if (b) { b.disabled = false; }
+  }
   (function () {
     var m = /[?&]fpscap=(\d+)/.exec(window.location.search);
     if (m) { GOV.auto = false; GOV.cap = +m[1] > 0 ? 1000 / +m[1] : 0; }
@@ -461,6 +480,7 @@
     if (mid > 20) { GOV.cap = 1000 / 30; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "30"); }
   }
   function frameTick(t) {
+    if (liteFlat()) { return; }   // [12/02] 가벼운 버전이 평면 지도를 보는 동안엔 3D 를 그리지 않는다
     if (t === tickAt) {
       if (!tickTail) { tickTail = window.requestAnimationFrame(function (t2) { tickTail = 0; frameTick(t2); }); }
       return;
@@ -581,6 +601,7 @@
 
   var sizeW = 0, sizeH = 0, sizePr = 0;
   function frame() {
+    if (liteFlat() && !window.APRISM_LITE_WARM) { return; }   // [12/02] 가벼운 버전이 평면 지도를 보는 동안엔 3D 를 그리지 않는다(불러온 순간 한 번만 미리 그림)
     if (inFrame) { return frameBody(); }   // 그리는 중에 다시 불리면(재귀) 잰 자리를 그대로 쓴다
     inFrame = true; boxMemo = null;
     try { frameBody(); } finally { inFrame = false; boxMemo = null; }
@@ -1100,7 +1121,7 @@
     var keep3d = null;
     var flatNow = function () { return pitch >= TOP_PITCH - 2 * Math.PI / 180; };
     var dimSync2 = function () {
-      var flat = flatNow();
+      var flat = liteFlat() || flatNow();   // [12/02] 가벼운 버전은 평면 지도를 보는 동안 [2D] 눌림
       if (top.getAttribute("aria-pressed") !== String(flat)) { top.setAttribute("aria-pressed", String(flat)); }
       if (btn3d.getAttribute("aria-pressed") !== String(!flat)) { btn3d.setAttribute("aria-pressed", String(!flat)); }
     };
@@ -1108,7 +1129,9 @@
       // 누른 쪽을 바로 켠다 — 카메라가 다 돌기 전에도 눌린 쪽이 바뀌어 보이게
       top.setAttribute("aria-pressed", String(flat)); btn3d.setAttribute("aria-pressed", String(!flat));
     };
+    if (window.APRISM_LITE && !window.APRISM_LITE_3D) { btn3d.disabled = true; }   // [12/02] 3D 를 다 불러오면 liteReady 가 켠다
     top.addEventListener("click", function () {
+      if (window.APRISM_LITE) { liteSet("plan"); return; }   // [12/02] 가벼운 버전 [2D] = 평면 지도
       if (flatNow()) { return; }
       keep3d = { yaw: yaw, pitch: pitch };
       press(true);
@@ -1116,6 +1139,7 @@
       glide(0, TOP_PITCH, zoom, null);
     });
     btn3d.addEventListener("click", function () {
+      if (window.APRISM_LITE && liteFlat()) { if (window.APRISM_LITE_3D) { liteSet("3d"); } return; }   // [12/02] 가벼운 버전 [3D] = 불러온 3D 로
       if (!flatNow()) { return; }
       var b3 = keep3d || { yaw: HOME_YAW, pitch: HOME_PITCH };
       keep3d = null;
@@ -4435,6 +4459,60 @@
     var draw = window.APRISM_MINI.svgHQ || window.APRISM_MINI.svg;
     wpMini.innerHTML = draw({ mission: mis, floor: fl, n: part.length, done: done, robot: run, marks: marks, dots: true, cur: cur, names: names, nos: nos, h: Math.max(240, wpMini.clientHeight - 16), kind: activeRobot() === "4" ? "wheel" : "spot", w: Math.max(200, wpMini.clientWidth - 16), label: (mis ? mis + " " : "") + fl + " 웨이포인트 지도" });
   }
+  /*
+   * [12/02] 가벼운 버전 평면 지도 — 오른쪽 [지도](wpMiniDraw)와 같은 그림을 지도 칸(.map-canvas) 크기로. 3D 를 기다리지 않는다
+   *   지점 목록 · 로봇 카드 · 층이 바뀌면 다시 그리고(같은 값이면 건너뜀), 1초마다 한 번 더 본다
+   */
+  var litePlan = null, litePlanSig = "";
+  function litePlanDraw() {
+    if (!window.APRISM_LITE || !window.APRISM_MINI) { return; }
+    var host = document.querySelector(".map-canvas");
+    if (!host) { return; }
+    if (!litePlan) { litePlan = document.createElement("div"); litePlan.className = "lite-plan"; host.insertBefore(litePlan, host.firstChild); }
+    if (!liteFlat()) { return; }
+    var w = litePlan.clientWidth, h = litePlan.clientHeight;
+    if (!w || !h) { return; }
+    var rail = document.querySelector(".right-panel [data-timeline]");
+    var items = rail ? Array.prototype.slice.call(rail.querySelectorAll(".timeline-item[data-waypoint]")) : [];
+    var flBtn = document.querySelector(".map-floor[aria-pressed='true']"), fl = flBtn ? flBtn.getAttribute("data-map-floor") : "B4";
+    var mis = WP_MIS[activeRobot()] || "", R = window.APRISM_MINI_ROUTES && window.APRISM_MINI_ROUTES[mis];
+    if (R && !R[fl]) { fl = Object.keys(R)[0]; }
+    var part = R && R[fl] ? items.slice(R[fl].n0 - 1, R[fl].n0 - 1 + R[fl].sAt.length) : items;
+    var marks = {}, done = 0, cur = -1, names = [], nos = [];
+    part.forEach(function (it, j) {
+      var al = it.getAttribute("data-wp-alert");
+      if (al) { marks[j] = /danger|crit/.test(al) ? "crit" : "warn"; }
+      if (it.classList.contains("is-done")) { done = j + 1; }
+      if (it.classList.contains("is-running")) { cur = j; }
+      var t = it.querySelector(".step-title"); names.push(t ? t.textContent.trim() : "");
+      nos.push((R && R[fl] ? R[fl].n0 : 1) + j);
+    });
+    var o = { mission: mis, floor: fl, n: part.length, done: done, robot: cur >= 0, marks: marks, dots: true, cur: cur, names: names, nos: nos, w: w, h: h, kind: activeRobot() === "4" ? "wheel" : "spot", label: (mis ? mis + " " : "") + fl + " 평면 지도" };
+    var sig = JSON.stringify(o);
+    if (sig === litePlanSig) { return; }
+    litePlanSig = sig;
+    litePlan.innerHTML = (window.APRISM_MINI.svgHQ || window.APRISM_MINI.svg)(o);
+  }
+  if (window.APRISM_LITE) {
+    (function () {
+      var tm = 0;
+      var later = function () { clearTimeout(tm); tm = setTimeout(litePlanDraw, 120); };
+      var go = function () {
+        litePlanDraw();
+        var rp = document.querySelector(".right-panel");
+        if (rp && window.MutationObserver) { new MutationObserver(later).observe(rp, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-wp-alert", "aria-pressed"] }); }
+        window.addEventListener("resize", later);
+        // 3D 를 불러오기 전에도 층 단추로 평면 층을 바꾼다(3D 가 있으면 원래 단추 동작이 같은 눌림을 맞춘다)
+        document.addEventListener("click", function (e) {
+          var fb = e.target.closest && e.target.closest("[data-map-floor]");
+          if (fb && !window.APRISM_LITE_3D) { Array.prototype.forEach.call(document.querySelectorAll("[data-map-floor]"), function (b) { b.setAttribute("aria-pressed", String(b === fb)); }); }
+          if (fb) { later(); }
+        }, true);
+        setInterval(litePlanDraw, 1000);
+      };
+      if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", go); } else { go(); }
+    })();
+  }
   function wpViewSet(v) {
     wpView = v;
     document.body.classList.toggle("rr-wp-map", v === "map");
@@ -7462,6 +7540,12 @@
   // "three" 와 "three/addons/" 를 CDN 으로 이어 준다.
   // 못 가져오면 지도 자리는 바탕색으로 남는다 — 나머지 화면은 그대로 돈다.
   if (!window.APRISM_MAP_GLB) { return; }
+  // [12/02] 가벼운 버전은 평면 지도를 먼저 보이고 3D 는 화면이 다 뜬 뒤(load + 1.2초) 뒤에서 불러온다. 원래 버전은 바로
+  if (window.APRISM_LITE) {
+    var liteBoot = function () { setTimeout(boot3d, 1200); };
+    if (document.readyState === "complete") { liteBoot(); } else { window.addEventListener("load", liteBoot, { once: true }); }
+  } else { boot3d(); }
+  function boot3d() {
   Promise.all([
     import("three"),
     import("three/addons/loaders/GLTFLoader.js"),
@@ -7491,6 +7575,8 @@
     var loader = new mods[1].GLTFLoader();
     loader.parse(decode(window.APRISM_MAP_GLB), "", function (gltf) {
       start(mods[0], mods[2], gltf);
+      if (window.APRISM_LITE) { liteReady(); }
     });
   }).catch(function () { /* 지도 없이 화면은 그대로 쓴다 */ });
+  }
 })();
