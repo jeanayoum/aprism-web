@@ -1,22 +1,22 @@
 {
- "tris": 21388,
- "budget": 80000,
- "objects": 136,
- "modules": {
-  "M0": 13,
-  "M1": 49,
-  "M2": 10,
-  "M5": 15,
-  "M7": 14,
-  "M6": 8,
-  "M3": 20,
-  "M4": 7
- },
+ "tris": 20872,
+ "budget": 120000,
+ "objects": 134,
+ "modules": [
+  "m1:boiler",
+  "m2:cabinet",
+  "m3:vpump",
+  "m4:tank",
+  "m5:hpump",
+  "m6:riser",
+  "m7:fire"
+ ],
  "ao_res": 2048,
  "samples": 128,
  "room_m": [
-  8.0,
-  6.0
+  8,
+  6
  ],
- "grid_C": 0.125
+ "grid_C": 0.125,
+ "layout": "eq20-layout.json"
 }
