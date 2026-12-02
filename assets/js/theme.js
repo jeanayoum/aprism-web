@@ -77,7 +77,23 @@
  */
 (function () {
   var HEIGHTS = [5, 8, 11, 14];
-  function draw(b, force) {
+  /*
+   * [12/02] 쓰기와 재기를 나눈다 — 막대마다 그림을 쓰고(innerHTML) 바로 자리를 재면(getBoundingClientRect) 막대 수만큼 화면 전체 배치를
+   *   다시 셈했다(관제 막대 26개, 첫 화면에서 52번, CPU 4배 늦춤 3.1초). 이제 paint 가 쓰기만 하고 자리 보정(align)은 모아서 한 번에 잰 뒤 쓴다.
+   *   보정 값을 재는 때가 "모든 막대를 다 쓴 뒤"라 막대끼리 서로 밀어도 맞는 자리를 잰다
+   */
+  function draw(b, force) { var svg = paint(b, force); if (svg) { align([svg]); } }
+  function align(svgs) {
+    var d = window.devicePixelRatio || 1;
+    var rs = svgs.map(function (svg) { return svg.getBoundingClientRect(); });   // 쓰기 없이 잇달아 재므로 배치 계산은 한 번
+    svgs.forEach(function (svg, i) {
+      var r = rs[i];
+      var ox = (Math.round(r.left * d) - r.left * d) / d;
+      var oy = (Math.round(r.top * d) - r.top * d) / d;
+      if (Math.abs(ox) > 0.001 || Math.abs(oy) > 0.001) { svg.style.transform = "translate(" + ox.toFixed(4) + "px," + oy.toFixed(4) + "px)"; }
+    });
+  }
+  function paint(b, force) {
     var d = window.devicePixelRatio || 1;
     var w = Math.round(3 * d), g = Math.round(2 * d);
     var hs = HEIGHTS.map(function (h) { return Math.round(h * d); });
@@ -95,7 +111,7 @@
     }
     // [12/01] 같은 단계 · 배율이면 다시 그리지 않는다 — innerHTML 을 다시 쓰면 그것이 또 아래 관찰을 깨워 0.03초마다 끝없이 다시 그렸다
     var key = level + "|" + d;
-    if (!force && svg.getAttribute("data-key") === key) { return; }   // 창 크기 · 배율이 바뀔 때(force)는 자리 보정까지 다시
+    if (!force && svg.getAttribute("data-key") === key) { return null; }   // 창 크기 · 배율이 바뀔 때(force)는 자리 보정까지 다시
     svg.setAttribute("data-key", key);
     svg.setAttribute("width", String(W / d));
     svg.setAttribute("height", String(H / d));
@@ -107,14 +123,15 @@
         (k < level ? ' fill="currentColor"' : ' class="off"') + "/>";
     }).join("");
     b.classList.add("is-svg");
-    // SVG 자신의 왼쪽 위가 칸 사이에 걸리면 곧은 변도 반 칸 번진다 — 모자라는 만큼 민다.
+    // SVG 자신의 왼쪽 위가 칸 사이에 걸리면 곧은 변도 반 칸 번진다 — 모자라는 만큼 민다(재기와 밀기는 align 이 모아서).
     svg.style.transform = "";
-    var r = svg.getBoundingClientRect();
-    var ox = (Math.round(r.left * d) - r.left * d) / d;
-    var oy = (Math.round(r.top * d) - r.top * d) / d;
-    if (Math.abs(ox) > 0.001 || Math.abs(oy) > 0.001) { svg.style.transform = "translate(" + ox.toFixed(4) + "px," + oy.toFixed(4) + "px)"; }
+    return svg;
   }
-  function all(force) { Array.prototype.forEach.call(document.querySelectorAll(".signal-bars"), function (b) { draw(b, force === true); }); }
+  function all(force) {
+    var svgs = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".signal-bars"), function (b) { var svg = paint(b, force === true); if (svg) { svgs.push(svg); } });
+    if (svgs.length) { align(svgs); }
+  }
   function allForce() { all(true); }
   var t = null;
   function later() { clearTimeout(t); t = setTimeout(all, 30); }
