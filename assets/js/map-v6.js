@@ -434,9 +434,16 @@
    *   ?fpscap=30 이면 처음부터 묶고, ?fpscap=0 이면 묶지 않는다(비교용).
    */
   var GOV = { cap: 0, auto: true, t0: 0, prev: 0, iv: [], ivAt: 0 };
+  /*
+   * [12/02] 가벼운 버전 ?lite=1 — 느린 PC 용. 지도 효과(후처리) 끔, 실시간 그림자 끔, 지도 배율 1(평소 2배로 그려 줄임), 다시 그리기 초당 30번.
+   *   주소에 없으면 지금과 같다. map-fx-v6.js 도 같은 주소를 읽어 효과를 끈다
+   */
+  window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
+  if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
   (function () {
     var m = /[?&]fpscap=(\d+)/.exec(window.location.search);
     if (m) { GOV.auto = false; GOV.cap = +m[1] > 0 ? 1000 / +m[1] : 0; }
+    else if (window.APRISM_LITE) { GOV.auto = false; GOV.cap = 1000 / 30; }
   })();
   function govWatch(t) {
     if (!GOV.auto) { return; }
@@ -7400,7 +7407,7 @@
      * 배율 1 에서는 점이 픽셀 사이에 걸릴 때마다 굵기가 들쭉날쭉해 지글거렸다.
      * 2배로 그리면 브라우저가 줄이면서 끝을 부드럽게 섞는다. 외곽선 계단도 같이 준다.
      */
-    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, THEMED ? 2 : 1), 2));
+    renderer.setPixelRatio(window.APRISM_LITE ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, THEMED ? 2 : 1), 2));   // [12/02] 가벼운 버전은 배율 1
     if (!PERF.opaque) { renderer.setClearAlpha(0); }
 
     /*
@@ -7408,7 +7415,7 @@
      * 어두운 바닥에 지는 그림자라 세게 넣을 수 없다. 흐릿하게 한 겹만 깐다.
      * 그림자 카메라는 직교라 모델을 감싸게 크기를 직접 잡아 준다.
      */
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !window.APRISM_LITE;   // [12/02] 가벼운 버전은 그림자 끔
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
