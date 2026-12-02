@@ -6607,10 +6607,30 @@
 
   var DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
+  /*
+   * [12/02] 길찾기를 빠르게 — 찾는 길은 한 점도 바뀌지 않는다(같은 비교, 같은 Float32 값, 같은 순서).
+   *   ① 마디 × 9 칸 판(cost, from)을 부를 때마다 새로 만들고 채우던 것(관제 첫 로딩에만 100번 넘게) → 한 벌을 다시 쓰고,
+   *      이번에 쓴 칸만 표(stamp === gen)로 가린다. 표가 없는 칸은 예전처럼 cost Infinity 다
+   *   ② 갈 수 있는 마디인지(clearAt ≥ need)를 이웃마다 다시 셈하던 것 → 판(nav)과 여유(need)마다 한 번 표로. nav 는 만든 뒤 바뀌지 않는다
+   *   CPU 4배 늦춤에서 관제 첫 로딩의 경로 계산 약 3초(로딩의 25%)였다
+   */
+  var AS = { size: 0, cost: null, from: null, stamp: null, gen: 0 };
+  function freeGrid(nav, need) {
+    var memo = nav.freeBy || (nav.freeBy = {});
+    if (memo[need]) { return memo[need]; }
+    var ni = nav.ni, nj = nav.nj, fg = new Uint8Array(ni * nj);
+    for (var j = 0; j < nj; j += 1) { for (var i = 0; i < ni; i += 1) { fg[j * ni + i] = clearAt(nav, i, j) >= need ? 1 : 0; } }
+    return (memo[need] = fg);
+  }
+
   function astar(nav, s, g, need) {
     var ni = nav.ni, nj = nav.nj, N = ni * nj;
-    var cost = new Float32Array(N * 9).fill(Infinity);
-    var from = new Int32Array(N * 9).fill(-1);
+    if (AS.size < N * 9) { AS.size = N * 9; AS.cost = new Float32Array(AS.size); AS.from = new Int32Array(AS.size); AS.stamp = new Uint32Array(AS.size); AS.gen = 0; }
+    AS.gen += 1;
+    if (AS.gen === 0xffffffff) { AS.stamp.fill(0); AS.gen = 1; }
+    var cost = AS.cost, from = AS.from, stamp = AS.stamp, gen = AS.gen;
+    function costOf(st) { return stamp[st] === gen ? cost[st] : Infinity; }
+    var fg = freeGrid(nav, need);
     var heapF = [], heapS = [];
     function push(f, st) {
       heapF.push(f); heapS.push(st);
@@ -6644,10 +6664,10 @@
       var dx = Math.abs(i - g[0]), dy = Math.abs(j - g[1]);
       return NAV.cell * (Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy));
     }
-    var free = function (i, j) { return i >= 0 && j >= 0 && i < ni && j < nj && clearAt(nav, i, j) >= need; };
+    var free = function (i, j) { return i >= 0 && j >= 0 && i < ni && j < nj && fg[j * ni + i] === 1; };
     var TURN = [0, NAV.turn45, NAV.turn90, NAV.turn135, Infinity];
     var st0 = (s[1] * ni + s[0]) * 9 + 8;
-    cost[st0] = 0;
+    cost[st0] = 0; from[st0] = -1; stamp[st0] = gen;
     push(h(s[0], s[1]), st0);
     var goal = -1, guard = 0;
     while (heapF.length && guard < 4e6) {
@@ -6665,7 +6685,7 @@
         if ((k & 1) && (!free(i + DIRS[k][0], j) || !free(i, j + DIRS[k][1]))) { continue; }
         var nst = (jj * ni + ii) * 9 + k;
         var nc = base + NAV.cell * ((k & 1) ? Math.SQRT2 : 1) + turn;
-        if (nc < cost[nst]) { cost[nst] = nc; from[nst] = st; push(nc + h(ii, jj), nst); }
+        if (nc < costOf(nst)) { cost[nst] = nc; from[nst] = st; stamp[nst] = gen; push(nc + h(ii, jj), nst); }
       }
     }
     if (goal < 0) { return null; }
