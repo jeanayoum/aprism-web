@@ -9,6 +9,7 @@
  *     - [대기]: 상황이 풀리면 스스로 다시 감, 2분 지나도 그대로면 다시 질문
  *     - 확인 창 없음(도킹도 다시 시작할 수 있어 한 번 누름)
  *     - [12/02 오후] 기본 = 대화형(.talk): 상자 없이 요소만(이름, 남은 초, 로봇 1인칭 말, 사진, 세로 선택지), 지도 중앙 하단. 로봇 말투는 시험(규칙은 시험 뒤)
+ *     - [12/02 저녁] 지도 오른쪽(.talk.is-right): 왼쪽 Delta 와 대칭 — 왼쪽 = 미션 알림(AI 판단), 오른쪽 = 로봇 말. 로봇 카드는 그대로. 이 자리를 고르면 지도 조작 줄(.map-tools)을 위로 눕힘
  *     - 카드 자리는 지도 중앙 하단과 오른쪽 패널을 비교(12/02, 로봇 옆 카드는 지도를 가려 뺌), 지도 로봇 위엔 꼬리표만. 여럿이면 먼저 생긴 질문이 앞, 나머지는 작게
  *     - 로봇 시점으로 저절로 바꾸지 않음 — 카드 안 [로봇 시점으로 보기]
  *     - 기본값 진행 뒤 10초 동안 [다른 선택]
@@ -230,7 +231,8 @@
   /* ---------- 자리 — 카드는 지도 중앙 하단(bottom) 또는 오른쪽 패널(panel), 지도 로봇 옆에는 꼬리표만 ----------
    *   12/02 디자이너: 로봇 옆 카드는 지도를 너무 가림 → 두 자리 비교(?at=panel 로 오른쪽 패널부터)
    *   카드가 여럿이면 먼저 생긴(남은 시간 짧은) 질문이 맨 앞, 나머지는 사진 없이 작게 */
-  var at = (/[?&]at=(panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
+  var at = (/[?&]at=(panel|bottom|talk|right)/.exec(location.search) || [0, "talk"])[1];
+  document.documentElement.setAttribute("data-ask-at", at);
   var slots = {}, tag = null;
   function slotFor(m) {
     if (slots[m]) { return slots[m]; }
@@ -247,7 +249,7 @@
   function place() {
     if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; }
     if (!host) { return; }
-    if (at === "talk") { talkDraw(); tagDraw(); return; }
+    if (at === "talk" || at === "right") { talkDraw(); tagDraw(); return; }
     var slot = slotFor(at); if (!slot) { return; }
     var order = qs.slice().sort(function (a, b) { return a.t0 - b.t0; }), first = true;
     // 차례가 바뀔 때만 다시 붙임(매 프레임 붙이면 나타남 움직임이 처음부터 다시 돎)
@@ -277,7 +279,8 @@
   function setAt(m) {
     at = m;
     Object.keys(slots).forEach(function (k) { slots[k].hidden = k !== m; });
-    if (talk) { talk.hidden = m !== "talk"; }
+    if (talk) { talk.hidden = m !== "talk" && m !== "right"; talk.classList.toggle("is-right", m === "right"); }
+    document.documentElement.setAttribute("data-ask-at", m);
     place();
   }
 
@@ -293,7 +296,7 @@
     if (!host) { return; }
     if (!talk) {
       talk = document.createElement("div");
-      talk.className = "talk";
+      talk.className = "talk" + (at === "right" ? " is-right" : "");
       talk.innerHTML = '<div class="talk-chips"></div><div class="talk-row"></div>';
       host.appendChild(talk);
       talk.addEventListener("click", function (e) {
@@ -382,7 +385,7 @@
       '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
       '<button type="button" data-lab="clear" hidden>상황 풀림</button>' +
       '<span class="ask-lab-gap"></span><span>대기 뒤 다시 질문</span><button type="button" data-again="long" aria-pressed="true">2분</button><button type="button" data-again="short" aria-pressed="false">10초(시연)</button>' +
-      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="panel">오른쪽 패널</button>' +
+      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형(하단)</button><button type="button" data-at="right">지도 오른쪽</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="panel">오른쪽 패널</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     document.body.appendChild(lab);
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
