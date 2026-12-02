@@ -2789,6 +2789,18 @@
    */
   var dog3 = null;
   var DOG_PX = 46;
+  /*
+   * 로봇(과 둘레 고리, 시야 부채꼴, 위험 고리, 도크 판) 배율 — 기본은 화면 표식: 배율 1 에서 약 46px 로 붙박고 확대하면 같이 커짐.
+   * [12/02 트윈 구역] 실험실이 APRISM_TWIN_SLOT.realRobot 을 켜면, 확대해서 실제 크기(모델 1 = 1 m)가 표식보다 커지는 순간부터 실제 크기.
+   *   멀리서는 지금처럼 46px 표식, 가까이서는 실제 크기 — 실제 크기 기계실 옆에서 로봇이 4~5배 거인으로 보이던 것(디자이너)
+   */
+  function dogSz() {
+    var h = view.clientHeight || 1, mark = DOG_PX * baseSize / h;
+    var T = window.APRISM_TWIN_SLOT;
+    if (!T || !T.realRobot) { return mark; }
+    var real = 1 / NAV.unit, keep = DOG_PX * (baseSize / zoom) / h;   // keep = 지금 확대에서 화면 46px 이 되는 배율
+    return Math.min(mark, Math.max(real, keep));
+  }
   var DOG_MOTION = { run: "walk", alert: "idle", "return": "walk", inspect: "idle", pause: "idle", lost: "idle", estop: "sit", done: "sit" };
   function robotKind(id) {
     var card = document.querySelector(".robot-strip .robot-card[data-robot='" + id + "']");
@@ -2879,7 +2891,7 @@
       halo.base.material.color.setHex(ov.color); halo.front.material.color.setHex(ov.color);
       halo.base.material.opacity = Math.min(1, ov.base); halo.front.material.opacity = Math.min(1, ov.front); halo.ring.material.opacity = Math.min(1, ov.ring);
       halo.front.rotation.y = ov.sway || 0;
-      var osz = DOG_PX * baseSize / (view.clientHeight || 1);
+      var osz = dogSz();
       halo.g.position.set(onLane.here.x, onLane.here.y + span * 0.0006, onLane.here.z);
       halo.g.scale.setScalar(osz * HALO_R * halo.size * 2 * (ov.scale || 1));
       var odx = onLane.ahead.x - onLane.here.x, odz = onLane.ahead.z - onLane.here.z;
@@ -2909,7 +2921,7 @@
     halo.front.rotation.y = look ? Math.sin(now / 650) * 0.42 : 0;   // 빔과 같은 식 · 같은 축이라 둘이 한 덩어리로 움직인다
     halo.front.material.opacity = look ? 0.45 + 0.55 * (0.5 - 0.5 * Math.cos(now / HALO_BREATH * Math.PI * 2))
       : (arc4 && walk && !rrReduce) ? 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(now / 2400 * Math.PI * 2)) : 1;   // [11/12 v7] 걷는 동안 갈 방향(앞) 호만 점멸 — 시안 2.4초 · 35↔100%
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);   // rrDog 와 같은 배율
+    var sz = dogSz();   // rrDog 와 같은 배율
     halo.g.position.set(onLane.here.x, onLane.here.y + span * 0.0006, onLane.here.z);
     halo.g.scale.setScalar(sz * HALO_R * halo.size * 2 * (robotKind(onLane.id) === "wheel" ? 0.9 : 1));   // [11/23] 휠 로봇은 몸이 조금 작아(0.68 vs 0.85) 원도 0.9배
     var dx = onLane.ahead.x - onLane.here.x, dz = onLane.ahead.z - onLane.here.z;
@@ -2941,7 +2953,7 @@
     g.position.copy(onLane.here);
     var dx = onLane.ahead.x - onLane.here.x, dz = onLane.ahead.z - onLane.here.z;
     if (dx * dx + dz * dz > 1e-10) { g.rotation.y = Math.atan2(dx, dz) + Math.PI; }   // 코(로컬 -z)가 가는 쪽을 본다
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);   // 배율 1 에서 화면 약 46px — 월드 크기로 붙박아 확대하면 커진다
+    var sz = dogSz();   // 배율 1 에서 화면 약 46px — 월드 크기로 붙박아 확대하면 커진다
     g.scale.setScalar(sz);
     var st = (botBox && botBox.getAttribute("data-rr")) || "run";
     // [11/05] 통신 끊김은 자세를 바꾸지 않는다 — 끊기기 직전 자세에서 멈춘 채 옅어지기만 한다(dogGhost)
@@ -4903,7 +4915,7 @@
     var mesh = alertRingG.mesh;
     mesh.visible = !!spot;
     if (!spot) { return; }
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);   // 로봇 둘레 고리와 같은 배율
+    var sz = dogSz();   // 로봇 둘레 고리와 같은 배율
     mesh.position.set(spot.x, spot.y + span * 0.0005, spot.z);
     mesh.scale.setScalar(sz * HALO_R * 0.8 * alertRingG.size * 2);
     mesh.material.opacity = rrReduce ? 1 : 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(performance.now() / 1600 * Math.PI * 2));
@@ -4975,7 +4987,7 @@
     mesh.material.color.setHex((inDock ? DOCK_ON : DOCK_OFF)[light ? "light" : "dark"]);
     mesh.visible = show;
     if (!show) { return; }
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);   // rrDog · rrHalo 와 같은 배율
+    var sz = dogSz();   // rrDog · rrHalo 와 같은 배율
     mesh.position.set(ln.dock.x, ln.dock.y + span * 0.0005, ln.dock.z);
     mesh.scale.setScalar(sz * HALO_R * 1.35);
     // 글자 방향 — 도커에서 나가는 첫 토막. 화면에서 오른쪽으로 읽히게 맞춘다

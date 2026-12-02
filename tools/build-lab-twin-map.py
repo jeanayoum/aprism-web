@@ -16,8 +16,8 @@ def once(s, a, b):
 
 SLOT = ('  <script>\n'
         '    /* [12/02] 트윈 구역 — B4 의 WP-08 옆 큰 설비 덩이(도면 X 38.6, Y 45.5, 13.6 x 23.1 m, 11/02 트윈 실험과 같은 구역)를 기계실로 바꿈.\n'
-        '       rot = 기계실을 위에서 보아 돌리는 각(도), tone = 지도 조명에 맞춰 색을 몇 배로(블룸 문턱 아래로), focus = 처음 확대 배율(기계실 가운데) */\n'
-        '    window.APRISM_TWIN_SLOT = { floor: "B4", zone: { X: 38.6, Y: 45.5, W: 13.6, H: 23.1 }, room: [23, 13.5], rot: 90, tone: 0.8, focus: 2.5,\n'
+        '       rot = 기계실을 위에서 보아 돌리는 각(도), tone = 지도 조명에 맞춰 색을 몇 배로(블룸 문턱 아래로), focus = 처음 확대 배율(기계실 가운데), realRobot = 확대하면 로봇을 실제 크기로 */\n'
+        '    window.APRISM_TWIN_SLOT = { floor: "B4", zone: { X: 38.6, Y: 45.5, W: 13.6, H: 23.1 }, room: [23, 13.5], rot: 90, tone: 0.8, focus: 2.5, realRobot: true,\n'
         '      title: "설비20 기계실 (디지털 트윈)", glb: "../assets/twin/eq20.glb", ao: "../assets/twin/eq20-ao.png" };\n'
         '  </script>\n')
 
