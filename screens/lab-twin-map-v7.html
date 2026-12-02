@@ -1723,7 +1723,7 @@
 <script src="../assets/js/map-fx-v6.js?v=a92d013a"></script>
 <script src="../assets/js/mini-routes.js?v=3d6c0f64"></script>
 <script src="../assets/js/mini-plan.js?v=12b3a704"></script>
-<script src="../assets/js/map-v6.js?v=a0005366"></script>
+<script src="../assets/js/map-v6.js?v=e5231eba"></script>
 <script src="../assets/js/count-up-v7.js?v=5c25113e"></script>
 <!-- 지도 위 3D 로봇(SPOT · 휠 로봇) — 10/29 디자이너 "SPOT 로봇 360 시안". 예전 로봇개(robot-stage.js)는 v5 에서 안 쓴다. -->
 <script src="../assets/js/robot-spot.js?v=2a3061e4"></script>
@@ -1749,6 +1749,8 @@
 <div class="twin-cutbar" aria-label="단면 높이">
   <span>단면 높이</span>
   <a href="?cut=1.25">1.25m</a><a href="?cut=2">2m</a><a href="?cut=3">3m</a><a href="?cut=0">실제 높이</a>
+  <span class="twin-cutbar-gap"></span>
+  <button type="button" class="twin-chase" aria-pressed="false">로봇 시점</button>
 </div>
 <style>
   .twin-cutbar { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; color: #9ea8bb; }
@@ -1756,9 +1758,19 @@
   .twin-cutbar a { padding: 4px 8px; border-radius: 4px; color: #c3cad6; text-decoration: none; }
   .twin-cutbar a:hover { background: #1a2030; color: #fff; }
   .twin-cutbar a.is-on { background: #e4e8ef; color: #0a0f18; }
+  .twin-cutbar-gap { width: 1px; height: 18px; padding: 0; margin: 0 4px; background: #2a3140; }
+  .twin-chase { padding: 4px 8px; border-radius: 4px; border: 0; background: transparent; color: #c3cad6; font: inherit; cursor: pointer; }
+  .twin-chase:hover { background: #1a2030; color: #fff; }
+  .twin-chase[aria-pressed="true"] { background: #e4e8ef; color: #0a0f18; }
 </style>
 <script>
   (function () { var c = String(window.APRISM_TWIN_SLOT.cutH || 0); document.querySelectorAll(".twin-cutbar a").forEach(function (a) { if (a.getAttribute("href") === "?cut=" + c) { a.classList.add("is-on"); } }); })();
+  /* [로봇 시점] — 지도(map-v6.js)가 기계실을 다 올린 뒤 window.APRISM_MAP_CHASE 를 둠. Esc 로 나가면 버튼도 따라 꺼짐(html[data-map-chase]) */
+  (function () {
+    var b = document.querySelector(".twin-chase"), root = document.documentElement;
+    b.addEventListener("click", function () { if (window.APRISM_MAP_CHASE) { window.APRISM_MAP_CHASE(!root.hasAttribute("data-map-chase")); } });
+    new MutationObserver(function () { b.setAttribute("aria-pressed", String(root.hasAttribute("data-map-chase"))); }).observe(root, { attributes: true, attributeFilter: ["data-map-chase"] });
+  })();
 </script>
 </body>
 </html>

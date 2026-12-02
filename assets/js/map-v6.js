@@ -563,7 +563,9 @@
       twinGroup.rotation.y = THREE.MathUtils.degToRad(TWIN.rot || 0);
       twinGroup.position.set(mid.x, deckOf(TWIN.floor) + 0.004 * s, mid.z);
       scene.add(twinGroup);
-      if (TWIN.focus && target) { target.copy(twinGroup.position); zoom = TWIN.focus; }   // 실험실이 기계실을 크게 보며 열림 — [화면 맞춤]으로 전체
+      if (TWIN.focus && target) { target.copy(twinGroup.position); zoom = TWIN.focus; }
+      window.APRISM_MAP_CHASE = chaseSet;   // 실험실 [로봇 시점] 버튼
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && chase.want) { chaseSet(false); } });   // 실험실이 기계실을 크게 보며 열림 — [화면 맞춤]으로 전체
       frame();
     }).catch(function (e) { console.warn("[트윈 구역] 못 불러옴", e); });
     return hide;
@@ -661,8 +663,51 @@
     camera.position.copy(look).addScaledVector(dirV, eye);
     camera.up.copy(upOnGround);
     camera.lookAt(look);
+    if (chase.amt > 0 || chase.want > 0) { chaseApply(look); }   // [12/02 트윈 구역] 로봇 시점(3인칭)으로 옮겨 가는 중이면 덮어씀
     camera.updateMatrixWorld();
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  }
+
+  /*
+   * [12/02] 로봇 시점(3인칭) — 트윈 구역 실험실(APRISM_TWIN_SLOT)만. 디자이너: 게임, 테슬라 FSD 처럼 로봇 뒤 3인칭을 시험
+   *   기본은 전체 시점(관제사는 여러 로봇을 맡는 지휘관 쪽). 3인칭은 로봇 한 대에 집중하는 순간(질의 응답, 이상 지점 다가가기)용 보기
+   *   켜면 0.9초 동안 카메라가 로봇 뒤 4.2 m, 위 2.4 m 로 붙고(화각 50도) 로봇은 실제 크기. 다시 누르거나 Esc 면 전체 시점으로
+   *   가는 쪽은 길의 다음 꺾임(onLane.ahead) — 꺾일 때 확 돌지 않게 방향을 천천히 따라감
+   */
+  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0 };
+  function chaseSet(on) {
+    if (!TWIN) { return; }
+    chase.want = on ? 1 : 0; chase.t = performance.now();
+    document.documentElement.toggleAttribute("data-map-chase", !!on);
+    if (!chase.kick) {
+      chase.kick = 1;
+      (function step() {
+        frame();
+        if (Math.abs(chase.amt - chase.want) > 0.001) { requestAnimationFrame(step); } else { chase.kick = 0; }
+      })();
+    }
+  }
+  function chaseApply(lookN) {
+    var now = performance.now(), dt = Math.min(100, now - (chase.last || now));
+    chase.last = now;
+    chase.amt = Math.max(0, Math.min(1, chase.amt + (chase.want ? 1 : -1) * dt / 900));
+    var a = chase.amt * chase.amt * (3 - 2 * chase.amt);   // 부드럽게 들고 나기
+    if (!onLane || !onLane.here || a <= 0) { return; }
+    var u = 1 / NAV.unit, here = onLane.here;
+    var tgt = new THREE.Vector3(onLane.ahead.x - here.x, 0, onLane.ahead.z - here.z);
+    if (tgt.lengthSq() < 1e-8) { tgt.copy(chase.dir || new THREE.Vector3(0, 0, -1)); }
+    tgt.normalize();
+    chase.dir = chase.dir ? chase.dir.lerp(tgt, 0.12).normalize() : tgt.clone();
+    var d = chase.dir;
+    var pos = here.clone().addScaledVector(d, -4.2 * u); pos.y = here.y + 2.4 * u;
+    var look = here.clone().addScaledVector(d, 3 * u); look.y = here.y + 0.4 * u;
+    camera.position.lerp(pos, a);
+    var L = lookN.clone().lerp(look, a);
+    camera.up.lerp(new THREE.Vector3(0, 1, 0), a).normalize();
+    camera.fov = camera.fov + (50 - camera.fov) * a;
+    camera.near = Math.min(camera.near, 0.05 * u + (camera.near - 0.05 * u) * (1 - a));
+    camera.updateProjectionMatrix();
+    camera.lookAt(L);
   }
 
   // 창 한 픽셀이 월드에서 갖는 길이. 이동과 확대 셈이 전부 이 값으로 돈다.
@@ -2826,6 +2871,7 @@
     var h = view.clientHeight || 1, mark = DOG_PX * baseSize / h;
     var T = window.APRISM_TWIN_SLOT;
     if (!T || !T.realRobot) { return mark; }
+    if (chase.amt > 0) { var a0 = chase.amt; return (1 / NAV.unit) * a0 + Math.min(mark, Math.max(1 / NAV.unit, DOG_PX * (baseSize / zoom) / h)) * (1 - a0); }   // 로봇 시점에선 실제 크기
     var real = 1 / NAV.unit, keep = DOG_PX * (baseSize / zoom) / h;   // keep = 지금 확대에서 화면 46px 이 되는 배율
     return Math.min(mark, Math.max(real, keep));
   }
