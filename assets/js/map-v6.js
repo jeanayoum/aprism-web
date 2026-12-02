@@ -501,7 +501,7 @@
   function cutHeights(h) {
     var n = 0;
     meshes.forEach(function (it) {
-      if (it.key !== "wall" && it.key !== "equipment") { return; }
+      if (it.key !== "wall" && it.key !== "equipment" && it.key !== "stairs") { return; }   // 계단도 같은 단면(12/02 디자이너 — 한 규칙으로)
       var g = it.mesh.geometry, d = deckOf(it.floor), bb = g.boundingBox;
       if (!bb || bb.min.y - d > 0.3 / NAV.unit) { return; }   // 바닥에 서 있는 것만
       var top = bb.max.y - d, cap = h / NAV.unit;
@@ -552,6 +552,8 @@
         mat.aoMap = tex; mat.aoMapIntensity = 1;
         if (TWIN.tone) { mat.color.multiplyScalar(TWIN.tone); }   // 지도 조명에 맞춰 한 단 어둡게(블룸 문턱 아래로)
         var m = new THREE.Mesh(merge(buckets[k].geos, false), mat);
+        // 기계실 벽(GLB 1.25 m)도 지도와 같은 단면 높이로 — 단면을 끄면(실제 높이) 층 높이만큼
+        if (k === "wall") { m.scale.y = (TWIN.cutH || (TWIN.storeyH || 4.0)) / 1.25; }   // 지도 벽 실제 높이 약 4.0 m(12/02 실측)
         m.receiveShadow = true;
         inner.add(m);
       });

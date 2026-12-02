@@ -19,11 +19,29 @@ SLOT = ('  <script>\n'
         '       rot = 기계실을 위에서 보아 돌리는 각(도), tone = 지도 조명에 맞춰 색을 몇 배로(블룸 문턱 아래로), focus = 처음 확대 배율(기계실 가운데), realRobot = 확대하면 로봇을 실제 크기로, fanReachM = 시야 부채꼴 길이(m, 실제 거리, 4 는 임시값 — 카메라 판독 거리 확인 필요), cutH = 벽, 설비 덩이를 자르는 단면 높이(m, 트윈 기계실 벽과 같게) */\n'
         '    window.APRISM_TWIN_SLOT = { floor: "B4", zone: { X: 38.6, Y: 45.5, W: 13.6, H: 23.1 }, room: [23, 13.5], rot: 90, tone: 0.8, focus: 2.5, realRobot: true, fanReachM: 4, cutH: 1.25,\n'
         '      title: "설비20 기계실 (디지털 트윈)", glb: "../assets/twin/eq20.glb", ao: "../assets/twin/eq20-ao.png" };\n'
+        '    /* ?cut=1.25 | 2 | 3 | 0(실제 높이) — 벽, 설비 덩이, 계단, 기계실 벽을 같은 단면 높이로(12/02 디자이너 — 한 규칙으로). 비교 버튼은 화면 위 가운데 */\n'
+        '    (function () { var m = /[?&]cut=([0-9.]+)/.exec(location.search); if (m) { window.APRISM_TWIN_SLOT.cutH = +m[1]; } })();\n'
         '  </script>\n')
+
+CUTBAR = ('<div class="twin-cutbar" aria-label="단면 높이">\n'
+          '  <span>단면 높이</span>\n'
+          '  <a href="?cut=1.25">1.25m</a><a href="?cut=2">2m</a><a href="?cut=3">3m</a><a href="?cut=0">실제 높이</a>\n'
+          '</div>\n'
+          '<style>\n'
+          '  .twin-cutbar { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; color: #9ea8bb; }\n'
+          '  .twin-cutbar span { padding: 0 8px; }\n'
+          '  .twin-cutbar a { padding: 4px 8px; border-radius: 4px; color: #c3cad6; text-decoration: none; }\n'
+          '  .twin-cutbar a:hover { background: #1a2030; color: #fff; }\n'
+          '  .twin-cutbar a.is-on { background: #e4e8ef; color: #0a0f18; }\n'
+          '</style>\n'
+          '<script>\n'
+          '  (function () { var c = String(window.APRISM_TWIN_SLOT.cutH || 0); document.querySelectorAll(".twin-cutbar a").forEach(function (a) { if (a.getAttribute("href") === "?cut=" + c) { a.classList.add("is-on"); } }); })();\n'
+          '</script>\n')
 
 out = once(src, '<!DOCTYPE html>\n',
            '<!DOCTYPE html>\n<!-- [12/02] 트윈 구역 실험실 — main-v7.html 을 tools/build-lab-twin-map.py 로 복제한 판. 손으로 고치지 말고 다시 뽑기 -->\n')
 out = once(out, '<title>v7 통합 관제 메인 — APRISM</title>', '<title>트윈 구역 실험 (v7 관제) — APRISM</title>')
 out = once(out, '  <script src="../assets/js/demo-base-v7.js', SLOT + '  <script src="../assets/js/demo-base-v7.js')
+out = once(out, '</body>', CUTBAR + '</body>')
 open(os.path.join(repo, 'screens/lab-twin-map-v7.html'), 'w', encoding='utf-8', newline='').write(out)
 print('screens/lab-twin-map-v7.html 다시 뽑음')
