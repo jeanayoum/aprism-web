@@ -456,7 +456,8 @@
   function liteReady() {
     window.APRISM_LITE_3D = true;
     // 셰이더 준비를 미리 — 평면을 보는 동안 한 번만 그려 두어 [3D] 를 눌렀을 때 첫 그림을 기다리지 않게
-    window.APRISM_LITE_WARM = true; try { frame(); } finally { window.APRISM_LITE_WARM = false; }
+    // [12/02] 3D 가 준비되면 원래 2D(3D 를 바로 위에서 본 화면)로 바꾼다 — 간단한 평면 그림은 그 전까지만. [3D] 는 처음 각도로
+    if (liteFlat()) { yaw = 0; pitch = TOP_PITCH; document.documentElement.setAttribute("data-lite-view", "3d"); frame(); }
     var b = document.querySelector("[data-map-3d]"); if (b) { b.disabled = false; }
   }
   (function () {
@@ -1131,7 +1132,7 @@
     };
     if (window.APRISM_LITE && !window.APRISM_LITE_3D) { btn3d.disabled = true; }   // [12/02] 3D 를 다 불러오면 liteReady 가 켠다
     top.addEventListener("click", function () {
-      if (window.APRISM_LITE) { liteSet("plan"); return; }   // [12/02] 가벼운 버전 [2D] = 평면 지도
+      if (window.APRISM_LITE && !window.APRISM_LITE_3D) { liteSet("plan"); return; }   // [12/02] 가벼운 버전 [2D] = 3D 준비 전엔 평면 그림, 뒤엔 원래 2D
       if (flatNow()) { return; }
       keep3d = { yaw: yaw, pitch: pitch };
       press(true);
