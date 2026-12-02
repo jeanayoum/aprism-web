@@ -1,11 +1,10 @@
 /* [12/02] 로봇 질의 응답 실험실(lab-robot-ask-v7.html, tools/build-lab-robot-ask.py) 전용. 운영 화면에는 붙지 않음
- *   질문 카드 .ask(지도 위 로봇 옆, 다른 로봇 질문은 .ask-stack 에 남은 시간 짧은 순), 대기 꼬리표 .ask.is-waiting,
+ *   질문 카드 .ask(자리 .ask-slot.is-bottom 지도 중앙 하단 / .is-panel 오른쪽 패널), 지도 로봇 위 꼬리표 .ask-tag, 대기 꼬리표 .ask.is-waiting,
  *   실험 판 .ask-lab(화면 위 가운데), 남은 시간 알약 .ask-pill(상태 줄 가운데 자리), 이력 판 .ask-log */
 
 body.ver-7 .ask {
-  position: absolute;
-  z-index: 6;
-  width: 320px;
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
@@ -21,10 +20,6 @@ body.ver-7 .ask {
   animation: ask-in var(--ds-motion-enter, 420ms) var(--ds-ease-enter, ease-out) both;
 }
 @keyframes ask-in { from { opacity: 0; transform: translateY(var(--ds-motion-rise, 8px)); } }
-body.ver-7 .ask.is-anchored { left: calc(var(--x, 50%) + 36px); top: var(--y, 50%); transform: translateY(-40%); animation: none; }
-body.ver-7 .ask.is-anchored.is-flip { left: auto; right: calc(100% - var(--x, 50%) + 36px); }
-body.ver-7 .ask.is-anchored::before { content: ""; position: absolute; left: -8px; top: 40%; width: 8px; height: 2px; background: var(--text-tertiary); }
-body.ver-7 .ask.is-anchored.is-flip::before { left: auto; right: -8px; }
 
 /* 머리 — 로봇 이름 + "판단 요청" + 남은 초 */
 body.ver-7 .ask-head { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-0) calc(var(--space-12) * -1); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); min-height: 40px; box-sizing: border-box; border-radius: var(--radius-8) var(--radius-8) 0 0; background-color: var(--bg-raised); }
@@ -73,9 +68,6 @@ body.ver-7 .ask-wait { display: none; align-items: center; gap: var(--space-8); 
 body.ver-7 .ask.is-waiting .ask-wait { display: flex; }
 body.ver-7 .ask-wait b { font-variant-numeric: tabular-nums; }
 
-/* 다른 로봇 질문 — 지도 왼쪽 위에 남은 시간 짧은 순 */
-body.ver-7 .ask-stack { position: absolute; z-index: 7; right: calc(var(--space-64) + var(--space-16)); top: var(--space-48); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); pointer-events: none; }
-body.ver-7 .ask-stack .ask { position: relative; pointer-events: auto; }
 
 /* 상태 줄 가운데 — 다른 화면을 보고 있어도 남은 초가 보이게(실험실은 화면 위에 띄움) */
 .ask-pill { position: fixed; left: 50%; top: 17px; z-index: 60; transform: translateX(-50%); display: none; align-items: center; gap: var(--space-8); height: 26px; padding: var(--space-0) var(--space-12); border-radius: var(--radius-4); background: var(--status-warning-bg, #3a2f12); border: 1px solid var(--status-warning-border, #b98a1d); color: var(--text-primary); font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -83,14 +75,14 @@ body.ver-7 .ask-stack .ask { position: relative; pointer-events: auto; }
 .ask-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-warning-icon, #f5b83d); }
 
 /* 실험 판 */
-.ask-lab { position: fixed; left: calc(50% + 24px); bottom: 148px; flex-wrap: nowrap; white-space: nowrap; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px); padding: 4px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; color: #9ea8bb; }
+.ask-lab { position: fixed; left: 652px; top: 76px; flex-wrap: wrap; white-space: nowrap; width: max-content; max-width: 820px; z-index: 50; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; color: #9ea8bb; }
 .ask-lab span { padding: 0 8px; }
 .ask-lab button { padding: 4px 8px; border-radius: 4px; border: 0; background: transparent; color: #c3cad6; font: inherit; cursor: pointer; }
 .ask-lab button:hover { background: #1a2030; color: #fff; }
 .ask-lab button[aria-pressed="true"] { background: #e4e8ef; color: #0a0f18; }
 .ask-lab button[hidden] { display: none; }
 .ask-lab-gap { width: 1px; height: 18px; padding: 0 !important; margin: 0 4px; background: #2a3140; }
-.ask-log { position: fixed; left: calc(50% + 24px); bottom: 192px; transform: translateX(-50%); z-index: 50; width: 520px; max-height: 50vh; overflow: auto; padding: 12px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 400 12px/18px "SUIT Variable", SUIT, sans-serif; color: #c3cad6; }
+.ask-log { position: fixed; left: 652px; top: 152px; z-index: 50; width: 520px; max-height: 50vh; overflow: auto; padding: 12px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 400 12px/18px "SUIT Variable", SUIT, sans-serif; color: #c3cad6; }
 .ask-log[hidden] { display: none; }
 .ask-log h2 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #e4e8ef; }
 .ask-log ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -104,3 +96,37 @@ body.ver-7 .ask-stack .ask { position: relative; pointer-events: auto; }
 
 /* 고른 뒤와 대기 중에는 남은 초를 감춤(결과 줄이 대신 말함) */
 body.ver-7 .ask:not([data-st="ask"]) .ask-left, body.ver-7 .ask:not([data-st="ask"]):not([data-st="change"]) .ask-head .ds-badge { display: none; }
+
+/* ---------- 카드 자리 (12/02 비교) ---------- */
+body.ver-7 .ask-slot[hidden], body.ver-7 .ask[hidden], body.ver-7 .ask-tag[hidden] { display: none !important; }
+body.ver-7 .ask-slot { display: flex; gap: var(--space-8); }
+body.ver-7 .ask.is-waiting { align-self: flex-start; }
+
+/* 지도 중앙 하단 — 가로 카드(사진 왼쪽, 글과 단추 오른쪽), 여럿이면 위로 쌓임 */
+body.ver-7 .ask-slot.is-bottom { position: absolute; z-index: 7; left: 50%; bottom: var(--space-16); transform: translateX(-50%); flex-direction: column-reverse; align-items: center; }
+body.ver-7 .ask-slot.is-bottom .ask { width: 600px; }
+body.ver-7 .ask-slot.is-bottom .ask.is-compact { width: 600px; }
+body.ver-7 .ask-slot.is-bottom .ask.is-waiting { width: auto; align-self: center; }
+body.ver-7 .ask-slot.is-bottom .ask:not(.is-compact) .ask-ask { display: grid; grid-template-columns: 192px 1fr; column-gap: var(--space-16); row-gap: var(--space-8); align-items: start; }
+body.ver-7 .ask-slot.is-bottom .ask:not(.is-compact) .ask-photo { grid-column: 1; grid-row: 1 / span 5; margin: var(--space-0); border-radius: var(--radius-4); }
+body.ver-7 .ask-slot.is-bottom .ask:not(.is-compact) .ask-ask > :not(.ask-photo) { grid-column: 2; }
+body.ver-7 .ask-slot.is-bottom .ask.is-compact .ask-ask { display: grid; grid-template-columns: 1fr 280px; column-gap: var(--space-16); row-gap: var(--space-4); align-items: center; }
+body.ver-7 .ask-slot.is-bottom .ask.is-compact .ask-what { grid-column: 1; grid-row: 1; }
+body.ver-7 .ask-slot.is-bottom .ask.is-compact .ask-def { grid-column: 1; grid-row: 2; }
+body.ver-7 .ask-slot.is-bottom .ask.is-compact .ask-acts { grid-column: 2; grid-row: 1 / span 2; }
+body.ver-7 .ask.is-compact .ask-hint, body.ver-7 .ask.is-compact .ask-foot { display: none; }
+body.ver-7 .ask.is-compact .ask-what b { font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
+
+/* 오른쪽 패널 — 로봇 카드와 지점 목록 사이, 패널 폭 그대로 */
+body.ver-7 .ask-slot.is-panel { flex-direction: column; flex: none; }
+body.ver-7 .ask-slot.is-panel .ask { width: 100%; animation-name: ask-in; }
+body.ver-7 .ask-slot.is-panel .ask.is-waiting { width: auto; }
+
+/* 지도 꼬리표 — 로봇 위, 남은 초 또는 대기 남은 시간 */
+body.ver-7 .ask-tag { position: absolute; z-index: 6; left: var(--x, 50%); top: var(--y, 50%); transform: translate(-50%, calc(-100% - 28px)); display: inline-flex; align-items: center; gap: var(--space-4); height: 22px; padding: var(--space-0) var(--space-8); border-radius: var(--radius-2); background: var(--ds-mappop-bg); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: var(--ds-pop-shadow); color: var(--text-primary); font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium, 500); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+body.ver-7 .ask-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-warning-icon); }
+body.ver-7 .ask-tag.is-wait i { background: var(--text-tertiary); }
+body.ver-7 .ask-tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 20px; background: var(--text-tertiary); }
+
+/* 실험실은 움직임 시뮬레이션 판을 숨김(카드가 지도 아래쪽을 씀) — 로봇 멈춤, 재생은 이 판 단추를 코드로 누름 */
+html body .rsim { visibility: hidden !important; }

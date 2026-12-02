@@ -8,7 +8,7 @@
  *     - 기본값(가안, 에이프로 로봇 상태 목록 오면 확정): 통로 막힘, 측정 실패 = 스킵 / 배터리 부족 = 도킹 / 계단 위험 = 대기
  *     - [대기]: 상황이 풀리면 스스로 다시 감, 2분 지나도 그대로면 다시 질문
  *     - 확인 창 없음(도킹도 다시 시작할 수 있어 한 번 누름)
- *     - 카드는 지도 위 그 로봇 옆, 다른 로봇 질문은 지도 왼쪽 위에 남은 시간 짧은 순
+ *     - 카드 자리는 지도 중앙 하단과 오른쪽 패널을 비교(12/02, 로봇 옆 카드는 지도를 가려 뺌), 지도 로봇 위엔 꼬리표만. 여럿이면 먼저 생긴 질문이 앞, 나머지는 작게
  *     - 로봇 시점으로 저절로 바꾸지 않음 — 카드 안 [로봇 시점으로 보기]
  *     - 기본값 진행 뒤 10초 동안 [다른 선택]
  *   지도와 이어지는 곳: .map-bot 의 --x, --y(로봇 화면 자리), .rsim-play(멈춤, 재생), [data-m=return](자동복귀), window.APRISM_MAP_CHASE(트윈 구역 로봇 시점)
@@ -38,7 +38,7 @@
   function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
 
   var qs = [], seq = 0, log = [];
-  var botBox = null, host = null, stack = null, pill = null, logBox = null, lab = null;
+  var botBox = null, host = null, pill = null, logBox = null, lab = null;
   var soundOn = true, actx = null;
 
   /* ---------- 지도 시뮬레이션 — 멈춤, 재생, 자동복귀 ---------- */
@@ -96,7 +96,7 @@
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-ask]"); if (b) { press(q, b.getAttribute("data-ask")); } });
     el.addEventListener("mouseover", function (e) { var b = e.target.closest(".ask-acts [data-ask]"); if (b) { setTxt(el.querySelector("[data-hint]"), ACT[b.getAttribute("data-ask")].desc); } });
     el.addEventListener("mouseleave", function () { setTxt(el.querySelector("[data-hint]"), ACT[KIND[q.kind].def].desc); });
-    if (!onMap) { el.classList.add("is-compact"); el.querySelector('[data-ask="chase"]').hidden = true; }
+    if (!onMap) { el.querySelector('[data-ask="chase"]').hidden = true; }
     // 지도 로봇에 이미 열린 질문이 있으면 새 질문이 그 자리를 이어받음
     if (onMap) { qs.filter(function (o) { return o.onMap && o.st !== "gone"; }).forEach(function (o) { close(o); }); simStop(); }
     qs.push(q);
@@ -209,9 +209,6 @@
         setTxt(q.el.querySelector("[data-wait]"), mmss(w));
       }
     });
-    // 다른 로봇 질문은 남은 시간 짧은 순
-    var st = qs.filter(function (q) { return !q.anchored && q.st === "ask"; }).sort(function (a, b) { return a.t0 - b.t0; });
-    st.forEach(function (q) { if (stack && q.el.parentNode === stack) { stack.appendChild(q.el); } });
     // 상태 줄 알약
     if (pill) {
       var n = qs.filter(function (q) { return q.st === "ask" || q.st === "change"; }).length;
@@ -221,33 +218,55 @@
     labSync();
   }
 
-  /* ---------- 자리 — 지도 로봇 옆(--x, --y 를 그대로 받음), 로봇이 안 보이면 왼쪽 위 묶음으로 ---------- */
-  var hostW = 0;
+  /* ---------- 자리 — 카드는 지도 중앙 하단(bottom) 또는 오른쪽 패널(panel), 지도 로봇 옆에는 꼬리표만 ----------
+   *   12/02 디자이너: 로봇 옆 카드는 지도를 너무 가림 → 두 자리 비교(?at=panel 로 오른쪽 패널부터)
+   *   카드가 여럿이면 먼저 생긴(남은 시간 짧은) 질문이 맨 앞, 나머지는 사진 없이 작게 */
+  var at = /[?&]at=panel/.test(location.search) ? "panel" : "bottom";
+  var slots = {}, tag = null;
+  function slotFor(m) {
+    if (slots[m]) { return slots[m]; }
+    var el = document.createElement("div");
+    el.className = "ask-slot is-" + m;
+    if (m === "bottom") { if (!host) { return null; } host.appendChild(el); }
+    else {
+      var fill = document.querySelector(".right-panel > .panel-card.is-fill");
+      if (!fill) { return null; }
+      fill.parentNode.insertBefore(el, fill);
+    }
+    return (slots[m] = el);
+  }
   function place() {
     if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; }
-    if (host && !stack) {
-      stack = document.createElement("div"); stack.className = "ask-stack"; host.appendChild(stack);
-      if (window.ResizeObserver) { new ResizeObserver(function () { hostW = host.clientWidth; }).observe(host); }
-      hostW = host.clientWidth;
-    }
     if (!host) { return; }
-    var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
-    qs.forEach(function (q) {
-      var want = q.onMap && botOn;
-      if (want) {
-        if (q.el.parentNode !== host) { host.appendChild(q.el); }
-        q.anchored = true; q.el.classList.add("is-anchored");
-        var x = botBox.style.getPropertyValue("--x"), y = botBox.style.getPropertyValue("--y");
-        if (q.el.style.getPropertyValue("--x") !== x) { q.el.style.setProperty("--x", x); }
-        if (q.el.style.getPropertyValue("--y") !== y) { q.el.style.setProperty("--y", y); }
-        q.el.classList.toggle("is-flip", parseFloat(x) > hostW - 380);
-      } else {
-        if (q.el.parentNode !== stack) { stack.appendChild(q.el); }
-        q.anchored = false; q.el.classList.remove("is-anchored", "is-flip");
-      }
+    var slot = slotFor(at); if (!slot) { return; }
+    var order = qs.slice().sort(function (a, b) { return a.t0 - b.t0; }), first = true;
+    // 차례가 바뀔 때만 다시 붙임(매 프레임 붙이면 나타남 움직임이 처음부터 다시 돎)
+    var same = slot.children.length === order.length && order.every(function (q, i) { return slot.children[i] === q.el; });
+    if (!same) { order.forEach(function (q) { slot.appendChild(q.el); }); }
+    order.forEach(function (q) {
+      var hide = q.onMap && q.st === "wait";   // 지도 로봇의 대기는 꼬리표가 말함
+      q.el.hidden = hide;
+      if (!hide && q.st !== "wait") { q.el.classList.toggle("is-compact", !first); first = false; }
     });
+    // 지도 꼬리표 — 로봇 화면 자리(--x, --y)를 그대로 받음
+    var mq = qs.filter(function (q) { return q.onMap; })[0];
+    var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
+    if (!tag) { tag = document.createElement("div"); tag.className = "ask-tag"; tag.innerHTML = "<i></i><span></span>"; host.appendChild(tag); }
+    tag.hidden = !(mq && botOn && mq.st !== "done" && mq.st !== "auto");
+    if (!tag.hidden) {
+      var x = botBox.style.getPropertyValue("--x"), y = botBox.style.getPropertyValue("--y");
+      if (tag.style.getPropertyValue("--x") !== x) { tag.style.setProperty("--x", x); }
+      if (tag.style.getPropertyValue("--y") !== y) { tag.style.setProperty("--y", y); }
+      tag.classList.toggle("is-wait", mq.st === "wait");
+      setTxt(tag.querySelector("span"), mq.st === "wait" ? "대기 중 " + mmss(mq.waitSec - (Date.now() - mq.waitAt) / 1000) : "판단 요청 " + Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)));
+    }
   }
-  (function loop() { if (qs.length) { place(); } requestAnimationFrame(loop); })();
+  function setAt(m) {
+    at = m;
+    Object.keys(slots).forEach(function (k) { slots[k].hidden = k !== m; });
+    place();
+  }
+  (function loop() { if (qs.length || (tag && !tag.hidden)) { place(); } requestAnimationFrame(loop); })();
   setInterval(function () { if (qs.length) { tick(); } }, 250);
 
   /* ---------- 이력 판 ---------- */
@@ -276,12 +295,15 @@
       '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
       '<button type="button" data-lab="clear" hidden>상황 풀림</button>' +
       '<span class="ask-lab-gap"></span><span>대기 뒤 다시 질문</span><button type="button" data-again="long" aria-pressed="true">2분</button><button type="button" data-again="short" aria-pressed="false">10초(시연)</button>' +
+      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="bottom">지도 중앙 하단</button><button type="button" data-at="panel">오른쪽 패널</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     document.body.appendChild(lab);
+    lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["measure", "block", "battery"];
     lab.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) { return; }
       if (b.dataset.kind) { simGo(); setTimeout(function () { ask(b.dataset.kind, null, true); }, 600); return; }
+      if (b.dataset.at) { setAt(b.dataset.at); lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       if (b.dataset.again) { againKey = b.dataset.again; lab.querySelectorAll("[data-again]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       var l = b.dataset.lab;
       if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false); oi += 1; }
