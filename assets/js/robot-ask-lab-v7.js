@@ -31,22 +31,11 @@
     battery: { what: "배터리 부족", why: "남은 지점까지 배터리 모자람(도착 예상 12%)", wp: 11, def: "dock",
       say: ["배터리가 모자랄 것 같아요.", "남은 지점을 다 돌면 12%만 남아요."], skip: "이 지점은 건너뛰고 WP 12로 갈게요" },
     stairs: { what: "계단 진입 실패", why: "계단 입구 바닥 젖음, 미끄럼 위험", wp: 3, def: "wait",
-      say: ["계단 앞에서 멈췄어요.", "입구가 젖어 있어서 미끄러질 수 있어요."], skip: "계단은 건너뛰고 WP 04로 갈게요" },
-    // [12/02 신호 점검 B1] 다른 미션 긴급정지 — 관제사가 할 일(현장 복구)이 있어 응답 자리로. 시간 제한, 기본값 없음
-    estop: { what: "긴급정지", why: "현장 복구 필요", wp: 4, def: null,
-      say: ["긴급정지로 멈췄어요.", "현장에서 복구해 주셔야 다시 움직일 수 있어요."] }
+      say: ["계단 앞에서 멈췄어요.", "입구가 젖어 있어서 미끄러질 수 있어요."], skip: "계단은 건너뛰고 WP 04로 갈게요" }
   };
   /* [12/02] 로봇 1인칭 말(디자이너: 로봇을 심즈 캐릭터처럼 인격 있게) — 실험실 시험만, 규칙(~요체 금지)은 시험 뒤 디자이너가 정함
    *   로봇 = 자기 눈앞의 일만 해요체 두 문장까지, 판단과 추천은 Delta 몫, 조치 이력은 명사형 기록 */
   function says(k, a) { return a === "wait" ? "여기서 기다릴게요" : a === "dock" ? "도킹 스테이션으로 돌아갈게요" : KIND[k].skip; }
-  /* [12/02] 신호 점검(디자이너 "다 해봐도 좋을 거 같아") — 사건 하나에 신호 세 가지까지: 주의 끌기(소리 + 다른 미션이면 탭 점), 위치(지도), 할 일(하단 응답 자리 한 곳)
-   *   A1 위험 빨강 한 겹: 엣지 글로우는 새 위험 순간만 한 번 / A2 Delta 첫 줄 건수 뺌(필터 칩 건수만) / A3 오른쪽 패널 상태 글은 진행 카드 한 곳
-   *   B1 다른 미션 긴급정지 → 응답 자리, 통신 끊김 → 탭 점만 / B2 소리 두 가지(새 위험, 질문과 긴급정지) / C1 질문 신호: 알약, 칩 뺌, +N건
-   *   ?sig=off 또는 실험 판 [신호 정리] 로 정리 전과 비교 */
-  var sig = !/[?&]sig=off/.test(location.search);
-  document.documentElement.setAttribute("data-sig", sig ? "on" : "off");
-  var OTHER = [{ no: "M2", id: "m2", robot: "r02", place: "B3 발전기실" }, { no: "M3", id: "m3", robot: "r07", place: "B3 전기실" }, { no: "M4", id: "m4", robot: "r09", place: "B4 소방 설비실" }];
-  function misName(m) { return window.APRISM_MISSION ? window.APRISM_MISSION(m.id, m.no) : m.no; }
   var PHOTO = "../assets/img/facility-photo-sample.webp";
   var ROBOT = function (id, fb) { return window.APRISM_ROBOT ? window.APRISM_ROBOT(id, fb) : fb; };
   var LABEL = function (s) { return window.APRISM_ROBOT_LABEL ? window.APRISM_ROBOT_LABEL(s) : s; };
@@ -67,15 +56,13 @@
   function simMode(m) { var b = document.querySelector('.rsim-chips [data-m="' + m + '"]'); if (b && b.getAttribute("aria-pressed") !== "true") { b.click(); } }
 
   /* ---------- 소리 — 두 음 짧게(경보 피로를 피해 질문이 생길 때 한 번) ---------- */
-  // B2 소리 두 가지 — 질문, 긴급정지 = 오르는 두 음(사인) / 새 위험 = 낮은 두 번(세모파, 정리 켰을 때만)
-  function beep(kind) {
+  function beep() {
     if (!soundOn) { return; }
-    var crit = kind === "crit";
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      [0, crit ? 0.22 : 0.18].forEach(function (at, i) {
+      [0, 0.18].forEach(function (at, i) {
         var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
-        o.frequency.value = crit ? 440 : (i ? 880 : 660); o.type = crit ? "triangle" : "sine";
+        o.frequency.value = i ? 880 : 660; o.type = "sine";
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
         o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.18);
       });
@@ -85,7 +72,6 @@
   /* ---------- 카드 ---------- */
   function cardHTML(q) {
     var k = KIND[q.kind];
-    if (!k.def) { return '<div class="ask-head"><span class="ask-robot"></span></div><div class="ask-done"><div class="ask-done-line"><span data-done></span><button type="button" data-ask="change" hidden></button></div><div class="ask-done-bar"><i></i></div></div><div class="ask-wait"><b data-wbot></b></div>'; }
     var acts = ["wait", "skip", "dock"].map(function (a) {
       var d = a === k.def;
       return '<button type="button" class="btn ' + (d ? "btn-primary is-default" : "btn-secondary") + '" data-ask="' + a + '">' + ACT[a].name + "</button>";
@@ -103,9 +89,9 @@
       '<div class="ask-wait"><b data-wbot></b><span class="ds-badge is-neutral">대기 중</span><span>다시 질문까지 <b data-wait></b></span></div>';
   }
 
-  function ask(kind, robotId, onMap, mis) {
-    var q = { id: ++seq, kind: kind, t0: Date.now(), st: kind === "estop" ? "hold" : "ask", onMap: !!onMap, robot: "", mis: mis || null };
-    q.robot = onMap ? mapRobotName() : LABEL(ROBOT(mis ? mis.robot : robotId, "Robot 02"));
+  function ask(kind, robotId, onMap) {
+    var q = { id: ++seq, kind: kind, t0: Date.now(), st: "ask", onMap: !!onMap, robot: "" };
+    q.robot = onMap ? mapRobotName() : LABEL(ROBOT(robotId, "Robot 02"));
     var el = document.createElement("section");
     el.className = "ask";
     el.setAttribute("data-st", "ask");
@@ -117,8 +103,8 @@
     q.el = el;
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-ask]"); if (b) { press(q, b.getAttribute("data-ask")); } });
     el.addEventListener("mouseover", function (e) { var b = e.target.closest(".ask-acts [data-ask]"); if (b) { setTxt(el.querySelector("[data-hint]"), ACT[b.getAttribute("data-ask")].desc); } });
-    el.addEventListener("mouseleave", function () { if (KIND[q.kind].def) { setTxt(el.querySelector("[data-hint]"), ACT[KIND[q.kind].def].desc); } });
-    if (!onMap && el.querySelector('[data-ask="chase"]')) { el.querySelector('[data-ask="chase"]').hidden = true; }
+    el.addEventListener("mouseleave", function () { setTxt(el.querySelector("[data-hint]"), ACT[KIND[q.kind].def].desc); });
+    if (!onMap) { el.querySelector('[data-ask="chase"]').hidden = true; }
     // 지도 로봇에 이미 열린 질문이 있으면 새 질문이 그 자리를 이어받음
     if (onMap) { qs.filter(function (o) { return o.onMap && o.st !== "gone"; }).forEach(function (o) { close(o); }); simStop(); }
     qs.push(q);
@@ -138,9 +124,6 @@
   function press(q, a) {
     if (a === "chase") { if (window.APRISM_MAP_CHASE) { q.chased = true; window.APRISM_MAP_CHASE(!document.documentElement.hasAttribute("data-map-chase")); } return; }
     if (a === "change") { q.st = "change"; q.el.setAttribute("data-st", "change"); return; }
-    if (a === "goto" && q.st !== "hold") { var gl = talk && talk.querySelector('[data-ask="goto"]'); setTxt(gl, q.mis.no + " 화면으로 넘어감 (실험실은 그대로)"); return; }
-    if (a === "goto") { q.reply = q.mis.no + " 화면으로 넘어감(실험실은 넘어가지 않음)"; q.sys = true; done(q, q.reply, 3); return; }
-    if (a === "notify") { record(q, "관제사: 현장 복구 요청", false); q.reply = "현장 담당에게 조치 요청 보냄"; q.sys = true; done(q, q.reply, 4); return; }
     var after = q.st === "change" ? q.auto : null;
     act(q, a);
     record(q, after ? "기본값(" + ACT[after].name + ") 뒤 관제사 변경: " + ACT[a].name : "관제사 선택: " + ACT[a].name, false);
@@ -192,7 +175,7 @@
   }
 
   function record(q, result, auto) {
-    log.unshift({ t: new Date(), robot: (q.mis ? q.mis.no + " " : "") + q.robot, what: KIND[q.kind].what, wp: wpName(KIND[q.kind].wp), result: result, auto: auto });
+    log.unshift({ t: new Date(), robot: q.robot, what: KIND[q.kind].what, wp: wpName(KIND[q.kind].wp), result: result, auto: auto });
     drawLog();
   }
 
@@ -219,7 +202,7 @@
         var rest = q.doneSec - (now - q.doneAt) / 1000;
         if (rest <= 0) { close(q); return; }
         q.el.querySelector(".ask-done-bar").style.setProperty("--ask-p", (rest / q.doneSec).toFixed(3));
-      } else if (q.st === "change" || q.st === "hold") {
+      } else if (q.st === "change") {
         pend.push(0);
       } else if (q.st === "wait") {
         var w = q.waitSec - (now - q.waitAt) / 1000;
@@ -227,7 +210,7 @@
           record(q, "대기 " + (q.waitSec >= 60 ? q.waitSec / 60 + "분" : q.waitSec + "초") + " 지남, 다시 질문", true);
           var k = q.kind, on = q.onMap;
           close(q);
-          var nq = ask(k, "r02", on, q.mis);
+          var nq = ask(k, "r02", on);
           var b = nq.el.querySelector(".ask-what b");
           setTxt(b, KIND[k].what + ", 아직 그대로");
           return;
@@ -238,7 +221,7 @@
     // 상태 줄 알약
     if (pill) {
       var n = qs.filter(function (q) { return q.st === "ask" || q.st === "change"; }).length;
-      pill.classList.toggle("is-on", n > 0 && !sig);   // C1 정리 켜면 알약 없음
+      pill.classList.toggle("is-on", n > 0);
       if (n) { var m = Math.min.apply(null, pend.filter(function (v) { return v > 0; }).concat([SEC])); setTxt(pill.querySelector("span"), "로봇 판단 요청 " + n + "건, " + Math.ceil(m) + "초 남음"); }
     }
     labSync();
@@ -316,7 +299,6 @@
       talk.addEventListener("click", function (e) {
         var c = e.target.closest("[data-front]");
         if (c) { var t = qs.filter(function (q) { return q.id === +c.getAttribute("data-front"); })[0]; if (t) { t.front = Date.now(); } return; }
-        if (e.target.closest("[data-next]")) { var cur = front(), nx = qs.filter(function (o) { return o !== cur && o.st !== "gone" && o.st !== "done" && !(o.onMap && o.st === "wait"); }).sort(function (a, b) { return a.t0 - b.t0; })[0]; if (nx) { nx.front = Date.now(); } return; }
         var ph = e.target.closest(".talk-photo"); if (ph) { ph.classList.toggle("is-big"); return; }
         var b = e.target.closest("[data-ask]"), q = front();
         if (b && q) { press(q, b.getAttribute("data-ask")); }
@@ -325,8 +307,7 @@
     talk.hidden = false;
     var q = front();
     // 칩 — 맨 앞이 아닌 질문, 다른 로봇의 대기
-    var rest = qs.filter(function (o) { return o !== q && o.st !== "gone" && !(o.onMap && o.st === "wait") && o.st !== "done"; });
-    var chips = sig ? [] : rest;   // C1 정리 켜면 칩 줄 없음, 이름 줄의 +N건 으로
+    var chips = qs.filter(function (o) { return o !== q && o.st !== "gone" && !(o.onMap && o.st === "wait") && o.st !== "done"; });
     var ch = talk.querySelector(".talk-chips"), ck = chips.map(function (o) { return o.id + o.st; }).join();
     if (ch.getAttribute("data-k") !== ck) {
       ch.setAttribute("data-k", ck);
@@ -337,10 +318,10 @@
       setTxt(em, o.st === "wait" ? mmss(o.waitSec - (Date.now() - o.waitAt) / 1000) : o.st === "ask" ? Math.max(0, Math.ceil(SEC - (Date.now() - o.t0) / 1000)) + "초" : "");
     });
     var row = talk.querySelector(".talk-row");
-    var key = q ? q.id + ":" + q.st + ":" + (sig ? rest.length : "c") : "";
+    var key = q ? q.id + ":" + q.st : "";
     if (key !== talkKey) {
       talkKey = key;
-      row.innerHTML = q ? talkHTML(q, sig ? rest.length : 0) : "";
+      row.innerHTML = q ? talkHTML(q) : "";
       talk.classList.toggle("is-empty", !q);
     }
     if (!q) { return; }
@@ -349,19 +330,15 @@
     if (q.st === "ask") { row.style.setProperty("--ask-p", (left / SEC).toFixed(3)); }
     if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
   }
-  function talkHTML(q, more) {
-    var k = KIND[q.kind], st = q.st, where = q.mis ? q.mis.place : "";
-    var who = '<div class="talk-who">' + (q.mis ? '<span class="talk-mis">' + q.mis.no + " " + misName(q.mis) + "</span>" : "") + "<b>" + q.robot + "</b>" +
-      (st === "ask" ? '<span class="talk-left"><b data-tleft></b>초</span>' : "") +
-      (more ? '<button type="button" class="talk-more" data-next>+' + more + "건</button>" : "") + "</div>";
+  function talkHTML(q) {
+    var k = KIND[q.kind], st = q.st;
+    var who = '<div class="talk-who"><b>' + q.robot + "</b>" + (st === "ask" ? '<span class="talk-left"><b data-tleft></b>초</span>' : "") + "</div>";
     var body;
-    if (st === "hold") {
-      body = '<p class="talk-say">' + (where ? where + " " : "") + wpName(k.wp) + "에서 " + k.say.join(" ") + "</p>";
-    } else if (st === "ask" || st === "change") {
-      body = '<p class="talk-say">' + (where ? where + "에서, " : "") + k.say.join(" ") + "</p>" +
+    if (st === "ask" || st === "change") {
+      body = '<p class="talk-say">' + k.say.join(" ") + "</p>" +
         (st === "ask" ? '<p class="talk-def"><b data-tleft></b>초 안에 답이 없으면 ' + says(q.kind, k.def) + ".</p>" : '<p class="talk-def">지금은 ' + says(q.kind, q.auto) + " 중이에요. 다른 걸 고르면 바꿀게요.</p>");
     } else {
-      body = '<p class="talk-say' + (q.sys ? " is-sys" : "") + '">' + (q.reply || "") + "</p>";
+      body = '<p class="talk-say">' + (q.reply || "") + "</p>";
     }
     var acts = "";
     if (st === "ask" || st === "change") {
@@ -369,15 +346,11 @@
         var d = st === "ask" && a === k.def;
         return '<li><button type="button" data-ask="' + a + '"' + (d ? ' class="is-default"' : "") + "><b>" + ACT[a].name + "</b><span>" + says(q.kind, a) + "</span>" + (d ? "<i></i>" : "") + "</button></li>";
       }).join("") + "</ol>";
-    } else if (st === "hold") {
-      acts = '<ol class="talk-acts" aria-label="관제사 할 일"><li><button type="button" data-ask="notify" class="is-default"><b>요청</b><span>현장 담당에게 복구 요청 보내기</span></button></li>' +
-        '<li><button type="button" data-ask="goto"><b>보기</b><span>' + q.mis.no + " 화면으로 넘어가기</span></button></li></ol>";
     } else if (st === "auto") {
       acts = '<div class="talk-acts is-after"><button type="button" class="talk-link" data-ask="change">다른 선택</button><i class="talk-undo"></i></div>';
     }
-    var link = st === "ask" ? (q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : q.mis ? '<button type="button" class="talk-link" data-ask="goto">' + q.mis.no + "에서 보기</button>" : "") : "";
-    return '<div class="talk-main">' + who + body + link + "</div>" +
-      (st === "ask" || st === "change" || st === "hold" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +
+    return '<div class="talk-main">' + who + body + (st === "ask" && q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : "") + "</div>" +
+      (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +
       acts;
   }
   (function loop() { if (qs.length || (tag && !tag.hidden) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
@@ -405,13 +378,12 @@
     lab.className = "ask-lab";
     lab.setAttribute("aria-label", "질의 응답 실험");
     lab.innerHTML = '<span>지도 로봇 질문</span>' +
-      Object.keys(KIND).filter(function (k) { return k !== "estop"; }).map(function (k) { return '<button type="button" data-kind="' + k + '">' + KIND[k].what + "</button>"; }).join("") +
-      '<span class="ask-lab-gap"></span><span>다른 미션</span><button type="button" data-lab="other">질문</button><button type="button" data-lab="estop">긴급정지</button><button type="button" data-lab="lost">통신 끊김</button>' +
-      '<span class="ask-lab-gap"></span><button type="button" data-lab="crit">새 위험 감지</button>' +
+      Object.keys(KIND).map(function (k) { return '<button type="button" data-kind="' + k + '">' + KIND[k].what + "</button>"; }).join("") +
+      '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
       '<button type="button" data-lab="clear" hidden>상황 풀림</button>' +
       '<span class="ask-lab-gap"></span><span>대기 뒤 다시 질문</span><button type="button" data-again="long" aria-pressed="true">2분</button><button type="button" data-again="short" aria-pressed="false">10초(시연)</button>' +
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="panel">오른쪽 패널</button>' +
-      '<span class="ask-lab-gap"></span><button type="button" data-lab="sig" aria-pressed="' + sig + '">신호 정리</button><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
+      '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     document.body.appendChild(lab);
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["measure", "block", "battery"];
@@ -421,11 +393,7 @@
       if (b.dataset.at) { setAt(b.dataset.at); lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       if (b.dataset.again) { againKey = b.dataset.again; lab.querySelectorAll("[data-again]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       var l = b.dataset.lab;
-      if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false, OTHER[oi % 3]); oi += 1; }
-      else if (l === "estop") { ask("estop", null, false, OTHER[(oi + 1) % 3]); oi += 1; }
-      else if (l === "lost") { var lm = OTHER[2]; lm.lostUntil = Date.now() + 30000; log.unshift({ t: new Date(), robot: lm.no + " " + LABEL(ROBOT(lm.robot, "Robot")), what: "통신 끊김", wp: "", result: "그 자리 30초 대기, 다시 안 붙으면 자동 복귀(로봇 단독)", auto: true }); drawLog(); marks(); }
-      else if (l === "crit") { document.dispatchEvent(new CustomEvent("aprism:delta-sim", { detail: { from: "normal", after: 400 } })); }
-      else if (l === "sig") { sig = !sig; b.setAttribute("aria-pressed", String(sig)); document.documentElement.setAttribute("data-sig", sig ? "on" : "off"); talkKey = ""; marks(); tick(); }
+      if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false); oi += 1; }
       else if (l === "clear") { clear(); }
       else if (l === "sound") { soundOn = !soundOn; b.setAttribute("aria-pressed", String(soundOn)); }
       else if (l === "log") { logBox.hidden = !logBox.hidden; }
@@ -441,32 +409,5 @@
     document.body.appendChild(pill);
     window.APRISM_ASK = { ask: ask, list: function () { return qs; }, log: log, KIND: KIND };
   }
-  /* B1 탭 점 — 다른 미션에 관제사가 할 일(질문, 긴급정지)이 있으면 파랑 점, 통신 끊김은 회색 점. 정리 켰을 때만 */
-  function marks() {
-    var now = Date.now();
-    document.querySelectorAll(".sb-tab").forEach(function (t) {
-      var no = t.querySelector(".sb-tab-no"), m = no && OTHER.filter(function (o) { return o.no === no.textContent.trim(); })[0];
-      var want = "";
-      if (m && sig) {
-        if (qs.some(function (q) { return q.mis === m && (q.st === "ask" || q.st === "change" || q.st === "hold"); })) { want = "act"; }
-        else if (m.lostUntil > now) { want = "lost"; }
-      }
-      var dot = t.querySelector(".sig-tab-dot");
-      if (!want) { if (dot) { dot.remove(); } return; }
-      if (!dot) { dot = document.createElement("i"); dot.setAttribute("aria-hidden", "true"); no.after(dot); }
-      dot.className = "sig-tab-dot is-" + want;
-    });
-    OTHER.forEach(function (m) { if (m.lostUntil && m.lostUntil <= now) { m.lostUntil = 0; log.unshift({ t: new Date(), robot: m.no + " " + LABEL(ROBOT(m.robot, "Robot")), what: "통신 끊김", wp: "", result: "다시 안 붙어 자동 복귀 시작(로봇 단독)", auto: true }); drawLog(); } });
-    // A3 오른쪽 패널 — 로봇 카드 "미션" 줄에 표식(상태는 진행 카드 제목 한 곳만)
-    document.querySelectorAll(".robot-row").forEach(function (r) { if (!r.classList.contains("sig-mrow") && /^\s*미션/.test(r.textContent)) { r.classList.add("sig-mrow"); } });
-  }
-  setInterval(marks, 500);
-  /* A1, B2 — 새 위험이 들어오는 순간: 낮은 소리 한 번 + 엣지 글로우 한 번(2.6초), 평소엔 꺼 둠 */
-  document.addEventListener("aprism:delta-sim-alert", function () {
-    if (!sig) { return; }
-    beep("crit");
-    var tc = document.querySelector(".two-col");
-    if (tc) { tc.classList.remove("sig-flash"); void tc.offsetWidth; tc.classList.add("sig-flash"); setTimeout(function () { tc.classList.remove("sig-flash"); }, 2600); }
-  });
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", build); } else { build(); }
 })();
