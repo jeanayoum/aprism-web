@@ -13,6 +13,13 @@
 (function () {
   "use strict";
 
+  /*
+   * [12/02] 가벼운 버전 ?lite=1 — 건물 그림 연출(bld-fx-v6.js 윤곽 빛, 스캔 띠, 그늘, 빛 번짐, 안개) 끔, 배율 1, 다시 그리기 초당 30번.
+   *   html[data-lite] 를 붙여 공통 CSS 의 경보 맥박, 새 위험 파동도 멈춘다. 주소에 없으면 그대로
+   */
+  window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
+  if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
+
   var body = document.body;
   if (!body.classList.contains("is-building")) { return; }
 
@@ -1426,7 +1433,7 @@
     var merge = mods[2].mergeGeometries;
 
     renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(window.APRISM_LITE ? 1 : Math.min(window.devicePixelRatio || 1, 2));   // [12/02] 가벼운 버전은 배율 1
     scene = new THREE.Scene();
     camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -4000, 4000);
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x0b0e16, 1.5));
@@ -1726,7 +1733,11 @@
     camera.updateProjectionMatrix();
   }
 
+  var liteAt = -1;
   function frame(now) {
+    // [12/02] 가벼운 버전 — 초당 30번만 그린다(4ms 는 주사율 흔들림 여유)
+    if (window.APRISM_LITE && now && liteAt >= 0 && now - liteAt < 1000 / 30 - 4) { requestAnimationFrame(frame); return; }
+    if (now) { liteAt = now; }
     step(now || performance.now());
     if (fx) { fx.step(now || performance.now()); }   // 연출이 step 이 칠한 색 위에 덧칠한다
     if (!(fx && fx.render())) { renderer.render(scene, camera); }
