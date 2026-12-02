@@ -1,0 +1,106 @@
+/* [12/02] 로봇 질의 응답 실험실(lab-robot-ask-v7.html, tools/build-lab-robot-ask.py) 전용. 운영 화면에는 붙지 않음
+ *   질문 카드 .ask(지도 위 로봇 옆, 다른 로봇 질문은 .ask-stack 에 남은 시간 짧은 순), 대기 꼬리표 .ask.is-waiting,
+ *   실험 판 .ask-lab(화면 위 가운데), 남은 시간 알약 .ask-pill(상태 줄 가운데 자리), 이력 판 .ask-log */
+
+body.ver-7 .ask {
+  position: absolute;
+  z-index: 6;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-0) var(--space-12) var(--space-12);
+  border-radius: var(--radius-8);
+  background-color: var(--ds-mappop-bg);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur, 12px));
+  backdrop-filter: blur(var(--ds-glass-blur, 12px));
+  box-shadow: var(--ds-pop-shadow);
+  color: var(--text-primary);
+  font-size: var(--font-size-14);
+  line-height: var(--font-line-height-20);
+  animation: ask-in var(--ds-motion-enter, 420ms) var(--ds-ease-enter, ease-out) both;
+}
+@keyframes ask-in { from { opacity: 0; transform: translateY(var(--ds-motion-rise, 8px)); } }
+body.ver-7 .ask.is-anchored { left: calc(var(--x, 50%) + 36px); top: var(--y, 50%); transform: translateY(-40%); animation: none; }
+body.ver-7 .ask.is-anchored.is-flip { left: auto; right: calc(100% - var(--x, 50%) + 36px); }
+body.ver-7 .ask.is-anchored::before { content: ""; position: absolute; left: -8px; top: 40%; width: 8px; height: 2px; background: var(--text-tertiary); }
+body.ver-7 .ask.is-anchored.is-flip::before { left: auto; right: -8px; }
+
+/* 머리 — 로봇 이름 + "판단 요청" + 남은 초 */
+body.ver-7 .ask-head { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-0) calc(var(--space-12) * -1); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); min-height: 40px; box-sizing: border-box; border-radius: var(--radius-8) var(--radius-8) 0 0; background-color: var(--bg-raised); }
+body.ver-7 .ask-robot { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); }
+body.ver-7 .ask-head .ds-badge { flex: none; }
+body.ver-7 .ask-left { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: var(--font-weight-bold); color: var(--text-primary); }
+body.ver-7 .ask-left small { font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-regular, 400); color: var(--text-secondary); margin-left: var(--space-2); }
+
+/* 무엇, 어디, 왜 */
+body.ver-7 .ask-what { display: flex; flex-direction: column; gap: var(--space-4); }
+body.ver-7 .ask-what b { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); }
+body.ver-7 .ask-what span { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
+body.ver-7 .ask-photo { position: relative; margin: var(--space-0) calc(var(--space-12) * -1); aspect-ratio: 16 / 9; background: #000 center / cover no-repeat; }
+body.ver-7 .ask-photo span { position: absolute; left: var(--space-8); bottom: var(--space-8); padding: var(--space-0) var(--space-8); border-radius: var(--radius-2); background: color-mix(in srgb, var(--color-gray-900, #000) 70%, transparent); color: #fff; font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
+body.ver-7 .ask.is-compact .ask-photo { display: none; }
+
+/* 기본값 먼저 알림 — 테슬라 도착 카드처럼 "응답 없으면 무엇을" */
+body.ver-7 .ask-def { display: flex; gap: var(--space-8); align-items: baseline; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
+body.ver-7 .ask-def b { color: var(--text-primary); font-weight: var(--font-weight-bold); }
+
+/* 선택지 셋 — 같은 크기 Medium 32, 기본값만 채운 단추 + 남은 시간 막대 */
+body.ver-7 .ask-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+body.ver-7 .ask-acts .btn { position: relative; overflow: hidden; justify-content: center; width: 100%; height: 32px; min-height: 32px; padding: var(--space-0) var(--space-8); font-weight: var(--font-weight-medium, 500); }
+body.ver-7 .ask-acts .btn.is-default { isolation: isolate; }
+body.ver-7 .ask-acts .btn.is-default::after { content: ""; position: absolute; inset: auto 0 0 0; height: 2px; background: currentColor; opacity: 0.85; transform-origin: left center; transform: scaleX(var(--ask-p, 1)); }
+body.ver-7 .ask-hint { min-height: 18px; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-7 .ask-foot { display: flex; justify-content: flex-start; }
+body.ver-7 .ask-foot .btn { margin: calc(var(--space-4) * -1); }
+
+/* 결과 줄 — 고른 뒤 잠깐, 기본값 진행 뒤 10초 [다른 선택] */
+body.ver-7 .ask-done { display: flex; flex-direction: column; gap: var(--space-8); }
+body.ver-7 .ask-done-line { display: flex; align-items: center; gap: var(--space-8); }
+body.ver-7 .ask-done-line b { font-weight: var(--font-weight-bold); }
+body.ver-7 .ask-done-line .btn { margin-left: auto; }
+body.ver-7 .ask-done-bar { height: 2px; background: var(--border-default); }
+body.ver-7 .ask-done-bar i { display: block; height: 100%; background: var(--text-secondary); transform-origin: left center; transform: scaleX(var(--ask-p, 1)); }
+body.ver-7 .ask[data-st="ask"] .ask-done, body.ver-7 .ask:not([data-st="ask"]) .ask-ask { display: none; }
+body.ver-7 .ask[data-st="change"] .ask-ask { display: flex; }
+body.ver-7 .ask[data-st="change"] .ask-done, body.ver-7 .ask[data-st="change"] .ask-def { display: none; }
+body.ver-7 .ask-ask { display: flex; flex-direction: column; gap: var(--space-12); }
+
+/* 대기 중 — 로봇 옆 작은 꼬리표로 접힘 */
+body.ver-7 .ask.is-waiting { width: auto; gap: var(--space-0); padding: var(--space-4) var(--space-8); flex-direction: row; align-items: center; }
+body.ver-7 .ask.is-waiting > :not(.ask-wait) { display: none; }
+body.ver-7 .ask-wait { display: none; align-items: center; gap: var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); white-space: nowrap; }
+body.ver-7 .ask.is-waiting .ask-wait { display: flex; }
+body.ver-7 .ask-wait b { font-variant-numeric: tabular-nums; }
+
+/* 다른 로봇 질문 — 지도 왼쪽 위에 남은 시간 짧은 순 */
+body.ver-7 .ask-stack { position: absolute; z-index: 7; right: calc(var(--space-64) + var(--space-16)); top: var(--space-48); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); pointer-events: none; }
+body.ver-7 .ask-stack .ask { position: relative; pointer-events: auto; }
+
+/* 상태 줄 가운데 — 다른 화면을 보고 있어도 남은 초가 보이게(실험실은 화면 위에 띄움) */
+.ask-pill { position: fixed; left: 50%; top: 17px; z-index: 60; transform: translateX(-50%); display: none; align-items: center; gap: var(--space-8); height: 26px; padding: var(--space-0) var(--space-12); border-radius: var(--radius-4); background: var(--status-warning-bg, #3a2f12); border: 1px solid var(--status-warning-border, #b98a1d); color: var(--text-primary); font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ask-pill.is-on { display: inline-flex; }
+.ask-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-warning-icon, #f5b83d); }
+
+/* 실험 판 */
+.ask-lab { position: fixed; left: calc(50% + 24px); bottom: 148px; flex-wrap: nowrap; white-space: nowrap; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px); padding: 4px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 500 12px/18px "SUIT Variable", SUIT, sans-serif; color: #9ea8bb; }
+.ask-lab span { padding: 0 8px; }
+.ask-lab button { padding: 4px 8px; border-radius: 4px; border: 0; background: transparent; color: #c3cad6; font: inherit; cursor: pointer; }
+.ask-lab button:hover { background: #1a2030; color: #fff; }
+.ask-lab button[aria-pressed="true"] { background: #e4e8ef; color: #0a0f18; }
+.ask-lab button[hidden] { display: none; }
+.ask-lab-gap { width: 1px; height: 18px; padding: 0 !important; margin: 0 4px; background: #2a3140; }
+.ask-log { position: fixed; left: calc(50% + 24px); bottom: 192px; transform: translateX(-50%); z-index: 50; width: 520px; max-height: 50vh; overflow: auto; padding: 12px; border-radius: 8px; background: #11161f; border: 1px solid #2a3140; font: 400 12px/18px "SUIT Variable", SUIT, sans-serif; color: #c3cad6; }
+.ask-log[hidden] { display: none; }
+.ask-log h2 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #e4e8ef; }
+.ask-log ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.ask-log li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #2a3140; }
+.ask-log li time { font-family: "JetBrains Mono", monospace; color: #8894aa; }
+.ask-log li b { color: #e4e8ef; font-weight: 500; }
+.ask-log li em { font-style: normal; color: #f5b83d; }
+.ask-log p { margin: 0; color: #8894aa; }
+
+@media (prefers-reduced-motion: reduce) { body.ver-7 .ask { animation: none; } }
+
+/* 고른 뒤와 대기 중에는 남은 초를 감춤(결과 줄이 대신 말함) */
+body.ver-7 .ask:not([data-st="ask"]) .ask-left, body.ver-7 .ask:not([data-st="ask"]):not([data-st="change"]) .ask-head .ds-badge { display: none; }
