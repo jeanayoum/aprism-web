@@ -1993,7 +1993,9 @@
   }
 
   function viewFan(bot, here, dx, dz) {
-    var reach = span * FAN_REACH;
+    // [12/02 트윈 구역] 실험실이 APRISM_TWIN_SLOT.fanReachM(m)을 주면 시야 길이를 실제 거리로(로봇을 실제 크기로 줄인 것과 맞춤). 운영은 모델 크기 비율 그대로
+    var TS = window.APRISM_TWIN_SLOT;
+    var reach = TS && TS.fanReachM ? TS.fanReachM / NAV.unit : span * FAN_REACH;
     var steps = 28;
     var pos = [0, 0, 0], uv = [0.5, 0.5], idx = [];
     var i, a, x, z;
