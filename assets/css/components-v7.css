@@ -1975,6 +1975,7 @@ body.ver-7 .lite-plan { display: none; }
 :root[data-lite][data-lite-view="plan"] body.ver-7 .lite-plan { display: block; position: absolute; inset: var(--space-0); z-index: 1; background-color: var(--bg-map-chip); }
 :root[data-lite][data-lite-view="plan"] body.ver-7 .lite-plan > svg { display: block; width: 100%; height: 100%; }
 :root[data-lite][data-lite-view="plan"] body.ver-7 .map-canvas > :is(.rr-pins, .rr-labels, .map-bot, .rr-dock, .rr-alert-pulse, .tr-pill, .tr-badge, .tr-chip, .floor-note, svg) { visibility: hidden !important; }
+:root[data-lite][data-lite-view="plan"] body.ver-7 .map-view { visibility: hidden !important; }   /* 3D 캔버스 — 판 바탕(--bg-map-chip)이 반투명이라 불러온 3D 가 비쳐 보였다 */
 
 /* ===== [11/24 브랜딩] 숫자 글꼴 — 잰 값은 Mono, UI 숫자는 SUIT 고정폭
  * 잰 값 = 센서 값 · 시각 · 좌표(층 꼬리표 포함). 건수 · 퍼센트 진행률 · 쪽수 · 순번 같은 UI 숫자는 SUIT tabular-nums.
