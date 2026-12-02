@@ -8,6 +8,7 @@
  *     - 기본값(가안, 에이프로 로봇 상태 목록 오면 확정): 통로 막힘, 측정 실패 = 스킵 / 배터리 부족 = 도킹 / 계단 위험 = 대기
  *     - [대기]: 상황이 풀리면 스스로 다시 감, 2분 지나도 그대로면 다시 질문
  *     - 확인 창 없음(도킹도 다시 시작할 수 있어 한 번 누름)
+ *     - [12/02 오후] 기본 = 대화형(.talk): 상자 없이 요소만(얼굴, 이름, 남은 초, 로봇 1인칭 말, 사진, 세로 선택지), 지도 중앙 하단. 로봇 말투는 시험(규칙은 시험 뒤)
  *     - 카드 자리는 지도 중앙 하단과 오른쪽 패널을 비교(12/02, 로봇 옆 카드는 지도를 가려 뺌), 지도 로봇 위엔 꼬리표만. 여럿이면 먼저 생긴 질문이 앞, 나머지는 작게
  *     - 로봇 시점으로 저절로 바꾸지 않음 — 카드 안 [로봇 시점으로 보기]
  *     - 기본값 진행 뒤 10초 동안 [다른 선택]
@@ -23,11 +24,18 @@
     dock: { name: "도킹", desc: "미션 멈추고 도킹 스테이션으로 복귀" }
   };
   var KIND = {
-    block: { what: "통로 막힘", why: "앞 1.2m 물체, 우회 길 없음", wp: 8, def: "skip" },
-    measure: { what: "측정 실패", why: "계기판 빛 반사, 3번 읽기 실패", wp: 5, def: "skip" },
-    battery: { what: "배터리 부족", why: "남은 지점까지 배터리 모자람(도착 예상 12%)", wp: 11, def: "dock" },
-    stairs: { what: "계단 진입 실패", why: "계단 입구 바닥 젖음, 미끄럼 위험", wp: 3, def: "wait" }
+    block: { what: "통로 막힘", why: "앞 1.2m 물체, 우회 길 없음", wp: 8, def: "skip",
+      say: ["WP 08 앞 통로가 막혀서 멈췄어요.", "1.2m 앞에 물체가 있고, 돌아갈 길이 없어요."], skip: "이 지점은 건너뛰고 WP 09로 갈게요" },
+    measure: { what: "측정 실패", why: "계기판 빛 반사, 3번 읽기 실패", wp: 5, def: "skip",
+      say: ["WP 05 계기판을 못 읽었어요.", "빛이 반사돼서 세 번 다 실패했어요."], skip: "이 지점은 건너뛰고 WP 06으로 갈게요" },
+    battery: { what: "배터리 부족", why: "남은 지점까지 배터리 모자람(도착 예상 12%)", wp: 11, def: "dock",
+      say: ["배터리가 모자랄 것 같아요.", "남은 지점을 다 돌면 12%만 남아요."], skip: "이 지점은 건너뛰고 WP 12로 갈게요" },
+    stairs: { what: "계단 진입 실패", why: "계단 입구 바닥 젖음, 미끄럼 위험", wp: 3, def: "wait",
+      say: ["계단 앞에서 멈췄어요.", "입구가 젖어 있어서 미끄러질 수 있어요."], skip: "계단은 건너뛰고 WP 04로 갈게요" }
   };
+  /* [12/02] 로봇 1인칭 말(디자이너: 로봇을 심즈 캐릭터처럼 인격 있게) — 실험실 시험만, 규칙(~요체 금지)은 시험 뒤 디자이너가 정함
+   *   로봇 = 자기 눈앞의 일만 해요체 두 문장까지, 판단과 추천은 Delta 몫, 조치 이력은 명사형 기록 */
+  function says(k, a) { return a === "wait" ? "여기서 기다릴게요" : a === "dock" ? "도킹 스테이션으로 돌아갈게요" : KIND[k].skip; }
   var PHOTO = "../assets/img/facility-photo-sample.webp";
   var ROBOT = function (id, fb) { return window.APRISM_ROBOT ? window.APRISM_ROBOT(id, fb) : fb; };
   var LABEL = function (s) { return window.APRISM_ROBOT_LABEL ? window.APRISM_ROBOT_LABEL(s) : s; };
@@ -120,6 +128,7 @@
     act(q, a);
     record(q, after ? "기본값(" + ACT[after].name + ") 뒤 관제사 변경: " + ACT[a].name : "관제사 선택: " + ACT[a].name, false);
     if (a === "wait") { toWait(q); return; }
+    q.reply = "알겠어요, " + says(q.kind, a) + ".";
     done(q, "관제사 선택 <b>" + ACT[a].name + "</b>", 4);
   }
 
@@ -182,7 +191,7 @@
           act(q, d);
           record(q, "응답 없음, 기본값(" + ACT[d].name + ") 진행", true);
           if (d === "wait") { toWait(q); }
-          else { done(q, "응답 없음, 기본값 <b>" + ACT[d].name + "</b> 진행", UNDO, true); }
+          else { q.reply = "답이 없어서 " + says(q.kind, d) + "."; done(q, "응답 없음, 기본값 <b>" + ACT[d].name + "</b> 진행", UNDO, true); }
           return;
         }
         pend.push(left);
@@ -221,7 +230,7 @@
   /* ---------- 자리 — 카드는 지도 중앙 하단(bottom) 또는 오른쪽 패널(panel), 지도 로봇 옆에는 꼬리표만 ----------
    *   12/02 디자이너: 로봇 옆 카드는 지도를 너무 가림 → 두 자리 비교(?at=panel 로 오른쪽 패널부터)
    *   카드가 여럿이면 먼저 생긴(남은 시간 짧은) 질문이 맨 앞, 나머지는 사진 없이 작게 */
-  var at = /[?&]at=panel/.test(location.search) ? "panel" : "bottom";
+  var at = (/[?&]at=(panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
   var slots = {}, tag = null;
   function slotFor(m) {
     if (slots[m]) { return slots[m]; }
@@ -238,17 +247,21 @@
   function place() {
     if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; }
     if (!host) { return; }
+    if (at === "talk") { talkDraw(); tagDraw(); return; }
     var slot = slotFor(at); if (!slot) { return; }
     var order = qs.slice().sort(function (a, b) { return a.t0 - b.t0; }), first = true;
     // 차례가 바뀔 때만 다시 붙임(매 프레임 붙이면 나타남 움직임이 처음부터 다시 돎)
     var same = slot.children.length === order.length && order.every(function (q, i) { return slot.children[i] === q.el; });
     if (!same) { order.forEach(function (q) { slot.appendChild(q.el); }); }
     order.forEach(function (q) {
-      var hide = q.onMap && q.st === "wait";   // 지도 로봇의 대기는 꼬리표가 말함
+      var hide = q.onMap && q.st === "wait";      // 지도 로봇의 대기는 꼬리표가 말함
       q.el.hidden = hide;
       if (!hide && q.st !== "wait") { q.el.classList.toggle("is-compact", !first); first = false; }
     });
-    // 지도 꼬리표 — 로봇 화면 자리(--x, --y)를 그대로 받음
+    tagDraw();
+  }
+  // 지도 꼬리표 — 로봇 화면 자리(--x, --y)를 그대로 받음
+  function tagDraw() {
     var mq = qs.filter(function (q) { return q.onMap; })[0];
     var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
     if (!tag) { tag = document.createElement("div"); tag.className = "ask-tag"; tag.innerHTML = "<i></i><span></span>"; host.appendChild(tag); }
@@ -258,15 +271,90 @@
       if (tag.style.getPropertyValue("--x") !== x) { tag.style.setProperty("--x", x); }
       if (tag.style.getPropertyValue("--y") !== y) { tag.style.setProperty("--y", y); }
       tag.classList.toggle("is-wait", mq.st === "wait");
-      setTxt(tag.querySelector("span"), mq.st === "wait" ? "대기 중 " + mmss(mq.waitSec - (Date.now() - mq.waitAt) / 1000) : "판단 요청 " + Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)));
+      setTxt(tag.querySelector("span"), mq.st === "wait" ? "기다리는 중 " + mmss(mq.waitSec - (Date.now() - mq.waitAt) / 1000) : "판단 요청 " + Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)));
     }
   }
   function setAt(m) {
     at = m;
     Object.keys(slots).forEach(function (k) { slots[k].hidden = k !== m; });
+    if (talk) { talk.hidden = m !== "talk"; }
     place();
   }
-  (function loop() { if (qs.length || (tag && !tag.hidden)) { place(); } requestAnimationFrame(loop); })();
+
+  /* ---------- 대화형(12/02 기본) — 상자 없이 요소만: 얼굴, 이름, 남은 초, 로봇 말, 사진, 선택지 목록. 지도 중앙 하단
+   *   디자이너 레퍼런스: 동물의 숲(이름 탭 + 말 + 오른쪽 선택지), 중국 전기차 HUD(판 없이 글과 아이콘만 장면 위에)
+   *   맨 앞 질문 하나만 크게, 나머지는 위쪽 한 줄 칩(누르면 맨 앞으로) */
+  var talk = null, talkKey = "";
+  function front() {
+    return qs.filter(function (q) { return q.st !== "gone" && !(q.st === "wait"); })
+      .sort(function (a, b) { return (b.front || 0) - (a.front || 0) || a.t0 - b.t0; })[0] || null;
+  }
+  function talkDraw() {
+    if (!host) { return; }
+    if (!talk) {
+      talk = document.createElement("div");
+      talk.className = "talk";
+      talk.innerHTML = '<div class="talk-chips"></div><div class="talk-row"></div>';
+      host.appendChild(talk);
+      talk.addEventListener("click", function (e) {
+        var c = e.target.closest("[data-front]");
+        if (c) { var t = qs.filter(function (q) { return q.id === +c.getAttribute("data-front"); })[0]; if (t) { t.front = Date.now(); } return; }
+        var ph = e.target.closest(".talk-photo"); if (ph) { ph.classList.toggle("is-big"); return; }
+        var b = e.target.closest("[data-ask]"), q = front();
+        if (b && q) { press(q, b.getAttribute("data-ask")); }
+      });
+    }
+    talk.hidden = false;
+    var q = front();
+    // 칩 — 맨 앞이 아닌 질문, 다른 로봇의 대기
+    var chips = qs.filter(function (o) { return o !== q && o.st !== "gone" && !(o.onMap && o.st === "wait") && o.st !== "done"; });
+    var ch = talk.querySelector(".talk-chips"), ck = chips.map(function (o) { return o.id + o.st; }).join();
+    if (ch.getAttribute("data-k") !== ck) {
+      ch.setAttribute("data-k", ck);
+      ch.innerHTML = chips.map(function (o) { return '<button type="button" class="talk-chip' + (o.st === "wait" ? " is-wait" : "") + '" data-front="' + o.id + '"><i></i><b>' + o.robot + "</b><span>" + (o.st === "wait" ? "기다리는 중" : KIND[o.kind].what) + "</span><em data-chip=\"" + o.id + "\"></em></button>"; }).join("");
+    }
+    chips.forEach(function (o) {
+      var em = ch.querySelector('[data-chip="' + o.id + '"]');
+      setTxt(em, o.st === "wait" ? mmss(o.waitSec - (Date.now() - o.waitAt) / 1000) : o.st === "ask" ? Math.max(0, Math.ceil(SEC - (Date.now() - o.t0) / 1000)) + "초" : "");
+    });
+    var row = talk.querySelector(".talk-row");
+    var key = q ? q.id + ":" + q.st : "";
+    if (key !== talkKey) {
+      talkKey = key;
+      row.innerHTML = q ? talkHTML(q) : "";
+      talk.classList.toggle("is-empty", !q);
+    }
+    if (!q) { return; }
+    var left = Math.max(0, SEC - (Date.now() - q.t0) / 1000);
+    talk.querySelectorAll("[data-tleft]").forEach(function (e) { setTxt(e, Math.ceil(left)); });
+    if (q.st === "ask") { row.style.setProperty("--ask-p", (left / SEC).toFixed(3)); }
+    if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
+  }
+  function talkHTML(q) {
+    var k = KIND[q.kind], st = q.st, face = window.APRISM_ROBOT2D ? window.APRISM_ROBOT2D.svg("dog") : "";
+    var who = '<div class="talk-who"><b>' + q.robot + "</b>" + (st === "ask" ? '<span class="talk-left"><b data-tleft></b>초</span>' : "") + "</div>";
+    var body;
+    if (st === "ask" || st === "change") {
+      body = '<p class="talk-say">' + k.say.join(" ") + "</p>" +
+        (st === "ask" ? '<p class="talk-def"><b data-tleft></b>초 안에 답이 없으면 ' + says(q.kind, k.def) + ".</p>" : '<p class="talk-def">지금은 ' + says(q.kind, q.auto) + " 중이에요. 다른 걸 고르면 바꿀게요.</p>");
+    } else {
+      body = '<p class="talk-say">' + (q.reply || "") + "</p>";
+    }
+    var acts = "";
+    if (st === "ask" || st === "change") {
+      acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + ["wait", "skip", "dock"].map(function (a) {
+        var d = st === "ask" && a === k.def;
+        return '<li><button type="button" data-ask="' + a + '"' + (d ? ' class="is-default"' : "") + "><b>" + ACT[a].name + "</b><span>" + says(q.kind, a) + "</span>" + (d ? "<i></i>" : "") + "</button></li>";
+      }).join("") + "</ol>";
+    } else if (st === "auto") {
+      acts = '<div class="talk-acts is-after"><button type="button" class="talk-link" data-ask="change">다른 선택</button><i class="talk-undo"></i></div>';
+    }
+    return '<div class="talk-face" aria-hidden="true">' + face + "</div>" +
+      '<div class="talk-main">' + who + body + (st === "ask" && q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : "") + "</div>" +
+      (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +
+      acts;
+  }
+  (function loop() { if (qs.length || (tag && !tag.hidden) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
   setInterval(function () { if (qs.length) { tick(); } }, 250);
 
   /* ---------- 이력 판 ---------- */
@@ -295,7 +383,7 @@
       '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
       '<button type="button" data-lab="clear" hidden>상황 풀림</button>' +
       '<span class="ask-lab-gap"></span><span>대기 뒤 다시 질문</span><button type="button" data-again="long" aria-pressed="true">2분</button><button type="button" data-again="short" aria-pressed="false">10초(시연)</button>' +
-      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="bottom">지도 중앙 하단</button><button type="button" data-at="panel">오른쪽 패널</button>' +
+      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="panel">오른쪽 패널</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     document.body.appendChild(lab);
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
