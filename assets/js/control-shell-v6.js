@@ -31,8 +31,13 @@
     try { seen = localStorage.getItem(LAST); } catch (e) { /* 저장소 막힘 */ }
     if (seen && seen !== "building") { mission = seen; startMain = true; }
   }
-  bld.src = src(BLD);
-  main.src = src(MAIN, mission ? ["mission=" + mission].concat(floor ? ["floor=" + floor] : []) : []);
+  // [12/02] 보이는 화면을 먼저 다 띄우고 숨은 화면은 그 뒤에 — 둘을 한꺼번에 띄우면 느린 PC 에서 보이는 화면까지 같이 늦어졌다
+  //   (CPU 4배 늦춤: 미션 관제 먼저 22.8초 → 11.1초, 전체 미션 먼저 9.7초 → 7.0초). 숨은 화면도 미리 띄워 두는 것은 그대로라 탭을 바꾸면 바로 보인다.
+  //   그 사이 다른 길(toMain)이 먼저 주소를 넣었으면 건드리지 않는다
+  var mainSrc = src(MAIN, mission ? ["mission=" + mission].concat(floor ? ["floor=" + floor] : []) : []);
+  var first = startMain ? main : bld, second = startMain ? bld : main, secondSrc = startMain ? src(BLD) : mainSrc;
+  first.src = startMain ? mainSrc : src(BLD);
+  first.addEventListener("load", function () { if (!second.getAttribute("src")) { second.src = secondSrc; } }, { once: true });
 
   function show(which) {
     bld.classList.toggle("is-on", which === "building");
