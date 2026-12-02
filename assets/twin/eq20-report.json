@@ -1,7 +1,7 @@
 {
- "tris": 20872,
+ "tris": 20980,
  "budget": 120000,
- "objects": 134,
+ "objects": 135,
  "modules": [
   "m1:boiler",
   "m2:cabinet",
@@ -14,8 +14,8 @@
  "ao_res": 2048,
  "samples": 128,
  "room_m": [
-  8,
-  6
+  23,
+  13.5
  ],
  "grid_C": 0.125,
  "layout": "eq20-layout.json"

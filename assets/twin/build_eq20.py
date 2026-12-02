@@ -245,10 +245,13 @@ BUILD = {"boiler": b_boiler, "cabinet": b_cabinet, "vpump": b_vpump, "tank": b_t
 CUR.update(id="room", parent=None)
 box("floor", 0, 0, -C, ROOM_W, ROOM_D, 0, "floor", r=0)
 WALL_H = 10 * C
-box("wall_back", 0, ROOM_D, 0, ROOM_W - 4.0, ROOM_D + 2 * C, WALL_H, "wall")
+TANK_X = L.get("tankX", 4.0)   # 판넬 물탱크 왼쪽 끝(m) — 12/02 방을 23 x 13.5 로 넓힐 때 예전 자리(4 ~ 8 m) 그대로
+box("wall_back", 0, ROOM_D, 0, TANK_X, ROOM_D + 2 * C, WALL_H, "wall")
+if ROOM_W - (TANK_X + 4.0) > 0.1:
+    box("wall_back2", TANK_X + 4.0, ROOM_D, 0, ROOM_W, ROOM_D + 2 * C, WALL_H, "wall")
 box("wall_left", -2 * C, 0, 0, 0, ROOM_D + 2 * C, WALL_H, "wall")
 box("wall_right", ROOM_W, 0, 0, ROOM_W + 2 * C, ROOM_D + 2 * C, WALL_H, "wall")
-TX0, TX1, TY0, TY1 = ROOM_W - 4.0, ROOM_W, ROOM_D - 4 * C, ROOM_D + 2 * C   # 판넬 물탱크(판 1 m)
+TX0, TX1, TY0, TY1 = TANK_X, TANK_X + 4.0, ROOM_D - 4 * C, ROOM_D + 2 * C   # 판넬 물탱크(판 1 m)
 box("tank", TX0, TY0 + C / 2, 0, TX1, TY1, 20 * C, "tank", r=0)
 for i in range(4):
     for j in range(2):

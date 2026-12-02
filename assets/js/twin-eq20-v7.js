@@ -54,9 +54,16 @@ const camera = new THREE.PerspectiveCamera(12, 1, 1, 400);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.45;
-controls.minDistance = 12; controls.maxDistance = 90;
-const HOME = { pos: new THREE.Vector3(-10, 26, 26), tgt: new THREE.Vector3(4, 0.6, -3) };
-camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt);
+controls.minDistance = 12; controls.maxDistance = 300;
+// 처음 시점 — 방 크기(배치 파일 room)에 맞춰 멀리 선다. 8 x 6 m 방일 때 예전 값과 같음
+const HOME = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+function homeFor(W, D) {
+  const k = Math.max(W / 8, D / 6);
+  HOME.tgt.set(W / 2, 0.6, -D / 2);
+  HOME.pos.copy(HOME.tgt).add(new THREE.Vector3(-14, 25.4, 29).multiplyScalar(k));
+  camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt); controls.update();
+}
+homeFor(8, 6);
 
 // ---------- 그리기: 바뀔 때만 ----------
 let need = true, moving = false;
@@ -126,6 +133,9 @@ Promise.all([
   if (saved && saved.modules && JSON.stringify(saved.modules) !== JSON.stringify(layout.modules)) {
     setLayout(saved); note("저장 안 한 편집을 불러옴. [처음 배치로]로 되돌릴 수 있음");
   }
+  homeFor(L.room[0], L.room[1]);
+  marks.position.z = -(L.room[1] - 6);
+  fine = gridLines(C, 0x9ea8bb, 0.14, L.room); coarse = gridLines(0.5, 0xc9d0dc, 0.35, L.room);
   document.getElementById("loading").remove();
   apply(); size(); sync();
 }).catch((e) => { document.getElementById("loading").textContent = "모델을 불러오지 못함: " + e.message; console.error(e); });
@@ -367,7 +377,7 @@ function doUndo() {
 // ---------- 버튼 ----------
 const ST = { grid: "coarse", sys: "off", ao: "on" };
 function apply() {
-  fine.visible = ST.grid === "fine"; coarse.visible = ST.grid !== "off";
+  if (fine) { fine.visible = ST.grid === "fine"; coarse.visible = ST.grid !== "off"; }
   pipeMats.forEach((m) => m.color.setHex(ST.sys === "on" ? SYS[m.name] : m.userData.base));
   INST.forEach((it) => it.inner.children.forEach((c) => { if (c.material && c.material.aoMap) { c.material.aoMapIntensity = ST.ao === "on" ? 1 : 0; } }));
   document.querySelectorAll("[data-k]").forEach((b) => b.classList.toggle("on", ST[b.dataset.k] === b.dataset.v || (b.dataset.k === "mode" && b.dataset.v === mode)));
@@ -401,9 +411,9 @@ document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click
 function note(t) { const n = document.getElementById("note"); n.textContent = t; n.hidden = false; }
 
 // ---------- 격자, 로봇, 경로, 웨이포인트 ----------
-const W0 = 8, D0 = 6;
-function gridLines(step, color, opacity) {
-  const p = [];
+let fine = null, coarse = null;   // 방 크기를 읽은 뒤 만듦
+function gridLines(step, color, opacity, room) {
+  const W0 = room[0], D0 = room[1], p = [];
   for (let x = 0; x <= W0 + 1e-6; x += step) { p.push(x, 0, 0, x, 0, -D0); }
   for (let z = 0; z <= D0 + 1e-6; z += step) { p.push(0, 0, -z, W0, 0, -z); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
@@ -412,18 +422,19 @@ function gridLines(step, color, opacity) {
   scene.add(l);
   return l;
 }
-const fine = gridLines(C, 0x9ea8bb, 0.14), coarse = gridLines(0.5, 0xc9d0dc, 0.35);
 const P = (px, py) => new THREE.Vector3(px / 64, 0.02, -(6 - py / 64));
 const route = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(152, 384), P(152, 312), P(256, 312), P(256, 286)]),
   new THREE.LineDashedMaterial({ color: 0x4db2ff, dashSize: 0.18, gapSize: 0.12 }));
-route.computeLineDistances(); scene.add(route);
+route.computeLineDistances();
+// 로봇 크기, 경로, 웨이포인트는 한 묶음 — 방이 넓어지면(배치 파일 room) 모듈과 함께 뒤로 옮김(12/02 방 23 x 13.5, 모듈 +7.5 m)
+const marks = new THREE.Group(); scene.add(marks); marks.add(route);
 const robot = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0x4db2ff, transparent: true, opacity: 0.55 }));
-robot.position.copy(P(152, 352)).setY(0.27); robot.rotation.y = Math.PI / 2; scene.add(robot);
+robot.position.copy(P(152, 352)).setY(0.27); robot.rotation.y = Math.PI / 2; marks.add(robot);
 const wp = P(200, 296);
 const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-pin.position.copy(wp); scene.add(pin);
+pin.position.copy(wp); marks.add(pin);
 const tol = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.26, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
-tol.rotation.x = -Math.PI / 2; tol.position.copy(wp).setY(0.012); scene.add(tol);
+tol.rotation.x = -Math.PI / 2; tol.position.copy(wp).setY(0.012); marks.add(tol);
 
 const tag = document.getElementById("tag");
 function stats() {

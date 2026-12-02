@@ -520,8 +520,9 @@
         if (!buckets[k]) { buckets[k] = { mat: o.material, geos: [] }; }
         var g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); buckets[k].geos.push(g);
       });
-      var inner = new THREE.Group();
-      inner.position.set(-room[0] / 2, 0, room[1] / 2);   // 방 가운데를 원점으로
+      var inner = new THREE.Group(), fl = null;
+      gl.scene.traverse(function (o) { if (!fl && o.isMesh && /^room__floor/.test(o.name)) { fl = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); } });
+      if (fl) { inner.position.set(-fl.x, 0, -fl.z); } else { inner.position.set(-room[0] / 2, 0, room[1] / 2); }   // 방 가운데를 원점으로(바닥 판 가운데)
       Object.keys(buckets).forEach(function (k) {
         var mat = buckets[k].mat.clone();
         mat.aoMap = tex; mat.aoMapIntensity = 1;
