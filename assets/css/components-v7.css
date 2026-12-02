@@ -1962,6 +1962,14 @@ body.ver-7.is-surge .two-col.is-critical::before { content: ""; position: absolu
 body.ver-7.is-surge .two-col.is-critical > .edge-light { background-image: radial-gradient(circle var(--ds-wave-r) at 0 0, transparent calc(var(--ds-wave-r) - 260px), rgb(240 89 55 / calc(.10 * var(--ds-wave-o))) calc(var(--ds-wave-r) - 160px), rgb(110 40 140 / calc(.12 * var(--ds-wave-o))) calc(var(--ds-wave-r) - 60px), transparent var(--ds-wave-r)); animation: ds-wave 2.6s cubic-bezier(.3, .6, .4, 1) 1 both; }
 @keyframes ds-wave { 0% { --ds-wave-r: 0px; --ds-wave-o: 1; } 75% { --ds-wave-o: 1; } 100% { --ds-wave-r: 3000px; --ds-wave-o: 0; } }
 @media (prefers-reduced-motion: reduce) { body.ver-7.is-surge .two-col.is-critical::before { display: none; } body.ver-7.is-surge .two-col.is-critical > .edge-light { animation: none; background-image: none; } }
+/* [12/02] 가벼운 버전(?lite=1, map-v6.js 가 html[data-lite] 를 붙임) — 경보 맥박(심장박동)과 새 위험 파동을 끔. 모양은 움직임 줄이기와 같게(멈춘 빛) */
+:root[data-lite] body.ver-7 .two-col.is-critical > .edge-light::before, :root[data-lite] body.ver-7.is-surge .two-col.is-critical > .edge-light::before { animation: none !important; opacity: .6; box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-from) var(--glow-color-60); }
+:root[data-lite] body.ver-7 .two-col.is-critical > .edge-light::after, :root[data-lite] body.ver-7.is-surge .two-col.is-critical > .edge-light::after { animation: none !important; opacity: 0; }
+:root[data-lite] body.ver-7 :is(.sf .kd.is-todo, .sf .kd.is-todo.is-new, .rr-pin.is-point .rr-pin-head) { animation: none !important; }
+:root[data-lite] body.ver-7 .bld-alert.is-critical::before { animation: none !important; }
+:root[data-lite] body.ver-7.is-surge .two-col.is-critical::before { display: none !important; }
+:root[data-lite] body.ver-7.is-surge .two-col.is-critical > .edge-light { animation: none !important; background-image: none !important; }
+:root[data-lite][data-delta="glass"] body.ver-7 :is(.delta-dots rect, .delta3-card, .delta3) { animation: none !important; }
 
 /* ===== [11/24 브랜딩] 숫자 글꼴 — 잰 값은 Mono, UI 숫자는 SUIT 고정폭
  * 잰 값 = 센서 값 · 시각 · 좌표(층 꼬리표 포함). 건수 · 퍼센트 진행률 · 쪽수 · 순번 같은 UI 숫자는 SUIT tabular-nums.

@@ -5000,7 +5000,7 @@
     var sz = dogSz();   // 로봇 둘레 고리와 같은 배율
     mesh.position.set(spot.x, spot.y + span * 0.0005, spot.z);
     mesh.scale.setScalar(sz * HALO_R * 0.8 * alertRingG.size * 2);
-    mesh.material.opacity = rrReduce ? 1 : 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(performance.now() / 1600 * Math.PI * 2));
+    mesh.material.opacity = (rrReduce || window.APRISM_LITE) ? 1 : 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(performance.now() / 1600 * Math.PI * 2));   // [12/02] 가벼운 버전도 숨 쉬지 않음
     // 다시 그리기는 걷는 로봇(rrDog 박자)이 낸다 — 위험 감지는 걷는 상태다
   }
   function rrDock() {
