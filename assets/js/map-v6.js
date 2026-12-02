@@ -548,6 +548,7 @@
       gl.scene.traverse(function (o) { if (!fl && o.isMesh && /^room__floor/.test(o.name)) { fl = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); } });
       if (fl) { inner.position.set(-fl.x, 0, -fl.z); } else { inner.position.set(-room[0] / 2, 0, room[1] / 2); }   // 방 가운데를 원점으로(바닥 판 가운데)
       Object.keys(buckets).forEach(function (k) {
+        if (k === "wall" && TWIN.noWalls) { return; }   // [12/02 디자이너 "기계실 벽 허물어봐"] 기계실 둘레 벽 없이 — 바닥과 설비만 지도에 놓임
         var mat = buckets[k].mat.clone();
         mat.aoMap = tex; mat.aoMapIntensity = 1;
         if (TWIN.tone) { mat.color.multiplyScalar(TWIN.tone); }   // 지도 조명에 맞춰 한 단 어둡게(블룸 문턱 아래로)
