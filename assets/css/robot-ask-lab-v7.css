@@ -177,24 +177,3 @@ body.ver-7 .talk-chip em { font-style: normal; font-variant-numeric: tabular-num
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-photo { transition: none; } }
 body.ver-7 .talk-say, body.ver-7 .talk-def, body.ver-7 .talk-acts span { word-break: keep-all; }
 body.ver-7 .talk-link, body.ver-7 .talk-chip { white-space: nowrap; }
-
-/* ---------- 지도 오른쪽(12/02 저녁) — 왼쪽 Delta 와 대칭. 오른쪽 패널(로봇) 옆 가장자리에서 로봇이 말함, 상자 없이 오른쪽에서 들어오는 그늘 ----------
- *   세로로: 이름과 남은 초 → 말 → 사진 → 선택지. 지도 칸보다 20 바깥(지도 틀 끝)까지 그늘, 글은 지도 조작 줄 아래부터 */
-body.ver-7 .talk.is-right { left: auto; right: calc(var(--space-20) * -1); top: calc(var(--space-20) * -1); bottom: calc(var(--space-20) * -1); width: 400px; align-items: stretch; justify-content: flex-start; padding: calc(var(--space-20) + 64px) calc(var(--space-20) + var(--space-16)) var(--space-24) var(--space-48); }
-body.ver-7 .talk.is-right::before { left: auto; right: 0; top: 0; bottom: 0; width: calc(100% + 96px); height: auto; background: linear-gradient(to left, color-mix(in srgb, var(--color-gray-900, #0b0e13) 88%, transparent) 0%, color-mix(in srgb, var(--color-gray-900, #0b0e13) 62%, transparent) 58%, transparent 100%); }
-body.ver-7 .talk.is-right .talk-chips { justify-content: flex-start; }
-body.ver-7 .talk.is-right .talk-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-16); align-items: start; }
-body.ver-7 .talk.is-right .talk-say { font-size: var(--font-size-16); line-height: var(--font-line-height-24); }
-body.ver-7 .talk.is-right .talk-photo { width: 240px; transform-origin: top left; }
-body.ver-7 .talk.is-right .talk-photo.is-big { transform: translateX(-60%) scale(1.6); }
-body.ver-7 .talk.is-right .talk-acts { margin-left: calc(var(--space-12) * -1); }
-
-/* 지도 조작 줄을 위로 — 세로 줄을 가로로 눕혀 지도 칸 오른쪽 위에. 층(B3, B4)도 같은 줄 왼쪽 끝 */
-html[data-ask-at="right"] body.ver-7 .map-tools { flex-direction: row !important; align-items: center; gap: var(--space-8); z-index: 9 !important; }
-html[data-ask-at="right"] body.ver-7 .map-tools-box { flex-direction: row !important; width: auto !important; height: auto !important; }
-html[data-ask-at="right"] body.ver-7 .map-tools-box.is-floors { order: -1; }
-html[data-ask-at="right"] body.ver-7 .map-floors.ds-seg.is-vertical { flex-direction: row !important; width: auto !important; height: auto !important; }
-html[data-ask-at="right"] body.ver-7 .map-floors .map-floor { width: 36px !important; }
-/* 실험 판은 지도 위쪽이 조작 줄과 겹쳐 아래로 */
-html[data-ask-at="right"] .ask-lab { top: auto; bottom: 24px; }
-html[data-ask-at="right"] .ask-log { top: auto; bottom: 104px; }
