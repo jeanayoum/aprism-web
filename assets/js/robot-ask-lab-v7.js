@@ -295,7 +295,7 @@
       talk = document.createElement("div");
       talk.className = "talk";
       talk.innerHTML = '<div class="talk-chips"></div><div class="talk-row"></div>';
-      host.appendChild(talk);
+      host.insertBefore(talk, host.firstChild);   // 지도 칸 맨 앞 — 같은 z 의 설비 카드, 로봇 표식이 위로
       talk.addEventListener("click", function (e) {
         var c = e.target.closest("[data-front]");
         if (c) { var t = qs.filter(function (q) { return q.id === +c.getAttribute("data-front"); })[0]; if (t) { t.front = Date.now(); } return; }
