@@ -4463,12 +4463,52 @@
    * [12/02] 가벼운 버전 평면 지도 — 오른쪽 [지도](wpMiniDraw)와 같은 그림을 지도 칸(.map-canvas) 크기로. 3D 를 기다리지 않는다
    *   지점 목록 · 로봇 카드 · 층이 바뀌면 다시 그리고(같은 값이면 건너뜀), 1초마다 한 번 더 본다
    */
-  var litePlan = null, litePlanSig = "";
+  var litePlan = null, litePlanIn = null, litePlanSig = "";
+  /*
+   * [12/02] 평면 지도 확대 — 확대 · 축소 단추, 휠, 끌어 옮기기, [전체 보기], [로봇 위치로] 가 평면 그림에도 먹게.
+   *   원래 단추들은 3D 카메라만 움직여서 평면을 보는 동안엔 아무 일도 없었다. 그림은 그대로 두고 감싼 칸을 키운다(1~4배). 번호와 이름표는 --lp-s 로 되돌려 제 크기
+   */
+  var lpZ = { s: 1, x: 0, y: 0 };
+  function lpApply(anim) {
+    if (!litePlanIn) { return; }
+    var w = litePlan.clientWidth, h = litePlan.clientHeight;
+    lpZ.s = Math.min(4, Math.max(1, lpZ.s));
+    lpZ.x = Math.min(0, Math.max(w - w * lpZ.s, lpZ.x));
+    lpZ.y = Math.min(0, Math.max(h - h * lpZ.s, lpZ.y));
+    litePlanIn.style.transition = anim ? "transform 220ms ease-out" : "none";
+    litePlanIn.style.transform = "translate(" + lpZ.x + "px," + lpZ.y + "px) scale(" + lpZ.s + ")";
+    litePlanIn.style.setProperty("--lp-s", String(lpZ.s));
+  }
+  function lpZoomAt(ns, px, py, anim) {
+    ns = Math.min(4, Math.max(1, ns));
+    lpZ.x = px - (px - lpZ.x) * ns / lpZ.s;
+    lpZ.y = py - (py - lpZ.y) * ns / lpZ.s;
+    lpZ.s = ns;
+    lpApply(anim);
+  }
   function litePlanDraw() {
     if (!window.APRISM_LITE || !window.APRISM_MINI) { return; }
     var host = document.querySelector(".map-canvas");
     if (!host) { return; }
-    if (!litePlan) { litePlan = document.createElement("div"); litePlan.className = "lite-plan"; host.insertBefore(litePlan, host.firstChild); }
+    if (!litePlan) {
+      litePlan = document.createElement("div"); litePlan.className = "lite-plan";
+      litePlanIn = document.createElement("div"); litePlanIn.className = "lite-plan-in"; litePlan.appendChild(litePlanIn);
+      host.insertBefore(litePlan, host.firstChild);
+      litePlan.addEventListener("wheel", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var r = litePlan.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+        lpZoomAt(lpZ.s * Math.pow(1.0015, -d), e.clientX - r.left, e.clientY - r.top, false);
+      }, { passive: false });
+      var drag = null;
+      litePlan.addEventListener("pointerdown", function (e) {
+        e.stopPropagation();   // 3D 손 조작(지도 칸)이 누름을 가져가지 않게
+        if (e.button !== 0 || lpZ.s <= 1) { return; }
+        drag = { x: e.clientX - lpZ.x, y: e.clientY - lpZ.y }; litePlan.setPointerCapture(e.pointerId); litePlan.classList.add("is-drag");
+      });
+      litePlan.addEventListener("pointermove", function (e) { if (!drag) { return; } lpZ.x = e.clientX - drag.x; lpZ.y = e.clientY - drag.y; lpApply(false); });
+      var up = function () { drag = null; litePlan.classList.remove("is-drag"); };
+      litePlan.addEventListener("pointerup", up); litePlan.addEventListener("pointercancel", up);
+    }
     if (!liteFlat()) { return; }
     var w = litePlan.clientWidth, h = litePlan.clientHeight;
     if (!w || !h) { return; }
@@ -4491,7 +4531,8 @@
     var sig = JSON.stringify(o);
     if (sig === litePlanSig) { return; }
     litePlanSig = sig;
-    litePlan.innerHTML = (window.APRISM_MINI.svgHQ || window.APRISM_MINI.svg)(o);
+    litePlanIn.innerHTML = (window.APRISM_MINI.svgHQ || window.APRISM_MINI.svg)(o);
+    lpApply(false);
   }
   if (window.APRISM_LITE) {
     (function () {
@@ -4501,7 +4542,25 @@
         litePlanDraw();
         var rp = document.querySelector(".right-panel");
         if (rp && window.MutationObserver) { new MutationObserver(later).observe(rp, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-wp-alert", "aria-pressed"] }); }
-        window.addEventListener("resize", later);
+        window.addEventListener("resize", function () { later(); lpApply(false); });
+        // 평면을 보는 동안엔 지도 단추를 평면 그림이 받는다(3D 카메라 쪽 동작은 막는다)
+        document.addEventListener("click", function (e) {
+          if (!liteFlat() || !litePlan || !e.target.closest) { return; }
+          var b = e.target.closest("[data-map-zoom-in], [data-map-zoom-out], [data-map-track], [data-map-robot]");
+          if (!b) { return; }
+          e.preventDefault(); e.stopImmediatePropagation();
+          var w = litePlan.clientWidth, h = litePlan.clientHeight;
+          if (b.hasAttribute("data-map-zoom-in")) { lpZoomAt(lpZ.s * 1.5, w / 2, h / 2, true); }
+          else if (b.hasAttribute("data-map-zoom-out")) { lpZoomAt(lpZ.s / 1.5, w / 2, h / 2, true); }
+          else if (b.hasAttribute("data-map-track")) { lpZ = { s: 1, x: 0, y: 0 }; lpApply(true); }
+          else {
+            var bot = litePlanIn.querySelector(".ds-map-robot-sh");
+            if (!bot) { return; }
+            var r = litePlan.getBoundingClientRect(), br = bot.getBoundingClientRect();
+            var ux = (br.left + br.width / 2 - r.left - lpZ.x) / lpZ.s, uy = (br.top + br.height / 2 - r.top - lpZ.y) / lpZ.s;
+            lpZ.s = Math.max(lpZ.s, 2.5); lpZ.x = w / 2 - ux * lpZ.s; lpZ.y = h / 2 - uy * lpZ.s; lpApply(true);
+          }
+        }, true);
         // 3D 를 불러오기 전에도 층 단추로 평면 층을 바꾼다(3D 가 있으면 원래 단추 동작이 같은 눌림을 맞춘다)
         document.addEventListener("click", function (e) {
           var fb = e.target.closest && e.target.closest("[data-map-floor]");
