@@ -3,6 +3,7 @@
  *   12월 INX 할 일 "로봇 질의 응답 UI 설계(대기 / 스킵 / 도킹, 30초 타임아웃)"의 흐름 시험. 참고 = 테슬라 FSD 도착 카드
  *   흐름: 로봇이 스스로 못 정하는 상황 → 그 자리에 멈춤 → 소리 + 질문 카드(어디, 무엇, 왜, 사진, 기본값 먼저 알림)
  *         → 관제사가 고름 또는 30초 무응답이면 기본값 → 조치 이력(관제사 선택 / 응답 없음, 기본값 진행)
+ *   [12/07] 질문, 선택지, 기본값(V), 시간(10초)은 에이프로 자료 그대로로 바뀜 — 아래 12/02 추천안 중 시간, 기본값, 대기 2분 뒤 다시 질문은 대체됨
  *   12/02 디자이너와 정한 추천안
  *     - 30초는 질문이 생긴 순간부터 셈, 상태 줄 가운데에 남은 초(.ask-pill)
  *     - 기본값(가안, 에이프로 로봇 상태 목록 오면 확정): 통로 막힘, 측정 실패 = 스킵 / 배터리 부족 = 도킹 / 계단 위험 = 대기
@@ -16,32 +17,28 @@
  */
 (function () {
   "use strict";
-  var SEC = 30, UNDO = 10, AGAIN = { long: 120, short: 10 };
-  var againKey = "long";
-  var ACT = {
-    wait: { name: "대기", desc: "그 자리에서 기다림, 풀리면 다시 이동, 2분 지나면 다시 질문" },
-    skip: { name: "스킵", desc: "이 지점 건너뛰고 다음 지점으로 이동" },
-    dock: { name: "도킹", desc: "미션 멈추고 도킹 스테이션으로 복귀" }
-  };
+  /* [12/07] 에이프로 자료 그대로(디자이너 "내가 준 자료 그대로 반영") — 로봇 이슈가 생기면 로봇이 관제에 묻고, 관제가 답하지 않으면
+   *   일정 시간 뒤 V 표시 응답으로 진행. V 에 남은 시간 카운트(10초 > 9초 … 0초). 질문, 선택지 글은 원문 그대로(띄어쓰기 포함)
+   *   우리 제안(30초, 선택지 이름, 말투, 정지의 뜻 등)은 퍼블리싱 인덱스 "확인이 필요한 것"에 따로 */
+  var SEC = 10, UNDO = 10;
   var KIND = {
-    block: { what: "통로 막힘", why: "앞 1.2m 물체, 우회 길 없음", wp: 8, def: "skip",
-      say: ["WP 08 앞 통로가 막혀서 멈췄어요.", "1.2m 앞에 물체가 있고, 돌아갈 길이 없어요."], skip: "이 지점은 건너뛰고 WP 09로 갈게요" },
-    measure: { what: "측정 실패", why: "계기판 빛 반사, 3번 읽기 실패", wp: 5, def: "skip",
-      say: ["WP 05 계기판을 못 읽었어요.", "빛이 반사돼서 세 번 다 실패했어요."], skip: "이 지점은 건너뛰고 WP 06으로 갈게요" },
-    battery: { what: "배터리 부족", why: "남은 지점까지 배터리 모자람(도착 예상 12%)", wp: 11, def: "dock",
-      say: ["배터리가 모자랄 것 같아요.", "남은 지점을 다 돌면 12%만 남아요."], skip: "이 지점은 건너뛰고 WP 12로 갈게요" },
-    stairs: { what: "계단 진입 실패", why: "계단 입구 바닥 젖음, 미끄럼 위험", wp: 3, def: "wait",
-      say: ["계단 앞에서 멈췄어요.", "입구가 젖어 있어서 미끄러질 수 있어요."], skip: "계단은 건너뛰고 WP 04로 갈게요" }
+    battery: { what: "배터리 충전 대기", wp: null, def: "wait",
+      say: ["로봇이 현재 배터리 충전이 60%가 될때 까지 기다리는 중입니다.", "현재 배터리는 46%입니다."],
+      opts: [{ id: "ignore", name: "무시하기" }, { id: "wait", name: "기다리기" }] },
+    shot: { what: "촬영 실패", wp: null, def: "retry",
+      say: ["장애물로 인해 \"펌프A-2\"를 촬영하지 못했습니다."],
+      opts: [{ id: "ignore", name: "무시하기" }, { id: "retry", name: "다시 시도" }, { id: "dock", name: "도크로 복귀" }] },
+    reach: { what: "지점 도달 실패", wp: 32, def: "retry",
+      say: ["방해로 인해 \"waypoint 32\"에 도달하지 못했습니다."],
+      opts: [{ id: "stop", name: "정지" }, { id: "retry", name: "다시시도" }, { id: "next", name: "다음 waypoint로 이동" }, { id: "dock", name: "도크로 복귀" }] }
   };
-  /* [12/02] 로봇 1인칭 말(디자이너: 로봇을 심즈 캐릭터처럼 인격 있게) — 실험실 시험만, 규칙(~요체 금지)은 시험 뒤 디자이너가 정함
-   *   로봇 = 자기 눈앞의 일만 해요체 두 문장까지, 판단과 추천은 Delta 몫, 조치 이력은 명사형 기록 */
-  function says(k, a) { return a === "wait" ? "여기서 기다릴게요" : a === "dock" ? "도킹 스테이션으로 돌아갈게요" : KIND[k].skip; }
+  function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id === id; })[0]; return o ? o.name : id; }
   var PHOTO = "../assets/img/facility-photo-sample.webp";
   var ROBOT = function (id, fb) { return window.APRISM_ROBOT ? window.APRISM_ROBOT(id, fb) : fb; };
   var LABEL = function (s) { return window.APRISM_ROBOT_LABEL ? window.APRISM_ROBOT_LABEL(s) : s; };
 
   function setTxt(el, s) { s = s == null ? "" : String(s); if (el && el.textContent !== s) { el.textContent = s; } }
-  function wpName(n) { return "WP " + (n < 10 ? "0" : "") + n; }
+  function wpName(n) { return n == null ? "" : "WP " + (n < 10 ? "0" : "") + n; }
   function clock(d) { return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (v) { return (v < 10 ? "0" : "") + v; }).join(":"); }
   function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
 
@@ -72,17 +69,17 @@
   /* ---------- 카드 ---------- */
   function cardHTML(q) {
     var k = KIND[q.kind];
-    var acts = ["wait", "skip", "dock"].map(function (a) {
-      var d = a === k.def;
-      return '<button type="button" class="btn ' + (d ? "btn-primary is-default" : "btn-secondary") + '" data-ask="' + a + '">' + ACT[a].name + "</button>";
+    var acts = k.opts.map(function (o) {
+      var d = o.id === k.def;
+      return '<button type="button" class="btn ' + (d ? "btn-primary is-default" : "btn-secondary") + '" data-ask="' + o.id + '">' + o.name + (d ? ' <span class="ask-v">V <b data-vleft></b></span>' : "") + "</button>";
     }).join("");
     return '<div class="ask-head"><span class="ask-robot"></span><span class="ds-badge is-warn">판단 요청</span><span class="ask-left"><b data-left></b><small>초</small></span></div>' +
       '<div class="ask-ask">' +
-      '<div class="ask-what"><b>' + k.what + '</b><span>' + wpName(k.wp) + " 앞, " + k.why + "</span></div>" +
+      '<div class="ask-what"><b>' + k.say.join(" ") + "</b></div>" +
       '<div class="ask-photo" style="background-image:url(' + PHOTO + ')"><span>로봇 카메라</span></div>' +
-      '<div class="ask-def">응답이 없으면 <b><span data-left2></span>초 뒤 ' + ACT[k.def].name + "</b></div>" +
+
       '<div class="ask-acts" role="group" aria-label="로봇에게 보낼 응답">' + acts + "</div>" +
-      '<div class="ask-hint" data-hint>' + ACT[k.def].desc + "</div>" +
+
       '<div class="ask-foot"><button type="button" class="btn btn-ghost" data-ask="chase">로봇 시점으로 보기</button></div>' +
       "</div>" +
       '<div class="ask-done"><div class="ask-done-line"><span data-done></span><button type="button" class="btn btn-secondary is-xs" data-ask="change">다른 선택</button></div><div class="ask-done-bar"><i></i></div></div>' +
@@ -102,8 +99,6 @@
     setTxt(el.querySelector("[data-wbot]"), q.robot);
     q.el = el;
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-ask]"); if (b) { press(q, b.getAttribute("data-ask")); } });
-    el.addEventListener("mouseover", function (e) { var b = e.target.closest(".ask-acts [data-ask]"); if (b) { setTxt(el.querySelector("[data-hint]"), ACT[b.getAttribute("data-ask")].desc); } });
-    el.addEventListener("mouseleave", function () { setTxt(el.querySelector("[data-hint]"), ACT[KIND[q.kind].def].desc); });
     if (!onMap) { el.querySelector('[data-ask="chase"]').hidden = true; }
     // 지도 로봇에 이미 열린 질문이 있으면 새 질문이 그 자리를 이어받음
     if (onMap) { qs.filter(function (o) { return o.onMap && o.st !== "gone"; }).forEach(function (o) { close(o); }); simStop(); }
@@ -126,18 +121,18 @@
     if (a === "change") { q.st = "change"; q.el.setAttribute("data-st", "change"); return; }
     var after = q.st === "change" ? q.auto : null;
     act(q, a);
-    record(q, after ? "기본값(" + ACT[after].name + ") 뒤 관제사 변경: " + ACT[a].name : "관제사 선택: " + ACT[a].name, false);
+    record(q, after ? "기본값(" + oname(q.kind, after) + ") 뒤 관제사 변경: " + oname(q.kind, a) : "관제사 선택: " + oname(q.kind, a), false);
     if (a === "wait") { toWait(q); return; }
-    q.reply = "알겠어요, " + says(q.kind, a) + ".";
-    done(q, "관제사 선택 <b>" + ACT[a].name + "</b>", 4);
+    q.reply = "관제사 선택: " + oname(q.kind, a);
+    done(q, "관제사 선택 <b>" + oname(q.kind, a) + "</b>", 4);
   }
 
   /* 로봇이 하는 일 — 실험실은 지도 시뮬레이션 단추로 대신 */
   function act(q, a) {
     if (!q.onMap) { return; }
-    if (a === "skip") { simMode("run"); simGo(); }
-    else if (a === "dock") { simMode("return"); simGo(); }
-    else { simStop(); }
+    if (a === "dock") { simMode("return"); simGo(); }
+    else if (a === "stop" || a === "wait") { simStop(); }
+    else { simMode("run"); simGo(); }   // 무시하기, 다시 시도, 다음 waypoint로 이동
   }
 
   function done(q, html, sec, canChange) {
@@ -151,7 +146,7 @@
   }
 
   function toWait(q) {
-    q.st = "wait"; q.waitAt = Date.now(); q.waitSec = AGAIN[againKey];
+    q.st = "wait"; q.waitAt = Date.now(); q.waitSec = null;   // 기다리기 = 충전 60% 될 때까지(끝은 실험 판 [상황 풀림])
     q.el.setAttribute("data-st", "wait");
     q.el.classList.add("is-waiting");
     if (q.chased && window.APRISM_MAP_CHASE) { window.APRISM_MAP_CHASE(false); q.chased = false; }
@@ -168,7 +163,7 @@
   /* 대기 중인 지도 로봇의 상황이 풀림(실험실 단추) — 스스로 다시 이동 */
   function clear() {
     qs.filter(function (q) { return q.onMap && q.st === "wait"; }).forEach(function (q) {
-      record(q, "상황 풀림, 다시 이동", false);
+      record(q, "충전 60% 도달, 다시 이동", false);
       simMode("run"); simGo();
       close(q);
     });
@@ -189,14 +184,14 @@
           var d = KIND[q.kind].def;
           q.auto = d;
           act(q, d);
-          record(q, "응답 없음, 기본값(" + ACT[d].name + ") 진행", true);
+          record(q, "응답 없음, 기본값(" + oname(q.kind, d) + ") 진행", true);
           if (d === "wait") { toWait(q); }
-          else { q.reply = "답이 없어서 " + says(q.kind, d) + "."; done(q, "응답 없음, 기본값 <b>" + ACT[d].name + "</b> 진행", UNDO, true); }
+          else { q.reply = "응답 없음, " + oname(q.kind, d) + " 진행"; done(q, "응답 없음, 기본값 <b>" + oname(q.kind, d) + "</b> 진행", UNDO, true); }
           return;
         }
         pend.push(left);
         setTxt(q.el.querySelector("[data-left]"), Math.ceil(left));
-        setTxt(q.el.querySelector("[data-left2]"), Math.ceil(left));
+        setTxt(q.el.querySelector("[data-vleft]"), Math.ceil(left) + "초");
         q.el.style.setProperty("--ask-p", (left / SEC).toFixed(3));
       } else if (q.st === "auto" || q.st === "done") {
         var rest = q.doneSec - (now - q.doneAt) / 1000;
@@ -205,6 +200,7 @@
       } else if (q.st === "change") {
         pend.push(0);
       } else if (q.st === "wait") {
+        if (q.waitSec == null) { return; }
         var w = q.waitSec - (now - q.waitAt) / 1000;
         if (w <= 0) {
           record(q, "대기 " + (q.waitSec >= 60 ? q.waitSec / 60 + "분" : q.waitSec + "초") + " 지남, 다시 질문", true);
@@ -271,7 +267,7 @@
       if (tag.style.getPropertyValue("--x") !== x) { tag.style.setProperty("--x", x); }
       if (tag.style.getPropertyValue("--y") !== y) { tag.style.setProperty("--y", y); }
       tag.classList.toggle("is-wait", mq.st === "wait");
-      setTxt(tag.querySelector("span"), mq.st === "wait" ? "기다리는 중 " + mmss(mq.waitSec - (Date.now() - mq.waitAt) / 1000) : "판단 요청 " + Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)));
+      setTxt(tag.querySelector("span"), mq.st === "wait" ? "기다리는 중" : "판단 요청 " + Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)));
     }
   }
   function setAt(m) {
@@ -315,7 +311,7 @@
     }
     chips.forEach(function (o) {
       var em = ch.querySelector('[data-chip="' + o.id + '"]');
-      setTxt(em, o.st === "wait" ? mmss(o.waitSec - (Date.now() - o.waitAt) / 1000) : o.st === "ask" ? Math.max(0, Math.ceil(SEC - (Date.now() - o.t0) / 1000)) + "초" : "");
+      setTxt(em, o.st === "wait" ? "" : o.st === "ask" ? Math.max(0, Math.ceil(SEC - (Date.now() - o.t0) / 1000)) + "초" : "");
     });
     var row = talk.querySelector(".talk-row");
     var key = q ? q.id + ":" + q.st : "";
@@ -326,25 +322,19 @@
     }
     if (!q) { return; }
     var left = Math.max(0, SEC - (Date.now() - q.t0) / 1000);
-    talk.querySelectorAll("[data-tleft]").forEach(function (e) { setTxt(e, Math.ceil(left)); });
+    talk.querySelectorAll("[data-vleft]").forEach(function (e) { setTxt(e, Math.ceil(left) + "초"); });
     if (q.st === "ask") { row.style.setProperty("--ask-p", (left / SEC).toFixed(3)); }
     if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
   }
   function talkHTML(q) {
     var k = KIND[q.kind], st = q.st;
-    var who = '<div class="talk-who"><b>' + q.robot + "</b>" + (st === "ask" ? '<span class="talk-left"><b data-tleft></b>초</span>' : "") + "</div>";
-    var body;
-    if (st === "ask" || st === "change") {
-      body = '<p class="talk-say">' + k.say.join(" ") + "</p>" +
-        (st === "ask" ? '<p class="talk-def"><b data-tleft></b>초 안에 답이 없으면 ' + says(q.kind, k.def) + ".</p>" : '<p class="talk-def">지금은 ' + says(q.kind, q.auto) + " 중이에요. 다른 걸 고르면 바꿀게요.</p>");
-    } else {
-      body = '<p class="talk-say">' + (q.reply || "") + "</p>";
-    }
+    var who = '<div class="talk-who"><b>' + q.robot + "</b></div>";
+    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
     var acts = "";
     if (st === "ask" || st === "change") {
-      acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + ["wait", "skip", "dock"].map(function (a) {
-        var d = st === "ask" && a === k.def;
-        return '<li><button type="button" data-ask="' + a + '"' + (d ? ' class="is-default"' : "") + "><b>" + ACT[a].name + "</b><span>" + says(q.kind, a) + "</span>" + (d ? "<i></i>" : "") + "</button></li>";
+      acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
+        var d = st === "ask" && o.id === k.def;
+        return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + "</b>" + (d ? '<span class="talk-v">V <em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
       }).join("") + "</ol>";
     } else if (st === "auto") {
       acts = '<div class="talk-acts is-after"><button type="button" class="talk-link" data-ask="change">다른 선택</button><i class="talk-undo"></i></div>';
@@ -380,18 +370,17 @@
     lab.innerHTML = '<span>지도 로봇 질문</span>' +
       Object.keys(KIND).map(function (k) { return '<button type="button" data-kind="' + k + '">' + KIND[k].what + "</button>"; }).join("") +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
-      '<button type="button" data-lab="clear" hidden>상황 풀림</button>' +
-      '<span class="ask-lab-gap"></span><span>대기 뒤 다시 질문</span><button type="button" data-again="long" aria-pressed="true">2분</button><button type="button" data-again="short" aria-pressed="false">10초(시연)</button>' +
+      '<button type="button" data-lab="clear" hidden>충전 60% 도달</button>' +
+      
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="panel">오른쪽 패널</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     document.body.appendChild(lab);
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
-    var others = ["r02", "r07", "r09"], oi = 0, kinds = ["measure", "block", "battery"];
+    var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
     lab.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) { return; }
       if (b.dataset.kind) { simGo(); setTimeout(function () { ask(b.dataset.kind, null, true); }, 600); return; }
       if (b.dataset.at) { setAt(b.dataset.at); lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
-      if (b.dataset.again) { againKey = b.dataset.again; lab.querySelectorAll("[data-again]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       var l = b.dataset.lab;
       if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false); oi += 1; }
       else if (l === "clear") { clear(); }

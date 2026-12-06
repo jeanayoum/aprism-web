@@ -179,3 +179,12 @@ body.ver-7 .talk-chip em { font-style: normal; font-variant-numeric: tabular-num
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-photo { transition: none; } }
 body.ver-7 .talk-say, body.ver-7 .talk-def, body.ver-7 .talk-acts span { word-break: keep-all; }
 body.ver-7 .talk-link, body.ver-7 .talk-chip { white-space: nowrap; }
+
+/* [12/07] 에이프로 자료 — 질문마다 선택지 2~4개, 이름 길이 다름. 기본값(V)에 남은 초 */
+body.ver-7 .talk-acts button { grid-template-columns: minmax(0, 1fr) auto; }
+body.ver-7 .talk-v { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-bold); color: var(--text-primary); white-space: nowrap; }
+body.ver-7 .talk-v em { font-style: normal; }
+body.ver-7 .ask-acts { display: flex; flex-wrap: wrap; }
+body.ver-7 .ask-acts .btn { flex: 1 1 0; min-width: max-content; }
+body.ver-7 .ask-v { margin-left: var(--space-4); font-variant-numeric: tabular-nums; }
+body.ver-7 .ask-what b { font-size: var(--font-size-14); line-height: var(--font-line-height-22, 22px); font-weight: var(--font-weight-medium, 500); }
