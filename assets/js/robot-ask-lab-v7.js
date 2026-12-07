@@ -117,7 +117,15 @@
 
   /* 고르기 — 관제사 선택. 기본값이 이미 진행됐으면 "기본값 뒤 관제사 변경" */
   function press(q, a) {
-    if (a === "chase") { if (window.APRISM_MAP_CHASE) { q.chased = true; window.APRISM_MAP_CHASE(!document.documentElement.hasAttribute("data-map-chase")); } return; }
+    if (a === "chase") {
+      // [12/07] 기계실 모델(트윈 구역)이 다 불러와지기 전엔 APRISM_MAP_CHASE 가 없어 조용히 무시됐다 — 준비되는 대로 켬(최대 20초 기다림)
+      var on = !document.documentElement.hasAttribute("data-map-chase"), t0 = Date.now();
+      (function go() {
+        if (window.APRISM_MAP_CHASE) { q.chased = on; window.APRISM_MAP_CHASE(on); return; }
+        if (Date.now() - t0 < 20000) { setTimeout(go, 300); }
+      })();
+      return;
+    }
     if (a === "change") { q.st = "change"; q.el.setAttribute("data-st", "change"); return; }
     var after = q.st === "change" ? q.auto : null;
     act(q, a);
