@@ -538,7 +538,7 @@
       u.union(it.mesh.geometry.boundingBox);
     });
     var mid = hide.size ? u.getCenter(new THREE.Vector3()) : z ? toWorld(z.X + z.W / 2, z.Y + z.H / 2, TWIN.floor) : new THREE.Vector3();
-    var room = TWIN.room || [8, 6], s = 1 / NAV.unit;
+    var room = TWIN.room || [8, 6], s = (TWIN.mapScale || 1) / NAV.unit;   // [12/07] 트윈 모듈(실제 m)을 지도 배율로 키움
     Promise.all([
       new GltfCls().loadAsync(TWIN.glb),
       new THREE.TextureLoader().loadAsync(TWIN.ao)
@@ -750,7 +750,7 @@
     chase.amt = Math.max(0, Math.min(1, chase.amt + (chase.want ? 1 : -1) * dt / 900));
     var a = chase.amt * chase.amt * (3 - 2 * chase.amt);   // 부드럽게 들고 나기
     if (!onLane || !onLane.here || a <= 0) { return; }
-    var u = 1 / NAV.unit, here = onLane.here;
+    var u = ((TWIN && TWIN.mapScale) || 1) / NAV.unit, here = onLane.here;   // 로봇 뒤 카메라 거리도 지도 배율로
     var tgt = new THREE.Vector3(onLane.ahead.x - here.x, 0, onLane.ahead.z - here.z);
     if (tgt.lengthSq() < 1e-8) { tgt.copy(chase.dir || new THREE.Vector3(0, 0, -1)); }
     tgt.normalize();
@@ -2123,7 +2123,7 @@
   function viewFan(bot, here, dx, dz) {
     // [12/02 트윈 구역] 실험실이 APRISM_TWIN_SLOT.fanReachM(m)을 주면 시야 길이를 실제 거리로(로봇을 실제 크기로 줄인 것과 맞춤). 운영은 모델 크기 비율 그대로
     var TS = window.APRISM_TWIN_SLOT;
-    var reach = TS && TS.fanReachM ? TS.fanReachM / NAV.unit : span * FAN_REACH;
+    var reach = TS && TS.fanReachM ? TS.fanReachM * (TS.mapScale || 1) / NAV.unit : span * FAN_REACH;
     var steps = 28;
     var pos = [0, 0, 0], uv = [0.5, 0.5], idx = [];
     var i, a, x, z;
@@ -2928,8 +2928,9 @@
     var h = view.clientHeight || 1, mark = DOG_PX * baseSize / h;
     var T = window.APRISM_TWIN_SLOT;
     if (!T || !T.realRobot) { return mark; }
-    if (chase.amt > 0) { var a0 = chase.amt; return (1 / NAV.unit) * a0 + Math.min(mark, Math.max(1 / NAV.unit, DOG_PX * (baseSize / zoom) / h)) * (1 - a0); }   // 로봇 시점에선 실제 크기
-    var real = 1 / NAV.unit, keep = DOG_PX * (baseSize / zoom) / h;   // keep = 지금 확대에서 화면 46px 이 되는 배율
+    var r1 = (T.mapScale || 1) / NAV.unit;   // [12/07] mapScale = 지도 1칸이 실제보다 몇 배 크게 그려졌나(도면 대조 약 3) — 로봇도 같은 배율로
+    if (chase.amt > 0) { var a0 = chase.amt; return r1 * a0 + Math.min(mark, Math.max(r1, DOG_PX * (baseSize / zoom) / h)) * (1 - a0); }   // 로봇 시점에선 실제 크기
+    var real = r1, keep = DOG_PX * (baseSize / zoom) / h;   // keep = 지금 확대에서 화면 46px 이 되는 배율
     return Math.min(mark, Math.max(real, keep));
   }
   var DOG_MOTION = { run: "walk", alert: "idle", "return": "walk", inspect: "idle", pause: "idle", lost: "idle", estop: "sit", done: "sit" };
