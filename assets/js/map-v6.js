@@ -749,18 +749,70 @@
    *   켜면 0.9초 동안 카메라가 로봇 뒤 4.2 m, 위 2.4 m 로 붙고(화각 50도) 로봇은 실제 크기. 다시 누르거나 Esc 면 전체 시점으로
    *   가는 쪽은 길의 다음 꺾임(onLane.ahead) — 꺾일 때 확 돌지 않게 방향을 천천히 따라감
    */
-  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0 };
+  /*
+   * [12/07] 차량 내비처럼 시점 조작(디자이너 요청)
+   *   끌기: 좌우 = 로봇 둘레를 돎, 위아래 = 눕히기(낮게) ~ 세우기(위에서 내려다봄, 80도까지)
+   *   휠, 핀치, 지도 조작 [+][-]: 로봇과의 거리(0.5 ~ 4배). 로봇은 늘 화면 아래 가운데쯤에 남음
+   *   손을 떼고 6초 지나면 방향과 기울기만 뒤쪽 기본값으로 천천히 돌아옴(거리는 유지) — 내비의 자동 복귀
+   *   [진행 방향] 로봇이 가는 쪽이 화면 위, [지도 방향] 도면 위쪽이 화면 위로 고정. [다시 따라가기] 거리까지 처음 값
+   */
+  var CH_E0 = Math.atan2(2.4, 4.2), CH_R0 = Math.sqrt(4.2 * 4.2 + 2.4 * 2.4), CH_IDLE = 6000;
+  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, north: false, ui: null };
+  function chaseKick() {
+    if (chase.kick) { return; }
+    chase.kick = 1;
+    (function step() {
+      frame();
+      if (Math.abs(chase.amt - chase.want) > 0.001 || (chase.want && chase.touchAt)) { requestAnimationFrame(step); } else { chase.kick = 0; }
+    })();
+  }
   function chaseSet(on) {
     if (!TWIN) { return; }
+    if (on && !chase.want) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; }
     chase.want = on ? 1 : 0; chase.t = performance.now();
     document.documentElement.toggleAttribute("data-map-chase", !!on);
-    if (!chase.kick) {
-      chase.kick = 1;
-      (function step() {
-        frame();
-        if (Math.abs(chase.amt - chase.want) > 0.001) { requestAnimationFrame(step); } else { chase.kick = 0; }
-      })();
+    chaseUi();
+    chaseKick();
+  }
+  function chaseNudge(dy, dp, kd) {
+    chase.oy += dy;
+    chase.op = Math.min(80 * Math.PI / 180, Math.max(4 * Math.PI / 180, chase.op + dp));
+    chase.od = Math.min(4, Math.max(0.5, chase.od * kd));
+    chase.touchAt = performance.now();
+    chaseUi();
+    chaseKick();
+  }
+  function chaseReset() { chase.oy = 0; chase.op = CH_E0; chase.od = 1; chase.touchAt = 0; chaseUi(); chaseKick(); }
+  function chaseUi() {
+    if (!chase.ui) {
+      var st = document.createElement("style");
+      st.textContent =
+        ".map-chase-ui { position: absolute; left: 50%; top: var(--space-16, 16px); transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: var(--space-16, 16px); font-size: var(--font-size-12, 12px); line-height: var(--font-line-height-18, 18px); color: var(--text-secondary, #9ea8bb); text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.6); white-space: nowrap; }" +
+        "html[data-map-chase] .map-chase-ui { display: flex; }" +
+        ".map-chase-ui button { padding: var(--space-4, 4px) 0; border: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; }" +
+        ".map-chase-ui button:hover { color: var(--text-primary, #fff); }" +
+        ".map-chase-ui button[aria-pressed=true] { color: var(--text-primary, #fff); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }" +
+        ".map-chase-ui [data-cv=back] { color: var(--text-primary, #fff); }" +
+        ".map-chase-ui .map-chase-sep { width: 1px; height: 12px; background: currentColor; opacity: .4; }";
+      document.head.appendChild(st);
+      var ui = document.createElement("div");
+      ui.className = "map-chase-ui";
+      ui.innerHTML = '<button type="button" data-cv="head">진행 방향</button><button type="button" data-cv="north">지도 방향</button>' +
+        '<span class="map-chase-sep"></span><span data-cv="hint">끌어서 둘러보기, 휠로 거리 조절</span>' +
+        '<button type="button" data-cv="back" hidden>다시 따라가기</button>';
+      ui.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-cv]"), k = b && b.getAttribute("data-cv");
+        if (k === "head" || k === "north") { chase.north = k === "north"; chase.oy = 0; chaseUi(); chaseKick(); }
+        if (k === "back") { chaseReset(); }
+      });
+      hit.appendChild(ui);
+      chase.ui = ui;
     }
+    var off = Math.abs(chase.oy) > 0.01 || Math.abs(chase.op - CH_E0) > 0.01 || Math.abs(chase.od - 1) > 0.01;
+    chase.ui.querySelector("[data-cv=head]").setAttribute("aria-pressed", String(!chase.north));
+    chase.ui.querySelector("[data-cv=north]").setAttribute("aria-pressed", String(chase.north));
+    chase.ui.querySelector("[data-cv=back]").hidden = !off;
+    chase.ui.querySelector("[data-cv=hint]").hidden = off;
   }
   function chaseApply(lookN) {
     var now = performance.now(), dt = Math.min(100, now - (chase.last || now));
@@ -773,9 +825,18 @@
     if (tgt.lengthSq() < 1e-8) { tgt.copy(chase.dir || new THREE.Vector3(0, 0, -1)); }
     tgt.normalize();
     chase.dir = chase.dir ? chase.dir.lerp(tgt, 0.12).normalize() : tgt.clone();
-    var d = chase.dir;
-    var pos = here.clone().addScaledVector(d, -4.2 * u); pos.y = here.y + 2.4 * u;
-    var look = here.clone().addScaledVector(d, 3 * u); look.y = here.y + 0.4 * u;
+    // [12/07] 손을 떼고 6초 지나면 방향, 기울기만 뒤쪽 기본값으로(거리는 둠)
+    if (chase.touchAt && now - chase.touchAt > CH_IDLE) {
+      var kk = 1 - Math.exp(-dt / 400);
+      chase.oy = Math.atan2(Math.sin(chase.oy), Math.cos(chase.oy));
+      chase.oy += (0 - chase.oy) * kk; chase.op += (CH_E0 - chase.op) * kk;
+      if (Math.abs(chase.oy) < 0.003 && Math.abs(chase.op - CH_E0) < 0.003) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; chaseUi(); }
+    }
+    var d = chase.north ? new THREE.Vector3(upOnGround.x, 0, upOnGround.z).normalize() : chase.dir;
+    d = d.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), chase.oy);
+    var R = CH_R0 * chase.od * u, ce = Math.cos(chase.op);
+    var pos = here.clone().addScaledVector(d, -R * ce); pos.y = here.y + R * Math.sin(chase.op);
+    var look = here.clone().addScaledVector(d, 3 * u * chase.od * ce / Math.cos(CH_E0)); look.y = here.y + 0.4 * u;
     camera.position.lerp(pos, a);
     var L = lookN.clone().lerp(look, a);
     camera.up.lerp(new THREE.Vector3(0, 1, 0), a).normalize();
@@ -801,6 +862,7 @@
 
   // 커서 밑의 지점이 제자리에 남도록 배율을 바꾼다.
   function zoomAt(next, px, py) {
+    if (chase.want) { chaseNudge(0, 0, zoom / Math.max(1e-6, next)); return; }   // [12/07] 로봇 시점에선 휠, 핀치, [+][-] 가 로봇과의 거리
     next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
     if (next === zoom) { return; }
     var w = view.clientWidth, h = view.clientHeight;
@@ -891,7 +953,7 @@
     // 도구 레일과 설비 카드 · 알림 쪽지 위에서 시작한 것은 그쪽 몫이다. 지도를 끌면 안 된다.
     // (여기서 붙잡으면 setPointerCapture 때문에 클릭이 지도로 넘어가 쪽지 안 버튼이 눌리지 않는다.)
     // [11/02] 층 안내([B4로 돌아가기]) 위도 제외 — 지도가 포인터를 잡아 단추 클릭이 지도로 넘어가 눌리지 않았다
-    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note")) { return; }
+    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .map-chase-ui")) { return; }
     // 왼쪽 · 가운데 · 오른쪽까지만. 옆구리 버튼(뒤로·앞으로)은 브라우저 몫으로 둔다.
     if (event.button > 2) { return; }
     if (seat(event.pointerId) >= 0) { return; }
@@ -949,6 +1011,7 @@
 
     var dx = event.clientX - fromX;
     var dy = event.clientY - fromY;
+    if (chase.want && (mode === "turn" || mode === "slide")) { chaseNudge(dx * TURN, dy * TURN, 1); return; }   // [12/07] 로봇 시점: 끌면 로봇 둘레를 돌고(좌우) 눕히거나 세움(위아래)
     if (mode === "slide") {
       var s = perPixel();
       target.addScaledVector(right, -dx * s);
@@ -1001,7 +1064,7 @@
   // 설비 위에서는 손 모양이 바뀐다 — 누를 수 있다는 것을 알려 주는 유일한 표시다.
   hit.addEventListener("pointermove", function (event) {
     if (down.length || !renderer) { return; }
-    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note")) {
+    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .map-chase-ui")) {
       hit.classList.remove("is-picking");
       return;
     }
