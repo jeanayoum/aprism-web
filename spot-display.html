@@ -584,6 +584,10 @@ const I={
   stairsDown:`<svg viewBox="0 0 240 240" class="stp"><mask id="dm-sd"><path pathLength="40" d="M40 70H90V120H140V170H200" fill="none" stroke="#fff" stroke-width="40" stroke-linejoin="round"/></mask><path class="stp-f" mask="url(#dm-sd)" d="M90 55C98.2843 55 105 61.7157 105 70V100C105 102.761 107.239 105 110 105H140C148.284 105 155 111.716 155 120V150C155 152.761 157.239 155 160 155H195C197.761 155 200 157.239 200 160V180C200 182.761 197.761 185 195 185H140C131.716 185 125 178.284 125 170V140C125 137.239 122.761 135 120 135H90C81.7157 135 75 128.284 75 120V90C75 87.2386 72.7614 85 70 85H45C42.2386 85 40 82.7614 40 80V60C40 57.2386 42.2386 55 45 55H90Z" fill="currentColor"/><circle class="sdot sdot-dn" cx="65" cy="42" r="13" fill="currentColor"/></svg>`,
 };
 /* 12/07 가림판(mask) id 는 문서에 하나여야 함 — 같은 기호가 여러 판에 그려지면 각 판의 가림판이 따로 움직이게 이름을 새로 붙임 */
+/* 12/07 배터리 안쪽 칸 폭 = 숫자(%)와 같게 — 칸 안쪽 폭 120(x 50~170) 기준, 둥근 모서리가 깨지지 않게 최소 10 */
+const BATW=p=>Math.max(10,Math.round(120*p/100));
+const batP=p=>I.bat.replace('class="bfill" x="50" y="80" width="83"','class="bfill" x="50" y="80" width="'+BATW(p)+'"');
+const batLowP=p=>I.batLow.replace('class="chg" x="50" y="80" width="29"','class="chg" x="50" y="80" width="'+BATW(p)+'"');
 let MK=0;const uniqMasks=root=>root.querySelectorAll('mask[id^="dm-"]').forEach(m=>{const o=m.id,n=o.replace(/-\d+$/,'')+'-'+(++MK),svg=m.closest('svg');m.id=n;svg.querySelectorAll('[mask="url(#'+o+')"]').forEach(e=>e.setAttribute('mask','url(#'+n+')'));});
 new MutationObserver(ms=>ms.forEach(r=>r.addedNodes.forEach(x=>x.querySelectorAll&&uniqMasks(x)))).observe(document.documentElement,{childList:true,subtree:true});
 const K3=t=>`<p class="k3">${t}</p>`, K15=t=>`<p class="k15">${t}</p>`;
@@ -605,7 +609,7 @@ const NUM=n=>`<div class="num">${n}<small>%</small></div>`;
 const SCENES=[
  {id:'s1',no:1,lv:['safe',['안전','Safe']],title:['도크에서 사람 감지 후 안전 판단하여 기립','Detect people at the dock, then stand up safely'],file:'SCENARIO 8',steps:[
   {n:'01',t:['대기','Standby'],src:['충전 후 배터리 잔량, 배터리 86%','Battery level after charging, battery 86%'],m:['안쪽 칸이 왼→오 차오름 2.4초, 번개 고정','Fill rises left to right, 2.4s; bolt holds'],
-   s:()=>A('g',I.bat,NUM(86),L('충전 중','CHARGING'))},
+   s:()=>A('g',batP(86),NUM(86),L('충전 중','CHARGING'))},
   {n:'02',t:['주변감지','Area scan'],src:['주변을 확인하고 있습니다 + 사람 아이콘','Checking the surroundings + person icon'],m:['가로선이 사람을 위→아래로 훑음 + 면 파동, 2.4초','Scan line sweeps the figure + filled ripples, 2.4s'],
    s:()=>A('b',badge(I.person,{ring:1}),KL(['주변','확인 중'],['AREA','CHECK']),L('작업자 1명 감지','WORKER NEAR'))},
   {n:'03',t:['사전 예고','Advance notice'],src:['3초 후 기립합니다 “3” → “2” → “1”','Standing up in 3 seconds “3” → “2” → “1”'],m:['숫자 1초마다 전환 + 3초 동안 링이 줄어듦, 바닥 1m 원과 같은 박자','Number changes every 1s + ring drains over 3s, in sync with the 1m floor ring'],
@@ -665,7 +669,7 @@ const SCENES=[
  ],notes:[['3-1 프로그레스바는 안내문 줄 대신 기호 배지 둘레의 원형 진행 표시로 옮겼습니다(글자 2단 유지).','The 3-1 progress bar moved from the guide line to a circular progress ring around the badge (keeps two text layers).'],['3-2 버튼 두 개는 터치 없음 원칙에 따라 화면에서 뺐습니다. 감지시각·위치·음향 재생과 [인계 확인]은 담당자 태블릿에서 처리하고, 로봇 화면은 “태블릿 확인”만 안내합니다.','The two 3-2 buttons were removed under the no-touch rule. Time, location, sound playback and [Confirm handover] are handled on the staff tablet; the robot screen only says “See tablet”.']]},
  {id:'s6',no:6,lv:['warn',['배터리 부족','Low battery']],title:['배터리 부족 — 자율 복귀','Low battery — autonomous return'],file:'SCENARIO 17',steps:[
   {n:'01',t:['배터리 부족','Low battery'],src:['배터리가 부족합니다 · 배터리 잔량 20%','Battery is low · 20% remaining'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
-   s:()=>A('y',I.batLow,NUM(20),L('배터리 부족','LOW BATTERY'))},
+   s:()=>A('y',batLowP(20),NUM(20),L('배터리 부족','LOW BATTERY'))},
   {n:'02',t:['복귀 가능성 계산','Return check'],src:['배터리 부족 아이콘 + 충전소 복귀 가능. 복귀 대기 중','Low-battery icon + can return to charger. Waiting to return'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
    s:()=>A('b',I.batLow,KL(['복귀','대기'],['HOLD','RETURN']),L('관제 지시 대기','AWAIT CONTROL'))},
   {n:'03',t:['복귀 의사 예고','Return notice'],src:['충전소 복귀 예정입니다. 이동경로를 비워주세요','Returning to charger. Please clear the path'],m:['회전 화살표가 선부터 머리까지 한 획으로 그려짐, 1.6초 반복, 로봇 회전 방향과 일치','Turn arrow repeats, 1.4s, matching the robot’s turn'],
@@ -673,7 +677,7 @@ const SCENES=[
   {n:'04',t:['저속 자율 복귀','Slow return'],src:['배터리 부족 아이콘 + 충전소로 복귀 중','Low-battery icon + returning to charger'],m:['화살표가 꼬리에서 머리 쪽으로 그려짐, 1.6초 반복','Arrow draws tail to head, 1.6s loop'],
    s:()=>A('y',badge(I.right,{anim:'nud'}),L(K3('복귀 중'),keys(['GOING','TO DOCK'])),L('충전소로 이동','SLOW RETURN'))},
   {n:'05',t:['충전 시작','Charging'],src:['충전 중 · 배터리 잔량 NN%','Charging · battery NN%'],m:['안쪽 칸 차오름 2.4초, 번개 고정 (시나리오 1 대기와 같은 화면)','Fill rises, 2.4s; bolt holds (same as scenario 1 standby)'],
-   s:()=>A('g',I.bat,NUM(21),L('충전 중','CHARGING'))},
+   s:()=>A('g',batP(21),NUM(21),L('충전 중','CHARGING'))},
  ],notes:[['1·2단계는 배터리 기호를 왼쪽 타일에 고정해, 색만 노랑→파랑으로 바뀌며 “부족 → 관제 대기”가 구분되도록 했습니다.','Steps 1–2 keep the battery symbol fixed in the left tile; only the color changes (yellow → blue) to separate “low” from “awaiting control”.']]},
  {id:'s7',no:7,lv:['danger',['위험단계','Danger']],title:['배터리 20% 이하, 자율 복귀 불가 — 회수','Battery under 20%, cannot return — pickup'],file:'SCENARIO 24',steps:[
   {n:'01',t:['배터리 20% 이하','Battery ≤ 20%'],src:['(적색 배터리 아이콘) 배터리 부족, 자율 복귀 불가','(Red battery icon) Low battery, cannot return on its own'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
@@ -707,7 +711,7 @@ const SCENES=[
   {n:'03',t:['작업자 대피 안내','Evacuation'],src:['위험 구역입니다. 현장에서 즉시 벗어나 주세요','Danger zone. Leave the area now'],m:['↗ 화살표가 대각선으로 그려짐, 1.6초 반복, 바닥 대피 방향 초록 화살표와 함께','↗ arrow draws diagonally, 1.6s loop, with green floor arrows toward the exit'],
    s:()=>A('r',badge(I.diag,{anim:'dia'}),KL(['즉시','대피'],['EVACUATE','NOW']),L('현장에서 벗어나세요','LEAVE THE AREA'))},
   {n:'04',t:['현장 조치 및 상태안내','On-site action'],src:['— (관제사가 설비 담당자 현장 조치 요청) · 고온 설비 접근 금지','— (control asks the equipment owner to act) · keep away from the hot equipment'],m:['원이 그려진 뒤 같은 점에서 사선이 그어짐, 2.8초 반복','Ring draws, then a slash from the same point, 2.8s loop'],
-   s:()=>A('r',badge(I.ban,{anim:'pls'}),KL(['접근','금지'],['KEEP','OUT']),L('고온 설비 · 92℃','HOT EQUIPMENT'))},
+   s:()=>A('r',badge(I.ban,{anim:'pls'}),KL(['접근','금지'],['KEEP','OUT']),L('고온 설비 92℃','HOT EQUIPMENT'))},
   {n:'05',t:['임무복귀','Back to mission'],src:['안전 조치가 완료됐습니다','Safety measures are complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['조치','완료'],['ALL','CLEAR']),L('이동 재개','RESUMING'))},
  ],notes:[['KISTA 발표 2-2(11/20) — 펜스 · 표지판이 없는 곳에서 근로자가 모르는 사이 설비 온도가 위험 기준을 넘은 상황. 로봇이 먼저 알아채 대피시킨다. 시나리오 3(배관 이상)은 그대로 두고 새로 더한 화면이다.','KISTA demo 2-2 (11/20) — no fences or signs; equipment overheats while the worker does not notice, and the robot gets them out first. Added alongside scenario 3 (pipe fault).']]},
