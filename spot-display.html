@@ -321,7 +321,7 @@
     .c1 .stp path { animation-duration: 2.4s; }
     .c1 .sdot { opacity: 0; animation: mlDot 2.4s ease-in-out infinite; }
     @keyframes mlDot { 0%, 38% { transform: translate(0, 0); opacity: 0; } 42% { transform: translate(0, 0); opacity: 1; } 49% { transform: translate(28px, -64px); } 56% { transform: translate(55px, -50px); } 63% { transform: translate(80px, -114px); } 70%, 90% { transform: translate(105px, -100px); opacity: 1; } 100% { transform: translate(105px, -100px); opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .c1 .pscan, .c1 .sdot { animation: none !important; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .c1 .pscan, .c1 .sdot, .c1 .thm { animation: none !important; opacity: 0; } }  /* 12/07 온도계 기본 = 아무것도 안 찬 꼴 */
 
     /* 11/17 숫자 배지 — 3·2·1 · 회수 순서 숫자도 원 안. 숫자 먹 높이 ≈ 배지 58%, 먹 기준 가운데 */
     .c1 .cdb .num { display: grid; place-items: center; width: 100%; height: 100%; font-size: 24cqw; line-height: 1; letter-spacing: 0; }
