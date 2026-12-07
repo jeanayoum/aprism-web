@@ -1,7 +1,7 @@
 # [12/02] 트윈 구역 실험실 screens/lab-twin-map-v7.html 을 관제 화면 screens/main-v7.html 에서 뽑는다.
 #   main-v7.html 을 고치면 이것을 다시 돌린다(실험실 html 은 손으로 고치지 않음). 뒤에 tools/stamp-assets.py.
 #   덧붙이는 것: 제목, window.APRISM_TWIN_SLOT(지도 스크립트보다 먼저) — map-v6.js 가 B4 의 WP-08 옆 큰 설비 덩이를 감추고
-#   디지털 트윈 설비20 기계실(assets/twin/eq20.glb, lab-twin-eq20-v7.html 에서 편집, assets/twin/build_eq20.py 로 뽑음)을 그 자리에 놓음
+#   디지털 트윈 설비20 기계실(assets/twin/eq20.glb, assets/twin/build_eq20.py 로 뽑음)을 그 자리에 놓음
 import os
 
 here = os.path.dirname(os.path.abspath(__file__))

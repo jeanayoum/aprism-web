@@ -44,7 +44,6 @@ aprism-web/
 │   ├── model/  twin/  robot-dog/   3D 모델(지도, 디지털 트윈 설비, 로봇개)
 │   ├── prism-orb/        Delta 오브
 │   ├── audio/  display/  KISTA 영상용 음성, 디스플레이 프레임
-│   ├── lab/              실험실 전용 자료
 │   └── source/           Figma 에서 내보낸 원본(아직 안 쓰는 파일)
 ├── tools/                빌드, 검사 스크립트 (아래 "자주 쓰는 도구")
 ├── handoff/              개발 인계판 (tools/build-handoff.mjs 로 생성)
@@ -62,16 +61,15 @@ aprism-web/
 - 판 표시가 없거나 `-v2` ~ `-v5`, `sian-*`: 대부분 archive/ 로 넘겨 주는 이동 페이지(제목 "이동"). 로그인, 스플래시, 비밀번호 변경은 그대로 쓰는 화면
 - `*-notes.html`: 퍼블리싱 노트
 - `lab-*`, `deid-lab`: 실험실. 본판에 넣기 전에 시험하는 곳
-  - 관제 실험: `lab-robot-ask-v7`(로봇 질의 응답), `lab-twin-map-v7`(디지털 트윈 구역), `lab-perf-v7`(성능)
-  - 디지털 트윈: `lab-twin-eq20-v7`, `lab-twin-grid-v7`, `lab-twin-v6`
-  - Delta, 브랜드: `lab-delta-*`, `lab-brand-tone-v7`, `lab-edge-glow-v7`, `lab-ac-handover-beam-v7`
+  - 관제 실험: `lab-robot-ask-v7`(로봇 질의 응답), `lab-twin-map-v7`(디지털 트윈 구역)
+  - 디지털 트윈: `lab-twin-v6`
   - 감지 표현: `lab-detect-graphs-v8`, `deid-lab`(비식별화)
 
 **손으로 고치지 않는 파일**: 아래는 다른 파일에서 뽑아낸 결과물이다. 원본을 고친 뒤 스크립트를 다시 돌린다.
 
 | 결과물 | 원본 | 스크립트 |
 |---|---|---|
-| `lab-robot-ask-v7`, `lab-twin-map-v7`, `lab-perf-v7` | `main-v7.html` | `tools/build-lab-robot-ask.py`, `build-lab-twin-map.py`, `build-lab-perf.py` |
+| `lab-robot-ask-v7`, `lab-twin-map-v7` | `main-v7.html` | `tools/build-lab-robot-ask.py`, `build-lab-twin-map.py` |
 | `assets/js/safety-v8-study.js`(v8 GUI 스터디의 카드 그림) | `lab-detect-graphs-v8.html` | `tools/build-safety-v8-study.py` |
 | `*-en` (영문판) | 한글판 `splash`, `login`, `*-v6` | `tools/build-en.mjs` |
 | `handoff/` | v7 화면 | `tools/build-handoff.mjs` |
