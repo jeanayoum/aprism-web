@@ -75,3 +75,17 @@
     set(false);
   });
 })();
+
+// [12/07] 확인이 필요한 것 — 기본 접힘. 카드의 [확인 N](#ask)을 누르거나 주소가 #ask 면 펼친다
+(function () {
+  "use strict";
+  var fold = document.querySelector(".ask-fold");
+  if (!fold) { return; }
+  function openIfAsk() { if (location.hash === "#ask") { fold.open = true; } }
+  openIfAsk();
+  window.addEventListener("hashchange", openIfAsk);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#ask"]');
+    if (a) { fold.open = true; }
+  });
+})();
