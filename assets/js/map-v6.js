@@ -753,17 +753,18 @@
    * [12/07] 차량 내비처럼 시점 조작(디자이너 요청)
    *   끌기: 좌우 = 로봇 둘레를 돎, 위아래 = 눕히기(낮게) ~ 세우기(위에서 내려다봄, 80도까지)
    *   휠, 핀치, 지도 조작 [+][-]: 로봇과의 거리(0.5 ~ 4배). 로봇은 늘 화면 아래 가운데쯤에 남음
-   *   손을 떼고 6초 지나면 방향과 기울기만 뒤쪽 기본값으로 천천히 돌아옴(거리는 유지) — 내비의 자동 복귀
+   *   자동 복귀(12/07 디자이너 결정): 로봇이 멈춰 있는 동안(질문에 답을 기다리는 중 등)은 돌려 둔 시점을 그대로 둠
+   *     로봇이 걷는 시간이 손을 뗀 뒤로 4초 쌓이면 방향과 기울기만 뒤쪽 기본값으로 천천히 돌아옴(거리는 유지) — 가는 쪽을 놓치지 않게
    *   [진행 방향] 로봇이 가는 쪽이 화면 위, [지도 방향] 도면 위쪽이 화면 위로 고정. [다시 따라가기] 거리까지 처음 값
    */
-  var CH_E0 = Math.atan2(2.4, 4.2), CH_R0 = Math.sqrt(4.2 * 4.2 + 2.4 * 2.4), CH_IDLE = 6000;
-  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, north: false, ui: null };
+  var CH_E0 = Math.atan2(2.4, 4.2), CH_R0 = Math.sqrt(4.2 * 4.2 + 2.4 * 2.4), CH_IDLE = 4000;
+  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, walked: 0, lastHere: null, north: false, ui: null };
   function chaseKick() {
     if (chase.kick) { return; }
     chase.kick = 1;
     (function step() {
       frame();
-      if (Math.abs(chase.amt - chase.want) > 0.001 || (chase.want && chase.touchAt)) { requestAnimationFrame(step); } else { chase.kick = 0; }
+      if (Math.abs(chase.amt - chase.want) > 0.001) { requestAnimationFrame(step); } else { chase.kick = 0; }
     })();
   }
   function chaseSet(on) {
@@ -778,7 +779,7 @@
     chase.oy += dy;
     chase.op = Math.min(80 * Math.PI / 180, Math.max(4 * Math.PI / 180, chase.op + dp));
     chase.od = Math.min(4, Math.max(0.5, chase.od * kd));
-    chase.touchAt = performance.now();
+    chase.touchAt = performance.now(); chase.walked = 0;
     chaseUi();
     chaseKick();
   }
@@ -825,12 +826,16 @@
     if (tgt.lengthSq() < 1e-8) { tgt.copy(chase.dir || new THREE.Vector3(0, 0, -1)); }
     tgt.normalize();
     chase.dir = chase.dir ? chase.dir.lerp(tgt, 0.12).normalize() : tgt.clone();
-    // [12/07] 손을 떼고 6초 지나면 방향, 기울기만 뒤쪽 기본값으로(거리는 둠)
-    if (chase.touchAt && now - chase.touchAt > CH_IDLE) {
+    // [12/07] 로봇이 걸은 시간이 손을 뗀 뒤로 4초 쌓이면 방향, 기울기만 뒤쪽 기본값으로(거리는 둠). 멈춰 있으면 그대로
+    if (chase.lastHere && chase.lastHere.distanceToSquared(here) > 1e-8) { chase.walkAt = now; }   // 위치는 시뮬 틱마다 띄엄띄엄 바뀜 — 0.8초 안에 움직였으면 걷는 중
+    chase.lastHere = here.clone();
+    var walking = chase.walkAt && now - chase.walkAt < 800;
+    if (chase.touchAt && walking && !down.length) { chase.walked += dt; }
+    if (chase.touchAt && chase.walked > CH_IDLE) {
       var kk = 1 - Math.exp(-dt / 400);
       chase.oy = Math.atan2(Math.sin(chase.oy), Math.cos(chase.oy));
       chase.oy += (0 - chase.oy) * kk; chase.op += (CH_E0 - chase.op) * kk;
-      if (Math.abs(chase.oy) < 0.003 && Math.abs(chase.op - CH_E0) < 0.003) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; chaseUi(); }
+      if (Math.abs(chase.oy) < 0.003 && Math.abs(chase.op - CH_E0) < 0.003) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; chase.walked = 0; chaseUi(); }
     }
     var d = chase.north ? new THREE.Vector3(upOnGround.x, 0, upOnGround.z).normalize() : chase.dir;
     d = d.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), chase.oy);
