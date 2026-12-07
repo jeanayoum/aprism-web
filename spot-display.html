@@ -73,6 +73,13 @@
 
     /* 범례 — 색 넷의 대표 화면 */
     .sec-h { margin: 0 0 var(--space-12); color: var(--text-primary); font-size: var(--font-size-16); }
+    /* 12/07 위험 단계별 화면 — 펼쳤을 때만 그림 */
+    .bylv { display: flex; flex-direction: column; gap: var(--space-24); padding: 0 var(--space-20) var(--space-20); }
+    .bylv h3 { display: flex; align-items: center; gap: var(--space-8); margin: 0 0 var(--space-12); color: var(--text-primary); font-size: var(--font-size-16); }
+    .bylv h3 i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+    .bylv h3 small { color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
+    .bylv figcaption a { color: inherit; text-decoration: none; } .bylv figcaption a:hover { text-decoration: underline; }
+    #mlab-box .mlab-grid { padding: 0 var(--space-20) var(--space-20); }
     .legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); }
     .legend figure { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: var(--border-width-thin) solid var(--border-divider); border-radius: var(--radius-card); background-color: var(--bg-panel); }
     .legend figcaption { color: var(--text-tertiary); font-size: var(--font-size-13); line-height: var(--font-line-height-20); }
@@ -471,10 +478,16 @@
         <div class="legend" id="legend"></div>
       </section>
 
-      <section aria-labelledby="mlab-h">
-        <h2 class="sec-h" id="mlab-h">기호 부품 모션 <small class="mlab-sub">— 기호의 한 부품이 의미대로 움직인다(11/17 시안 비교 뒤 6종 모두 보드에 적용) · 문법: 그려짐 · 차오름 · 움직임</small></h2>
+      <!-- 12/07 디자이너: 위험 단계별 화면 모아 보기 추가, 기호 부품 모션은 접어 둠 -->
+      <details class="rulebox" id="bylv-box">
+        <summary>위험 단계별 화면<small>모든 장면의 단계를 판 색(위험, 주의, 정보, 안전)으로 모아 봄</small></summary>
+        <div class="bylv" id="bylv"></div>
+      </details>
+
+      <details class="rulebox" id="mlab-box">
+        <summary id="mlab-h">기호 부품 모션<small>기호의 한 부품이 의미대로 움직인다(11/17 시안 비교 뒤 6종 모두 보드에 적용) · 문법: 그려짐 · 차오름 · 움직임</small></summary>
         <div class="mlab-grid" id="mlab"></div>
-      </section>
+      </details>
 
       <ul class="scn-toc" id="toc" aria-label="시나리오"></ul>
 
@@ -777,6 +790,22 @@ function legend(){
     return `<figure><div class="bezel"><div class="scr"></div></div><figcaption><b>${cap}</b>${P(st.t)} — ${P(st.src)}</figcaption></figure>`}).join('');
   el.querySelectorAll('.scr').forEach((scr,k)=>{const [,id,i]=pick[k];show(scr,SCENES.find(s=>s.id===id).steps[i].s())});
 }
+/* 12/07 위험 단계별 화면 — 모든 장면 단계를 판 색으로 묶음(꺼짐 화면 OFF 는 뺌). 처음 펼칠 때 그림 */
+const LVG=[['r',['위험','Danger'],'var(--R)'],['y',['주의','Caution'],'var(--Y)'],['b',['정보','Info'],'var(--B)'],['g',['안전, 완료','Safe, done'],'var(--G)']];
+function bylv(){
+  const box=document.getElementById('bylv-box'),el=document.getElementById('bylv');
+  const draw=()=>{
+    if(!box.open||el.dataset.lang===LANG)return;
+    el.dataset.lang=LANG;
+    const G={r:[],y:[],b:[],g:[]};
+    SCENES.forEach(sc=>sc.steps.forEach(st=>{const h=st.s(),m=h.match(/c1 ([gbyr])/);if(m)G[m[1]].push([sc,st,h]);}));
+    el.innerHTML=LVG.map(([c,n,col])=>`<section><h3 style="--c:${col}"><i></i>${P(n)}<small>${G[c].length}</small></h3><div class="legend">${G[c].map(([sc,st])=>`<figure><div class="bezel"><div class="scr"></div></div><figcaption><a href="#${sc.id}"><b>${pad(sc.no)} ${P(sc.title).split(' — ')[0]}</b>${st.n} ${P(st.t)}</a></figcaption></figure>`).join('')}</div></section>`).join('');
+    const scrs=el.querySelectorAll('.scr');let k=0;
+    LVG.forEach(([c])=>G[c].forEach(([,,h])=>show(scrs[k++],h)));
+  };
+  if(!box.dataset.on){box.dataset.on=1;box.addEventListener('toggle',draw);}
+  el.dataset.lang='';draw();
+}
 function picto(){
   document.getElementById('picto').innerHTML=PICTO.map(([c,svg,n,d])=>`<figure><div class="pt ${c}"><span class="ic">${svg}</span></div><figcaption><b>${P(n)}</b>${P(d)}</figcaption></figure>`).join('');
 }
@@ -796,7 +825,7 @@ function setPlay(b,on){
 }
 function render(){
   boards.forEach(b=>clearInterval(b.tm));boards.length=0;
-  picto();legend();mlab();
+  picto();legend();mlab();bylv();
   document.getElementById('toc').innerHTML=SCENES.map(s=>`<li><a href="#${s.id}"><b>${pad(s.no)}</b>${P(s.title).split(' — ')[0]}</a></li>`).join('');
   const root=document.getElementById('boards');
   root.innerHTML=SCENES.map(s=>`
