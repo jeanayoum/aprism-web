@@ -11,17 +11,23 @@
   //   v7 은 따로 기억한다 — 예전 키(v3)엔 지금까지 "펼침(0)"이 적혀 있어 그대로 읽으면 기본값이 안 바뀐다.
   var V7 = document.body.classList.contains("ver-7");
   var KEY = V7 ? "aprism.v7.doneFolded" : "aprism.v3.doneFolded";
+  // [12/07 v7.1 디자이너] 펼친 선택을 기억하면 한 번 펼친 뒤로는 늘 펼친 채 열려 기본값이 바뀐 것처럼 보였다 —
+  //   v7.1 은 기억하지 않고 화면을 열 때마다 접힌 채로 시작한다(펼치고 접기는 그 화면 안에서만)
+  var V71 = document.body.classList.contains("ver-7-1");
 
   function set(folded) {
     sec.classList.toggle("is-folded", folded);
     btn.setAttribute("aria-expanded", folded ? "false" : "true");
     var name = (sec.querySelector("h3") || {}).textContent || "오늘 확인 완료";   // [11/06 v6] 이름은 머리 제목을 따른다(v6 "오늘 확인된 알림")
     btn.setAttribute("aria-label", name + (folded ? " 펼치기" : " 접기"));
+    if (V71) { return; }
     try { window.localStorage.setItem(KEY, folded ? "1" : "0"); } catch (e) { /* 저장이 막힌 곳 — 이번만 */ }
   }
 
   var start = V7;
-  try { var kept = window.localStorage.getItem(KEY); if (kept !== null) { start = kept === "1"; } } catch (e) { /* v7 접힘 · 이전 판 펼침으로 */ }
+  if (!V71) {
+    try { var kept = window.localStorage.getItem(KEY); if (kept !== null) { start = kept === "1"; } } catch (e) { /* v7 접힘 · 이전 판 펼침으로 */ }
+  }
   // 처음 그릴 때는 움직이지 않는다 — 새로 고칠 때마다 접히는 모션이 보이면 거슬린다.
   sec.classList.add("no-motion");
   set(start);
