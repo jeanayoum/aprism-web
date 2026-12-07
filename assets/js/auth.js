@@ -22,7 +22,7 @@
     if (V2) {
       var signed = false;
       try { signed = sessionStorage.getItem(SIGNED) === "1" || Number(localStorage.getItem(SIGNED) || 0) > Date.now(); } catch (e) { signed = false; }
-      if (signed) { next = "./control-v7.html"; }
+      if (signed) { next = "./control-v7-1.html"; }   // [12/07] 작업판 v7.1
     }
 
     var leave = function () {
@@ -110,12 +110,12 @@
    */
   function landing() {
     // [11/20 v2 디자이너] v2 화면(로그인 · 비밀번호 변경)은 통합 관제 메인(control-v7, 인덱스 Screen 04.1)으로 들어간다
-    if (/-v2\.html$/.test(location.pathname)) { return "./control-v7.html"; }
+    if (/-v2\.html$/.test(location.pathname)) { return "./control-v7-1.html"; }   // [12/07] 작업판 v7.1
     var running = "0";
     try { running = window.sessionStorage.getItem("aprism.running") || "0"; } catch (e) { running = "0"; }
     // [11/03] v6 화면으로 — 돌고 있으면 v6 관제(main-v6), 아니면 v6 미션 설정
     // [11/06] 한글판은 v7 로(작업판), 영문판은 *-v6-en(내용은 v7) — 영문판 주소는 aprismHref 가 -en 으로 바꾼다
-    var v = /-en\.html$/.test(location.pathname) ? "v6" : "v7";
+    var v = /-en\.html$/.test(location.pathname) ? "v6" : "v7-1";   // [12/07] 한글판은 v7.1
     return running === "1" ? "./main-" + v + ".html" : "./mission-setup-" + v + ".html";
   }
   var form = document.querySelector("[data-login-form]");

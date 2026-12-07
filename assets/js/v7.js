@@ -8,8 +8,21 @@
 (function () {
   "use strict";
   var RX = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html(?=$|[?#])/;
-  function to7(u) { return typeof u === "string" ? u.replace(RX, "$1$2-v7.html") : u; }
+  /*
+   * [12/07 v7.1] v7 여덟 장을 *-v7-1.html 로 복제 — v7.1 화면에서는 v6 · v7 주소를 v7.1 로 잇는다.
+   *   안전진단 · 보고서는 v7.1 판이 없어 v7 로. v7 화면은 예전 그대로(v6 → v7)
+   */
+  //   v7 관제 여덟 장(복제 원본) 밖의 v7 화면(안전진단, 보고서, 실험실)도 관제로 갈 때는 작업판 v7.1 로
+  var V71 = /-v7-1[^\/]*\.html$/.test(location.pathname) ||
+    !/(mission-setup|mission-precheck|building|main|control|alert-center)-v7[^\/]*\.html$/.test(location.pathname);
+  var RX71 = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v[67]\.html(?=$|[?#])/;
+  function to7(u) {
+    if (typeof u !== "string") { return u; }
+    u = u.replace(RX, "$1$2-v7.html");
+    return V71 ? u.replace(RX71, "$1$2-v7-1.html") : u;
+  }
   window.APRISM_VER = 7;
+  window.APRISM_SUB = V71 ? "v7-1" : "v7";
   window.aprismHref = to7;
   var ATTRS = ["href", "src", "data-goto", "data-monitor-href", "data-modal-confirm", "action"];
   /*
@@ -41,7 +54,7 @@
     if (!el || !el.getAttribute) { return; }
     for (var i = 0; i < ATTRS.length; i++) {
       var v = el.getAttribute(ATTRS[i]);
-      if (v && RX.test(v)) { el.setAttribute(ATTRS[i], to7(v)); }
+      if (v && (RX.test(v) || (V71 && RX71.test(v)))) { var t = to7(v); if (t !== v) { el.setAttribute(ATTRS[i], t); } }
     }
   }
   function sweep(root) {
@@ -59,10 +72,10 @@
   if (window.navigation) {
     window.navigation.addEventListener("navigate", function (e) {
       if (!e.cancelable || e.hashChange || e.downloadRequest) { return; }
-      var u = e.destination.url;
-      if (!RX.test(new URL(u).pathname)) { return; }
+      var u = e.destination.url, t = to7(u);
+      if (t === u) { return; }
       e.preventDefault();
-      location.href = to7(u);
+      location.href = t;
     });
   }
 })();
@@ -82,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   var home = document.querySelectorAll(".gnb-item[href]");
   for (var j = 0; j < home.length; j++) {
-    if (/control-v[67]\.html$/.test(home[j].getAttribute("href"))) { home[j].setAttribute("href", "./control-v7.html?view=last"); }
+    if (/control-v[67](-1)?\.html$/.test(home[j].getAttribute("href"))) { home[j].setAttribute("href", "./control-" + (window.APRISM_SUB || "v7") + ".html?view=last"); }
   }
 });
 
@@ -323,7 +336,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       delete o[id]; saveFails(o);
       ss.set("aprism.who", id); ss.set("aprism.user", id); ss.set("aprism.handover", "1");
-      top.location.href = "control-v7.html";
+      top.location.href = "control-" + (window.APRISM_SUB || "v7") + ".html";   // [12/07] v7.1 화면이면 v7.1 껍데기로
     }, 700);
   });
   shItem.addEventListener("click", function () { closeMenu(); show(sh); });

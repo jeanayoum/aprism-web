@@ -12,7 +12,7 @@
   "use strict";
   var EN = /-en\.html$/.test(location.pathname);
   // [11/06] 판은 껍데기 파일 이름에서 — control-v7.html 이면 v7 두 화면을 띄운다(영문판은 v6-en 이름 그대로, 내용은 v7)
-  var VER = (/control-(v\d+)/.exec(location.pathname) || [, "v6"])[1];
+  var VER = (/control-(v\d+(?:-\d+)?)(?:-en)?\.html/.exec(location.pathname) || [, "v6"])[1];   // [12/07] control-v7-1.html 이면 "v7-1"
   var SELF = "control-" + VER + (EN ? "-en" : "") + ".html";
   var BLD = "building-" + VER + (EN ? "-en" : "") + ".html";
   var MAIN = "main-" + VER + (EN ? "-en" : "") + ".html";
@@ -25,7 +25,7 @@
   var floor = (/[?&]floor=(B\d+)/.exec(q) || [])[1];
   var startMain = !!mission && !/[?&]view=building/.test(q);
   // [11/20 정의서 공통-00 Q5] v7 — GNB [관제](?view=last)는 마지막에 보던 탭으로 연다. 처음이면 전체 미션
-  var LAST = "aprism-v7-last-view", REMEMBER = VER === "v7" && !EN;
+  var LAST = "aprism-v7-last-view", REMEMBER = /^v7/.test(VER) && !EN;
   if (REMEMBER && /[?&]view=last/.test(q)) {
     var seen = null;
     try { seen = localStorage.getItem(LAST); } catch (e) { /* 저장소 막힘 */ }
@@ -87,10 +87,14 @@
   }
   function route(to) {
     // v7 껍데기 — 안쪽 화면 JS 가 만든 *-v6.html 주소를 같은 판(v7)으로(영문판은 v6-en 이름 그대로라 그대로 둔다)
-    if (VER !== "v6" && !EN) { to = to.replace(/(\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html/, "$1$2-" + VER + ".html"); }
+    if (VER !== "v6" && !EN) {
+      to = to.replace(/(\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html/, "$1$2-" + VER + ".html");
+      // [12/07 v7.1] 안전진단 · 보고서는 v7.1 판이 없어 v7 로
+      to = to.replace(/(\/)(safety|report)-v7-1\.html/, "$1$2-v7.html");
+    }
     var path = new URL(to).pathname;
-    if (/\/main-v\d+(-en)?\.html$/.test(path)) { toMain(to); }
-    else if (/\/building-v\d+(-en)?\.html$/.test(path)) { toBuilding(); }
+    if (/\/main-v\d+(-\d+)?(-en)?\.html$/.test(path)) { toMain(to); }   // [12/07] main-v7-1 도
+    else if (/\/building-v\d+(-\d+)?(-en)?\.html$/.test(path)) { toBuilding(); }
     else { location.href = to; }
   }
   bld.addEventListener("load", function () { guard(bld); });
