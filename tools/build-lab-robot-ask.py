@@ -16,8 +16,8 @@ def once(s, a, b):
 
 SLOT = ('  <script>\n'
         '    /* [12/02] 트윈 구역(lab-twin-map-v7 과 같은 값) — 로봇 시점(3인칭) 카메라가 이 판에서만 켜져서 같이 씀. 처음 확대(focus)는 뺌 */\n'
-        '    window.APRISM_TWIN_SLOT = { floor: "B4", zone: { X: 38.6, Y: 45.5, W: 13.6, H: 23.1 }, room: [23, 13.5], rot: 90, tone: 0.8, realRobot: true, fanReachM: 4, cutH: 1.25, noWalls: true,\n'
-        '      title: "설비20 기계실 (디지털 트윈)", glb: "../assets/twin/eq20.glb", ao: "../assets/twin/eq20-ao.png" };\n'
+        '    window.APRISM_TWIN_SLOT = { floor: "B4", parts: [{ ids: ["m1"], at: [26, 70], rot: 0 }, { ids: ["m2", "m3", "m4", "m5", "m6", "m7"], at: [24, 53.5], rot: 180 }], hideTitles: ["설비 15"], tone: 0.8, realRobot: true, fanReachM: 4, cutH: 1.25 ,\n'
+        '      title: "보일러, 펌프 (디지털 트윈)", glb: "../assets/twin/eq20.glb", ao: "../assets/twin/eq20-ao.png" };\n'
         '  </script>\n')
 
 out = once(src, '<!DOCTYPE html>\n',

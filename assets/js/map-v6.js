@@ -529,13 +529,15 @@
     meshes.forEach(function (it) {
       if (it.key !== "equipment" || it.floor !== TWIN.floor) { return; }
       var c = toPlan(it.center);
-      if (c.X < z.X - pad || c.X > z.X + z.W + pad || c.Y < z.Y - pad || c.Y > z.Y + z.H + pad) { return; }
+      // [12/07] 나눠 놓기(TWIN.parts) — 구역 대신 이름으로 감출 설비 덩이를 고름(hideTitles: ["설비 15"])
+      var byName = TWIN.hideTitles && TWIN.hideTitles.indexOf(it.title) >= 0;
+      if (!byName && (!z || c.X < z.X - pad || c.X > z.X + z.W + pad || c.Y < z.Y - pad || c.Y > z.Y + z.H + pad)) { return; }
       hide.add(it);
       it.mat.visible = false; it.edgeMat.visible = false; it.mesh.castShadow = false;
       it.title = TWIN.title || it.title;
       u.union(it.mesh.geometry.boundingBox);
     });
-    var mid = hide.size ? u.getCenter(new THREE.Vector3()) : toWorld(z.X + z.W / 2, z.Y + z.H / 2, TWIN.floor);
+    var mid = hide.size ? u.getCenter(new THREE.Vector3()) : z ? toWorld(z.X + z.W / 2, z.Y + z.H / 2, TWIN.floor) : new THREE.Vector3();
     var room = TWIN.room || [8, 6], s = 1 / NAV.unit;
     Promise.all([
       new GltfCls().loadAsync(TWIN.glb),
@@ -544,6 +546,7 @@
       var gl = res[0], tex = res[1];
       tex.flipY = false; tex.colorSpace = THREE.NoColorSpace;
       gl.scene.updateMatrixWorld(true);
+      if (TWIN.parts) { twinParts(gl, tex, s); return; }
       var buckets = {};
       gl.scene.traverse(function (o) {
         if (!o.isMesh) { return; }
@@ -577,6 +580,52 @@
       frame();
     }).catch(function (e) { console.warn("[트윈 구역] 못 불러옴", e); });
     return hide;
+  }
+
+  /*
+   * [12/07] 트윈 나눠 놓기 — 디자이너: 원본 도면에선 보일러가 계단 옆(경로 위), Wilo 제어반과 펌프가 설비 15 자리(경로 아래)
+   *   TWIN.parts = [{ ids: ["m1"], at: [X, Y], rot: 도 }, …] — GLB 의 모듈(m1 보일러 … m7 소화 배관)을 묶음마다 떼어
+   *   그 묶음 바닥 가운데를 도면 좌표 at 에 놓음. 방 바닥, 벽(room__*)은 쓰지 않음. 회전 0 = 방의 뒤(+y)가 도면 +Y
+   */
+  function twinParts(gl, tex, s) {
+    twinGroup = new THREE.Group();
+    TWIN.parts.forEach(function (pt) {
+      var bk = {};
+      gl.scene.traverse(function (o) {
+        if (!o.isMesh) { return; }
+        var id = null, n = o;
+        while (n && !id) { var mm = /^(m\d+)(__|$)/.exec(n.name || ""); if (mm) { id = mm[1]; } n = n.parent; }
+        if (!id || pt.ids.indexOf(id) < 0) { return; }
+        var k = o.material.name;
+        if (!bk[k]) { bk[k] = { mat: o.material, geos: [] }; }
+        var g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); bk[k].geos.push(g);
+      });
+      var inner = new THREE.Group(), box = new THREE.Box3();
+      Object.keys(bk).forEach(function (k) {
+        var mat = bk[k].mat.clone();
+        mat.aoMap = tex; mat.aoMapIntensity = 1;
+        if (TWIN.tone) { mat.color.multiplyScalar(TWIN.tone); }
+        var m = new THREE.Mesh(merge(bk[k].geos, false), mat);
+        m.receiveShadow = true;
+        m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox);
+        inner.add(m);
+      });
+      if (box.isEmpty()) { return; }
+      var c = box.getCenter(new THREE.Vector3());
+      inner.position.set(-c.x, -box.min.y, -c.z);
+      var g = new THREE.Group();
+      g.add(inner);
+      g.scale.setScalar(s);
+      g.rotation.y = THREE.MathUtils.degToRad(pt.rot || 0);
+      var w = toWorld(pt.at[0], pt.at[1], TWIN.floor);
+      g.position.set(w.x, deckOf(TWIN.floor) + 0.004 * s, w.z);
+      twinGroup.add(g);
+    });
+    scene.add(twinGroup);
+    if (TWIN.focus && target && twinGroup.children[0]) { target.copy(twinGroup.children[0].position); zoom = TWIN.focus; }
+    window.APRISM_MAP_CHASE = chaseSet;
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && chase.want) { chaseSet(false); } });
+    frame();
   }
 
   var sizeW = 0, sizeH = 0, sizePr = 0;
