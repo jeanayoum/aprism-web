@@ -275,6 +275,11 @@
     .c1 .ic svg.prg { left: calc(var(--b) * -.125); top: calc(var(--b) * -.125); width: calc(var(--b) * 1.25); height: calc(var(--b) * 1.25); }
     .c1 .ic > span { display: grid; width: 100%; height: 100%; }  /* 모션 감싸개(nud · pop …)도 배지를 채움 */
     .c1 .ic.fx, .c1 .ic:has(svg.fx) { background: #fff; }      /* 색이 든 기호 — 노랑 판에서도 흰 배지 */
+    /* 12/07 DTC 예외 화면 — Figma 1227:4523(800×480): 코드 124px 굵기 900, 위 142 / 안내 64px 굵기 700, 위 344, 가운데 정렬. 1cqw = 8px */
+    .c1.dtc { display: block; }
+    .c1.dtc p { position: absolute; left: 0; right: 0; margin: 0; text-align: center; white-space: nowrap; }
+    .c1.dtc .dtc-code { top: 17.75cqw; font-size: 15.5cqw; line-height: 18.6cqw; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .c1.dtc .dtc-sub { top: 43cqw; font-size: 8cqw; line-height: 9.6cqw; font-weight: 700; letter-spacing: .02em; }
     .c1.g { --pl: var(--G); } .c1.b { --pl: var(--B); } .c1.y { --pl: var(--Y); } .c1.r { --pl: var(--R); }  /* 11/17 배터리 안 색 = 판 색 */
     /* 11/17 파동 — 선(테두리) 대신 면. 배지 뒤(z -1)에서 같은 색 원판이 퍼지며 옅어진다 */
     .c1 .ic i { border: 0; background: #fff; z-index: -1; animation-name: waveFill; }
@@ -563,6 +568,8 @@ const CD=`<span class="ic cdb"><span class="num"><span class="cd"><span class="n
 const CDR=`<span class="ic cdb"><svg class="prg cdr" viewBox="0 0 32 32"><circle class="bar" pathLength="1" cx="16" cy="16" r="13.6"/></svg><span class="num"><span class="cd"><span class="n3">3</span><span class="n2">2</span><span class="n1">1</span></span></span></span>`;  /* 비교용: 1초마다 줄어드는 링 */
 const A=(c,sym,key,sen)=>`<div class="c1 ${c}"><div class="sym">${sym}</div><div class="key">${key}${sen?K15(sen):''}</div></div>`;
 const OFF=t=>`<div class="off"><p>${t}</p></div>`;
+/* 12/07 DTC 예외 화면(Figma 1227:4523) — 기호, 핵심어 칸 없이 코드와 안내 한 줄만 */
+const DTC=(code,sub)=>`<div class="c1 r dtc"><p class="dtc-code">${code}</p><p class="dtc-sub">${sub}</p></div>`;
 const NUM=n=>`<div class="num">${n}<small>%</small></div>`;
 
 /* 각 단계: n 번호, t 단계명, src 원문, m 모션 — [한국어, English]. s()는 현재 언어로 화면을 그림 */
@@ -687,9 +694,9 @@ const SCENES=[
    s:()=>A('r',badge(I.motorHot),KL(['모터','과열'],['MOTOR','HOT']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
   {n:'05',t:['센서 이상','Sensor fault'],src:['센서에 이상이 있습니다. 관제실 확인이 필요합니다','Sensor fault. Control room check needed'],m:['정지 화면','Static'],
    s:()=>A('r',badge(I.sensor),KL(['센서','이상'],['SENSOR','FAULT']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
-  {n:'06',t:['그 밖의 이상(DTC)','Other fault (DTC)'],src:['DTC 6자리 코드 표시, 관제실 확인이 필요합니다','Shows the 6-digit DTC code. Control room check needed'],m:['정지 화면','Static'],
-   s:()=>A('r',badge(I.ctrlCheck),KL(['관제실','확인 필요'],['CALL','CONTROL']),L('DTC 123456','DTC 123456'))},
- ],notes:[['에이프로 요청 1(로봇 상태). 이상 하나에 화면 하나, 아래 줄은 모두 "관제실 확인 필요". 접근 금지 안내는 넣지 않음: 로봇 자체 이상이라 근로자 위험인지 정해지지 않음(확인 필요). DTC 숫자는 임시 값.','Request 1 (robot state). One fault per screen; the bottom line always says "call control room". No keep-out notice: these are faults in the robot itself, and whether they put workers at risk is not decided yet. DTC digits are placeholders.']]},
+  {n:'06',t:['그 밖의 이상(DTC)','Other fault (DTC)'],src:['DTC 6자리 코드 표시, 관제실 확인이 필요합니다','Shows the 6-digit DTC code. Control room check needed'],m:['예외 화면: 기호 없이 코드와 안내 한 줄(Figma 1227:4523)','Exception screen: code and one line, no symbol'],
+   s:()=>DTC('C168417',L('관제실 확인 필요','CALL CONTROL ROOM'))},
+ ],notes:[['에이프로 요청 1(로봇 상태). 이상 하나에 화면 하나, 아래 줄은 모두 "관제실 확인 필요". 접근 금지 안내는 넣지 않음: 로봇 자체 이상이라 근로자 위험인지 정해지지 않음(확인 필요). DTC 화면은 표지판 칸 규칙을 따르지 않는 예외 화면(코드와 안내만). 코드는 임시 값.','Request 1 (robot state). One fault per screen; the bottom line always says "call control room". No keep-out notice: these are faults in the robot itself, and whether they put workers at risk is not decided yet. DTC digits are placeholders.']]},
  {id:'s11',no:11,lv:['info',['정보','Info']],title:['관제실 응답 대기 중','Waiting for the control room'],file:'에이프로 12/07 ②',steps:[
   {n:'01',t:['관제실 응답 대기','Waiting for reply'],src:['로봇이 관제실에 판단을 요청하고 응답을 기다리는 중입니다','The robot asked the control room and is waiting for a reply'],m:['점 셋이 차례로 깜빡임, 1.2초 반복','Three dots blink in turn, 1.2s loop'],
    s:()=>A('b',badge(I.ctrlWait),KL(['응답','대기 중'],['WAITING','REPLY']),L('관제실 확인 중','CONTROL ROOM'))},
@@ -762,7 +769,8 @@ function countUp(scr){
 /* 11/16 오른쪽 최소 여백 1u — 핵심어 · 안내문이 글 칸(오른쪽 1u 안쪽)을 넘으면 그 줄만 폭에 맞춰 줄인다 */
 function fitKey(scr){
   const c1=scr.querySelector('.c1');if(!c1||!scr.clientWidth)return;
-  const key=c1.querySelector('.key'),cs=getComputedStyle(key);
+  const key=c1.querySelector('.key');if(!key)return;  // 12/07 DTC 같은 예외 화면엔 글 칸이 없음
+  const cs=getComputedStyle(key);
   const avail=key.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   const q=scr.clientWidth/100;  // 1cqw(px)
   key.querySelectorAll('.k3, .k15').forEach(p=>{
