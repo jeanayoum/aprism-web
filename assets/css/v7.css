@@ -280,6 +280,9 @@ body.ver-7 .ma-v3 .ma-act { gap: var(--space-8); }
 body.ver-7 .ma-v3 .ma-delta-lead { margin: 0; color: var(--text-on-inverse); }   /* 글자 값은 공통 .ds-delta-lead */
 body.ver-7 .ma-v3 .ma-memo-row #ma-memo-label,
 body.ver-7 .ma-v3 .ma-memo-row .icon-button { color: color-mix(in srgb, var(--text-on-inverse) 72%, transparent); }
+/* [12/07 v7.1] 메모 접기 단추 올림 — 뒤집은 판 안이라 --state-hover 가 반대 테마 값(다크에서 흰 면, 라이트에서 짙은 면)이 되어 아이콘이 묻혔다.
+ *   판 밖 글과 같이 on-inverse(바깥 화면 기본 글자색)를 옅게 깔아 바깥 테마의 올림처럼 보이게 */
+body.ver-7-1 .ma-v3 .ma-memo-row .icon-button:hover { background-color: color-mix(in srgb, var(--text-on-inverse) 12%, transparent); color: var(--text-on-inverse); }
 body.ver-7 .ma-v3 .ma-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); padding: 0; border-radius: 0; background: none; }
 body.ver-7 .ma-v3 .ma-actions > .btn { width: 100%; justify-content: center; }
 /* 체크리스트 — Lists: bg/raised(뒤집은 판이라 흰 면) · border/default 1 · 모서리 4 · 줄 30(여백 4/4/4/8) */
