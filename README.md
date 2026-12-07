@@ -40,7 +40,7 @@ aprism-web/
 ├── screens/              화면과 실험실 (아래 "screens 파일 이름")
 ├── assets/
 │   ├── css/  js/         화면 스타일과 동작
-│   ├── icons/  img/      아이콘, 그림
+│   ├── icons/  img/      아이콘, 그림. icons/display/ = 로봇 디스플레이 기호(spot-display.html 에서 꺼냄)
 │   ├── model/  twin/  robot-dog/   3D 모델(지도, 디지털 트윈 설비, 로봇개)
 │   ├── prism-orb/        Delta 오브
 │   ├── audio/  display/  KISTA 영상용 음성, 디스플레이 프레임
@@ -80,6 +80,7 @@ aprism-web/
 
 - `tools/stamp-assets.py`: CSS, JS 를 고친 뒤 커밋 전에 실행 (아래 "에셋 캐시")
 - `tools/ds-check/`: 디자인 시스템 규칙(여백, 라운딩, 칩, 버튼) 검사
+- `tools/export-display-icons.py`: spot-display.html 의 기호를 고친 뒤 assets/icons/display/ 다시 꺼내기
 - `tools/capture-spot-display.mjs`: spot-display.html 을 고친 뒤 KISTA 디스플레이 프레임 다시 찍기
 - `tools/export-mini-routes.mjs`: 관제 경로를 바꾼 뒤 미니맵 경로 다시 뽑기
 
