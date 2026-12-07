@@ -15,7 +15,7 @@ for k, svg in re.findall(r'^\s*(\w+):`(.*?)`,', table, re.M):
     svg = re.sub(r'^<span[^>]*>|</span>$', '', svg)
     assert '${' not in svg, k
     svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" ', 1)
-    svg = re.sub(r'<(circle|rect) class="(sdot|pscan)"[^>]*/>', '', svg)
+    svg = re.sub(r'<(circle|rect) class="(sdot|pscan)[^"]*"[^>]*/>', '', svg)
     svg = re.sub(r'<rect class="thm"[^>]*/>', '', svg)   # 온도계 수은 기둥은 화면에서 차오름 — 파일은 아무것도 안 찬 기본 꼴(12/07 디자이너, Figma 1221:4256)
     svg = svg.replace('var(--pl)', 'var(--pl, %s)' % ('#FE2E1F' if k == 'batLow' else '#16A145'))
     open(os.path.join(out, k + '.svg'), 'w', encoding='utf-8', newline='\n').write(svg + '\n')
