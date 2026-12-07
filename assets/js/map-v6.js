@@ -522,9 +522,27 @@
     });
     return n;
   }
+  /*
+   * [12/07] 지도 높이도 지도 배율로 — 지도 모델은 가로세로만 실제의 약 3배(도면 대조), 높이는 실제 m 그대로라
+   *   로봇, 트윈을 3배로 키우면 벽, 덩이, 계단이 낮아 보였다(디자이너). 바닥에 선 것의 높이를 바닥 기준으로 k 배
+   *   단면(cutH, 실제 m)으로 먼저 자른 뒤 곱함 — 단면 1.25 m 는 배율 세계에서 3.75 칸
+   */
+  function liftHeights(k) {
+    meshes.forEach(function (it) {
+      if (it.key !== "wall" && it.key !== "equipment" && it.key !== "stairs") { return; }
+      var g = it.mesh.geometry, d = deckOf(it.floor), bb = g.boundingBox;
+      if (!bb || bb.min.y - d > 0.3 / NAV.unit) { return; }
+      var m = new THREE.Matrix4().makeTranslation(0, d, 0).multiply(new THREE.Matrix4().makeScale(1, k, 1)).multiply(new THREE.Matrix4().makeTranslation(0, -d, 0));
+      g.applyMatrix4(m); g.computeBoundingBox(); g.computeBoundingSphere();
+      it.mesh.children.forEach(function (c) { if (c.geometry) { c.geometry.applyMatrix4(m); c.geometry.computeBoundingSphere(); } });
+      if (Bvh && g.computeBoundsTree) { g.computeBoundsTree(); }
+      it.center = g.boundingBox.getCenter(new THREE.Vector3());
+    });
+  }
   function twinSlot() {
     if (!TWIN || !GltfCls) { return null; }
     if (TWIN.cutH) { cutHeights(TWIN.cutH); }
+    if (TWIN.mapScale && TWIN.mapScale !== 1 && TWIN.liftMap) { liftHeights(TWIN.mapScale); }
     var z = TWIN.zone, pad = 0.6, hide = new Set(), u = new THREE.Box3();
     meshes.forEach(function (it) {
       if (it.key !== "equipment" || it.floor !== TWIN.floor) { return; }

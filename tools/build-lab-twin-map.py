@@ -17,7 +17,7 @@ def once(s, a, b):
 SLOT = ('  <script>\n'
         '    /* [12/02] 트윈 구역 — B4 의 WP-08 옆 큰 설비 덩이(도면 X 38.6, Y 45.5, 13.6 x 23.1 m, 11/02 트윈 실험과 같은 구역)를 기계실로 바꿈.\n'
         '       rot = 기계실을 위에서 보아 돌리는 각(도), tone = 지도 조명에 맞춰 색을 몇 배로(블룸 문턱 아래로), focus = 처음 확대 배율(기계실 가운데), realRobot = 확대하면 로봇을 실제 크기로, fanReachM = 시야 부채꼴 길이(m, 실제 거리, 4 는 임시값 — 카메라 판독 거리 확인 필요), cutH = 벽, 설비 덩이를 자르는 단면 높이(m, 트윈 기계실 벽과 같게), noWalls = 기계실 둘레 벽 없이 */\n'
-        '    window.APRISM_TWIN_SLOT = { floor: "B4", parts: [{ ids: ["m1"], at: [24, 68], rot: 0 }, { ids: ["m2", "m3", "m4", "m5", "m6", "m7"], at: [24, 51.5], rot: 180 }], hideTitles: ["설비 15"], mapScale: 3, tone: 0.8, focus: 2.5, realRobot: true, fanReachM: 4, cutH: 1.25 ,\n'
+        '    window.APRISM_TWIN_SLOT = { floor: "B4", parts: [{ ids: ["m1"], at: [24, 68], rot: 0 }, { ids: ["m2", "m3", "m4", "m5", "m6", "m7"], at: [24, 51.5], rot: 180 }], hideTitles: ["설비 15"], mapScale: 3, liftMap: true, tone: 0.8, focus: 2.5, realRobot: true, fanReachM: 4, cutH: 1.25 ,\n'
         '      title: "보일러, 펌프 (디지털 트윈)", glb: "../assets/twin/eq20.glb", ao: "../assets/twin/eq20-ao.png" };\n'
         '    /* ?cut=1.25 | 2 | 3 | 0(실제 높이) — 벽, 설비 덩이, 계단, 기계실 벽을 같은 단면 높이로(12/02 디자이너 — 한 규칙으로). 비교 버튼은 화면 위 가운데 */\n'
         '    (function () { var m = /[?&]cut=([0-9.]+)/.exec(location.search); if (m) { window.APRISM_TWIN_SLOT.cutH = +m[1]; } })();\n'
