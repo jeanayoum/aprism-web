@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../assets/css/robot-ask-lab-v7.css?v=cd79804a" />
   <script>
     /* [12/02] 트윈 구역(lab-twin-map-v7 과 같은 값) — 로봇 시점(3인칭) 카메라가 이 판에서만 켜져서 같이 씀. 처음 확대(focus)는 뺌 */
-    window.APRISM_TWIN_SLOT = { floor: "B4", parts: [{ ids: ["m1"], at: [24, 65.3], rot: 0 }, { ids: ["m2"], at: [16.4, 53.9], rot: 0 }, { ids: ["m6"], at: [21, 54.1], rot: 0 }, { ids: ["m3"], at: [16.4, 49.3], rot: 270 }, { ids: ["m4"], at: [21.1, 49], rot: 0 }, { ids: ["m5"], at: [26.6, 52.1], rot: 270 }, { ids: ["m7"], at: [31.4, 52.2], rot: 0 }], hideTitles: ["설비 15"], mapScale: 3, liftMap: true, tone: 0.8, realRobot: true, fanReachM: 4, cutH: 3 ,
+    window.APRISM_TWIN_SLOT = { floor: "B4", parts: [{ ids: ["m1"], at: [24, 65.3], rot: 0 }, { ids: ["m2"], at: [16.4, 53.9], rot: 0 }, { ids: ["m6"], at: [21, 54.1], rot: 0 }, { ids: ["m3"], at: [16.4, 49.3], rot: 270 }, { ids: ["m4"], at: [21.1, 49], rot: 0 }, { ids: ["m5"], at: [26.6, 52.1], rot: 270 }, { ids: ["m7"], at: [31.4, 52.2], rot: 0 }], hideTitles: ["설비 15"], block: [[14.4, 46.6, 18.4, 55.5], [19.3, 47.8, 22.7, 55.2], [23.9, 48.6, 29.3, 55.6], [29.2, 49.2, 33.6, 55.2], [19.4, 62.5, 28.6, 68.0]], wps: { "Robot 01": [[25.5, 40], [8, 40.5], [3.5, 25], [3.5, 17], [3.5, 34.5], [7.5, 51], [17.5, 59], [33.5, 59], [17, 63], [11, 78], [11, 96], [18, 107], [36, 107], [40, 107], [22, 107], [10.5, 97], [10.5, 79], [10.5, 61], [10.5, 43], [25.5, 40]] }, mapScale: 3, liftMap: true, tone: 0.8, realRobot: true, fanReachM: 4, cutH: 3 ,
       title: "보일러, 펌프 (디지털 트윈)", glb: "../assets/twin/eq20.glb", ao: "../assets/twin/eq20-ao.png" };
   </script>
   <script src="../assets/js/demo-base-v7.js?v=cf8f7f31"></script>
@@ -1721,7 +1721,7 @@
 <script src="../assets/js/map-fx-v6.js?v=e4209ff1"></script>
 <script src="../assets/js/mini-routes.js?v=3d6c0f64"></script>
 <script src="../assets/js/mini-plan.js?v=12b3a704"></script>
-<script src="../assets/js/map-v6.js?v=d8c3c0af"></script>
+<script src="../assets/js/map-v6.js?v=16c733ed"></script>
 <script src="../assets/js/count-up-v7.js?v=5c25113e"></script>
 <!-- 지도 위 3D 로봇(SPOT · 휠 로봇) — 10/29 디자이너 "SPOT 로봇 360 시안". 예전 로봇개(robot-stage.js)는 v5 에서 안 쓴다. -->
 <script src="../assets/js/robot-spot.js?v=2a3061e4"></script>

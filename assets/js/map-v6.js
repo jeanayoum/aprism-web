@@ -6683,6 +6683,14 @@
         }
       }
     });
+    // [12/07 트윈 구역 실험실] 트윈 설비 자리(도면 좌표 사각형)도 장애물 — 지도 원본 설비가 아니라서 길찾기가 몰랐다(8→9 길이 보일러를 지나감)
+    if (TWIN && TWIN.block && fid === TWIN.floor) {
+      TWIN.block.forEach(function (b) {
+        for (var rr = Math.max(0, Math.floor(b[1] / r)); rr <= Math.min(ch - 1, Math.floor(b[3] / r)); rr += 1) {
+          for (var cc = Math.max(0, Math.floor(b[0] / r)); cc <= Math.min(cw - 1, Math.floor(b[2] / r)); cc += 1) { solid[rr * cw + cc] = 1; }
+        }
+      });
+    }
     for (var c = 0; c < cw; c += 1) { solid[c] = 1; solid[(ch - 1) * cw + c] = 1; }
     for (var q = 0; q < ch; q += 1) { solid[q * cw] = 1; solid[q * cw + cw - 1] = 1; }
 
@@ -6863,7 +6871,7 @@
    * 처음 한 번 계산해 localStorage 에 두고 다음부터 꺼내 쓴다(측정: 지도 세우기 중 약 0.4초가 A* · 여유 지도였다).
    * 열쇠에 모델 크기(base64 길이) · NAV 값 · 점 좌표가 다 들어가 하나라도 바뀌면 새로 계산한다. 저장이 안 되면(용량 · 사생활 모드) 그냥 계산한다.
    */
-  var ROUTE_MEMO = "aprism-v6-route|" + (window.APRISM_MAP_GLB ? window.APRISM_MAP_GLB.length : 0) + "|" + JSON.stringify(NAV) + "|";
+  var ROUTE_MEMO = "aprism-v6-route|" + (window.APRISM_MAP_GLB ? window.APRISM_MAP_GLB.length : 0) + "|" + JSON.stringify(NAV) + "|" + (TWIN && TWIN.block ? JSON.stringify(TWIN.block) + "|" : "");
   function planChain(fid, pts, closed, names) {
     var key = ROUTE_MEMO + fid + "|" + (closed ? 1 : 0) + "|" + pts.map(function (P) { return P.X.toFixed(3) + "," + P.Y.toFixed(3); }).join(";") + "|" + (names ? names.join(",") : "");
     try {
@@ -6922,7 +6930,7 @@
     var count = railWaypoints().length || WAYPOINTS;
     var names = ["DOCK"];
     for (var n = 1; n <= count; n += 1) { names.push("WP-" + ("0" + n).slice(-2)); }
-    var wps = ROBOT_WPS[id];
+    var wps = ROBOT_WPS[id] || (TWIN && TWIN.wps && TWIN.wps[bot.name]) || null;   // [12/07] 실험실은 웨이포인트를 고정(장애물을 더해도 씨앗 길이 바뀌어 번호 자리가 밀리지 않게)
     if (!wps) {
       var seed = planChain(fid, [dock].concat(bot.stops.map(frac)), true, null);
       var mi = [0];
