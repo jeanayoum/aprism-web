@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APRISM — SPOT 디스플레이 화면 (A안)</title>
-  <meta name="description" content="로봇개 등 위 7인치 디스플레이 — A안(안전 사인형) 확정 화면. 시나리오 8개 · 장면 40개를 재생 화면과 단계 목록으로 본다." />
+  <meta name="description" content="로봇개 등 위 7인치 디스플레이 — A안(안전 사인형) 확정 화면. 시나리오 14개 · 장면 57개를 재생 화면과 단계 목록으로 본다." />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,6 +92,7 @@
     .bhead .tag { color: var(--text-tertiary); font-size: var(--font-size-12); font-variant-numeric: tabular-nums; }
     .bhead h2 { margin: 0; color: var(--text-primary); font-size: var(--font-size-20); line-height: var(--font-line-height-28); word-break: keep-all; }
     .lv { padding: 0 var(--space-8); border-radius: var(--radius-pill); color: #fff; font-size: var(--font-size-12); font-weight: 700; line-height: var(--font-line-height-20); }
+    .lv.info { background: var(--B); }  /* 12/07 정보(관제실 응답 대기, 수동 주행, 계단 내려가기) */
     .lv.safe { background: var(--G); } .lv.warn { background: var(--Y); color: #111; } .lv.danger { background: var(--R); }
     .bgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-20); align-items: start; }
     @media (max-width: 960px) { .bgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -319,6 +320,13 @@
     @keyframes mlScan { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 60% { transform: translateY(196px); opacity: 1; } 68%, 100% { transform: translateY(196px); opacity: 0; } }
     /* 6 계단 — 계단이 그려진 뒤 점(로봇)이 한 칸씩 오름 */
     .c1 .stp path { animation-duration: 2.4s; }
+    /* 12/07 로봇 상태 추가 — 열기 선(.hw)은 위로 일렁이고, 관제실 대기 점(.wd, 뚫린 자리)은 차례로 깜빡임 */
+    .c1 .hw { animation: hwUp 1.6s ease-in-out infinite; }
+    @keyframes hwUp { 0%, 100% { opacity: .35; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-4px); } }
+    .c1 .wd { animation: wdBlink 1.2s ease-in-out infinite; }
+    .c1 .wd + .wd { animation-delay: .2s; } .c1 .wd + .wd + .wd { animation-delay: .4s; }
+    @keyframes wdBlink { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .c1 .hw, .c1 .wd { animation: none; } }
     .c1 .sdot { opacity: 0; animation: mlDot 2.4s ease-in-out infinite; }
     @keyframes mlDot { 0%, 38% { transform: translate(0, 0); opacity: 0; } 42% { transform: translate(0, 0); opacity: 1; } 49% { transform: translate(28px, -64px); } 56% { transform: translate(55px, -50px); } 63% { transform: translate(80px, -114px); } 70%, 90% { transform: translate(105px, -100px); opacity: 1; } 100% { transform: translate(105px, -100px); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .c1 .pscan, .c1 .sdot, .c1 .thm { animation: none !important; opacity: 0; } }  /* 12/07 온도계 기본 = 아무것도 안 찬 꼴 */
@@ -394,7 +402,7 @@
         </div>
       </div>
       <h1>SPOT 디스플레이 화면</h1>
-      <p class="lead">로봇개 등 위 7인치 디스플레이의 A안(안전 사인형) 확정 화면. 시나리오 8개 · 장면 40개를 시나리오마다 재생 화면 하나와 단계 목록으로 본다. 왼쪽 기호 칸과 오른쪽 핵심어 · 안내문 두 층뿐이고, 여백은 높이 12칸 그리드(1u ≈ 7.2mm)로 맞춘다. 리서치는 로봇 디스플레이 페이지(2026-11-20 정리), 기호 원본은 Figma <a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=828-2780">06. 디스플레이 · Pictogram</a> · 2026-12-07</p>
+      <p class="lead">로봇개 등 위 7인치 디스플레이의 A안(안전 사인형) 확정 화면. 시나리오 14개 · 장면 57개를 시나리오마다 재생 화면 하나와 단계 목록으로 본다. 왼쪽 기호 칸과 오른쪽 핵심어 · 안내문 두 층뿐이고, 여백은 높이 12칸 그리드(1u ≈ 7.2mm)로 맞춘다. 리서치는 로봇 디스플레이 페이지(2026-11-20 정리), 기호 원본은 Figma <a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=828-2780">06. 디스플레이 · Pictogram</a> · 2026-12-07</p>
       <div class="chips">
         <span>155×86mm · 800×480</span>
         <span>A형 장착 · 양쪽 화면 같은 내용</span>
@@ -517,10 +525,10 @@ const I={
   motorHot:`<svg viewBox="0 0 240 240"><path fill-rule="evenodd" d="M130.97 100.007C132.142 100.005 133.287 100.365 134.241 101.034C135.194 101.704 135.912 102.658 136.287 103.749L139.701 113.811C140.137 115.082 141.035 116.156 142.219 116.824C143.405 117.493 144.802 117.71 146.14 117.439L156.662 115.35C157.814 115.115 159.019 115.242 160.093 115.714C161.167 116.188 162.065 116.987 162.653 117.988L173.849 137.019C174.442 138.023 174.697 139.188 174.577 140.343C174.456 141.498 173.969 142.588 173.18 143.452L166.013 151.372C165.117 152.374 164.623 153.666 164.623 155C164.623 156.334 165.117 157.625 166.013 158.628L173.568 166.548C174.357 167.412 174.85 168.502 174.971 169.657C175.091 170.812 174.837 171.976 174.243 172.981L163.047 192.006C162.459 193.009 161.562 193.806 160.487 194.28C159.412 194.753 158.209 194.885 157.055 194.65L146.534 192.561C145.196 192.29 143.799 192.508 142.613 193.176C141.428 193.844 140.532 194.917 140.095 196.189L136.681 206.251C136.306 207.342 135.588 208.289 134.634 208.96C133.68 209.631 132.532 209.996 131.358 209.993H108.967C107.747 210.055 106.54 209.718 105.529 209.044C104.52 208.369 103.758 207.388 103.369 206.251L99.9555 196.189C99.5187 194.918 98.6213 193.844 97.4371 193.176C96.2517 192.508 94.8544 192.289 93.5163 192.561L82.9891 194.65C81.8367 194.884 80.6374 194.753 79.5635 194.28C78.4892 193.806 77.5912 193.009 77.0034 192.006L65.8078 172.981C65.1996 171.988 64.9196 170.829 65.02 169.675C65.1209 168.52 65.5918 167.424 66.3628 166.548L73.4764 158.628C74.373 157.625 74.8666 156.335 74.8669 155C74.8663 153.666 74.3722 152.374 73.4764 151.372L66.3628 143.452C65.5925 142.576 65.1208 141.479 65.02 140.325C64.9201 139.171 65.1991 138.012 65.8078 137.019L77.0034 117.988C77.5669 117.056 78.4017 116.309 79.3964 115.84C80.3915 115.371 81.5083 115.199 82.6012 115.35L93.4029 117.439C94.7418 117.711 96.1378 117.493 97.3237 116.824C98.5097 116.156 99.4055 115.084 99.8421 113.811L102.975 103.749C103.365 102.612 104.125 101.625 105.136 100.95C106.145 100.276 107.354 99.9458 108.573 100.007H130.97ZM119.751 136.667C116.126 136.668 112.578 137.744 109.564 139.758C106.551 141.772 104.201 144.634 102.814 147.982C101.427 151.331 101.063 155.02 101.77 158.575C102.477 162.13 104.226 165.398 106.789 167.962C109.352 170.525 112.621 172.273 116.176 172.981C119.731 173.688 123.42 173.323 126.769 171.936C130.117 170.549 132.978 168.2 134.992 165.187C137.006 162.173 138.084 158.625 138.084 155C138.083 150.139 136.15 145.476 132.713 142.038C129.275 138.601 124.612 136.667 119.751 136.667Z" fill="currentColor"/><path class="hw" d="M79.784 93C88.8361 85.5 88.8361 78 79.784 70.5C70.7387 63 70.7387 55.5 79.784 48M119.997 83C129.049 75.5 129.049 68 119.997 60.5C110.945 53 110.945 45.5 119.997 38M160.211 93C169.263 85.5 169.263 78 160.211 70.5C151.159 63 151.159 55.5 160.211 48" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   sensor:`<svg viewBox="0 0 240 240"><path d="M183.5 56.5C218.57 91.5701 218.57 148.43 183.5 183.5M56.5 183.5C21.4299 148.43 21.4299 91.5701 56.5 56.5" fill="none" stroke="currentColor" stroke-width="20"/><path d="M155 85C174.33 104.33 174.33 135.67 155 155M85 155C65.67 135.67 65.67 104.33 85 85" fill="none" stroke="currentColor" stroke-width="20"/><circle cx="120" cy="120" r="20" fill="currentColor"/></svg>`,
   ctrlCheck:`<svg viewBox="0 0 240 240"><mask id="dm-cc"><rect x="40" y="60" width="160" height="100" rx="10" fill="#fff"/><circle cx="120" cy="137.5" r="7.5" fill="#000"/><rect x="110" y="80" width="20" height="40" rx="10" fill="#000"/></mask><rect mask="url(#dm-cc)" x="40" y="60" width="160" height="100" rx="10" fill="currentColor"/><path d="M130 160H110V180H130V160Z" fill="currentColor"/><path d="M163.785 180H76.251C72.7992 180 70.001 182.798 70.001 186.25V193.75C70.001 197.202 72.7992 200 76.251 200H163.785C167.236 200 170.035 197.202 170.035 193.75V186.25C170.035 182.798 167.236 180 163.785 180Z" fill="currentColor"/></svg>`,
-  ctrlWait:`<svg viewBox="0 0 240 240"><mask id="dm-cw"><rect x="40" y="60" width="160" height="100" rx="10" fill="#fff"/><circle cx="90" cy="110" r="10" fill="#000"/><circle cx="120" cy="110" r="10" fill="#000"/><circle cx="150" cy="110" r="10" fill="#000"/></mask><rect mask="url(#dm-cw)" x="40" y="60" width="160" height="100" rx="10" fill="currentColor"/><path d="M130 160H110V180H130V160Z" fill="currentColor"/><path d="M163.785 180H76.251C72.7992 180 70.001 182.798 70.001 186.25V193.75C70.001 197.202 72.7992 200 76.251 200H163.785C167.236 200 170.035 197.202 170.035 193.75V186.25C170.035 182.798 167.236 180 163.785 180Z" fill="currentColor"/></svg>`,
+  ctrlWait:`<svg viewBox="0 0 240 240"><mask id="dm-cw"><rect x="40" y="60" width="160" height="100" rx="10" fill="#fff"/><circle class="wd" cx="90" cy="110" r="10" fill="#000"/><circle class="wd" cx="120" cy="110" r="10" fill="#000"/><circle class="wd" cx="150" cy="110" r="10" fill="#000"/></mask><rect mask="url(#dm-cw)" x="40" y="60" width="160" height="100" rx="10" fill="currentColor"/><path d="M130 160H110V180H130V160Z" fill="currentColor"/><path d="M163.785 180H76.251C72.7992 180 70.001 182.798 70.001 186.25V193.75C70.001 197.202 72.7992 200 76.251 200H163.785C167.236 200 170.035 197.202 170.035 193.75V186.25C170.035 182.798 167.236 180 163.785 180Z" fill="currentColor"/></svg>`,
   robotDown:`<svg viewBox="0 0 240 240"><mask id="dm-rd"><rect x="57" y="75" width="126" height="90" fill="#fff"/><rect x="80" y="115" width="20" height="10" rx="5" fill="#000"/><rect x="140" y="115" width="20" height="10" rx="5" fill="#000"/></mask><path mask="url(#dm-rd)" d="M169 75C176.732 75 183 81.1991 183 88.8462V151.154C183 158.801 176.732 165 169 165H71C63.268 165 57 158.801 57 151.154V88.8462C57 81.1991 63.268 75 71 75H169Z" fill="currentColor"/><rect x="70" y="180" width="100" height="20" rx="5" fill="currentColor"/></svg>`,
   joystick:`<svg viewBox="0 0 240 240"><path fill-rule="evenodd" d="M140 30C145.523 30 150 34.4772 150 40V90H200C205.523 90 210 94.4771 210 100V140C210 145.523 205.523 150 200 150H150V200C150 205.523 145.523 210 140 210H100C94.4772 210 90 205.523 90 200V150H40C34.4772 150 30 145.523 30 140V100C30 94.4772 34.4772 90 40 90H90V40C90 34.4772 94.4771 30 100 30H140ZM109.918 170C106.013 170 103.616 174.277 105.653 177.608L115.115 193.083C117.057 196.258 121.662 196.274 123.627 193.114L133.249 177.641C135.32 174.31 132.925 170 129.003 170H109.918ZM70 109.918C69.9996 106.013 65.7232 103.616 62.3916 105.653L46.917 115.115C43.7424 117.057 43.7257 121.662 46.8857 123.627L62.3594 133.249C65.69 135.32 70 132.925 70 129.003V109.918ZM177.608 105.653C174.277 103.616 170 106.013 170 109.918V129.003C170 132.925 174.31 135.32 177.641 133.249L193.114 123.627C196.274 121.662 196.258 117.057 193.083 115.115L177.608 105.653ZM123.627 46.8857C121.662 43.7257 117.057 43.7424 115.115 46.917L105.653 62.3916C103.616 65.7232 106.013 69.9996 109.918 70H129.003C132.925 70 135.32 65.69 133.249 62.3594L123.627 46.8857Z" fill="currentColor"/></svg>`,
-  stairsDown:`<svg viewBox="0 0 240 240"><path d="M40 70H90V120H140V170H200" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="round"/></svg>`,
+  stairsDown:`<svg viewBox="0 0 240 240" class="stp"><path pathLength="40" d="M40 70H90V120H140V170H200" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="round"/></svg>`,
 };
 /* 12/07 가림판(mask) id 는 문서에 하나여야 함 — 같은 기호가 여러 판에 그려지면 각 판의 가림판이 따로 움직이게 이름을 새로 붙임 */
 let MK=0;const uniqMasks=root=>root.querySelectorAll('mask[id^="dm-"]').forEach(m=>{const o=m.id,n=o.replace(/-\d+$/,'')+'-'+(++MK),svg=m.closest('svg');m.id=n;svg.querySelectorAll('[mask="url(#'+o+')"]').forEach(e=>e.setAttribute('mask','url(#'+n+')'));});
@@ -646,6 +654,49 @@ const SCENES=[
   {n:'05',t:['임무복귀','Back to mission'],src:['안전 조치가 완료됐습니다','Safety measures are complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['조치','완료'],['ALL','CLEAR']),L('이동 재개','RESUMING'))},
  ],notes:[['KISTA 발표 2-2(11/20) — 펜스 · 표지판이 없는 곳에서 근로자가 모르는 사이 설비 온도가 위험 기준을 넘은 상황. 로봇이 먼저 알아채 대피시킨다. 시나리오 3(배관 이상)은 그대로 두고 새로 더한 화면이다.','KISTA demo 2-2 (11/20) — no fences or signs; equipment overheats while the worker does not notice, and the robot gets them out first. Added alongside scenario 3 (pipe fault).']]},
+ /* 12/07 에이프로 페이로드 추가 화면 요청 — 판 색은 Figma Pictogram 둘째 묶음에 적은 추천(위험 = 로봇 이상, 동작 불능 / 정보 = 대기, 수동 주행, 계단 내려가기) */
+ {id:'s10',no:10,lv:['danger',['위험단계','Danger']],title:['로봇 상태 이상 — 관제실 확인 필요','Robot fault — control room check needed'],file:'에이프로 12/07 ①',steps:[
+  {n:'01',t:['통신 오류','Comm error'],src:['관제실과 통신이 끊겼습니다. 관제실 확인이 필요합니다','Lost connection to the control room. Control room check needed'],m:['정지 화면','Static'],
+   s:()=>A('r',badge(I.commErr),KL(['통신','오류'],['COMM','ERROR']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
+  {n:'02',t:['배터리 과열','Battery overheat'],src:['배터리가 과열됐습니다. 관제실 확인이 필요합니다','Battery is overheating. Control room check needed'],m:['열기 선이 위로 일렁임, 1.6초 반복','Heat lines rise, 1.6s loop'],
+   s:()=>A('r',I.batHot,KL(['배터리','과열'],['BATTERY','HOT']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
+  {n:'03',t:['로봇 과열','Robot overheat'],src:['로봇이 과열됐습니다. 관제실 확인이 필요합니다','Robot is overheating. Control room check needed'],m:['열기 선이 위로 일렁임, 1.6초 반복','Heat lines rise, 1.6s loop'],
+   s:()=>A('r',badge(I.robotHot),KL(['로봇','과열'],['ROBOT','HOT']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
+  {n:'04',t:['모터 과열','Motor overheat'],src:['모터가 과열됐습니다. 관제실 확인이 필요합니다','Motor is overheating. Control room check needed'],m:['열기 선이 위로 일렁임, 1.6초 반복','Heat lines rise, 1.6s loop'],
+   s:()=>A('r',badge(I.motorHot),KL(['모터','과열'],['MOTOR','HOT']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
+  {n:'05',t:['센서 이상','Sensor fault'],src:['센서에 이상이 있습니다. 관제실 확인이 필요합니다','Sensor fault. Control room check needed'],m:['정지 화면','Static'],
+   s:()=>A('r',badge(I.sensor),KL(['센서','이상'],['SENSOR','FAULT']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
+  {n:'06',t:['그 밖의 이상(DTC)','Other fault (DTC)'],src:['DTC 6자리 코드 표시, 관제실 확인이 필요합니다','Shows the 6-digit DTC code. Control room check needed'],m:['정지 화면','Static'],
+   s:()=>A('r',badge(I.ctrlCheck),KL(['관제실','확인 필요'],['CALL','CONTROL']),L('DTC 123456','DTC 123456'))},
+ ],notes:[['에이프로 요청 1(로봇 상태). 이상 하나에 화면 하나, 아래 줄은 모두 "관제실 확인 필요". 접근 금지 안내는 넣지 않음: 로봇 자체 이상이라 근로자 위험인지 정해지지 않음(확인 필요). DTC 숫자는 임시 값.','Request 1 (robot state). One fault per screen; the bottom line always says "call control room". No keep-out notice: these are faults in the robot itself, and whether they put workers at risk is not decided yet. DTC digits are placeholders.']]},
+ {id:'s11',no:11,lv:['info',['정보','Info']],title:['관제실 응답 대기 중','Waiting for the control room'],file:'에이프로 12/07 ②',steps:[
+  {n:'01',t:['관제실 응답 대기','Waiting for reply'],src:['로봇이 관제실에 판단을 요청하고 응답을 기다리는 중입니다','The robot asked the control room and is waiting for a reply'],m:['점 셋이 차례로 깜빡임, 1.2초 반복','Three dots blink in turn, 1.2s loop'],
+   s:()=>A('b',badge(I.ctrlWait),KL(['응답','대기 중'],['WAITING','REPLY']),L('관제실 확인 중','CONTROL ROOM'))},
+  {n:'02',t:['응답 받음','Reply received'],src:['관제실 응답을 받았습니다. 이동을 다시 시작합니다','Reply received. Resuming'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
+   s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['응답','받음'],['REPLY','RECEIVED']),L('이동 재개','RESUMING'))},
+ ],notes:[['에이프로 요청 2. 관제 화면의 로봇 질의 응답(질문 카드, 10초 기본값)과 같은 순간이다. 기본값으로 넘어가면 2단계 대신 고른 행동(기다리기, 다시 시도 등)을 보여 줄지 확인 필요.','Request 2. Same moment as the control-side robot question (question card, 10s default). Whether to show the chosen action instead of step 2 when the default kicks in is to be confirmed.']]},
+ {id:'s12',no:12,lv:['danger',['위험단계','Danger']],title:['동작 불능 — 주저앉음','Robot down — sat down'],file:'에이프로 12/07 ③',steps:[
+  {n:'01',t:['주저앉음','Sat down'],src:['로봇이 주저앉아 움직일 수 없습니다','The robot sat down and cannot move'],m:['정지 화면','Static'],
+   s:()=>A('r',badge(I.robotDown),KL(['동작','불능'],['ROBOT','DOWN']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
+  {n:'02',t:['두 명이 들어 옮김','Two-person carry'],src:['두 사람이 들어 옮겨 주세요 (두 명이 드는 애니메이션)','Two people carry the robot (two-person lift animation)'],m:['두 명이 들기 기호 검토 중 — 지금은 동작 불능 기호','Two-person lift symbol under review; robot-down symbol for now'],
+   s:()=>A('r',badge(I.robotDown),KL(['두 명이','들어 주세요'],['TWO-PERSON','LIFT']),L('혼자 들지 마세요','DO NOT LIFT ALONE'))},
+  {n:'03',t:['태블릿 수동 조작','Tablet control'],src:['태블릿으로 수동 조작 중입니다','Being controlled manually from a tablet'],m:['정지 화면','Static'],
+   s:()=>A('b',badge(I.joystick),KL(['태블릿','조작 중'],['TABLET','CONTROL']),L('수동 조작','MANUAL'))},
+ ],notes:[['에이프로 요청 3. 2단계 기호(lift2)는 디자이너 검토 중이라 동작 불능 기호를 대신 씀. "혼자 들지 마세요"는 제안 문구(로봇 무게 확인 필요).','Request 3. The step 2 symbol (lift2) is under design review, so the robot-down symbol stands in. "Do not lift alone" is a proposed line (robot weight to be confirmed).']]},
+ {id:'s13',no:13,lv:['info',['정보','Info']],title:['수동 주행','Manual drive'],file:'에이프로 12/07 ④',steps:[
+  {n:'01',t:['관제실 수동 주행','Remote drive'],src:['관제실에서 수동으로 주행 중입니다','Being driven manually from the control room'],m:['정지 화면','Static'],
+   s:()=>A('b',badge(I.joystick),KL(['수동','주행 중'],['MANUAL','DRIVE']),L('관제실 조종','CONTROL ROOM'))},
+  {n:'02',t:['태블릿 수동 주행','Tablet drive'],src:['태블릿으로 수동 주행 중입니다','Being driven manually from a tablet'],m:['정지 화면','Static'],
+   s:()=>A('b',badge(I.joystick),KL(['수동','주행 중'],['MANUAL','DRIVE']),L('태블릿 조종','TABLET'))},
+ ],notes:[['에이프로 요청 4. 같은 기호, 누가 조종하는지는 아래 줄 글로 나눔.','Request 4. Same symbol; who is driving is told by the bottom line.']]},
+ {id:'s14',no:14,lv:['info',['정보','Info']],title:['계단 내려가기','Stair descent'],file:'에이프로 12/07 ⑤',steps:[
+  {n:'01',t:['계단 하강 사전안내','Descent notice'],src:['계단을 내려갈 예정입니다. 잠시 대기해 주세요','About to go down the stairs. Please wait'],m:['계단 선이 위에서 아래로 그려짐, 2.4초 반복','Stair line draws top to bottom, 2.4s loop'],
+   s:()=>A('b',badge(I.stairsDown),KL(['계단','내려감'],['STAIRS','DOWN']),L('잠시 대기','PLEASE WAIT'))},
+  {n:'02',t:['계단 내려가는 중','Descending'],src:['계단을 내려가는 중입니다. 통행을 대기해 주세요','Going down the stairs. Please hold off passing'],m:['계단 선이 위에서 아래로 그려짐, 2.4초 반복','Stair line draws top to bottom, 2.4s loop'],
+   s:()=>A('b',badge(I.stairsDown),KL(['계단','하강 중'],['GOING','DOWN']),L('통행 대기','DO NOT ENTER'))},
+  {n:'03',t:['이동완료','Done'],src:['계단 이동 완료','Stair descent complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
+   s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['이동','완료'],['ALL','CLEAR']),L('지나가세요','GO AHEAD'))},
+ ],notes:[['에이프로 요청 5. 판 색은 추천대로 정보(파랑). 시나리오 8(계단 오르기)은 경사 중 적색 조명에 맞춰 빨강이라, 내려갈 때도 같은 규칙(사전안내 노랑, 이동 중 빨강)으로 맞출지 확인 필요.','Request 5. Board is info (blue) as proposed. Scenario 8 (climbing) uses red to match the red slope lighting; whether descent should follow the same rule (yellow notice, red while moving) is to be confirmed.']]},
 ];
 
 const PICTO=[
