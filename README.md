@@ -9,16 +9,79 @@ GitHub Pages로 배포해 여러 사람이 브라우저에서 바로 확인할 �
 - 기본 테마는 **Dark Mode**, Light Mode도 동일한 기능과 정보 위계로 제공
 - 핵심 기능: 대화형 AI, 지도/로봇/감지 결과, 미션 및 way-point 관리
 
+## 바로 가기
+
+배포 주소: https://jeanayoum.github.io/aprism-web/ (화면 목록 인덱스, 여기서 시작)
+
+지금 작업판은 **v7** 이다.
+
+| 화면 | 주소 |
+|---|---|
+| 통합 관제 메인 | [main-v7](https://jeanayoum.github.io/aprism-web/screens/main-v7.html) |
+| 전체 층 현황 | [building-v7](https://jeanayoum.github.io/aprism-web/screens/building-v7.html) |
+| 관제 | [control-v7](https://jeanayoum.github.io/aprism-web/screens/control-v7.html) |
+| 안전진단 | [safety-v7](https://jeanayoum.github.io/aprism-web/screens/safety-v7.html) |
+| 보고서 | [report-v7](https://jeanayoum.github.io/aprism-web/screens/report-v7.html) |
+| 알림 센터 | [alert-center-v7](https://jeanayoum.github.io/aprism-web/screens/alert-center-v7.html) |
+| 미션 설정 | [mission-setup-v7](https://jeanayoum.github.io/aprism-web/screens/mission-setup-v7.html) |
+| 사전 점검 | [mission-precheck-v7](https://jeanayoum.github.io/aprism-web/screens/mission-precheck-v7.html) |
+
 ## 폴더 구조
 
 ```text
 aprism-web/
-├── index.html          # 화면 목록 인덱스
-├── screens/            # 개별 화면 페이지
-└── assets/
-    ├── css/base.css    # 공통 토큰 및 기본 스타일
-    └── js/theme.js     # Dark/Light 테마 전환
+├── index.html            화면 목록 인덱스
+├── policy.html           화면 정책
+├── figma-sync.html       디자인 시스템 기록
+├── map-bake-guide.html   지도 조명 굽기 안내서
+├── advisory-*.html       자문 기록(파일 이름 = 날짜), sian1-to-v22.html 도 자문 기록(10/16)
+├── kista-site.html       KISTA 발표용 작업현장 3D
+├── spot-display.html     로봇(SPOT) 등 디스플레이 화면 A안
+├── screens/              화면과 실험실 (아래 "screens 파일 이름")
+├── assets/
+│   ├── css/  js/         화면 스타일과 동작
+│   ├── icons/  img/      아이콘, 그림
+│   ├── model/  twin/  robot-dog/   3D 모델(지도, 디지털 트윈 설비, 로봇개)
+│   ├── prism-orb/        Delta 오브
+│   ├── audio/  display/  KISTA 영상용 음성, 디스플레이 프레임
+│   ├── lab/              실험실 전용 자료
+│   └── source/           Figma 에서 내보낸 원본(아직 안 쓰는 파일)
+├── tools/                빌드, 검사 스크립트 (아래 "자주 쓰는 도구")
+├── handoff/              개발 인계판 (tools/build-handoff.mjs 로 생성)
+├── archive/v1 ~ v5/      예전 판 보관
+└── _backup/              예전 단일 파일 백업
 ```
+
+## screens 파일 이름
+
+이름은 `화면-판.html` 이다.
+
+- `-v7`: 지금 작업판
+- `-v8`: 안전진단 다음 판 시안(`safety-v8-a`, `safety-v8-b`, 비교판 `safety-v8-study`)
+- `-v6`: 멈춘 판. `-v6-en` 은 영문판(v6 한글판에서 생성)
+- 판 표시가 없거나 `-v2` ~ `-v5`, `sian-*`: 대부분 archive/ 로 넘겨 주는 이동 페이지(제목 "이동"). 로그인, 스플래시, 비밀번호 변경은 그대로 쓰는 화면
+- `*-notes.html`: 퍼블리싱 노트
+- `lab-*`, `deid-lab`: 실험실. 본판에 넣기 전에 시험하는 곳
+  - 관제 실험: `lab-robot-ask-v7`(로봇 질의 응답), `lab-twin-map-v7`(디지털 트윈 구역), `lab-perf-v7`(성능)
+  - 디지털 트윈: `lab-twin-eq20-v7`, `lab-twin-grid-v7`, `lab-twin-v6`
+  - Delta, 브랜드: `lab-delta-*`, `lab-brand-tone-v7`, `lab-edge-glow-v7`, `lab-ac-handover-beam-v7`
+  - 감지 표현: `lab-detect-graphs-v8`, `deid-lab`(비식별화)
+
+**손으로 고치지 않는 파일**: 아래는 다른 파일에서 뽑아낸 결과물이다. 원본을 고친 뒤 스크립트를 다시 돌린다.
+
+| 결과물 | 원본 | 스크립트 |
+|---|---|---|
+| `lab-robot-ask-v7`, `lab-twin-map-v7`, `lab-perf-v7` | `main-v7.html` | `tools/build-lab-robot-ask.py`, `build-lab-twin-map.py`, `build-lab-perf.py` |
+| `assets/js/safety-v8-study.js`(v8 GUI 스터디의 카드 그림) | `lab-detect-graphs-v8.html` | `tools/build-safety-v8-study.py` |
+| `*-en` (영문판) | 한글판 `splash`, `login`, `*-v6` | `tools/build-en.mjs` |
+| `handoff/` | v7 화면 | `tools/build-handoff.mjs` |
+
+## 자주 쓰는 도구
+
+- `tools/stamp-assets.py`: CSS, JS 를 고친 뒤 커밋 전에 실행 (아래 "에셋 캐시")
+- `tools/ds-check/`: 디자인 시스템 규칙(여백, 라운딩, 칩, 버튼) 검사
+- `tools/capture-spot-display.mjs`: spot-display.html 을 고친 뒤 KISTA 디스플레이 프레임 다시 찍기
+- `tools/export-mini-routes.mjs`: 관제 경로를 바꾼 뒤 미니맵 경로 다시 뽑기
 
 ## 로컬에서 확인하기
 
@@ -93,7 +156,7 @@ Figma 쪽 같은 값은 `Grid / Content 12` · `Grid / Base 4` 스타일입니�
   Claude Design 핸드오프 번들 → `assets/<이름>/`).
   거기 남아 있는 파일은 아직 안 쓰는 파일입니다. 자세한 건 [assets/source/README.md](./assets/source/README.md).
 - Dark/Light는 별도 페이지를 만들지 않고 `data-theme` 속성으로 전환합니다.
-- 감지 상태는 위험(Danger) / 주의(Warning) / 안전(Safe) 세 단계를 유지합니다.
+- 감지 판정은 정상, 주의, 위험 세 가지입니다. "안전"은 정상과 같은 뜻이며 판정 이름은 "정상"으로 씁니다.
 
 ## 에셋 캐시
 
