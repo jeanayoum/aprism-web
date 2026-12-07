@@ -280,6 +280,18 @@
     .c1.dtc p { position: absolute; left: 0; right: 0; margin: 0; text-align: center; white-space: nowrap; }
     .c1.dtc .dtc-code { top: 7.2cqw; font-size: 18.5cqw; line-height: 22cqw; font-weight: 900; font-variant-numeric: tabular-nums; }
     .c1.dtc .dtc-sub { top: 34.4cqw; font-size: 8cqw; line-height: 9.6cqw; font-weight: 700; letter-spacing: .02em; }
+    /* 12/07 로봇 들기 예외 화면(Figma 1231:4656 숙이기 → 들기) — 두 사람의 몸통, 팔다리 선 끝점과 머리, 로봇을 두 자세 사이로 옮김. 3.6초: 숙임 유지 → 들어 올림 → 들고 있음(↑ 나타남) → 흐려지며 처음부터 */
+    .c1.lift { display: block; } .c1.lift svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    @keyframes lf-p1b { 0%, 12% { d: path('M273.1 168L131 277'); } 45%, 100% { d: path('M215 123L182.2 299.1'); } } .c1 .lf-p1b { animation: lf-p1b 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-p1l { 0%, 12% { d: path('M146.8 288.3L190.9 372.8M162.8 446.3L222.8 344.7M146.8 288.3L257.1 358.1M232.6 446.3L273 326.3M263.2 195.2L262 305M340.4 331.2L280.4 267.5'); } 45%, 100% { d: path('M182.2 272L201.9 365.3M177 445.7L237 344M182 288.3L292.3 358.1M302.2 445.6L306.3 319M225.2 142L269.1 242.6M351.4 234.3L270.5 200.9'); } } .c1 .lf-p1l { animation: lf-p1l 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-p1h { 0%, 12% { transform: none; } 45%, 100% { transform: translate(-68.3px, -74.0px); } } .c1 .lf-p1h { animation: lf-p1h 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-p2b { 0%, 12% { d: path('M531.9 168L674 277'); } 45%, 100% { d: path('M581.4 123L614.2 299.1'); } } .c1 .lf-p2b { animation: lf-p2b 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-p2l { 0%, 12% { d: path('M658.2 288.3L614.1 372.8M642.2 446.3L582.2 344.7M658.2 288.3L547.9 358.1M572.4 446.3L532 326.3M541.8 195.2L543 305M464.6 331.2L524.6 267.5'); } 45%, 100% { d: path('M614.2 272L594.4 365.3M619.4 445.7L559.3 344M614.4 288.3L504.1 358.1M494.2 445.6L490.1 319M571.2 142L527.2 242.6M445 234.3L525.9 200.9'); } } .c1 .lf-p2l { animation: lf-p2l 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-p2h { 0%, 12% { transform: none; } 45%, 100% { transform: translate(59.6px, -74.0px); } } .c1 .lf-p2h { animation: lf-p2h 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-bot { 0%, 12% { transform: translate(337px, 340px); } 45%, 100% { transform: translate(337px, 182px); } } .c1 .lf-bot { animation: lf-bot 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-arr { 0%, 30% { opacity: 0; transform: translate(367px, 338px); } 45%, 100% { opacity: 1; transform: translate(367px, 318px); } } .c1 .lf-arr { animation: lf-arr 3.6s cubic-bezier(.45,0,.3,1) infinite; }
+    @keyframes lf-all { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } } .c1 .lf-g { animation: lf-all 3.6s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .c1.lift * { animation: none !important; } .c1.lift .lf-arr { opacity: 1 !important; } }
     .c1.g { --pl: var(--G); } .c1.b { --pl: var(--B); } .c1.y { --pl: var(--Y); } .c1.r { --pl: var(--R); }  /* 11/17 배터리 안 색 = 판 색 */
     /* 11/17 파동 — 선(테두리) 대신 면. 배지 뒤(z -1)에서 같은 색 원판이 퍼지며 옅어진다 */
     .c1 .ic i { border: 0; background: #fff; z-index: -1; animation-name: waveFill; }
@@ -572,6 +584,8 @@ const CDR=`<span class="ic cdb"><svg class="prg cdr" viewBox="0 0 32 32"><circle
 const A=(c,sym,key,sen)=>`<div class="c1 ${c}"><div class="sym">${sym}</div><div class="key">${key}${sen?K15(sen):''}</div></div>`;
 const OFF=t=>`<div class="off"><p>${t}</p></div>`;
 /* 12/07 DTC 예외 화면(Figma 1227:4523) — 기호, 핵심어 칸 없이 코드와 안내 한 줄만 */
+/* 12/07 로봇 들기 예외 화면(Figma 1231:4656) — 글 없이 그림만 */
+const LIFT=()=>`<div class="c1 r lift"><svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet"><g class="lf-g"><path class="lf-p1b" d="M273.1 168L131 277" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round"/><path class="lf-p1l" d="M146.8 288.3L190.9 372.8M162.8 446.3L222.8 344.7M146.8 288.3L257.1 358.1M232.6 446.3L273 326.3M263.2 195.2L262 305M340.4 331.2L280.4 267.5" fill="none" stroke="#fff" stroke-width="35" stroke-linecap="round"/><circle class="lf-p1h" cx="323.2" cy="154.8" r="36.75" fill="#fff"/><path class="lf-p2b" d="M531.9 168L674 277" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round"/><path class="lf-p2l" d="M658.2 288.3L614.1 372.8M642.2 446.3L582.2 344.7M658.2 288.3L547.9 358.1M572.4 446.3L532 326.3M541.8 195.2L543 305M464.6 331.2L524.6 267.5" fill="none" stroke="#fff" stroke-width="35" stroke-linecap="round"/><circle class="lf-p2h" cx="555.3" cy="154.8" r="36.75" fill="#fff"/><path class="lf-bot" d="M112 0C119.732 0 126 6.19889 126 13.8457V76.1543C126 83.8011 119.732 90 112 90H14C6.26817 90 0.000245982 83.8011 0 76.1543V13.8457C0.000246489 6.19889 6.26817 0 14 0H112ZM28 40C25.2386 40 23 42.2386 23 45C23 47.7614 25.2386 50 28 50H38C40.7614 50 43 47.7614 43 45C43 42.2386 40.7614 40 38 40H28ZM88 40C85.2386 40 83 42.2386 83 45C83 47.7614 85.2386 50 88 50H98C100.761 50 103 47.7614 103 45C103 42.2386 100.761 40 98 40H88Z" fill="#fff" fill-rule="evenodd" style="transform:translate(337px,340px)"/><path class="lf-arr" d="M28.7012 6.78398C30.6595 3.65064 35.2228 3.65065 37.1812 6.78399L61.1011 45.0559C63.1825 48.3861 60.7883 52.7059 56.8611 52.7059H42.8235V107C42.8235 109.761 40.585 112 37.8235 112H28.0588C25.2974 112 23.0588 109.761 23.0588 107V52.7059H9.02123C5.09406 52.7059 2.69985 48.3861 4.78125 45.0559L28.7012 6.78398Z" fill="#fff" style="transform:translate(367px,318px);opacity:0"/></g></svg></div>`;
 const DTC=(code,sub)=>`<div class="c1 r dtc"><p class="dtc-code">${code}</p><p class="dtc-sub">${sub}</p></div>`;
 const NUM=n=>`<div class="num">${n}<small>%</small></div>`;
 
@@ -709,8 +723,8 @@ const SCENES=[
  {id:'s12',no:12,lv:['danger',['위험단계','Danger']],title:['동작 불능 — 주저앉음','Robot down — sat down'],file:'에이프로 12/07 ③',steps:[
   {n:'01',t:['주저앉음','Sat down'],src:['로봇이 주저앉아 움직일 수 없습니다','The robot sat down and cannot move'],m:['정지 화면','Static'],
    s:()=>A('r',badge(I.robotDown),KL(['동작','불능'],['ROBOT','DOWN']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
-  {n:'02',t:['두 명이 들어 옮김','Two-person carry'],src:['두 사람이 들어 옮겨 주세요 (두 명이 드는 애니메이션)','Two people carry the robot (two-person lift animation)'],m:['두 명이 들기 기호 검토 중 — 지금은 동작 불능 기호','Two-person lift symbol under review; robot-down symbol for now'],
-   s:()=>A('r',badge(I.robotDown),KL(['두 명이','들어 주세요'],['TWO-PERSON','LIFT']),L('혼자 들지 마세요','DO NOT LIFT ALONE'))},
+  {n:'02',t:['두 명이 들어 옮김','Two-person carry'],src:['두 사람이 들어 옮겨 주세요 (두 명이 드는 애니메이션)','Two people carry the robot (two-person lift animation)'],m:['예외 화면: 두 사람이 숙였다가 로봇을 들어 올림, ↑ 나타남, 3.6초 반복(Figma 1231:4656)','Exception screen: two people bend and lift the robot, ↑ appears, 3.6s loop'],
+   s:()=>LIFT()},
   {n:'03',t:['태블릿 수동 조작','Tablet control'],src:['태블릿으로 수동 조작 중입니다','Being controlled manually from a tablet'],m:['정지 화면','Static'],
    s:()=>A('b',badge(I.joystick),KL(['태블릿','조작 중'],['TABLET','CONTROL']),L('수동 조작','MANUAL'))},
  ],notes:[['에이프로 요청 3. 2단계 기호(lift2)는 디자이너 검토 중이라 동작 불능 기호를 대신 씀. "혼자 들지 마세요"는 제안 문구(로봇 무게 확인 필요).','Request 3. The step 2 symbol (lift2) is under design review, so the robot-down symbol stands in. "Do not lift alone" is a proposed line (robot weight to be confirmed).']]},
