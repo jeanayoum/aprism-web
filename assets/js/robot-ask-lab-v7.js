@@ -91,7 +91,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var k = KIND[q.kind];
     return '<div class="ask-ask">' +
       '<div class="ask-photo" style="background-image:url(' + PHOTO + ')"><div class="ask-loc">' + (k.wp != null ? '<span class="ask-wp">' + k.wp + "</span>" : "") + "<b>" + k.loc + "</b><time>" + clock(new Date(q.born)) + "</time></div></div>" +
-      '<div class="ask-body"><p class="ask-say">' + k.say.join(" ") + "</p>" + optsHTML(q) + "</div>" +
+      '<div class="ask-body"><p class="ask-say">' + k.say.join("<br>") + "</p>" + optsHTML(q) + "</div>" +
       "</div>" +
       '<div class="ask-done"><div class="ask-done-line"><span data-done></span><button type="button" class="btn btn-secondary is-xs" data-ask="change">다른 선택</button></div><div class="ask-done-bar"><i></i></div></div>';
   }
@@ -418,7 +418,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var who = st === "ask" && q.onMap ? "" : '<div class="talk-who"><b>' + q.robot + "</b></div>";
     // [12/08 3차] 결과는 한 줄(Figma 2338:2923) — 누가 정했는지 보조 줄은 대화형에서 뺌(카드, 패널은 그대로)
     if (st !== "ask" && st !== "change" && q.onMap) { who = ""; }
-    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
+    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join("<br>")   /* [12/08 디자이너] 문장 끝마다 줄바꿈 */ + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
     var acts = "";
     if (st === "ask" || st === "change") {
       acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
