@@ -1,5 +1,5 @@
 /* [12/02] 로봇 질의 응답 실험실(lab-robot-ask-v7.html, tools/build-lab-robot-ask.py) 전용. 운영 화면에는 붙지 않음
- *   질문 카드 .ask(자리 .ask-slot.is-bottom 지도 중앙 하단 / .is-pop 지도 로봇 위 팝오버), 대화형 .talk, 지도 로봇 배지 .ask-badge,
+ *   질문 카드 .ask(자리 .ask-slot.is-bottom 지도 중앙 하단 / .is-pop 지도 로봇 위 팝오버), 대화형 .talk, 지도 로봇 표식 .ask-prism,
  *   실험 판 .ask-lab(화면 위 가운데), 남은 시간 알약 .ask-pill(상태 줄 가운데 자리), 이력 판 .ask-log */
 
 /* 상태 줄 가운데 — 다른 화면을 보고 있어도 남은 초가 보이게(실험실은 화면 위에 띄움) */
@@ -100,16 +100,6 @@ body.ver-7 .talk::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-s, 
 body.ver-7 .talk-acts button.is-default { border-radius: var(--radius-2); }
 
 
-/* [12/08] 기다리는 중 배지 — 회색(bg/selected) + 가로 점 셋, 하나씩 차례로 밝아짐(로딩). 관제사가 정한 기다림이라 사람이 할 일이 없음
-   [12/08 4차] 일시정지 배지(.rr-pause-go ▮▮, 누르면 재개)와 나눔(디자이너): 따로 만든 .ask-wait, 기다리는 동안 일시정지 배지는 숨김(충전 60% 전 재개 방지). 자리, 크기, 모서리는 같음 */
-html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go { display: none; }
-html body.ver-6 .map-bot .ask-wait { position: absolute; left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 12%; width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border-radius: calc(var(--radius-control, 4px) * var(--bot-zoom, 1)); background: var(--bg-selected, #4e5c6a); box-shadow: 0 0 calc(8px * var(--bot-zoom, 1)) rgb(0 0 0 / 45%); pointer-events: none; }
-html body.ver-6 .map-bot .ask-wait[hidden] { display: none; }
-html body.ver-6 .map-bot .ask-wait i { display: block; width: 16%; aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: .3; animation: askWaitDot 1.2s ease-in-out infinite; }
-html body.ver-6 .map-bot .ask-wait i:nth-of-type(2) { animation-delay: .2s; }
-html body.ver-6 .map-bot .ask-wait i:nth-of-type(3) { animation-delay: .4s; }
-@keyframes askWaitDot { 0%, 60%, 100% { opacity: .3; } 25% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-wait i { animation: none; opacity: 1; } }
 /* [12/08 3차] Figma 2338:2895 — 말 아래 흰 빛 뺌, 말과 선택지 사이 12. 선택지는 유리 판 하나(bg/glass, 흐림 20, 모서리 4) 안에 줄만
    기본값 줄 = bg/selected + 이름 옆 체크 + 오른쪽 남은 초 + 줄 아래 2 남은 시간 선. 무응답 뒤 = 결과 한 줄 + 같은 꼴 [다른 선택] 줄(10초) */
 body.ver-7 .talk-row { gap: var(--space-12); }
@@ -123,9 +113,6 @@ body.ver-7 .talk-acts button.is-default { height: 38px; padding-bottom: var(--sp
 body.ver-7 .talk-acts button b { display: inline-flex; align-items: center; gap: var(--space-4); }
 body.ver-7 .talk-check { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ic-check) center / contain no-repeat; mask: var(--ic-check) center / contain no-repeat; }
 
-/* [12/08] 지도 꼬리표 대신 로봇 머리 위 배지 — 질문 중 = "?"(일시정지 배지와 같은 자리, 크기, 모서리 4). 색은 bg/inverse(다크 흰 바탕) — 새 색을 늘리지 않음(디자이너) */
-html body.ver-6 .map-bot .ask-badge { position: absolute; left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); transform: translate(-50%, -50%); display: grid; place-items: center; width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border-radius: calc(var(--radius-control, 4px) * var(--bot-zoom, 1)); background: var(--bg-inverse); box-shadow: 0 calc(2px * var(--bot-zoom, 1)) calc(8px * var(--bot-zoom, 1)) rgb(0 0 0 / 45%); color: var(--text-on-inverse); font-size: calc(14px * var(--bot-zoom, 1)); line-height: 1; font-weight: var(--font-weight-extrabold, 800); pointer-events: none; }
-html body.ver-6 .map-bot .ask-badge[hidden] { display: none; }
 /* 남은 질문 수 — 대화 아래 작게 */
 body.ver-7 .talk-next { margin: var(--space-0); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
 body.ver-7 .talk-next:empty { display: none; }
@@ -203,7 +190,7 @@ body.ver-7 .ask-slot.is-pop .ask-say { padding: var(--space-4); text-align: left
 body.ver-7 .ask-slot.is-pop .ask-done-line { gap: var(--space-4); padding: var(--space-8); text-align: left; }
 body.ver-7 .ask-slot.is-pop .ask-done-line [data-done] { padding: var(--space-4); }
 /* [12/08] 지도 로봇 위 질문 표식을 누르면 질문 카드를 다시 엶(robot-ask-lab-v7.js reopen) */
-html body.ver-6 .map-bot .ask-badge, html body.ver-6 .map-bot .ask-prism[data-st="ask"] { pointer-events: auto; cursor: pointer; }
+html body.ver-6 .map-bot .ask-prism[data-st="ask"] { pointer-events: auto; cursor: pointer; }
 /* [12/08] 대화형 무응답 뒤 — Figma UI_00 2345:2981: 결과 한 줄(16/24 가운데) 아래 12 에 [다른 선택하기] Small 26 글 너비, 면(secondary bg)이 남은 시간만큼 왼쪽부터 참 */
 body.ver-7 .talk .talk-again { align-self: center; background: linear-gradient(to right, var(--comp-button-secondary-bg-default) calc(var(--ask-p, 1) * 100%), transparent calc(var(--ask-p, 1) * 100%)); text-shadow: none; }
 body.ver-7 .talk .talk-again:hover, body.ver-7 .talk .talk-again:focus-visible { background-color: var(--comp-button-secondary-bg-hover, var(--comp-button-secondary-bg-default)); }
@@ -224,11 +211,10 @@ html:not([data-ask-lab]) .ask-log { left: 50%; top: auto; bottom: 200px; transfo
 /* [12/08] 지점 목록 — 로봇 질문 결과로 측정 없이 지나간 지점. 목록은 신호색 하나만이라 회색 글 */
 body.ver-7 .ask-skip { flex: none; margin-left: auto; color: var(--text-secondary); white-space: nowrap; }
 
-/* [12/08] 로봇 머리 위 상태 표식 시안 — 역삼각 프리즘(로고 Δ 를 뒤집어 아래 꼭짓점이 로봇을 가리킴). 실험 판 "표식"으로 배지와 바꿔 봄
+/* [12/08] 로봇 머리 위 상태 표식 — 역삼각 프리즘 면(로고 Δ 를 뒤집어 아래 꼭짓점이 로봇을 가리킴). 예전 배지 셋, 프리즘 테 시안은 지움(디자이너)
    색: 질문 흰색(bg/inverse), 기다림 = 로봇 라이팅 --ds-map3d-halo-wait, 일시정지 = --ds-map3d-halo-pause. 파랑, 분광은 쓰지 않음(Delta 와 나눔)
    a = 면(왼 면 밝게, 오른 면 그늘, 윗면 빛), b = 테(속 빈 세모 + 어두운 유리 속, 기호는 상태색) */
-html[data-ask-mk="a"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait, .rr-pause-go),
-html[data-ask-mk="b"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait, .rr-pause-go) { display: none !important; }   /* [12/08 5차] a 도 일시정지를 표식으로(바깥 테 숨쉬기) */
+html[data-ask-mk] body.ver-6 .map-bot .rr-pause-go { display: none !important; }   /* [12/08 5차] 일시정지도 표식이 맡음(바깥 테 숨쉬기) */
 html body.ver-6 .map-bot .ask-prism { position: absolute; left: 50%; top: calc(50% - 52px * var(--bot-zoom, 1)); width: calc(28px * var(--bot-zoom, 1)); height: calc(26px * var(--bot-zoom, 1)); transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 calc(2px * var(--bot-zoom, 1)) calc(3px * var(--bot-zoom, 1)) rgb(0 0 0 / 55%)); }
 html body.ver-6 .map-bot .ask-prism[hidden] { display: none; }
 html body.ver-6 .map-bot .ask-prism svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -261,16 +247,6 @@ html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--
   50% { d: path("M1.262 0.728 L16.762 0.728 L9.012 12.913 Z M4.688 2.505 L13.334 2.505 L9.012 9.302 Z"); opacity: .35; }
 }
 @media (prefers-reduced-motion: reduce) { .ask-prism[data-v="a"] .pm { animation: none !important; opacity: 1; } .ask-prism[data-v="a"] .pw { animation: none !important; } }
-/* b 테 */
-.ask-prism .pb-fill { fill: rgb(10 15 24 / 72%); }
-.ask-prism .pe { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-.ask-prism[data-v="b"] .pg { fill: currentColor; }
-@keyframes askPrismFace { 0%, 60%, 100% { opacity: .45; } 25% { opacity: 1; } }
-.ask-prism[data-v="b"][data-st="wait"] .pe { animation: askPrismFace 1.2s ease-in-out infinite; opacity: .45; }
-.ask-prism[data-v="b"][data-st="wait"] .pe-2 { animation-delay: .2s; }
-.ask-prism[data-v="b"][data-st="wait"] .pe-3 { animation-delay: .4s; }
-.ask-prism text.pg { font: 800 10px/1 var(--font-family-sans); text-anchor: middle; }
-@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-prism, .ask-prism .pe { animation: none !important; opacity: 1; } }
 
 /* [12/08 디자이너] v7.1 상태 선택판 정리(.rsim.has-rows) — 왼쪽 이름 칸 72 + 줄 넷, 줄 사이 8, 묶음 사이 세로 구분선. 칩 모양은 판의 칩 그대로 */
 .rsim.has-rows { gap: 10px; }
@@ -290,3 +266,7 @@ html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--
 .rsim.has-rows .rsim-bar { padding-left: 84px; }
 .rsim:not(.is-ready) .rsim-rows { opacity: .35; pointer-events: none; }
 
+/* [12/08 디자이너] 대화형 라이트 테마 — 위에서 내려오는 그늘을 밝은 면(gray-50)으로, 글자 그림자는 어두운 그늘용이라 뺌 */
+:root[data-theme="light"] body.ver-7 .talk::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-gray-50, #f7f9fa) 92%, transparent) 0%, color-mix(in srgb, var(--color-gray-50, #f7f9fa) 70%, transparent) 55%, transparent 100%); }
+:root[data-theme="light"] body.ver-7 :is(.talk-row, .talk-next) { text-shadow: none; }
+:root[data-theme="light"] body.ver-7 .talk-acts button:hover, :root[data-theme="light"] body.ver-7 .talk-acts button:focus-visible { background: var(--state-hover, rgb(0 0 0 / 5%)); }

@@ -52,9 +52,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
 
   var qs = [], seq = 0, log = [];
   var botBox = null, host = null, pill = null, logBox = null, lab = null;
-  // [12/08] 로봇 머리 위 상태 표식 — 기본 a(프리즘 면, 12/08 디자이너 결정, 고르기 단추 없앰). 지난 시안은 주소 ?mk=badge, ?mk=b 로만 — badge(지금 배지 셋) | a(역삼각 프리즘 면) | b(역삼각 프리즘 테). 로고 Δ 를 뒤집어 로봇을 가리킴(▲ 경고와 섞이지 않게)
-  var MK = (function () { var m = new URLSearchParams(location.search).get("mk"); return m === "badge" || m === "b" ? m : "a"; })(), prism = null, prismKey = "";
-  document.documentElement.setAttribute("data-ask-mk", MK);
+  // [12/08] 로봇 머리 위 상태 표식 = 프리즘 면(역삼각, Figma 2354:3421, 디자이너 결정). 예전 시안(배지 셋, 프리즘 테)은 지움
+  var prism = null, prismKey = "";
+  document.documentElement.setAttribute("data-ask-mk", "a");   // CSS: 지도 일시정지 배지(.rr-pause-go)를 숨기고 표식이 맡음
   var soundOn = false, actx = null;   // [12/08] 질문은 꼭 대응할 알림이 아님(기본값으로 진행) — 소리는 기본 끔, 판에서 켤 수 있음
 
   /* ---------- 지도 시뮬레이션 — 멈춤, 재생, 자동복귀 ---------- */
@@ -262,7 +262,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   var at = (/[?&]at=(pop|panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
   if (at === "panel") { at = "pop"; }   // [12/08] 오른쪽 패널 안 → 로봇 위 팝오버로 바뀜(예전 주소 그대로 받음)
   document.documentElement.setAttribute("data-ask-at", at);
-  var slots = {}, badge = null, waitBadge = null;
+  var slots = {};
   function slotFor(m) {
     if (slots[m]) { return slots[m]; }
     if (!host) { return null; }
@@ -317,63 +317,46 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
     if (!botBox) { return; }
     // [12/08] 지도 꼬리표(판단 요청 N초) 뺌 — 로봇 머리 위 배지 하나로 상태를 읽음(디자이너)
-    //   질문 중 = 흰 배지 "?"(.ask-badge), 기다리는 중 = 회색 배지 점 셋(.ask-wait)
+    //   질문, 기다림, 일시정지는 프리즘 표식 하나가 모션으로 나눔(data-ask-wait 는 지도 빛 회색에 씀)
     var waiting = !!(mq && mq.st === "wait");
-    // [12/08 4차] 기다리는 중 배지를 일시정지 배지(.rr-pause-go ▮▮)와 나눔 — 따로 만든 .ask-wait(점 셋), 기다리는 동안 일시정지 배지는 숨김(디자이너)
     if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } }
     else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); }
-    if (!waitBadge) { waitBadge = document.createElement("span"); waitBadge.className = "ask-wait"; waitBadge.setAttribute("aria-hidden", "true"); waitBadge.innerHTML = "<i></i><i></i><i></i>"; }
-    if (waitBadge.parentNode !== botBox) { botBox.appendChild(waitBadge); }
-    if (waitBadge.hidden === waiting) { waitBadge.hidden = !waiting; }
     var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq && !mq.closed);   // 팝오버가 로봇 위에 있으면 배지는 숨김
-    if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("role", "button"); badge.setAttribute("aria-label", "로봇 질문 다시 열기"); badge.textContent = "?"; badge.addEventListener("click", reopen); }
-    if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
-    if (badge.hidden === asking) { badge.hidden = !asking; }
     prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "", asking ? mq : null);
     // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
     var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
     if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
     if (b) { setTxt(b, waiting ? (mq.reply || RES.battery.wait) : "일시정지"); }
   }
-  /* 프리즘 표식(시안) — 질문 흰색 "?" 떠오름, 기다림 회색(로봇 라이팅 기다림 값) 세 면/변 차례로 밝아짐, 일시정지 주황(로봇 라이팅 일시정지 값) ▮▮ 멈춤, 평소 없음 */
-  var PRISM = {
-    // [12/08 3차] a = Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 셋(속 r1, 가운데 r2, 바깥 r3, text/primary). [4차] 셋을 따로 켜지 않고 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
-    a: '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><path class="pr-bg" d="M0 0 L18.0234 0 L9.0117 14.1689 Z"/><path class="pm" fill-rule="evenodd" d="M0.000 0.000 L18.023 0.000 L9.012 14.169 Z M3.984 2.066 L14.038 2.066 L9.012 9.970 Z"/>',
-    b: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pb-fill" points="3,3 25,3 14,24"/><line class="pe pe-1" x1="3" y1="3" x2="25" y2="3"/><line class="pe pe-2" x1="25" y1="3" x2="14" y2="24"/><line class="pe pe-3" x1="14" y1="24" x2="3" y2="3"/>'
-  };
-  var GLYPH = { ask: '<text x="14" y="13.2" class="pg">?</text>', pause: '<rect class="pg" x="10.6" y="7" width="2.6" height="7" rx=".6"/><rect class="pg" x="14.8" y="7" width="2.6" height="7" rx=".6"/>', wait: "" };
-  // [12/08 5차] Figma 표식은 기호 없이 모션으로 나눔 — 질문 = 바깥 테가 시계방향으로 지워짐(남은 시간 SEC 초와 맞춤, 위 가운데에서 시작),
-  //   일시정지 = 바깥 테가 숨 쉼(예전 질문 모션을 바깥 테로), 기다림 = 속에서 바깥으로 퍼짐. 지움은 테 가운데 선을 따라 그린 가림(mask)의 점선 끝을 옮김
-  var GLYPH_A = { ask: "", wait: "", pause: "" };
+  /* 프리즘 표식 — 질문, 기다림, 일시정지에만, 평소 없음 */
+  // [12/08 3차] Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
+  // [12/08 5차] 기호 없이 모션으로 나눔 — 질문 = 바깥 테가 시계방향으로 지워짐(남은 시간 SEC 초와 맞춤, 위 가운데에서 시작),
+  //   일시정지 = 바깥 테가 숨 쉼, 기다림 = 속에서 바깥으로 퍼짐. 지움은 테 가운데 선을 따라 그린 가림(mask)의 점선 끝을 옮김
+  var PRISM = '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><path class="pr-bg" d="M0 0 L18.0234 0 L9.0117 14.1689 Z"/><path class="pm" fill-rule="evenodd" d="M0.000 0.000 L18.023 0.000 L9.012 14.169 Z M3.984 2.066 L14.038 2.066 L9.012 9.970 Z"/>';
   var MASK_A = '<defs><mask id="askMkWipe" maskUnits="userSpaceOnUse" x="-2" y="-2" width="22.03" height="18.17"><path class="pw" pathLength="100" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter" d="M9.0117 1.0332 L16.0308 1.0332 L9.0117 12.0693 L1.9922 1.0332 Z"/></mask></defs>';
   function prismDraw(st, q) {
-    if (MK === "badge" || !botBox) { if (prism) { prism.hidden = true; } return; }
+    if (!botBox) { return; }
     if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; prism.addEventListener("click", function (e) { if (prism.getAttribute("data-st") === "ask") { reopen(e); } }); }
     if (prism.parentNode !== botBox) { botBox.appendChild(prism); }
-    var key = MK + ":" + st + ":" + (q ? q.id + q.st : "");
+    var key = st + ":" + (q ? q.id + q.st : "");
     if (key !== prismKey) {
-      prismKey = key; prism.setAttribute("data-v", MK); prism.setAttribute("data-st", st);
-      var svg = st ? PRISM[MK] + (MK === "a" ? GLYPH_A : GLYPH)[st] + "</svg>" : "";
-      if (MK === "a" && st === "ask") { svg = svg.replace('<path class="pm"', MASK_A + '<path class="pm" mask="url(#askMkWipe)"'); }
+      prismKey = key; prism.setAttribute("data-v", "a"); prism.setAttribute("data-st", st);
+      var svg = st ? PRISM + "</svg>" : "";
+      if (st === "ask") { svg = svg.replace('<path class="pm"', MASK_A + '<path class="pm" mask="url(#askMkWipe)"'); }
       prism.innerHTML = svg;
       var pw = prism.querySelector(".pw");   // 지움 = 질문 남은 시간(뒤 질문이 앞으로 나오면 그때부터 SEC 초)
       if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - q.t0) / 1000) + "s"; }
     }
     if (prism.hidden === !!st) { prism.hidden = !st; }
   }
-  // [12/08] 지도 로봇 위 질문 표식("?" 배지, 프리즘)을 누르면 닫았던 질문 카드를 다시 열고 맨 앞으로
+  // [12/08] 지도 로봇 위 질문 표식(프리즘)을 누르면 닫았던 질문 카드를 다시 열고 맨 앞으로
   function reopen(e) {
     if (e) { e.stopPropagation(); e.preventDefault(); }
     var mq = qs.filter(function (q) { return q.onMap && (q.st === "ask" || q.st === "change"); })[0];
     if (!mq) { return; }
     mq.closed = false; mq.front = Date.now(); place();
   }
-  function setMk(m) {
-    MK = m; document.documentElement.setAttribute("data-ask-mk", m); prismKey = "";
-    if (lab) { lab.querySelectorAll("[data-mk]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.mk === m)); }); }
-    tagDraw();
-  }
-  setInterval(function () { if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; } if (MK !== "badge") { tagDraw(); } }, 200);   // 질문 없이 일시정지만 해도 표식이 뜨게
+  setInterval(function () { if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; } tagDraw(); }, 200);   // 질문 없이 일시정지만 해도 표식이 뜨게
   function setAt(m) {
     at = m;
     document.documentElement.setAttribute("data-ask-at", m);   // [12/08] 실험 판 자리: 대화형(위쪽)이면 아래, 그 밖은 위
@@ -446,7 +429,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       acts;
   }
   setInterval(skipDraw, 500);   // 질문이 끝난 뒤에도 목록 표시 유지
-  (function loop() { if (qs.length || (badge && !badge.hidden) || (botBox && botBox.hasAttribute("data-ask-wait")) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
+  (function loop() { if (qs.length || (botBox && botBox.hasAttribute("data-ask-wait")) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
   setInterval(function () { if (qs.length) { tick(); } }, 250);
 
   /* ---------- 이력 판 ---------- */
@@ -501,12 +484,10 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     }
     if (LAB) { document.body.appendChild(lab); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
-    lab.querySelectorAll("[data-mk]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.mk === MK)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
     lab.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) { return; }
       if (b.dataset.kind) { simGo(); setTimeout(function () { ask(b.dataset.kind, null, true); }, 600); return; }
-      if (b.dataset.mk) { setMk(b.dataset.mk); return; }
       if (b.dataset.at) { setAt(b.dataset.at); lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       var l = b.dataset.lab;
       if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false); oi += 1; }
