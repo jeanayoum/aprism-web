@@ -4,7 +4,7 @@
 #   - 처음에 맥 로그인 비밀번호를 한 번 묻는다(powermetrics 가 관리자 권한을 씀). 맥에 아무것도 바꾸지 않는다
 #   - 터미널이 크롬을 조종해도 되는지 처음 한 번 묻는다 → 허용
 #   - 크롬 창이 일부라도 보이게 둔다(완전히 가려지면 크롬이 그리기를 줄여 값이 낮게 나옴)
-#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 3분
+#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 2분
 BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
 WAIT="${WAIT:-30}"
 # 12/08 1차: 하나씩 끄면 거의 그대로, glow,blur 를 같이 끄면 6.2W, all 0 → 2차는 glow,blur 위에 하나씩 더 끔
@@ -13,7 +13,8 @@ WAIT="${WAIT:-30}"
 #   "?…" 로 시작하면 주소 뒤에 그대로 붙임(예: ?decorfps=0 = 장식 박자기 끈 예전 동작)
 # 4차: 장식 박자기 적용 뒤 그대로 9.4W, blur 4.4W, glow,blur 2.4W → 흐림은 유지하고 싶음(디자이너). 5차는 흐림을 판별로 나눔
 # 5차: blurpanel 8.7W(효과 작음), blursmall 3.8W, blur 2.6W → 6차는 작은 판을 하나씩 + 캔버스 불투명(?opaque=1, 흐림 그대로)
-CASES=("" "blurtools" "blurdelta" "blurbtn" "?opaque=1" "?opaque=1&off=blurbtn")
+# 6차: 작은 판 하나씩 끄면 그대로, 셋 다 꺼야 3.8W, 캔버스 불투명 효과 없음 → 가짜 유리(APRISM_GLASS) 적용 뒤 7차
+CASES=("" "?realblur=1" "filter" "?decorfps=0")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1

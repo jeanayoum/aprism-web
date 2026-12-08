@@ -358,3 +358,71 @@ window.APRISM_ROBOT_LABEL = function (x) {
   }
   requestAnimationFrame(tick);
 })();
+
+/* [12/09 발열] 가짜 유리 — 움직이는 3D 지도 위에 늘 떠 있는 판(지도 도구, 접힌 Delta 카드, 펼친 Delta)의 흐림을 크롬 흐림(backdrop-filter) 대신 직접 그림.
+ * 크롬은 3D 지도 위에 흐림이 하나라도 겹치면 지도가 그려질 때마다 화면 전체를 비싸게 다시 합성해 맥북 GPU 가 9W 넘게 씀(세 판 흐림을 다 끄면 3.8W).
+ * 지도가 한 장 그린 직후(map-v6.js frameBody) 판 뒤 영역을 잘라 흐려 판 바로 아래 그림판(canvas.ds-glass-fake)에 옮김. 초당 10번, 판 크기의 절반 해상도(흐린 그림이라 티 안 남).
+ * 그림판은 먼저 지도 바닥색으로 칠해 아래 선명한 지도를 가림. 판의 반투명 면은 그 위에 그대로 → 보기엔 같은 유리. 지도 위 HTML 표식(핀, 이름표)은 흐린 그림에 들어가지 않음.
+ * 지도가 1.2초 넘게 안 그려지면(멈춤, 2D, 숨은 탭) 가짜를 걷고 진짜 흐림으로(지도가 멈춰 있으면 진짜 흐림도 다시 계산할 일이 없어 쌈). 알림 팝업, 로봇 질문은 진짜 흐림 그대로.
+ * ?realblur=1 이면 끔(비교용) */
+window.APRISM_GLASS = (function () {
+  "use strict";
+  var OFF = /[?&]realblur=1/.test(window.location.search);
+  var SEL = ".ds-maptools:not(.is-floors), .delta3:not(.is-open) .delta3-card, .delta3.is-open";
+  var STEP = 100, SCALE = 0.5, PAD = 24, last = 0, lastDraw = 0, fakes = [];
+  var root = document.documentElement;
+  function blurPx(t) { var v = parseFloat(getComputedStyle(document.body).getPropertyValue("--ds-glass-blur-map")) || parseFloat(getComputedStyle(document.body).getPropertyValue("--ds-glass-blur")) || 12; return v; }
+  function fakeFor(t) {
+    var c = t.previousElementSibling;
+    if (c && c.classList.contains("ds-glass-fake")) { return c; }
+    c = document.createElement("canvas");
+    c.className = "ds-glass-fake"; c.setAttribute("aria-hidden", "true");
+    t.parentNode.insertBefore(c, t);
+    fakes.push(c);
+    return c;
+  }
+  function tick(src, view) {
+    if (OFF || !src || !document.body || !document.body.classList.contains("ver-7")) { return; }
+    var now = performance.now();
+    if (now - last < STEP - 4) { lastDraw = now; return; }   // 지도는 그리고 있음 — 진짜 흐림으로 돌아가지 않게만
+    last = now;
+    var sr = src.getBoundingClientRect();
+    if (!sr.width || !sr.height) { return; }
+    var sx = src.width / sr.width, sy = src.height / sr.height;
+    var bg = getComputedStyle(view || src.parentElement).backgroundColor || "#070c10";
+    var blur = blurPx(), list = document.querySelectorAll(SEL), seen = [];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i], r = t.getBoundingClientRect();
+      if (!r.width || !r.height) { continue; }
+      var c = fakeFor(t), cs = getComputedStyle(t);
+      seen.push(c);
+      c.style.zIndex = /^-?\d+$/.test(cs.zIndex) ? cs.zIndex : "-1";
+      c.style.borderRadius = cs.borderRadius;
+      c.style.display = "block";
+      var cb = c.offsetParent || t.parentNode, cr = cb.getBoundingClientRect();
+      c.style.left = (r.left - cr.left - cb.clientLeft) + "px";
+      c.style.top = (r.top - cr.top - cb.clientTop) + "px";
+      c.style.width = r.width + "px"; c.style.height = r.height + "px";
+      var w = Math.max(1, Math.round(r.width * SCALE)), h = Math.max(1, Math.round(r.height * SCALE));
+      if (c.width !== w) { c.width = w; }
+      if (c.height !== h) { c.height = h; }
+      var g = c.getContext("2d");
+      g.filter = "none"; g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      g.filter = "blur(" + (blur * SCALE) + "px)";
+      // 판보다 PAD 만큼 넓게 잘라 와야 가장자리가 바닥색으로 번지지 않음
+      g.drawImage(src, (r.left - PAD - sr.left) * sx, (r.top - PAD - sr.top) * sy, (r.width + PAD * 2) * sx, (r.height + PAD * 2) * sy,
+        -PAD * SCALE, -PAD * SCALE, (r.width + PAD * 2) * SCALE, (r.height + PAD * 2) * SCALE);
+    }
+    fakes.forEach(function (c) { if (seen.indexOf(c) < 0) { c.style.display = "none"; } });
+    lastDraw = now;
+    root.classList.add("ds-glass-on");
+  }
+  setInterval(function () {
+    if (!root.classList.contains("ds-glass-on")) { return; }
+    if (performance.now() - lastDraw > 1200) {
+      root.classList.remove("ds-glass-on");
+      fakes.forEach(function (c) { c.style.display = "none"; });
+    }
+  }, 500);
+  return { tick: tick };
+})();

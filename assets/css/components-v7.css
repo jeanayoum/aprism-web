@@ -2078,6 +2078,10 @@ body.ver-7 :is(.ac-tab-count, .ds-pager-n, .ac-nth) { font-family: var(--font-fa
 body.ver-7 { --ds-glass-blur: 12px; --ds-glass-blur-s: 4px; --ds-delta-panel-bg: #1B1F25; }
 /* [12/08 발열] 움직이는 3D 지도 위에 떠 있는 판(로봇 패널, 지도 도구, Delta 카드와 펼친 Delta, 알림 팝업)의 흐림 값 자리 */
 body.ver-7 { --ds-glass-blur-map: var(--ds-glass-blur); }   /* [12/09] 12 → 4 는 전력 실측에서 효과가 없어(흐림 반경이 아니라 흐림이 있는지가 비용) 원래 12 로 되돌림. 값 자리는 남겨 둠 */
+/* [12/09 발열] 가짜 유리(ds-v7.js APRISM_GLASS) — 지도가 움직이는 동안 html.ds-glass-on: 지도 위 늘 떠 있는 판의 크롬 흐림을 끄고 판 아래 그림판(.ds-glass-fake)이 흐린 지도를 그림.
+   Delta 카드 안 버튼(처리 순서 보기, 대화)은 이미 흐린 카드 위라 흐림 없이. 알림 팝업, 로봇 질문은 진짜 흐림 그대로 */
+body.ver-7 .ds-glass-fake { position: absolute; display: none; pointer-events: none; }
+html.ds-glass-on body.ver-7 :is(.ds-maptools, .delta3:not(.is-open) .delta3-card, .delta3.is-open, .delta3-plus, .delta3-talk) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 body.ver-7 .right-panel { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }
 body.ver-7 .ma-v3 .ma-lower::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.4) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.4) !important; }
 body.ver-7 .map-alert.ma-v3 { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }
