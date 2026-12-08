@@ -53,7 +53,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   var qs = [], seq = 0, log = [];
   var botBox = null, host = null, pill = null, logBox = null, lab = null;
   // [12/08] 로봇 머리 위 상태 표식 = 프리즘 면(역삼각, Figma 2354:3421, 디자이너 결정). 예전 시안(배지 셋, 프리즘 테)은 지움
-  var prism = null, prismKey = "";
+  var prism = null, prismKey = "", prismPopId = null;
   document.documentElement.setAttribute("data-ask-mk", "a");   // CSS: 지도 일시정지 배지(.rr-pause-go)를 숨기고 표식이 맡음
   var soundOn = false, actx = null;   // [12/08] 질문은 꼭 대응할 알림이 아님(기본값으로 진행) — 소리는 기본 끔, 판에서 켤 수 있음
 
@@ -409,6 +409,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       prism.innerHTML = svg;
       var pw = prism.querySelector(".pw");   // 지움 = 질문 남은 시간(뒤 질문이 앞으로 나오면 그때부터 SEC 초)
       if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - q.t0) / 1000) + "s"; }
+      // [12/08 디자이너] 새 질문이 올 때만 작은 점에서 세모로 뿅(말풍선 등장 값). 팝오버를 닫거나 표시 자리를 바꿔 다시 보일 때는 안 뜀
+      if (st === "ask" && q && q.id !== prismPopId) { prismPopId = q.id; var ps = prism.querySelector("svg"); if (ps) { ps.classList.add("is-pop"); } }
     }
     if (prism.hidden === !!st) { prism.hidden = !st; }
   }

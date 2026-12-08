@@ -282,6 +282,9 @@ body.ver-7 .ask-slot.is-pop .ask { transform-origin: var(--ox, 50%) var(--oy, 10
 @keyframes ask-from-top { from { opacity: 0; transform: translateY(calc(var(--ds-motion-rise) * -1)); } }
 @keyframes ask-from-bottom { from { opacity: 0; transform: translateY(var(--ds-motion-rise)); } }
 @keyframes ask-pop-out { from { opacity: 0; transform: scale(var(--ds-motion-pop-from)); } 40% { opacity: 1; } }
+/* [12/08 디자이너] 로봇 질문 표식 등장 — 새 질문이 올 때 한 번, 작은 점(20%)에서 세모로 살짝 넘쳤다 멈춤. 기준점 = 세모 아래 끝(로봇 쪽). 말풍선 등장 값 그대로 */
+body.ver-7 .ask-prism svg.is-pop { transform-origin: 50% 100%; animation: ask-pop-out var(--ds-motion-pop) var(--ds-ease-pop) both; }
+@media (prefers-reduced-motion: reduce) { body.ver-7 .ask-prism svg.is-pop { animation: none; } }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-row.is-enter, body.ver-7 .ask-slot :is(.is-bottom, .is-pop) .ask, body.ver-7 .ask-slot.is-bottom .ask, body.ver-7 .ask-slot.is-pop .ask { animation: none; } }
 
 /* [12/08 디자이너] 상태 선택판 — 폭 600, 화면 오른쪽 아래 16(웨이포인트 패널과 겹쳐도 됨, 중앙 하단 질문 카드는 겹치면 판 왼쪽으로 비킴). 줄이 넘치면 이름 칸 오른쪽에서 줄바꿈, 단추 작게 */
