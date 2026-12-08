@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APRISM — SPOT 디스플레이 화면 (A안)</title>
-  <meta name="description" content="로봇개 등 위 7인치 디스플레이 — A안(안전 사인형) 확정 화면. 시나리오 14개 · 장면 57개를 재생 화면과 단계 목록으로 본다." />
+  <title>APRISM — 페이로드 디스플레이 화면</title>
+  <meta name="description" content="로봇개 등 위 7인치 페이로드 디스플레이 화면. 시나리오별 재생 화면과 단계 목록." />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/tokens.css?v=d79c1b24" />
   <link rel="stylesheet" href="./assets/css/base.css?v=1472dbd3" />
   <style>
-    /* 디스플레이 디자인 문서 — 레이아웃은 D안 시안(재생 화면 + 단계 목록), 화면은 A안 확정안.
+    /* 페이로드 디스플레이 화면 문서 — 시나리오 접힘 목록(펼치면 재생 화면 + 단계 목록), 화면은 A안 확정안.
        문서 껍데기는 토큰만, 표지판 안쪽 색 · 글자는 A안 값 그대로(사이트 테마와 무관). */
     :root {
       --G:#16A145; --B:#156DF0; --Y:#FFCA1D; --R:#FE2E1F;  /* 11/16 채도 올림 — 안전 · 정보 · 주의 · 위험 */
@@ -26,7 +26,7 @@
     html[lang="ko"] [data-l="en"], html[lang="en"] [data-l="ko"] { display: none !important; }
     .site-main { max-width: 1360px; }
 
-    .intro-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-16); flex-wrap: wrap; }
+    .intro-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); flex-wrap: wrap; }
     .chips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
     .chips span { padding: var(--space-2) var(--space-12); border: var(--border-width-thin) solid var(--border-default); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--font-size-13); }
     .seg { display: inline-flex; padding: 2px; border: var(--border-width-thin) solid var(--border-default); border-radius: var(--radius-pill); }
@@ -71,7 +71,7 @@
     .pt.g .ic, .pt.b .ic, .pt.r .ic { background: #fff; } .pt.y .ic { background: #111; color: var(--Y); }
     .pt.g .ic { color: var(--G); } .pt.b .ic { color: var(--B); } .pt.r .ic { color: var(--R); }
 
-    /* 범례 — 색 넷의 대표 화면 */
+    /* 위험 단계별 화면 */
     .sec-h { margin: 0 0 var(--space-12); color: var(--text-primary); font-size: var(--font-size-16); }
     /* 12/07 위험 단계별 화면 — 펼쳤을 때만 그림 */
     .bylv { display: flex; flex-direction: column; gap: var(--space-24); padding: 0 var(--space-20) var(--space-20); }
@@ -79,25 +79,23 @@
     .bylv h3 i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
     .bylv h3 small { color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
     .bylv figcaption a { color: inherit; text-decoration: none; } .bylv figcaption a:hover { text-decoration: underline; }
-    #mlab-box .mlab-grid { padding: 0 var(--space-20) var(--space-20); }
     .legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); }
     .legend figure { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: var(--border-width-thin) solid var(--border-divider); border-radius: var(--radius-card); background-color: var(--bg-panel); }
     .legend figcaption { color: var(--text-tertiary); font-size: var(--font-size-13); line-height: var(--font-line-height-20); }
     .legend figcaption b { display: block; color: var(--text-primary); font-size: var(--font-size-14); }
     @media (max-width: 960px) { .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    /* 시나리오 목차 */
-    .scn-toc { display: flex; flex-wrap: wrap; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
-    .scn-toc a { display: inline-block; padding: var(--space-4) var(--space-12); border: var(--border-width-thin) solid var(--border-default); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--font-size-13); text-decoration: none; }
-    .scn-toc a b { margin-right: var(--space-4); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
-    .scn-toc a:hover { color: var(--text-primary); border-color: var(--border-strong); }
-
     /* 시나리오 보드 — 왼쪽 재생 화면, 오른쪽 단계 목록 */
-    .boards { display: flex; flex-direction: column; gap: 56px; }
-    .board { display: flex; flex-direction: column; gap: var(--space-16); scroll-margin-top: var(--space-16); }
-    .bhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-12); }
-    .bhead .tag { color: var(--text-tertiary); font-size: var(--font-size-12); font-variant-numeric: tabular-nums; }
-    .bhead h2 { margin: 0; color: var(--text-primary); font-size: var(--font-size-20); line-height: var(--font-line-height-28); word-break: keep-all; }
+    .boards { display: flex; flex-direction: column; gap: var(--space-8); }
+    .board { border: var(--border-width-thin) solid var(--border-divider); border-radius: var(--radius-card); background-color: var(--bg-panel); scroll-margin-top: var(--space-16); }
+    .bhead { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); padding: var(--space-16) var(--space-20); }
+    .bhead::-webkit-details-marker { display: none; }
+    .bhead::before { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--text-secondary); border-bottom: 2px solid var(--text-secondary); transform: rotate(-45deg); transition: transform .2s; }
+    .board[open] > .bhead::before { transform: rotate(45deg); }
+    .bhead .tag { min-width: 20px; color: var(--text-tertiary); font-size: var(--font-size-14); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bhead h2 { margin: 0; color: var(--text-primary); font-size: var(--font-size-16); line-height: var(--font-line-height-24); word-break: keep-all; }
+    .bhead small { margin-left: auto; color: var(--text-tertiary); font-size: var(--font-size-13); }
+    .bbody { display: flex; flex-direction: column; gap: var(--space-16); padding: 0 var(--space-20) var(--space-20); }
     .lv { padding: 0 var(--space-8); border-radius: var(--radius-pill); color: #fff; font-size: var(--font-size-12); font-weight: 700; line-height: var(--font-line-height-20); }
     .lv.info { background: var(--B); }  /* 12/07 정보(관제실 응답 대기, 수동 주행, 계단 내려가기) */
     .lv.safe { background: var(--G); } .lv.warn { background: var(--Y); color: #111; } .lv.danger { background: var(--R); }
@@ -312,17 +310,6 @@
 
     /* ===== 11/17 기호 부품 모션 — 시안 비교 뒤 6종 모두 보드에 적용 =====
        문법 셋: 그려짐(선) · 차오름(면) · 움직임(부품이 의미대로). 대부분 시간은 완성된 기호로 머문다 */
-    .mlab-sub { color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
-    .mlab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
-    @media (max-width: 1100px) { .mlab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .mlab-grid { grid-template-columns: minmax(0, 1fr); } }
-    .mlab-card { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: var(--border-width-thin) solid var(--border-divider); border-radius: var(--radius-card); background-color: var(--bg-panel); min-width: 0; }
-    .mlab-card h3 { margin: 0; color: var(--text-primary); font-size: var(--font-size-14); }
-    .mlab-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
-    .mlab-pair figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-    .mlab-pair figcaption { color: var(--text-tertiary); font-size: var(--font-size-12); }
-    .mlab-pair figure.new figcaption { color: var(--text-primary); font-weight: 700; }
-    .mlab-card > p { margin: 0; color: var(--text-secondary); font-size: var(--font-size-13); line-height: var(--font-line-height-20); word-break: keep-all; }
     .c1 .pls { animation: none; }  /* 11/17 맥동 대신 부품 모션(금지 · 안전모 착용) */
     /* 1 배터리 충전 — 안쪽 칸이 왼→오 차오름 */
     .c1 .bfill { animation: mlFill 2.4s cubic-bezier(.4,0,.2,1) infinite; }  /* 11/17 시나리오 보드에도 적용 */
@@ -441,14 +428,13 @@
   <main class="site-main">
     <section class="intro">
       <div class="intro-row">
-        <p class="eyebrow">Design · SPOT Display · Type A</p>
+        <h1>페이로드 디스플레이 화면</h1>
         <div class="seg" role="group" aria-label="화면 언어">
           <button type="button" data-set="ko" aria-pressed="true">화면 한국어</button>
           <button type="button" data-set="en" aria-pressed="false">English</button>
         </div>
       </div>
-      <h1>SPOT 디스플레이 화면</h1>
-      <p class="lead">로봇개 등 위 7인치 디스플레이의 A안(안전 사인형) 확정 화면. 시나리오 14개 · 장면 57개를 시나리오마다 재생 화면 하나와 단계 목록으로 본다. 왼쪽 기호 칸과 오른쪽 핵심어 · 안내문 두 층뿐이고, 여백은 높이 12칸 그리드(1u ≈ 7.2mm)로 맞춘다. 리서치는 로봇 디스플레이 페이지(2026-11-20 정리), 기호 원본은 Figma <a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=828-2780">06. 디스플레이 · Pictogram</a> · 2026-12-07</p>
+      <p class="lead">로봇개 등 위 7인치 디스플레이에 뜨는 화면이다. 시나리오를 펼치면 왼쪽에 재생 화면, 오른쪽에 단계 목록이 보인다. 단계를 누르면 그 화면으로 바뀐다.</p>
       <div class="chips">
         <span>155×86mm · 800×480</span>
         <span>A형 장착 · 양쪽 화면 같은 내용</span>
@@ -458,6 +444,14 @@
     </section>
 
     <div class="stack">
+
+      <details class="rulebox" id="bylv-box">
+        <summary>위험 단계별 화면<small>모든 장면의 단계를 판 색(위험, 주의, 정보, 안전)으로 모아 봄</small></summary>
+        <div class="bylv" id="bylv"></div>
+      </details>
+
+      <div class="boards" id="boards"></div>
+
       <details class="rulebox" id="rules">
         <summary>표지판 규칙<small>색 · 판 구성 · 글자 · 모션 · 기호</small></summary>
         <div class="rb">
@@ -511,26 +505,6 @@
           <div class="picto" id="picto"></div>
         </div>
       </details>
-
-      <section aria-labelledby="legend-h">
-        <h2 class="sec-h" id="legend-h">색 넷의 대표 화면</h2>
-        <div class="legend" id="legend"></div>
-      </section>
-
-      <!-- 12/07 디자이너: 위험 단계별 화면 모아 보기 추가, 기호 부품 모션은 접어 둠 -->
-      <details class="rulebox" id="bylv-box">
-        <summary>위험 단계별 화면<small>모든 장면의 단계를 판 색(위험, 주의, 정보, 안전)으로 모아 봄</small></summary>
-        <div class="bylv" id="bylv"></div>
-      </details>
-
-      <details class="rulebox" id="mlab-box">
-        <summary id="mlab-h">기호 부품 모션<small>기호의 한 부품이 의미대로 움직인다(11/17 시안 비교 뒤 6종 모두 보드에 적용) · 문법: 그려짐 · 차오름 · 움직임</small></summary>
-        <div class="mlab-grid" id="mlab"></div>
-      </details>
-
-      <ul class="scn-toc" id="toc" aria-label="시나리오"></ul>
-
-      <div class="boards" id="boards"></div>
     </div>
   </main>
 
@@ -817,28 +791,6 @@ function show(scr,html){
   void scr.offsetWidth;scr.classList.add('in');
 }
 
-/* 11/17 기호 부품 모션 — 시안 6종 비교 뒤 모두 보드에 적용. 이 칸은 장면별 모션 모아 보기 */
-function mlab(){
-  const items=[
-    ['s1',0,'1 · 배터리 충전 — 차오름','안쪽 칸이 왼쪽에서 오른쪽으로 차올라 "충전 중"을 보여 준다. 볼트는 고정.'],
-    ['s3',1,'2 · 금지 — 원 → 사선','원이 왼쪽 위에서 한 바퀴 그려진 뒤, 같은 점에서 사선이 그어진다.'],
-    ['s4',1,'3 · 안전모 착용 — 씌워짐','챙까지 안전모 전체가 위에서 내려와 안착한다. 미착용 감지 장면은 면 파동.'],
-    ['s4',3,'4 · 마이크 — 소리 레벨','마이크 몸통 안이 말소리처럼 오르내린다. 면 파동과 함께.'],
-    ['s2',1,'5 · 사람 감지 — 훑는 선','가로선이 사람을 위에서 아래로 훑어 "감지 중"을 보여 준다. 면 파동과 함께.'],
-    ['s8',0,'6 · 계단 — 오르는 점','계단 선이 그려진 뒤 점(로봇)이 한 칸씩 올라간다.'],
-    ['s1',2,'7 · 카운트다운 — 숫자 + 링','3 · 2 · 1 숫자가 배지 안에서 1초마다 바뀌고, 3초 동안 배지 테두리 링이 한 바퀴 줄어든다(끝은 각지게, 배지와 붙은 한 몸). 회수 순서(1~4)는 숫자만.'],
-  ];
-  const el=document.getElementById('mlab');
-  el.innerHTML=items.map(([id,i,t,d])=>`<article class="mlab-card"><h3>${t}</h3><div class="bezel"><div class="scr"></div></div><p>${d}</p></article>`).join('');
-  el.querySelectorAll('.mlab-card').forEach((card,n)=>{const [id,i,,,v]=items[n];let h=SCENES.find(s=>s.id===id).steps[i].s();if(v==='ring')h=h.replace(CD,CDR);show(card.querySelector('.scr'),h);});
-}
-function legend(){
-  const pick=[['g','s1',4,'초록 · 안전 · 완료'],['b','s2',0,'파랑 · 확인 · 측정'],['y','s4',1,'노랑 · 주의 · 예고'],['r','s3',1,'빨강 · 위험 · 금지']];
-  const el=document.getElementById('legend');
-  el.innerHTML=pick.map(([c,id,i,cap])=>{const st=SCENES.find(s=>s.id===id).steps[i];
-    return `<figure><div class="bezel"><div class="scr"></div></div><figcaption><b>${cap}</b>${P(st.t)} — ${P(st.src)}</figcaption></figure>`}).join('');
-  el.querySelectorAll('.scr').forEach((scr,k)=>{const [,id,i]=pick[k];show(scr,SCENES.find(s=>s.id===id).steps[i].s())});
-}
 /* 12/07 위험 단계별 화면 — 모든 장면 단계를 판 색으로 묶음(꺼짐 화면 OFF 는 뺌). 처음 펼칠 때 그림 */
 const LVG=[['r',['위험','Danger'],'var(--R)'],['y',['주의','Caution'],'var(--Y)'],['b',['정보','Info'],'var(--B)'],['g',['안전, 완료','Safe, done'],'var(--G)']];
 function bylv(){
@@ -874,12 +826,12 @@ function setPlay(b,on){
 }
 function render(){
   boards.forEach(b=>clearInterval(b.tm));boards.length=0;
-  picto();legend();mlab();bylv();
-  document.getElementById('toc').innerHTML=SCENES.map(s=>`<li><a href="#${s.id}"><b>${pad(s.no)}</b>${P(s.title).split(' — ')[0]}</a></li>`).join('');
+  picto();bylv();
   const root=document.getElementById('boards');
   root.innerHTML=SCENES.map(s=>`
-<section class="board" id="${s.id}" aria-labelledby="${s.id}-h">
-  <div class="bhead"><span class="tag">Scene ${s.no} · ${s.file}</span><h2 id="${s.id}-h">${P(s.title)}</h2><span class="lv ${s.lv[0]}">${P(s.lv[1])}</span></div>
+<details class="board" id="${s.id}">
+  <summary class="bhead"><span class="tag">${pad(s.no)}</span><h2>${P(s.title)}</h2><span class="lv ${s.lv[0]}">${P(s.lv[1])}</span><small>${s.steps.length}단계</small></summary>
+  <div class="bbody">
   <div class="bgrid">
     <div class="player">
       <div class="bezel"><div class="scr" role="img" aria-label="${P(s.title)} 화면"></div></div>
@@ -888,15 +840,25 @@ function render(){
     <ol class="steps">${s.steps.map(st=>`<li><button type="button" style="--c:${COL[(st.s().match(/c1 ([gbyr])/)||[])[1]]||'var(--border-strong)'}"><span class="no">${st.n}</span><span class="nm">${P(st.t)}${st.flag?`<span class="fl">${P(st.flag)}</span>`:''}</span><span class="src">${P(st.src)}</span></button></li>`).join('')}</ol>
   </div>
   ${s.notes?`<ul class="notes">${s.notes.map(n=>`<li>${P(n)}</li>`).join('')}</ul>`:''}
-</section>`).join('');
+  </div>
+</details>`).join('');
   root.querySelectorAll('.board').forEach((el,k)=>{
-    const b={sc:SCENES[k],scr:el.querySelector('.scr'),list:el.querySelector('.steps'),pos:el.querySelector('.pos'),mo:el.querySelector('.mo'),btn:el.querySelector('.pl'),i:0};
+    const b={sc:SCENES[k],el,scr:el.querySelector('.scr'),list:el.querySelector('.steps'),pos:el.querySelector('.pos'),mo:el.querySelector('.mo'),btn:el.querySelector('.pl'),i:0};
     boards.push(b);
     b.list.querySelectorAll('button').forEach((x,j)=>x.addEventListener('click',()=>{setStep(b,j);if(b.play)setPlay(b,true)}));
     b.btn.addEventListener('click',()=>setPlay(b,!b.play));
-    setStep(b,0);setPlay(b,!RM);
+    // 펼친 시나리오만 그리고 재생, 접으면 멈춤
+    el.addEventListener('toggle',()=>{if(el.open){setStep(b,0);setPlay(b,!RM);}else setPlay(b,false);});
+    b.btn.textContent='재생';
   });
+  openHash();
 }
+/* 위험 단계별 화면의 링크(#s1 등)로 오면 그 시나리오를 펼침 */
+function openHash(){
+  const el=location.hash&&document.getElementById(location.hash.slice(1));
+  if(el&&el.classList.contains('board')){el.open=true;el.scrollIntoView({block:'start'});}
+}
+window.addEventListener('hashchange',openHash);
 function setLang(l){
   LANG=l;
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===l)));
