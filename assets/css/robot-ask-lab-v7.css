@@ -204,7 +204,7 @@ body.ver-7 .ask-skip { flex: none; margin-left: auto; color: var(--text-secondar
 /* [12/08] 로봇 머리 위 상태 표식 시안 — 역삼각 프리즘(로고 Δ 를 뒤집어 아래 꼭짓점이 로봇을 가리킴). 실험 판 "표식"으로 배지와 바꿔 봄
    색: 질문 흰색(bg/inverse), 기다림 = 로봇 라이팅 --ds-map3d-halo-wait, 일시정지 = --ds-map3d-halo-pause. 파랑, 분광은 쓰지 않음(Delta 와 나눔)
    a = 면(왼 면 밝게, 오른 면 그늘, 윗면 빛), b = 테(속 빈 세모 + 어두운 유리 속, 기호는 상태색) */
-html[data-ask-mk="a"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait, .rr-pause-go),
+html[data-ask-mk="a"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait) { display: none !important; }   /* a 는 일시정지 배지(▮▮)를 그대로 둠 */
 html[data-ask-mk="b"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait, .rr-pause-go) { display: none !important; }
 html body.ver-6 .map-bot .ask-prism { position: absolute; left: 50%; top: calc(50% - 52px * var(--bot-zoom, 1)); width: calc(28px * var(--bot-zoom, 1)); height: calc(26px * var(--bot-zoom, 1)); transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 calc(2px * var(--bot-zoom, 1)) calc(3px * var(--bot-zoom, 1)) rgb(0 0 0 / 55%)); }
 html body.ver-6 .map-bot .ask-prism[hidden] { display: none; }
@@ -213,23 +213,26 @@ html body.ver-6 .map-bot .ask-prism[data-st="ask"] { color: var(--bg-inverse, #f
 html body.ver-6 .map-bot .ask-prism[data-st="wait"] { color: var(--ds-map3d-halo-wait, #9ea8bb); --pg: #0a0f18; }
 html body.ver-6 .map-bot .ask-prism[data-st="pause"] { color: var(--ds-map3d-halo-pause, #ffb020); --pg: #1a1300; }
 @keyframes askPrismBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 3px * var(--bot-zoom, 1))); } }
-/* a 겹친 면(12/08 2차, 레퍼런스) — 바깥 세모 = 상태색, 안 세모 넷 = 검정 17% 를 한 겹씩 더 얹어 안으로 갈수록 어두움. 기다림은 바깥에서 안으로 한 겹씩 차례로 밝아짐 */
-.ask-prism .pl-0 { fill: currentColor; }
-.ask-prism .pl:not(.pl-0) { fill: #000; fill-opacity: .17; }
-.ask-prism[data-v="a"] .pg { fill: var(--pg); }
-.ask-prism[data-v="a"][data-st="pause"] .pg { fill: #fff; }   /* 질문은 어두운 기호(흰 면 위), 일시정지는 흰 기호(짙은 주황 속) */
-.ask-prism[data-v="a"][data-st="wait"] .pl:not(.pl-0) { animation: askPrismLayer 1.4s ease-in-out infinite; }
-.ask-prism[data-v="a"][data-st="wait"] .pl-2 { animation-delay: .15s; }
-.ask-prism[data-v="a"][data-st="wait"] .pl-3 { animation-delay: .3s; }
-.ask-prism[data-v="a"][data-st="wait"] .pl-4 { animation-delay: .45s; }
-@keyframes askPrismLayer { 0%, 60%, 100% { fill-opacity: .17; } 25% { fill-opacity: 0; fill: #fff; } }
-@keyframes askPrismFace { 0%, 60%, 100% { opacity: .45; } 25% { opacity: 1; } }
+/* a = Figma UI_00 2354:3421 "로봇 표식 모션"(12/08 3차) — 18 x 14.17 유리 역삼각(bg/glass, 흐림 20) + 세모 셋(text/primary), 한 번에 하나만 켜짐
+   질문(응답대기중): 가운데 테가 1초에 한 번 켜졌다 꺼짐. 기다림(처리중): 꺼짐 → 속 → 가운데 → 바깥 차례(1.2초 한 바퀴). 일시정지는 지금 배지 그대로 */
+html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--bot-zoom, 1)); height: calc(14.1689px * var(--bot-zoom, 1)); color: var(--text-primary); filter: none; animation: none; }   /* 흐림 20 은 뺌 — 세모로 자른 판에 배경 흐림을 걸면 Chrome 이 네모로 흐려 칠함 */
+.ask-prism[data-v="a"] .pr-bg { fill: var(--bg-glass); }
+.ask-prism[data-v="a"] .pr { fill: currentColor; opacity: 0; }
+.ask-prism[data-v="a"][data-st="ask"] .pr-2 { animation: askMkBlink 1s steps(1, end) infinite; }
+@keyframes askMkBlink { 0% { opacity: 0; } 50% { opacity: 1; } }
+.ask-prism[data-v="a"][data-st="wait"] .pr { animation: askMkStep 1.2s steps(1, end) infinite; }
+.ask-prism[data-v="a"][data-st="wait"] .pr-1 { animation-delay: .3s; }
+.ask-prism[data-v="a"][data-st="wait"] .pr-2 { animation-delay: .6s; }
+.ask-prism[data-v="a"][data-st="wait"] .pr-3 { animation-delay: .9s; }
+@keyframes askMkStep { 0% { opacity: 1; } 25% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ask-prism[data-v="a"] .pr-2 { opacity: 1; } }
 /* b 테 */
 .ask-prism .pb-fill { fill: rgb(10 15 24 / 72%); }
 .ask-prism .pe { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .ask-prism[data-v="b"] .pg { fill: currentColor; }
+@keyframes askPrismFace { 0%, 60%, 100% { opacity: .45; } 25% { opacity: 1; } }
 .ask-prism[data-v="b"][data-st="wait"] .pe { animation: askPrismFace 1.2s ease-in-out infinite; opacity: .45; }
 .ask-prism[data-v="b"][data-st="wait"] .pe-2 { animation-delay: .2s; }
 .ask-prism[data-v="b"][data-st="wait"] .pe-3 { animation-delay: .4s; }
 .ask-prism text.pg { font: 800 10px/1 var(--font-family-sans); text-anchor: middle; }
-@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-prism, .ask-prism .pl, .ask-prism .pe { animation: none !important; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-prism, .ask-prism .pe { animation: none !important; opacity: 1; } .ask-prism[data-v="a"] .pr { animation: none !important; } }
