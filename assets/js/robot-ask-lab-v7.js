@@ -32,7 +32,15 @@
       say: ["방해로 인해 \"waypoint 32\"에 도달하지 못했습니다."],
       opts: [{ id: "stop", name: "정지" }, { id: "retry", name: "다시시도" }, { id: "next", name: "다음 waypoint로 이동" }, { id: "dock", name: "도크로 복귀" }] }
   };
-  function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id === id; })[0]; return o ? o.name : id; }
+  /* [12/08] 결과 줄 = 로봇이 하는 일 + 대상(선택지 이름 "다시 시도"만으로는 응답을 다시 하는지, 로봇이 다시 하는지 헷갈림). 둘째 줄이 누가 정했는지 */
+var RES = {
+  shot: { retry: "펌프A-2 다시 촬영 중", ignore: "펌프A-2 건너뛰고 다음 지점으로 이동 중", dock: "도크로 복귀 중" },
+  reach: { retry: "waypoint 32로 다시 이동 중", next: "waypoint 33으로 이동 중", stop: "그 자리에 정지", dock: "도크로 복귀 중" },
+  battery: { wait: "충전 60%까지 기다리는 중", ignore: "충전 대기 건너뛰고 이동 재개" }
+};
+function rtext(k, id) { return (RES[k] && RES[k][id]) || oname(k, id); }
+function resHTML(q) { return '<b>' + q.reply + '</b><span class="ask-done-sub">' + q.sub + "</span>"; }
+function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id === id; })[0]; return o ? o.name : id; }
   var PHOTO = "../assets/img/facility-photo-sample.webp";
   var ROBOT = function (id, fb) { return window.APRISM_ROBOT ? window.APRISM_ROBOT(id, fb) : fb; };
   var LABEL = function (s) { return window.APRISM_ROBOT_LABEL ? window.APRISM_ROBOT_LABEL(s) : s; };
@@ -131,8 +139,8 @@
     act(q, a);
     record(q, after ? "기본값(" + oname(q.kind, after) + ") 뒤 관제사 변경: " + oname(q.kind, a) : "관제사 선택: " + oname(q.kind, a), false);
     if (a === "wait") { toWait(q); return; }
-    q.reply = "관제사 선택: " + oname(q.kind, a);
-    done(q, "관제사 선택 <b>" + oname(q.kind, a) + "</b>", 4);
+    q.reply = rtext(q.kind, a); q.sub = after ? "기본값 뒤 관제사 변경" : "관제사 선택";
+    done(q, resHTML(q), 4);
   }
 
   /* 로봇이 하는 일 — 실험실은 지도 시뮬레이션 단추로 대신 */
@@ -194,7 +202,7 @@
           act(q, d);
           record(q, "응답 없음, 기본값(" + oname(q.kind, d) + ") 진행", true);
           if (d === "wait") { toWait(q); }
-          else { q.reply = "응답 없음, " + oname(q.kind, d) + " 진행"; done(q, "응답 없음, 기본값 <b>" + oname(q.kind, d) + "</b> 진행", UNDO, true); }
+          else { q.reply = rtext(q.kind, d); q.sub = "응답 없음, 기본값 적용"; done(q, resHTML(q), UNDO, true); }
           return;
         }
         pend.push(left);
@@ -235,6 +243,7 @@
    *   12/02 디자이너: 로봇 옆 카드는 지도를 너무 가림 → 두 자리 비교(?at=panel 로 오른쪽 패널부터)
    *   카드가 여럿이면 먼저 생긴(남은 시간 짧은) 질문이 맨 앞, 나머지는 사진 없이 작게 */
   var at = (/[?&]at=(panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
+  document.documentElement.setAttribute("data-ask-at", at);
   var slots = {}, tag = null;
   function slotFor(m) {
     if (slots[m]) { return slots[m]; }
@@ -280,6 +289,7 @@
   }
   function setAt(m) {
     at = m;
+    document.documentElement.setAttribute("data-ask-at", m);   // [12/08] 실험 판 자리: 대화형(위쪽)이면 아래, 그 밖은 위
     Object.keys(slots).forEach(function (k) { slots[k].hidden = k !== m; });
     if (talk) { talk.hidden = m !== "talk"; }
     place();
@@ -338,7 +348,7 @@
     var k = KIND[q.kind], st = q.st;
     // [12/08] 질문 중 지도 로봇이면 이름 줄 없이 말부터(시점 보기 버튼은 디자이너 요청으로 뺌). 다른 로봇 질문, 결과 줄은 이름 그대로
     var who = st === "ask" && q.onMap ? "" : '<div class="talk-who"><b>' + q.robot + "</b></div>";
-    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
+    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>" + (q.sub ? '<p class="talk-def">' + q.sub + "</p>" : "");
     var acts = "";
     if (st === "ask" || st === "change") {
       acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {

@@ -206,10 +206,14 @@ body.ver-7 .talk-acts button.is-default b, body.ver-7 .talk-acts button:hover b 
 body.ver-7 .talk-acts button.is-default::before { display: none; }
 body.ver-7 .talk-acts button i { left: 0; right: 0; bottom: 0; opacity: 1; background: var(--text-primary); }
 body.ver-7 .talk-acts.is-after { align-items: center; }
-.ask-lab { top: auto; bottom: 16px; left: 50%; transform: translateX(-50%); }
+html[data-ask-at="talk"] .ask-lab { top: auto; bottom: 16px; left: 50%; transform: translateX(-50%); }  /* 대화형은 위쪽을 쓰므로 실험 판은 아래로. 카드, 패널 방식은 예전 자리(위) */
 
 /* [12/08 2차] Figma 수정본 — 이름 자리 [시점 보기] 버튼, 말은 폭 296 안에서 감김 + 아래 옅은 흰 빛, 대화 뒤 흐림 */
 body.ver-7 .talk-main { width: 296px; padding-bottom: var(--space-8); gap: var(--space-8); background: radial-gradient(ellipse 60% 55% at 50% 100%, rgb(255 255 255 / 20%), transparent 90%); }
 body.ver-7 .talk-cam { text-shadow: none; }
 body.ver-7 .talk::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-s, 4px)); backdrop-filter: blur(var(--ds-glass-blur-s, 4px)); -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent); mask-image: linear-gradient(to bottom, #000 50%, transparent); }
 body.ver-7 .talk-acts button.is-default { border-radius: var(--radius-2); }
+
+/* [12/08] 결과 두 줄 — 로봇이 하는 일(굵게) + 누가 정했는지(보조) */
+body.ver-7 .ask-done-line [data-done] { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+body.ver-7 .ask-done-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
