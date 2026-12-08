@@ -280,6 +280,15 @@
     .c1 .ic > span { display: grid; width: 100%; height: 100%; }  /* 모션 감싸개(nud · pop …)도 배지를 채움 */
     .c1 .ic.fx, .c1 .ic:has(svg.fx) { background: #fff; }      /* 색이 든 기호 — 노랑 판에서도 흰 배지 */
     /* 12/07 DTC 예외 화면 — Figma 1227:4523(800×480): 코드 124px 굵기 900, 위 142 / 안내 64px 굵기 700, 위 344, 가운데 정렬. 1cqw = 8px. 12/07 위치는 실제 표시 영역(155:86, 높이 55.5cqw) 비율로 줄임(Figma 480 높이 기준 위치 × 0.925), 글자 크기는 그대로. 12/07 디자이너 "아래로 쏠림" → 코드 124→148px(18.5cqw), 두 줄 묶음을 판 높이 가운데로 */
+    /* 12/08 회수 안내 영상 화면 — 위 영상, 아래 단계명 띠 14cqw(안내문 8cqw 한 줄, 넘치면 그 줄만 폭에 맞춰 줄임), 띠 위 단계 막대 */
+    .c1.vid { display: block; background: #000; }
+    .c1.vid .vid-v { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 14cqw); object-fit: cover; background: #15171A; }
+    .c1.vid .vid-ph { display: none; position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 14cqw); margin: 0; place-items: center; color: rgba(255,255,255,.45); font-size: 8cqw; font-weight: 700; }
+    .c1.vid.no-vid .vid-ph { display: grid; }
+    .c1.vid .vid-bar { position: absolute; left: 0; right: 0; bottom: 14cqw; height: 0.9cqw; display: flex; gap: 0.5cqw; }
+    .c1.vid .vid-bar i { flex: 1; background: rgba(255,255,255,.28); }
+    .c1.vid .vid-bar i.on { background: #fff; }
+    .c1.vid .vid-cap { position: absolute; left: 0; right: 0; bottom: 0; height: 14cqw; margin: 0; display: flex; align-items: center; justify-content: center; background: var(--B); color: #fff; font-size: 8cqw; font-weight: 700; line-height: 1; white-space: nowrap; }
     .c1.dtc { display: block; }
     .c1.dtc p { position: absolute; left: 0; right: 0; margin: 0; text-align: center; white-space: nowrap; }
     .c1.dtc .dtc-code { top: 7.2cqw; font-size: 18.5cqw; line-height: 22cqw; font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -587,6 +596,26 @@ const OFF=t=>`<div class="off"><p>${t}</p></div>`;
 /* 12/07 DTC 예외 화면(Figma 1227:4523) — 기호, 핵심어 칸 없이 코드와 안내 한 줄만 */
 /* 12/07 로봇 들기 예외 화면(Figma 1231:4656) — 글 없이 그림만 */
 const LIFT=()=>`<div class="c1 b lift"><svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet"><g class="lf-g"><path class="lf-p1b" d="M267.575 210.063L173.063 282.577" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round"/><path class="lf-p1l" d="M170.436 295.714L198.351 349.218M156.581 422.369L198.819 350.823M170.974 282.873L251.667 333.979M221.586 424.166L250.846 337.273M280.52 212.876L279.693 287.695M315.661 330.438L279.632 292.204" fill="none" stroke="#fff" stroke-width="35" stroke-linecap="round"/><circle class="lf-p1h" cx="323.246" cy="154.754" r="36.75" fill="#fff"/><path class="lf-p2b" d="M537.425 210.063L631.937 282.577" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round"/><path class="lf-p2l" d="M634.564 295.714L606.649 349.218M648.419 422.369L606.181 350.823M634.026 282.873L553.333 333.979M583.414 424.166L554.154 337.273M524.48 212.876L525.307 287.695M489.339 330.438L525.368 292.204" fill="none" stroke="#fff" stroke-width="35" stroke-linecap="round"/><circle class="lf-p2h" cx="481.754" cy="154.754" r="36.75" fill="#fff"/><path class="lf-bot" d="M112 0C119.732 0 126 6.19889 126 13.8457V76.1543C126 83.8011 119.732 90 112 90H14C6.26817 90 0.000245982 83.8011 0 76.1543V13.8457C0.000246489 6.19889 6.26817 0 14 0H112ZM28 40C25.2386 40 23 42.2386 23 45C23 47.7614 25.2386 50 28 50H38C40.7614 50 43 47.7614 43 45C43 42.2386 40.7614 40 38 40H28ZM88 40C85.2386 40 83 42.2386 83 45C83 47.7614 85.2386 50 88 50H98C100.761 50 103 47.7614 103 45C103 42.2386 100.761 40 98 40H88Z" fill="#fff" fill-rule="evenodd" style="transform:translate(337px,340px)"/><path class="lf-arr" d="M28.7012 6.78398C30.6595 3.65064 35.2228 3.65065 37.1812 6.78399L61.1011 45.0559C63.1825 48.3861 60.7883 52.7059 56.8611 52.7059H42.8235V107C42.8235 109.761 40.585 112 37.8235 112H28.0588C25.2974 112 23.0588 109.761 23.0588 107V52.7059H9.02123C5.09406 52.7059 2.69985 48.3861 4.78125 45.0559L28.7012 6.78398Z" fill="#fff" style="transform:translate(367px,318px);opacity:0"/></g></svg></div>`;
+/* 12/08 회수 안내 영상 화면 — KISTA 작업현장 4-1 장면을 녹화한 영상(위) + 단계명 띠(아래, 안내문 크기). 단계 시각은 kista-site.html SCRIPT 4-1 st 와 같다 */
+const VID_SRC='./assets/video/spot-recovery.mp4', VID_DUR=19.3;
+const VID_ST=[[0,['전원 끄기','POWER OFF']],[8.6,['두 명이 양옆에서 들어 올리기','TWO-PERSON LIFT']],[15.8,['지정 회수 장소로 이동','MOVE TO PICKUP AREA']]];
+const VID=()=>`<div class="c1 b vid"><video class="vid-v" src="${VID_SRC}" muted playsinline loop preload="auto"></video><p class="vid-ph">${L('회수 안내 영상','PICKUP GUIDE')}</p><div class="vid-bar">${VID_ST.map(()=>'<i></i>').join('')}</div><p class="vid-cap"><span></span></p></div>`;
+function hookVid(scr){
+  const v=scr.querySelector('.vid-v'); if(!v)return;
+  const box=v.parentNode, cap=box.querySelector('.vid-cap span'), bars=box.querySelectorAll('.vid-bar i');
+  let t0=performance.now(), fake=false, last=-1;
+  v.addEventListener('error',()=>{fake=true;box.classList.add('no-vid');t0=performance.now();},{once:true});
+  v.currentTime=0; v.play().catch(()=>{});
+  const tick=()=>{
+    if(!scr.contains(v))return;
+    const t=fake?((performance.now()-t0)/1000)%VID_DUR:v.currentTime;
+    let k=0; VID_ST.forEach(([st],i)=>{if(t>=st-1e-3)k=i;});
+    if(k!==last){last=k;cap.textContent=L(...VID_ST[k][1]);bars.forEach((b,i)=>b.classList.toggle('on',i<=k));
+      cap.style.fontSize='';const w=cap.scrollWidth,av=cap.parentNode.clientWidth*0.908;if(w>av)cap.style.fontSize=(8*av/w).toFixed(2)+'cqw';}
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
 const DTC=(code,sub)=>`<div class="c1 r dtc"><p class="dtc-code">${code}</p><p class="dtc-sub">${sub}</p></div>`;
 const NUM=n=>`<div class="num">${n}<small>%</small></div>`;
 
@@ -726,7 +755,9 @@ const SCENES=[
    s:()=>A('r',badge(I.robotDown),KL(['동작','불능'],['ROBOT','DOWN']),L('관제실 확인 필요','CALL CONTROL ROOM'))},
   {n:'02',t:['두 명이 들어 옮김','Two-person carry'],src:['두 사람이 들어 옮겨 주세요 (두 명이 드는 애니메이션)','Two people carry the robot (two-person lift animation)'],m:['예외 화면: 두 사람이 숙였다가 로봇을 들어 올림, 드는 동안 ↑ 가 함께 떠오름, 3.6초 반복(Figma 1231:4656)','Exception screen: two people bend and lift the robot, ↑ appears, 3.6s loop'],
    s:()=>LIFT()},
-  {n:'03',t:['태블릿 수동 조작','Tablet control'],src:['태블릿으로 수동 조작 중입니다','Being controlled manually from a tablet'],m:['정지 화면','Static'],
+  {n:'03',t:['회수 안내 영상','Pickup guide video'],src:['전원 끄기, 두 명이 양옆에서 들어 올리기, 지정 회수 장소로 이동 (단계명은 화면 아래 띠)','Power off, two-person lift, move to pickup area (step name on the bottom band)'],m:['영상 19.3초 반복, 아래 띠 단계명이 영상 시각에 맞춰 바뀜','19.3s video loop; the step name on the bottom band follows the video'],flag:['영상안','Video'],dur:19.3,
+   s:()=>VID()},
+  {n:'04',t:['태블릿 수동 조작','Tablet control'],src:['태블릿으로 수동 조작 중입니다','Being controlled manually from a tablet'],m:['정지 화면','Static'],
    s:()=>A('b',badge(I.joystick),KL(['태블릿','조작 중'],['TABLET','CONTROL']),L('수동 조작','MANUAL'))},
  ],notes:[['에이프로 요청 3. 2단계 기호(lift2)는 디자이너 검토 중이라 동작 불능 기호를 대신 씀. "혼자 들지 마세요"는 제안 문구(로봇 무게 확인 필요).','Request 3. The step 2 symbol (lift2) is under design review, so the robot-down symbol stands in. "Do not lift alone" is a proposed line (robot weight to be confirmed).']]},
  {id:'s13',no:13,lv:['info',['정보','Info']],title:['수동 주행','Manual drive'],file:'에이프로 12/07 ④',steps:[
@@ -803,7 +834,7 @@ function fitKey(scr){
 }
 function show(scr,html){
   scr.classList.remove('in');scr.innerHTML=html;scr.setAttribute('lang',LANG);
-  splitText(scr);fitKey(scr);if(!RM)countUp(scr);
+  splitText(scr);fitKey(scr);if(!RM)countUp(scr);hookVid(scr);
   void scr.offsetWidth;scr.classList.add('in');
 }
 
@@ -845,8 +876,10 @@ function setStep(b,i){
   b.mo.textContent=P(st.m)==='—'?'':'모션: '+P(st.m);
 }
 function setPlay(b,on){
-  b.play=on;clearInterval(b.tm);
-  if(on) b.tm=setInterval(()=>setStep(b,(b.i+1)%b.sc.steps.length),3200);
+  b.play=on;clearTimeout(b.tm);
+  // 12/08 단계마다 머무는 시간 = dur(초), 없으면 3.2초 — 영상 화면은 영상 길이만큼
+  const next=()=>{b.tm=setTimeout(()=>{setStep(b,(b.i+1)%b.sc.steps.length);next();},(b.sc.steps[b.i].dur||3.2)*1000);};
+  if(on) next();
   b.btn.textContent=on?'일시정지':'재생';
   b.btn.setAttribute('aria-pressed',String(on));
 }
