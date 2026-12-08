@@ -14,7 +14,9 @@ WAIT="${WAIT:-30}"
 # 4차: 장식 박자기 적용 뒤 그대로 9.4W, blur 4.4W, glow,blur 2.4W → 흐림은 유지하고 싶음(디자이너). 5차는 흐림을 판별로 나눔
 # 5차: blurpanel 8.7W(효과 작음), blursmall 3.8W, blur 2.6W → 6차는 작은 판을 하나씩 + 캔버스 불투명(?opaque=1, 흐림 그대로)
 # 6차: 작은 판 하나씩 끄면 그대로, 셋 다 꺼야 3.8W, 캔버스 불투명 효과 없음 → 가짜 유리(APRISM_GLASS) 적용 뒤 7차
-CASES=("" "?realblur=1" "filter" "?decorfps=0")
+# 7차: 가짜 유리(drawImage) 9.2W 로 효과 없음 — 지도 그림 전체를 꺼내 오는 탓으로 보여 필요한 영역만 readPixels 로 → 8차
+#   기준: realblur=1&off=blursmall = 흐림도 가짜 유리도 없음(지난번 3.8W)
+CASES=("" "?glassfps=2" "?realblur=1" "?realblur=1&off=blursmall")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1

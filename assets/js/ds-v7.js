@@ -361,17 +361,18 @@ window.APRISM_ROBOT_LABEL = function (x) {
 
 /* [12/09 발열] 가짜 유리 — 움직이는 3D 지도 위에 늘 떠 있는 판(지도 도구, 접힌 Delta 카드, 펼친 Delta)의 흐림을 크롬 흐림(backdrop-filter) 대신 직접 그림.
  * 크롬은 3D 지도 위에 흐림이 하나라도 겹치면 지도가 그려질 때마다 화면 전체를 비싸게 다시 합성해 맥북 GPU 가 9W 넘게 씀(세 판 흐림을 다 끄면 3.8W).
- * 지도가 한 장 그린 직후(map-v6.js frameBody) 판 뒤 영역을 잘라 흐려 판 바로 아래 그림판(canvas.ds-glass-fake)에 옮김. 초당 10번, 판 크기의 절반 해상도(흐린 그림이라 티 안 남).
+ * 지도가 한 장 그린 직후(map-v6.js frameBody) 판 뒤 영역만 읽어(readPixels) 흐려 판 바로 아래 그림판(canvas.ds-glass-fake)에 옮김. 초당 10번(?glassfps=), 판 크기의 절반 해상도(흐린 그림이라 티 안 남).
  * 그림판은 먼저 지도 바닥색으로 칠해 아래 선명한 지도를 가림. 판의 반투명 면은 그 위에 그대로 → 보기엔 같은 유리. 지도 위 HTML 표식(핀, 이름표)은 흐린 그림에 들어가지 않음.
  * 지도가 1.2초 넘게 안 그려지면(멈춤, 2D, 숨은 탭) 가짜를 걷고 진짜 흐림으로(지도가 멈춰 있으면 진짜 흐림도 다시 계산할 일이 없어 쌈). 알림 팝업, 로봇 질문은 진짜 흐림 그대로.
  * ?realblur=1 이면 끔(비교용) */
 window.APRISM_GLASS = (function () {
   "use strict";
   var OFF = /[?&]realblur=1/.test(window.location.search);
+  var mf = /[?&]glassfps=(\d+)/.exec(window.location.search);   // 갱신 빈도(비교용, 기본 10)
   var SEL = ".ds-maptools:not(.is-floors), .delta3:not(.is-open) .delta3-card, .delta3.is-open";
-  var STEP = 100, SCALE = 0.5, PAD = 24, last = 0, lastDraw = 0, fakes = [];
-  var root = document.documentElement;
-  function blurPx(t) { var v = parseFloat(getComputedStyle(document.body).getPropertyValue("--ds-glass-blur-map")) || parseFloat(getComputedStyle(document.body).getPropertyValue("--ds-glass-blur")) || 12; return v; }
+  var STEP = 1000 / (mf ? Math.max(1, +mf[1]) : 10), SCALE = 0.5, PAD = 24, last = 0, lastDraw = 0, fakes = [];
+  var root = document.documentElement, tmp = document.createElement("canvas"), tg = null, buf = null;
+  function blurPx() { var cs = getComputedStyle(document.body); return parseFloat(cs.getPropertyValue("--ds-glass-blur-map")) || parseFloat(cs.getPropertyValue("--ds-glass-blur")) || 12; }
   function fakeFor(t) {
     var c = t.previousElementSibling;
     if (c && c.classList.contains("ds-glass-fake")) { return c; }
@@ -381,16 +382,39 @@ window.APRISM_GLASS = (function () {
     fakes.push(c);
     return c;
   }
-  function tick(src, view) {
-    if (OFF || !src || !document.body || !document.body.classList.contains("ver-7")) { return; }
+  /* 지도 판에서 필요한 영역만 읽어 옴(readPixels). 예전 drawImage(지도 캔버스)는 크롬이 지도 그림 전체를 꺼내 와 무거웠음.
+     읽은 값은 아래에서 위로, 알파가 곱해진 값이라 뒤집고 알파를 풀어 둠 */
+  function grab(gl, x, y, w, h, H) {
+    var n = w * h * 4;
+    if (!buf || buf.length < n) { buf = new Uint8Array(n); }
+    gl.readPixels(x, H - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    if (tmp.width !== w) { tmp.width = w; }
+    if (tmp.height !== h) { tmp.height = h; }
+    tg = tg || tmp.getContext("2d");
+    var img = tg.createImageData(w, h), o = img.data, row = w * 4;
+    for (var r = 0; r < h; r++) {
+      var s = (h - 1 - r) * row, e = r * row;
+      for (var k = 0; k < row; k += 4) {
+        var a = buf[s + k + 3];
+        if (a === 0) { o[e + k + 3] = 0; continue; }
+        if (a === 255) { o[e + k] = buf[s + k]; o[e + k + 1] = buf[s + k + 1]; o[e + k + 2] = buf[s + k + 2]; }
+        else { var f = 255 / a; o[e + k] = buf[s + k] * f; o[e + k + 1] = buf[s + k + 1] * f; o[e + k + 2] = buf[s + k + 2] * f; }
+        o[e + k + 3] = a;
+      }
+    }
+    tg.putImageData(img, 0, 0);
+  }
+  function tick(src, view, renderer) {
+    if (OFF || !src || !renderer || !document.body || !document.body.classList.contains("ver-7")) { return; }
     var now = performance.now();
     if (now - last < STEP - 4) { lastDraw = now; return; }   // 지도는 그리고 있음 — 진짜 흐림으로 돌아가지 않게만
     last = now;
     var sr = src.getBoundingClientRect();
     if (!sr.width || !sr.height) { return; }
-    var sx = src.width / sr.width, sy = src.height / sr.height;
+    var gl = renderer.getContext(), W = src.width, H = src.height, sx = W / sr.width, sy = H / sr.height;
     var bg = getComputedStyle(view || src.parentElement).backgroundColor || "#070c10";
     var blur = blurPx(), list = document.querySelectorAll(SEL), seen = [];
+    if (renderer.getRenderTarget && renderer.getRenderTarget()) { renderer.setRenderTarget(null); }
     for (var i = 0; i < list.length; i++) {
       var t = list[i], r = t.getBoundingClientRect();
       if (!r.width || !r.height) { continue; }
@@ -408,10 +432,14 @@ window.APRISM_GLASS = (function () {
       if (c.height !== h) { c.height = h; }
       var g = c.getContext("2d");
       g.filter = "none"; g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      // 판보다 PAD 만큼 넓게(가장자리가 바닥색으로 번지지 않게), 지도 판 밖은 잘라 냄
+      var x0 = Math.max(0, Math.floor((r.left - PAD - sr.left) * sx)), y0 = Math.max(0, Math.floor((r.top - PAD - sr.top) * sy));
+      var x1 = Math.min(W, Math.ceil((r.right + PAD - sr.left) * sx)), y1 = Math.min(H, Math.ceil((r.bottom + PAD - sr.top) * sy));
+      if (x1 - x0 < 1 || y1 - y0 < 1) { continue; }
+      grab(gl, x0, y0, x1 - x0, y1 - y0, H);
       g.filter = "blur(" + (blur * SCALE) + "px)";
-      // 판보다 PAD 만큼 넓게 잘라 와야 가장자리가 바닥색으로 번지지 않음
-      g.drawImage(src, (r.left - PAD - sr.left) * sx, (r.top - PAD - sr.top) * sy, (r.width + PAD * 2) * sx, (r.height + PAD * 2) * sy,
-        -PAD * SCALE, -PAD * SCALE, (r.width + PAD * 2) * SCALE, (r.height + PAD * 2) * SCALE);
+      var k = SCALE / sx;
+      g.drawImage(tmp, 0, 0, x1 - x0, y1 - y0, (x0 / sx + sr.left - r.left) * SCALE, (y0 / sy + sr.top - r.top) * SCALE, (x1 - x0) * k, (y1 - y0) * (SCALE / sy));
     }
     fakes.forEach(function (c) { if (seen.indexOf(c) < 0) { c.style.display = "none"; } });
     lastDraw = now;

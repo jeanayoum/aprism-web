@@ -698,7 +698,7 @@
     rrHalo();       // [10/29] 로봇 둘레 바닥 투사(라이팅 A · 4방위 아크형) — 지도 장면 바닥에 깔아 벽에 가려지고 블룸을 받는다
     if (twinGroup) { twinGroup.visible = floorNow === TWIN.floor; }   // [12/02 트윈 구역] 그 층에서만
     if (!(fx && fx.render(w, h))) { renderer.render(scene, camera); }   // 효과가 아직 안 섰거나 꺼져 있으면 그냥 그린다
-    if (window.APRISM_GLASS) { window.APRISM_GLASS.tick(canvas, view); }   // [12/09 발열] 가짜 유리 — 막 그린 지도로 지도 위 판 뒤를 흐려 그림(ds-v7.js). 로봇(rrDog)보다 앞 — 로봇은 판 뒤에서 흐리게 안 보여도 됨
+    if (window.APRISM_GLASS) { window.APRISM_GLASS.tick(canvas, view, renderer); }   // [12/09 발열] 가짜 유리 — 막 그린 지도로 지도 위 판 뒤를 흐려 그림(ds-v7.js). 로봇(rrDog)보다 앞 — 로봇은 판 뒤에서 흐리게 안 보여도 됨
     rrDog();           // [10/29 v5] 로봇 = 3D SPOT(robot-spot.js) — 깊이를 지우고 맨 위에 한 번 더 그린다
     placeCard();
     placeBot();
