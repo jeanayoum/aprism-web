@@ -455,7 +455,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       if (st === "ask") { svg = svg.replace('<path class="pm"', MASK_A + '<path class="pm" mask="url(#askMkWipe)"'); }
       prism.innerHTML = svg;
       var pw = prism.querySelector(".pw");   // 지움 = 질문 남은 시간(뒤 질문이 앞으로 나오면 그때부터 SEC 초)
-      if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - q.t0) / 1000) + "s"; }
+      if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - (q.st === "change" && q.cAt ? q.cAt : q.t0)) / 1000) + "s"; }   // [12/08] 다시 선택이면 누른 순간부터 다시 10초(예전엔 질문 시각 기준이라 이미 다 지워진 채 멈춰 있었음)
       // [12/08 디자이너] 새 질문이 올 때만 작은 점에서 세모로 뿅(말풍선 등장 값). 팝오버를 닫거나 표시 자리를 바꿔 다시 보일 때는 안 뜀
       if (st === "ask" && q && q.id !== prismPopId) { prismPopId = q.id; var ps = prism.querySelector("svg"); if (ps) { ps.classList.add("is-pop"); } }
     }
