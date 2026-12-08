@@ -304,8 +304,15 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     Array.prototype.forEach.call(slot.querySelectorAll(".ask"), function (e) { if (!show || e !== show.el) { slot.removeChild(e); } });
     slot.hidden = !show;
     if (at === "bottom" && !LAB) {   // v7.1 — 지도 아래 상태 선택판(fixed)에 가리지 않게 그 위로
-      var rsb = document.querySelector(".rsim"), off = "";
-      if (rsb && !rsb.classList.contains("is-folded")) { off = Math.max(16, Math.round(host.getBoundingClientRect().bottom - rsb.getBoundingClientRect().top + 8)) + "px"; }
+      var rsb = document.querySelector(".rsim"), off = "", sx = "";
+      if (rsb && !rsb.classList.contains("is-folded")) {
+        var rr = rsb.getBoundingClientRect(), hr = host.getBoundingClientRect(), cw = slot.offsetWidth || 600, cl = hr.left + hr.width / 2 - cw / 2;
+        if (rr.left < cl + cw && rr.right > cl) {   // 판과 가로로 겹치면 먼저 판 왼쪽으로 비킴, 그래도 지도 밖으로 나가면 판 위로
+          var nl = rr.left - 12 - cw;
+          if (nl >= hr.left + 8) { sx = Math.round(nl - hr.left + cw / 2) + "px"; } else { off = Math.max(16, Math.round(hr.bottom - rr.top + 8)) + "px"; }
+        }
+      }
+      if (slot.style.left !== sx) { slot.style.left = sx; }
       if (slot.style.bottom !== off) { slot.style.bottom = off; }
     }
     var nx = qs.filter(function (o) { return o !== show && (o.st === "ask" || o.st === "change"); }).length;
@@ -540,6 +547,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       lab.querySelector('[data-row="state"]').appendChild(chips);
       rs.insertBefore(lab, rs.querySelector(".rsim-bar"));
       rs.classList.add("has-rows");
+      // [12/08 디자이너] 판은 폭을 줄여 지도 오른쪽 아래에(중앙 하단 질문 카드를 가리지 않게) — 지도 칸 오른쪽 끝에 맞춤
+      var dock = function () {
+        var hb = document.querySelector("[data-map-bot]"), h = hb && hb.parentNode; if (!h) { return; }
+        var v = Math.max(16, Math.round(window.innerWidth - h.getBoundingClientRect().right + 16)) + "px";
+        if (rs.style.getPropertyValue("--rsim-r") !== v) { rs.style.setProperty("--rsim-r", v); }
+      };
+      dock(); window.addEventListener("resize", dock); setInterval(dock, 1000);
     }
     if (LAB) { document.body.appendChild(lab); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
