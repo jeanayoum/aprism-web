@@ -46,6 +46,8 @@
     try { document.title = on.contentDocument.title; on.contentWindow.focus(); } catch (e) { /* 아직 안 열림 */ }
     // 숨어 있던 동안 크기가 안 바뀌었어도 3D 판이 제 크기를 다시 재게 한다
     try { on.contentWindow.dispatchEvent(new Event("resize")); } catch (e) { /* 아직 안 열림 */ }
+    // [12/08] 숨은 탭은 3D 를 그리지 않는다(map-v6.js, building.js, prism-orb.js 가 iframe 의 is-on 을 봄). 다시 보이면 바로 한 장 그리게 알림
+    try { on.contentWindow.dispatchEvent(new Event("aprism:shown")); } catch (e) { /* 아직 안 열림 */ }
   }
   function setUrl(extra) {
     history.replaceState(null, "", SELF + "?" + keep.concat(extra).join("&"));

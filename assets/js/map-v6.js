@@ -459,6 +459,9 @@
     GOV.mid = Math.round(mid);
     GOV.iv = [];
     if (mid > 20) { GOV.cap = 1000 / 30; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "30"); }
+    /* [12/08] 고주사율 화면(맥북 ProMotion 120Hz, 144Hz 모니터)은 갱신 두 번에 한 번만 그린다 — 지도를 초당 120번 그리면 GPU 가 꽉 차 뜨거워졌다.
+     *   늘 "두 번에 한 번"이라 간격이 고르다(10/29 에 15ms 로 자르다 75, 144Hz 에서 들쭉날쭉했던 것과 다름). 120Hz → 60, 144Hz → 72. ?fpscap= 이 있으면 그 값 */
+    else if (mid < 12) { GOV.cap = mid * 2; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "half"); }
   }
   function frameTick(t) {
     if (t === tickAt) {
@@ -648,7 +651,15 @@
   }
 
   var sizeW = 0, sizeH = 0, sizePr = 0;
+  /* [12/08] 관제 껍데기(control-*.html)에서 숨은 탭이면 그리지 않는다 — 껍데기는 전체 미션과 미션 관제를 iframe 둘로 함께 띄우고 하나를 숨기는데,
+   *   숨은 쪽도 매 프레임 3D 를 그려 맥북(120Hz)이 뜨거워졌다. 보이는 탭은 iframe 에 is-on. 다시 보이면 껍데기가 aprism:shown 을 보낸다 */
+  function bgHidden() {
+    try { var f = window.frameElement; return !!(f && /^v-(building|main)$/.test(f.id) && !f.classList.contains("is-on")); } catch (e) { return false; }
+  }
+  var bgMissed = false;
+  window.addEventListener("aprism:shown", function () { if (bgMissed) { bgMissed = false; frame(); } });
   function frame() {
+    if (bgHidden()) { bgMissed = true; return; }
     if (inFrame) { return frameBody(); }   // 그리는 중에 다시 불리면(재귀) 잰 자리를 그대로 쓴다
     inFrame = true; boxMemo = null;
     try { frameBody(); } finally { inFrame = false; boxMemo = null; }

@@ -785,6 +785,8 @@
 
     function tick(now) {
       if (dead) return;
+      // [12/08] 관제 껍데기에서 숨은 탭이면 그리지 않고 다음 프레임만 기다린다(map-v6.js bgHidden 과 같은 규칙)
+      try { var bf = global.frameElement; if (bf && /^v-(building|main)$/.test(bf.id) && !bf.classList.contains("is-on")) { raf = requestAnimationFrame(tick); return; } } catch (e) { /* 다른 출처 */ }
       if (!start) start = now;
       if (needsResize) resize();
       draw((now - start) / 1000);

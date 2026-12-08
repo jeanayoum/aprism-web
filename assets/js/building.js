@@ -1733,10 +1733,24 @@
     camera.updateProjectionMatrix();
   }
 
+  /* [12/08] 관제 껍데기(control-*.html)에서 숨은 탭이면 그리지 않는다 — 껍데기는 전체 미션과 미션 관제를 iframe 둘로 함께 띄우고 하나를 숨기는데,
+   *   숨은 쪽도 매 프레임 3D 를 그려 맥북(120Hz)이 뜨거워졌다. 보이는 탭은 iframe 에 is-on. 다시 보이면 껍데기가 aprism:shown 을 보낸다 */
+  function bgHidden() {
+    try { var f = window.frameElement; return !!(f && /^v-(building|main)$/.test(f.id) && !f.classList.contains("is-on")); } catch (e) { return false; }
+  }
   var liteAt = -1;
+  /* [12/08] 고주사율 화면은 갱신 두 번에 한 번만 그린다(map-v6.js 와 같은 규칙). 처음 30번의 갱신 간격 가운데 값이 12ms 미만이면(약 83Hz 넘음) 묶는다 */
+  var hzIv = [], hzPrev = 0, halfCap = 0;
   function frame(now) {
+    if (bgHidden()) { liteAt = -1; requestAnimationFrame(frame); return; }
+    if (now && hzIv.length < 30) {
+      if (hzPrev && now - hzPrev < 100) { hzIv.push(now - hzPrev); }
+      hzPrev = now;
+      if (hzIv.length === 30) { var hs = hzIv.slice().sort(function (a, b) { return a - b; }), hm = hs[15]; if (hm < 12) { halfCap = hm * 2; document.documentElement.setAttribute("data-map-cap", "half"); } }
+    }
     // [12/02] 가벼운 버전 — 초당 30번만 그린다(4ms 는 주사율 흔들림 여유)
-    if (window.APRISM_LITE && now && liteAt >= 0 && now - liteAt < 1000 / 30 - 4) { requestAnimationFrame(frame); return; }
+    var cap = window.APRISM_LITE ? 1000 / 30 : halfCap;
+    if (cap && now && liteAt >= 0 && now - liteAt < cap - 4) { requestAnimationFrame(frame); return; }
     if (now) { liteAt = now; }
     step(now || performance.now());
     if (fx) { fx.step(now || performance.now()); }   // 연출이 step 이 칠한 색 위에 덧칠한다
