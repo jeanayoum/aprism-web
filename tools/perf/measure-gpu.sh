@@ -8,7 +8,8 @@
 BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
 WAIT="${WAIT:-30}"
 # 12/08 1차: 하나씩 끄면 거의 그대로, glow,blur 를 같이 끄면 6.2W, all 0 → 2차는 glow,blur 위에 하나씩 더 끔
-CASES=("" "glow,blur" "glow,blur,pins" "glow,blur,ring" "glow,blur,pins,ring" "glow,blur,pins,ring,r2,shimmer" "pins" "pins,ring")
+# 2차: pins, ring 은 상관없음. glow,blur 위에 r2,shimmer 를 더 끄면 3.8W(곱해지는 구조) → 3차는 glow 를 edge, surge, filter 로 나누고 r2, shimmer, orb 를 하나씩
+CASES=("" "blur,edge" "blur,surge" "blur,filter" "glow,blur,r2" "glow,blur,shimmer" "glow,blur,orb" "glow,blur,r2,shimmer,orb")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1
