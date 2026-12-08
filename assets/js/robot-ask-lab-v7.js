@@ -38,7 +38,7 @@ var RES = {
   reach: { retry: "waypoint 32로 다시 이동 중", next: "waypoint 33으로 이동 중", stop: "그 자리에 정지", dock: "도크로 복귀 중" },
   battery: { wait: "충전 60%까지 기다리는 중", ignore: "충전 대기 건너뛰고 이동 재개" }
 };
-function rtext(k, id) { return (RES[k] && RES[k][id]) || oname(k, id); }
+function rtext(q, id) { var r = (q.k && q.k.res) || RES[q.kind]; return (r && r[id]) || oname(q.kind, id); }
 function resHTML(q) { return q.reply; }   // [12/08] 카드도 결과 한 줄(Figma)
 function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id === id; })[0]; return o ? o.name : id; }
   var PHOTO = "../assets/img/facility-photo-sample.webp";
@@ -81,14 +81,14 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   // [12/08] Figma UI_00 2338:2942(중앙 하단 카드), 2339:2907(팝오버) — 머리(로봇, 판단 요청, 남은 초)와 [로봇 시점으로 보기] 뺌
   //   사진(아래 위치 줄: 지점 번호, 설비, 시각) + 말 + 선택지 목록(대화형과 같은 줄: 기본값 체크, 남은 초, 시간 선). 자리만 다름(아래 slotFor)
   function optsHTML(q) {
-    var k = KIND[q.kind];
+    var k = q.k || KIND[q.kind];
     return '<ol class="ask-opts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
       var d = o.id === k.def;
       return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + (d ? '<span class="talk-check" aria-label="기본값"></span>' : "") + "</b>" + (d ? '<span class="talk-v"><em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
     }).join("") + "</ol>";
   }
   function cardHTML(q) {
-    var k = KIND[q.kind];
+    var k = q.k || KIND[q.kind];
     // [12/08 팝오버 2차] Figma 2339:2907 — 팝오버만 머리(로봇 이름 16/24 굵게 + 닫기 24). 닫으면 카드만 내려가고 질문은 그대로 흐름(지도 로봇 표식이 남음)
     return '<div class="ask-head"><b>' + q.robot + '</b><button type="button" class="ask-x" data-ask="close" aria-label="닫기"></button></div>' +
       '<div class="ask-ask">' +
@@ -102,6 +102,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var q = { id: ++seq, kind: kind, t0: Date.now(), born: Date.now(), st: "ask", onMap: !!onMap, robot: "" };
     if (onMap) { var cur = document.querySelector('[data-timeline] .timeline-item[data-wp-state="current"]'); q.wpId = cur ? cur.getAttribute("data-waypoint") : null; }
     q.robot = onMap ? mapRobotName() : LABEL(ROBOT(robotId, "Robot 02"));
+    q.k = kindNow(kind, onMap);
     var el = document.createElement("section");
     el.className = "ask";
     el.setAttribute("data-st", "ask");
@@ -117,6 +118,49 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     beep();
     tick();
     return q;
+  }
+
+  /*
+   * [12/08 디자이너] 질문 글을 지금 상황에 맞춤 — 지도 로봇 질문이면 생긴 순간의 경로(오른쪽 지점 목록)와 배터리(로봇 카드)를 읽어 지점 번호, 이름, 남은 배터리를 바꿔 넣음.
+   *   에이프로 원문 틀(문장, 선택지 이름, "waypoint N" 표기)은 그대로 두고 값만 바꿈. 읽지 못하면 KIND 원문 그대로(실험실 다른 로봇 질문도 원문)
+   */
+  function josa(w, a, b) {   // 받침 있으면 a(을, 으로), 없으면 b(를, 로). 숫자, 영문 끝은 읽는 소리로. 으로는 ㄹ 받침이면 로
+    var c = String(w).replace(/[\s")\]]+$/, "").slice(-1), code = c.charCodeAt(0), jong = 0;
+    if (code >= 0xAC00 && code <= 0xD7A3) { jong = (code - 0xAC00) % 28; }
+    else if (/[0-9]/.test(c)) { jong = { "0": 21, "1": 8, "3": 16, "6": 1, "7": 8, "8": 8 }[c] || 0; }
+    else if (/[a-z]/i.test(c)) { jong = { l: 8, m: 16, n: 4, r: 8 }[c.toLowerCase()] || 0; }
+    if (!jong) { return b; }
+    return (a === "으로" && jong === 8) ? b : a;
+  }
+  function kindNow(kind, onMap) {
+    var K = KIND[kind];
+    if (!onMap) { return K; }
+    var items = Array.prototype.slice.call(document.querySelectorAll("[data-timeline] .timeline-item[data-waypoint]"));
+    var ci = -1;
+    items.some(function (it, i) { if (it.getAttribute("data-wp-state") === "current" || it.classList.contains("is-running")) { ci = i; return true; } return false; });
+    if (ci < 0) { items.some(function (it, i) { if (it.getAttribute("data-wp-state") === "upcoming") { ci = i; return true; } return false; }); }
+    function at(i) { var it = items[i]; if (!it) { return null; } var t = it.querySelector(".step-title"); return { n: parseInt(it.getAttribute("data-waypoint").replace(/\D+/g, ""), 10), name: t ? t.textContent.trim() : "" }; }
+    var cur = at(ci), nx = ci >= 0 ? at(ci + 1) : null, k = {};
+    Object.keys(K).forEach(function (x) { k[x] = K[x]; });
+    if (kind === "shot" && cur && cur.name) {
+      k.wp = cur.n; k.loc = cur.name;
+      k.say = ["장애물로 인해 \"" + cur.name + "\"" + josa(cur.name, "을", "를") + " 촬영하지 못했습니다."];
+      k.res = { retry: cur.name + " 다시 촬영 중", ignore: cur.name + " 건너뛰고 " + (nx ? nx.n + "번 지점으로" : "다음 지점으로") + " 이동 중", dock: "도크로 복귀 중" };
+    } else if (kind === "reach" && cur) {
+      var w = "waypoint " + cur.n;
+      k.wp = cur.n; k.loc = w + " 가는 길";
+      k.say = ["방해로 인해 \"" + w + "\"에 도달하지 못했습니다."];
+      k.res = { retry: w + josa(w, "으로", "로") + " 다시 이동 중", next: nx ? "waypoint " + nx.n + josa(String(nx.n), "으로", "로") + " 이동 중" : "도크로 복귀 중", stop: "그 자리에 정지", dock: "도크로 복귀 중" };
+      if (!nx) { k.opts = K.opts.filter(function (o) { return o.id !== "next"; }); }   // 마지막 지점이면 "다음 waypoint" 가 없음
+    } else if (kind === "battery") {
+      var bt = document.querySelector(".robot-strip .is-active .ds-battery, .robot-card .ds-battery, .ds-battery"), b = bt ? parseInt(bt.textContent, 10) : NaN;
+      if (isFinite(b)) {
+        var goal = b < 60 ? 60 : Math.min(100, Math.ceil((b + 10) / 10) * 10);   // 원문 60%. 이미 넘었으면 다음 10% 단위
+        k.say = ["로봇이 현재 배터리 충전이 " + goal + "%가 될때 까지 기다리는 중입니다.", "현재 배터리는 " + b + "%입니다."];
+        k.res = { wait: "충전 " + goal + "%까지 기다리는 중", ignore: "충전 대기 건너뛰고 이동 재개" };
+      }
+    }
+    return k;
   }
 
   function mapRobotName() {
@@ -142,7 +186,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     act(q, a);
     record(q, after ? "기본값(" + oname(q.kind, after) + ") 뒤 관제사 변경: " + oname(q.kind, a) : "관제사 선택: " + oname(q.kind, a), false);
     if (a === "wait") { toWait(q); return; }
-    q.reply = rtext(q.kind, a); q.sub = after ? "기본값 뒤 관제사 변경" : "관제사 선택";
+    q.reply = rtext(q, a); q.sub = after ? "기본값 뒤 관제사 변경" : "관제사 선택";
     done(q, resHTML(q), 4);
   }
 
@@ -212,7 +256,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
 
   function record(q, result, auto) {
-    log.unshift({ t: new Date(), robot: q.robot, what: KIND[q.kind].what, wp: wpName(KIND[q.kind].wp), result: result, auto: auto });
+    log.unshift({ t: new Date(), robot: q.robot, what: KIND[q.kind].what, wp: wpName((q.k || KIND[q.kind]).wp), result: result, auto: auto });
     drawLog();
   }
 
@@ -224,12 +268,12 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         if (q !== front()) { q.t0 = now; return; }   // [12/08] 줄 선 질문 — 화면에 나오기 전엔 초를 세지 않음
         var left = SEC - (now - q.t0) / 1000;
         if (left <= 0) {
-          var d = KIND[q.kind].def;
+          var d = (q.k || KIND[q.kind]).def;
           q.auto = d;
           act(q, d);
           record(q, "응답 없음, 기본값(" + oname(q.kind, d) + ") 진행", true);
           if (d === "wait") { toWait(q); }
-          else { q.reply = rtext(q.kind, d); q.sub = "응답 없음, 기본값 적용"; done(q, resHTML(q), UNDO, true); }
+          else { q.reply = rtext(q, d); q.sub = "응답 없음, 기본값 적용"; done(q, resHTML(q), UNDO, true); }
           return;
         }
         pend.push(left);
@@ -478,7 +522,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
   }
   function talkHTML(q) {
-    var k = KIND[q.kind], st = q.st;
+    var k = q.k || KIND[q.kind], st = q.st;
     // [12/08] 질문 중 지도 로봇이면 이름 줄 없이 말부터(시점 보기 버튼은 디자이너 요청으로 뺌). 다른 로봇 질문, 결과 줄은 이름 그대로
     var who = "";   // [12/08 디자이너] 상단 중앙은 로봇 이름 줄 없이 말부터(다른 선택, 결과 줄도)
     // [12/08 3차] 결과는 한 줄(Figma 2338:2923) — 누가 정했는지 보조 줄은 대화형에서 뺌(카드, 패널은 그대로)
