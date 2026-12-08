@@ -24,8 +24,8 @@
     @media (max-width: 960px) { .ks { grid-template-columns: 1fr; } }
 
     .stage-wrap { display: flex; justify-content: center; }
-    .stage-col { width: min(100%, calc((100vh - 200px) * 870 / 795)); display: flex; flex-direction: column; gap: 12px; }
-    .stage { position: relative; aspect-ratio: 870 / 795; width: 100%; background: #A7ABAD; border-radius: 4px; overflow: hidden; }
+    .stage-col { width: min(100%, calc((100vh - 200px) * var(--arw, 870) / var(--arh, 795))); display: flex; flex-direction: column; gap: 12px; }
+    .stage { position: relative; aspect-ratio: var(--arw, 870) / var(--arh, 795); width: 100%; background: #A7ABAD; border-radius: 4px; overflow: hidden; }
     .stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
 
     /* 슬라이드 위에서 가려지는 자리 — 화면에만 보이고 녹화에는 안 들어간다 */
@@ -100,6 +100,8 @@
     body.combo-hq .combo-r .ctl { position: fixed; left: 0; top: 0; z-index: 10; width: calc(822px * var(--hq, 1)); height: calc(693px * var(--hq, 1)); clip-path: none !important; }
     body.combo-hq .combo-bar { visibility: hidden; }
     body.clean .site-header, body.clean .panel, body.clean .stepbar, body.clean .stepbar-row { display: none; }
+    /* (12/08) 페이로드 디스플레이 영상 장면 — 작업현장 칩, 단계 바 없이 화면만 */
+    body.disp-frame .stage .g-chip, body.disp-frame .stepbar { display: none !important; }
     body.clean .stage-col { width: auto; }
     body.clean .site-main { padding: 0; }
     body.clean .ks { display: block; }
@@ -254,11 +256,14 @@
     // (12/08) 동작 불능 회수 — spot-display 시나리오 12(s12) 2단계 '두 명이 들어 옮김'을 영상으로. 디스플레이 회수 안내 화면에 넣을 영상의 무대
     { id: "4-1", title: "동작 불능 · 두 명이 들어 회수", zone: "통로",
       steps: ["주저앉음", "작업자 둘 도착", "양옆에서 자세 잡기", "함께 들어 올림"],
-      cam: { pos: [5.6, 2.6, 4.4], target: [2.6, 0.4, -0.6], fov: 40, view: { from: [0.42, 0.91], pitch: 28 }, near: 8, maxK: 1.15 } },
+      // (12/08) 페이로드 디스플레이에 넣을 영상 — disp: 디스플레이 비율(155:86) 칸, 작업현장 칩, 오른쪽 위 디스플레이, 단계 바 없음. 카메라는 세 몸을 잡은 채 고정
+      disp: true, cam: { pos: [4.1, 2.1, 2.6], target: [2.6, 0.6, -0.6], fov: 40, view: { from: [0.42, 0.91], pitch: 24 }, fixed: true } },
   ];
 
-  const W = 1740, H = 1590;   // 칸 870×795 의 두 배 — 녹화 · PNG 때만 이 크기로 그린다
-  const PW = 870, PH = 795;    // 미리보기는 1배(가볍게). 바뀐 게 있을 때만 다시 그린다(dirty)
+  let W = 1740, H = 1590;   // 칸 870×795 의 두 배 — 녹화 · PNG 때만 이 크기로 그린다
+  let PW = 870, PH = 795;    // 미리보기는 1배(가볍게). 바뀐 게 있을 때만 다시 그린다(dirty)
+  // (12/08) 장면 disp = 페이로드 디스플레이 영상 — 디스플레이 표시 영역 비율 155:86 (녹화 1240×688, 미리보기 870×483)
+  const FRAME_PPT = { W: 1740, H: 1590, PW: 870, PH: 795 }, FRAME_DISP = { W: 1240, H: 688, PW: 870, PH: 483 };
   let dirty = true;
   const qs = new URLSearchParams(location.search);
   if (qs.has("clean")) document.body.classList.add("clean");
@@ -1612,15 +1617,28 @@
   function placeCam(t) {
     if (controls.enabled) return;
     const fol = document.getElementById("optFollow");
-    if (!fol || fol.checked) followCam(t);
+    if (cur?.cam?.fixed) { camera.position.copy(camBase.pos); camera.lookAt(camBase.target); }
+    else if (!fol || fol.checked) followCam(t);
     else if (recording && document.getElementById("optDrift")?.checked) driftAt(t / SEG.dur);
     else { camera.position.copy(camBase.pos); camera.lookAt(camBase.target); }
+  }
+  // (12/08) 칸 크기 바꾸기 — 디스플레이 영상 장면(disp)이면 155:86 칸에 작업현장 칩, 오른쪽 위 디스플레이, 단계 바를 뺀다
+  function applyFrame(disp) {
+    const f = disp ? FRAME_DISP : FRAME_PPT;
+    ({ W, H, PW, PH } = f);
+    renderer.setSize(PW, PH, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    document.body.classList.toggle("disp-frame", disp);
+    document.body.style.setProperty("--arw", f.PW); document.body.style.setProperty("--arh", f.PH);
+    hudScene.visible = disp ? false : document.getElementById("optHud").checked;
+    const rn = document.getElementById("recNote"); if (rn) rn.textContent = `MP4(H.264) · ${W}×${H}`;
+    dirty = true;
   }
   const scenesEl = document.getElementById("scenes"), stepsEl = document.getElementById("steps");
   function selectScene(id) {
     cur = SCENES.find(s => s.id === id) || SCENES[0];
     [...scenesEl.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === cur.id)));
     setHaz(cur.id !== "2-2");
+    applyFrame(!!cur.disp);
     buildScene(cur.id); playing = false; playEnd = null; stopVoices(); setPlayBtn();
     stepsEl.innerHTML = cur.steps.map((s, i) => `<li data-i="${i}">${s}<small>${SEG.st[i].toFixed(1)}초~</small></li>`).join("");
     [...stepsEl.children].forEach(li => li.onclick = () => playStep(+li.dataset.i));
@@ -1650,7 +1668,7 @@
   if (qs.get("actors") === "0") { actors.visible = false; $("optActors").checked = false; }
   $("optOrbit").onchange = e => { controls.enabled = e.target.checked; if (!e.target.checked) { applyCam(cur); placeCam(curT); } };
   $("optFollow").onchange = () => { placeCam(curT); dirty = true; };
-  $("optHud").onchange = e => { hudScene.visible = e.target.checked; dirty = true; };
+  $("optHud").onchange = e => { hudScene.visible = e.target.checked && !cur.disp; dirty = true; };
   $("btnCamReset").onclick = () => { applyCam(cur); placeCam(curT); };
   const camStr = () => `pos: [${camera.position.toArray().map(v => v.toFixed(2)).join(", ")}], target: [${controls.target.toArray().map(v => v.toFixed(2)).join(", ")}], fov: ${camera.fov}`;
   $("btnCamCopy").onclick = () => navigator.clipboard?.writeText(`{ ${camStr()} }`);
@@ -1680,7 +1698,7 @@
     }
     return null;
   }
-  pickCodec(60).then(c => { $("recNote").textContent = c ? `MP4(H.264) · 1740×1590 · 프레임 단위로 구워 끊김 없음` : "이 브라우저는 WebCodecs 녹화를 지원하지 않는다 — 최신 Chrome 에서 열어 주세요."; if (!c) $("btnRec").disabled = true; });
+  pickCodec(60).then(c => { $("recNote").textContent = c ? `MP4(H.264) · ${W}×${H} · 프레임 단위로 구워 끊김 없음` : "이 브라우저는 WebCodecs 녹화를 지원하지 않는다 — 최신 Chrome 에서 열어 주세요."; if (!c) $("btnRec").disabled = true; });
 
   $("btnRec").onclick = async () => {
     if (recording) return;
@@ -1741,7 +1759,7 @@
     applyCam(cur);
     if (err) { $("recNote").textContent = "녹화 실패: " + err.message; return; }
     muxer.finalize();
-    $("recNote").textContent = audioBuf ? "MP4(H.264 + AAC 음성) · 1740×1590" : "MP4(H.264) · 1740×1590 — 이 구간엔 음성이 없거나 음성을 구울 수 없는 브라우저";
+    $("recNote").textContent = audioBuf ? `MP4(H.264 + AAC 음성) · ${W}×${H}` : `MP4(H.264) · ${W}×${H} — 이 구간엔 음성이 없거나 음성을 구울 수 없는 브라우저`;
     seek(tA);
     download(new Blob([muxer.target.buffer], { type: "video/mp4" }), `KISTA_작업현장_${cur.id}${rv === "all" ? "" : "_" + (+rv + 1) + "단계"}_${stamp()}.mp4`);
   };
