@@ -224,8 +224,9 @@ html body.ver-6 .map-bot .ask-prism[data-st="pause"] { color: var(--ds-map3d-hal
 @keyframes askPrismBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 3px * var(--bot-zoom, 1))); } }
 /* a = Figma UI_00 2354:3421 "로봇 표식 모션"(12/08 3차) — 18 x 14.17 유리 역삼각(bg/glass) + 세모 셋(text/primary) 모양, 4차부터 세모 하나가 그 모양들 사이를 모핑
    [5차] 질문 = 바깥 테 시계방향 지움(남은 시간), 일시정지 = 바깥 테 숨쉬기, 기다림 = 퍼짐. 일시정지 모양은 Figma 에 없어 질문 모션을 바꿔 씀(디자이너) */
-html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--bot-zoom, 1)); height: calc(14.1689px * var(--bot-zoom, 1)); color: var(--text-primary); filter: none; animation: none; }   /* 흐림 20 은 뺌 — 세모로 자른 판에 배경 흐림을 걸면 Chrome 이 네모로 흐려 칠함 */
-.ask-prism[data-v="a"] .pr-bg { fill: var(--bg-glass); }
+html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(25.02px * var(--bot-zoom, 1)); height: calc(20.26px * var(--bot-zoom, 1)); color: var(--color-gray-50, #f7f9fa); filter: none; animation: none; }   /* 흐림 20 은 뺌 — 세모로 자른 판에 배경 흐림을 걸면 Chrome 이 네모로 흐려 칠함 */
+.ask-prism[data-v="a"] .pr-bg { fill: rgb(255 255 255 / 10%); }   /* [12/08 6차] 진행 막대 유리 커서와 같은 유리 — 면 흰 10% + 안쪽 테 1 빛 그라데이션(테 2 를 판 모양으로 잘라 안쪽 반만) */
+.ask-prism[data-v="a"] .pr-edge { fill: none; stroke: url(#askGlassR); stroke-width: 2; }
 /* [12/08 4차] 부드럽게 — 세모 하나(.pm)가 Figma 세 단계 모양 사이를 모핑(path d 보간, 꼭짓점 수 같음). 속 세모 r1 은 구멍이 한 점으로 모인 테
    기다림(처리중): 속 r1 에서 나타나 → 가운데 r2 → 바깥 r3 으로 퍼지며 사라짐(1.8초) */
 .ask-prism[data-v="a"] .pm { fill: currentColor; }
