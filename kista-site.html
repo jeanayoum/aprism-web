@@ -184,7 +184,7 @@
           </div>
         </div>
 
-        <p class="note">로봇은 관제 지도와 같은 SPOT 모델(robot-spot.js), 근로자는 Mixamo 작업자(Ch17)와 Mixamo 동작 11개. 장면마다 동선 · 동작 시간표(SCRIPT)를 따른다. 출처: Figma KISTA-2026 <a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=905-2677">시나리오</a> · 2026-11-18</p>
+        <p class="note">로봇은 관제 지도와 같은 SPOT 모델(robot-spot.js), 근로자는 Mixamo 작업자(Ch17)와 Mixamo 동작 12개. 장면마다 동선 · 동작 시간표(SCRIPT)를 따른다. 출처: Figma KISTA-2026 <a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=905-2677">시나리오</a> · 2026-11-18</p>
       </aside>
     </div>
   </main>
@@ -917,8 +917,9 @@
     const [gltf, d1, n1, d2, n2, animGltf] = await Promise.all([
       new GLTFLoader().loadAsync(base + "worker.glb?v=1"),
       tex("worker_1001_diffuse.jpg", true), tex("worker_1001_normal.jpg"), tex("worker_1002_diffuse.png", true), tex("worker_1002_normal.jpg"),
-      // Mixamo 동작 11개를 한 파일로 묶은 것(assets/source/animation/*.fbx → anims.glb, 뼈 이름 mixamorig1 로 모델과 같다)
-      new GLTFLoader().loadAsync(base + "anims.glb?v=1").catch(e => { console.warn("동작 파일을 못 불러왔다", e); return { animations: [] }; }),
+      // Mixamo 동작 12개를 한 파일로 묶은 것(assets/source/animation/*.fbx → anims.glb, 뼈 이름 mixamorig1 로 모델과 같다)
+      // (12/08) lift = Picking Up(한 손)을 두 손으로: 오른팔을 왼팔에 좌우 대칭 복사(쿼터니언 x,-y,-z,w), 몸통 비틀림, 옆 기울임, 엉덩이 옆 흔들림 제거
+      new GLTFLoader().loadAsync(base + "anims.glb?v=2").catch(e => { console.warn("동작 파일을 못 불러왔다", e); return { animations: [] }; }),
     ]);
     const matBody = new THREE.MeshStandardMaterial({ name: "body", map: d1, normalMap: n1, roughness: 0.78 });
     const matHair = new THREE.MeshStandardMaterial({ name: "hair", map: d2, normalMap: n2, roughness: 0.7, alphaTest: 0.45, side: THREE.DoubleSide });
@@ -1005,7 +1006,7 @@
    *   구간 { d 길이, to [x, z] 가면 그리로 걷는다(등속), faceAt [x, z] 그 점을 본다, face 각, back 뒤로 걷기,
    *          로봇: mode walk|idle|sit|inspect,  근로자: clip(Mixamo 동작 이름), off 동작 시작 위치(초), turn 도는 시간 }
    *   st   PPT 진행 바 5단계가 시작하는 시각 — 단계별 녹화 범위
-   * 근로자 동작 이름: idle walk walkBack lookAround kneelDown kneel nod react phone turnLeft turnRight
+   * 근로자 동작 이름: idle walk walkBack lookAround kneelDown kneel nod react phone turnLeft turnRight lift(두 손으로 숙여 들어 올려 가슴 높이에서 버팀)
    * 방향각: 앞이 -z 인 배우가 (dx, dz) 쪽을 보면 θ = atan2(-dx, -dz). 서쪽(-x) = π/2, 동쪽(+x) = -π/2, 남쪽(+z) = π
    */
   const W_ = Math.PI / 2, E_ = -Math.PI / 2;
@@ -1071,16 +1072,16 @@
         { d: 16.0, clip: "idle" }, { d: 2.0, clip: "phone", off: 1.0 }, { d: 3.6, clip: "walk", to: [2.2, -0.2] },
         { d: 2.4, clip: "kneelDown", faceAt: [2.6, -1.1] }, { d: 2.0, clip: "kneel" }] } },
     // (12/08) 주저앉음 → 작업자 둘 도착 → 양옆에서 자세 잡기 → 함께 들어 올림. 로봇은 통로에 앉은 채(서쪽을 봄, 몸 길이 = x 축),
-    //   A 는 서쪽에서 와 북쪽 옆(z -1.35), B 는 동쪽에서 와 남쪽 옆(z 0.15)에 로봇을 보고 무릎 꿇는다.
-    //   robot lift [처음, 끝] = 그 구간 동안 몸 높이(m)를 올린다. 들어 올리는 사람 동작(Mixamo lift)이 오기 전엔 kneel 로 둔다
-    "4-1": { dur: 14, st: [0, 1.5, 6.7, 10.0], sign: [],
-      robot: { start: [2.6, -0.6], face: W_, segs: [{ d: 10.0, mode: "sit" }, { d: 2.4, mode: "sit", lift: [0, 0.45] }, { d: 1.6, mode: "sit", lift: [0.45, 0.45] }] },
+    //   A 는 서쪽에서 와 북쪽 옆, B 는 동쪽에서 와 남쪽 옆에 로봇을 보고 서서 lift(숙여 두 손으로 잡고 가슴 높이까지)를 함께 한다.
+    //   lift 동작 2.5초에 손이 가장 낮다(잡는 때) — 로봇 liftTab = 그 구간에서 lift 동작 몇 초째인지, 높이는 LIFT_HAND(두 손 높이)를 따른다
+    "4-1": { dur: 15.5, st: [0, 1.5, 6.7, 9.2], sign: [],
+      robot: { start: [2.6, -0.6], face: W_, segs: [{ d: 9.2, mode: "sit" }, { d: 6.3, mode: "sit", liftTab: 2.5 }] },
       a: { start: [-3.4, -1.3], face: E_, helmet: true, segs: [
-        { d: 1.5, clip: "idle" }, { d: 4.6, clip: "walk", to: [2.6, -1.35] }, { d: 0.6, clip: "idle", faceAt: [2.6, -0.6], turn: 0.5 },
-        { d: 2.3, clip: "kneelDown", faceAt: [2.6, -0.6] }, { d: 1.0, clip: "kneel" }, { d: 4.0, clip: "kneel" }] },
+        { d: 1.5, clip: "idle" }, { d: 4.6, clip: "walk", to: [2.6, -1.08] }, { d: 0.6, clip: "idle", faceAt: [2.6, -0.6], turn: 0.5 },
+        { d: 8.8, clip: "lift", faceAt: [2.6, -0.6] }] },
       b: { start: [8.6, 0.6], face: W_, helmet: true, segs: [
-        { d: 1.6, clip: "idle" }, { d: 4.5, clip: "walk", to: [2.6, 0.15] }, { d: 0.6, clip: "idle", faceAt: [2.6, -0.6], turn: 0.5 },
-        { d: 2.3, clip: "kneelDown", faceAt: [2.6, -0.6] }, { d: 0.9, clip: "kneel" }, { d: 4.1, clip: "kneel" }] } },
+        { d: 1.6, clip: "idle" }, { d: 4.5, clip: "walk", to: [2.6, -0.12] }, { d: 0.6, clip: "idle", faceAt: [2.6, -0.6], turn: 0.5 },
+        { d: 8.8, clip: "lift", faceAt: [2.6, -0.6] }] } },
   };
 
   /* ================= 조명 · 바닥 투사(LIGHT) =================
@@ -1128,8 +1129,8 @@
       { t: [12.6, 21.0], k: "band", dir: "move", split: true, c: "T" }] },
     // 위험(자율복귀 불가)은 빨강 — 걷는 동안 점멸, 멈추면 켠 채. 5단계 22초 '전원 꺼짐'에 같이 끈다
     // (12/08) 동작 불능 — 주저앉은 동안 빨강(디스플레이 1단계와 같음), 작업자가 오기 시작하면 파랑(회수 안내 화면과 같음). 들리는 동안 바닥 호는 끈다
-    "4-1": { body: [[0, 1.5, "R"], [1.5, 14, "B"]],
-      halo: [[0, 1.5, "R", "stand"], [1.5, 10.0, "B", "stand"]], fx: [] },
+    "4-1": { body: [[0, 1.5, "R"], [1.5, 15.5, "B"]],
+      halo: [[0, 1.5, "R", "stand"], [1.5, 9.2, "B", "stand"]], fx: [] },
     "3-2": { body: [[0, 22.0, "R"]],
       halo: [[0, 1.6, "R", "walk"], [1.6, 6.4, "R", "stand"], [6.4, 9.4, "R", "walk"], [9.4, 22.0, "R", "stand"]], fx: [] },
   };
@@ -1462,9 +1463,18 @@
     SEG = { dur: sc.dur, st: sc.st, sign: sc.sign || [], voice: sc.voice || [], robot: build(sc.robot) };
     for (const k of ["a", "b"]) SEG[k] = sc[k] ? { ...sc[k], segs: build(sc[k]) } : null;
   }
+  // (12/08) lift 동작의 두 손 높이(cm, Mixamo 원본) [동작 초, 높이] — 잡는 때(2.5초, 34.5cm) 기준으로 오른 만큼 로봇을 올린다(작업자 키 비율 0.97)
+  const LIFT_HAND = [[2.5, 34.5], [2.75, 39.4], [3, 46.2], [3.25, 53.5], [3.5, 60.6], [3.75, 68.3], [4, 76.2], [4.25, 84.1], [4.5, 92.2], [4.75, 99.6], [5, 105.2],
+    [5.25, 110.6], [5.5, 114.4], [5.75, 117.8], [6, 119.2], [6.25, 119.7], [6.5, 119], [6.75, 115.2], [7, 111.3], [7.5, 110.5], [8, 110], [8.5, 108.3], [9, 108.6], [9.5, 108.4]];
+  function liftY(ct) {
+    const T = LIFT_HAND; if (ct <= T[0][0]) return 0;
+    let i = 1; while (i < T.length - 1 && T[i][0] < ct) i++;
+    const [a, ha] = T[i - 1], [b, hb] = T[i], u = Math.min(1, Math.max(0, (ct - a) / (b - a)));
+    return Math.max(0, ha + (hb - ha) * u - T[0][1]) * 0.0097;
+  }
   function stepRobot(t, dt) {
     if (!spot) return; const s = placeOn(spot.group, SEG.robot, t, 0.8); spot.update(dt, s.mode || "idle");
-    if (s.lift) { const u = smooth(Math.min(1, Math.max(0, (t - s.t0) / s.d))); spot.group.position.y = s.lift[0] + (s.lift[1] - s.lift[0]) * u; }   // (12/08) 4-1 들어 올림
+    if (s.liftTab != null) spot.group.position.y = liftY(s.liftTab + t - s.t0);   // (12/08) 4-1 들어 올림 — 작업자 두 손 높이를 따름
   }
   function poseAll(t) {
     for (const [h, k] of [[wkA, "a"], [wkB, "b"]]) { const w = SEG[k]; h.visible = !!w; if (w) poseWorker(h, w, t); }
