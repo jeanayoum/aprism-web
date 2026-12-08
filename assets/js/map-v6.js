@@ -3264,7 +3264,19 @@
      */
     botBox.style.setProperty("--bot-zoom",
       Math.min(2.8, Math.max(1, Math.pow(zoom, 0.7))).toFixed(2));
+
+    // [12/08] 바닥 빛 고리(반지름 1m)의 화면 반지름 — 로봇 질문 팝오버가 로봇과 빛을 피해 자리를 잡음(robot-ask-lab-v7.js). 기울어 보여 가로, 세로 따로
+    var hr = dogSz() * HALO_R * 1.1, rx = 0, ry = 0;
+    [[hr, 0], [-hr, 0], [0, hr], [0, -hr]].forEach(function (o) {
+      var p = onLane.here.clone(); p.x += o[0]; p.z += o[1]; p.project(camera);
+      var px = (p.x * 0.5 + 0.5) * v.width + v.left - c.left, py = (-p.y * 0.5 + 0.5) * v.height + v.top - c.top;
+      rx = Math.max(rx, Math.abs(px - ax)); ry = Math.max(ry, Math.abs(py - ay));
+    });
+    botBox.style.setProperty("--bot-rx", rx.toFixed(0));
+    botBox.style.setProperty("--bot-ry", ry.toFixed(0));
   }
+  // [12/08] 로봇 질문 팝오버가 둘 자리를 못 찾으면 각도, 배율은 그대로 두고 보는 지점만 로봇으로 옮김
+  window.APRISM_MAP_CENTER_BOT = function () { if (onLane && renderer) { glide(yaw, pitch, zoom, onLane.here.clone()); } };
 
   // 우측 카드에서 상태를 그대로 읽어 온다. 값을 두 군데 적어 두면 언젠가 어긋난다.
   function botFacts(card) {

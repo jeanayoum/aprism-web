@@ -292,19 +292,49 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var nx = qs.filter(function (o) { return o !== show && (o.st === "ask" || o.st === "change"); }).length;
     setTxt(slot.querySelector(".ask-next"), nx ? "다음 질문 " + nx : "");
     if (show && at === "pop") {
-      // 로봇 위(머리 배지 위 64)에 둘 자리가 있으면 위, 없으면 아래(48), 둘 다 모자라면 지도 안에 들어오게 밀어 넣음. 아래 끝 = 상태 선택판 위
+      // [12/08 디자이너] 로봇을 가리지 않게 — 로봇 그림, 머리 위 표식, 바닥 빛 고리(map-v6 --bot-rx, --bot-ry)를 합친 상자를 피할 곳으로 두고
+      //   위 → 오른쪽 → 왼쪽 → 아래 차례로 지도 안에 다 들어가는 첫 자리. 로봇이 가는 쪽(--bot-ang) 자리는 맨 뒤로(앞 경로를 덮지 않게)
+      //   고른 자리는 들어가는 동안 유지(로봇이 움직여도 튀지 않게). 넷 다 안 되면 지도를 로봇 쪽으로 한 번 옮기고, 그래도 안 되면 가장 덜 겹치는 자리
       var onBot = show.onMap && botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
-      var hw = host.clientWidth, hh = host.clientHeight, h = slot.offsetHeight, x, y, top;
-      var rsb = document.querySelector(".rsim"), floor = hh;
-      if (rsb && !LAB && !rsb.classList.contains("is-folded")) { floor = Math.min(hh, rsb.getBoundingClientRect().top - host.getBoundingClientRect().top); }
+      var hw = host.clientWidth, hh = host.clientHeight, w = slot.offsetWidth || 312, h = slot.offsetHeight, x, top;
+      var rsb = document.querySelector(".rsim"), floor = hh - 8;
+      if (rsb && !LAB && !rsb.classList.contains("is-folded")) { floor = Math.min(hh, rsb.getBoundingClientRect().top - host.getBoundingClientRect().top) - 8; }
       var ceil = 8;   // 실험실은 위쪽 실험 판(fixed)에 머리가 가려 닫기를 못 눌렀음 — 그 아래부터
       if (LAB && lab) { ceil = Math.max(8, Math.round(lab.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 8)); }
-      if (onBot) { x = parseFloat(botBox.style.getPropertyValue("--x")); y = parseFloat(botBox.style.getPropertyValue("--y")); }
-      if (!onBot || isNaN(x) || isNaN(y)) { x = hw / 2; top = Math.max(16, ceil); }
-      else if (y - 64 - h >= ceil) { top = y - 64 - h; }
-      else if (y + 48 + h <= floor - 8) { top = y + 48; }
-      else { top = Math.max(ceil, Math.min(floor - 8 - h, y - 64 - h)); }
-      x = Math.max(156 + 8, Math.min(hw - 156 - 8, x));
+      var bs = onBot ? botBox.style : null, bx = bs ? parseFloat(bs.getPropertyValue("--x")) : NaN, by = bs ? parseFloat(bs.getPropertyValue("--y")) : NaN;
+      if (isNaN(bx) || isNaN(by)) {   // 지도 밖 로봇 = 지도 위 가운데
+        x = hw / 2 - w / 2; top = Math.max(16, ceil); show.side = "";
+      } else {
+        var bz = parseFloat(bs.getPropertyValue("--bot-zoom")) || 1, rx = parseFloat(bs.getPropertyValue("--bot-rx")) || 0, ry = parseFloat(bs.getPropertyValue("--bot-ry")) || 0, G = 12;
+        var ex = { l: bx - Math.max(rx, 30 * bz), r: bx + Math.max(rx, 30 * bz), t: Math.min(by - ry, by - 64 * bz), b: by + Math.max(ry, 16 * bz) };
+        var cx = function (v) { return Math.max(8, Math.min(hw - 8 - w, v)); }, cy = function (v) { return Math.max(ceil, Math.min(floor - h, v)); };
+        var C = {
+          up: { d: [0, -1], x: cx(bx - w / 2), y: ex.t - G - h },
+          right: { d: [1, 0], x: ex.r + G, y: cy(by - h / 2) },
+          left: { d: [-1, 0], x: ex.l - G - w, y: cy(by - h / 2) },
+          down: { d: [0, 1], x: cx(bx - w / 2), y: ex.b + G }
+        };
+        var fits = function (k) { var c = C[k]; return c.x >= 8 && c.x + w <= hw - 8 && c.y >= ceil && c.y + h <= floor; };
+        var ang = parseFloat(bs.getPropertyValue("--bot-ang")), order = ["up", "right", "left", "down"];
+        if (!isNaN(ang)) {
+          var hx = Math.cos(ang * Math.PI / 180), hy = Math.sin(ang * Math.PI / 180);
+          order = order.filter(function (k) { return C[k].d[0] * hx + C[k].d[1] * hy <= 0.5; }).concat(order.filter(function (k) { return C[k].d[0] * hx + C[k].d[1] * hy > 0.5; }));
+        }
+        var side = show.side && C[show.side] && fits(show.side) ? show.side : order.filter(fits)[0];
+        if (!side && !show.panned && window.APRISM_MAP_CENTER_BOT) { show.panned = true; window.APRISM_MAP_CENTER_BOT(); }
+        if (!side) {   // 가장 덜 겹치는 자리를 지도 안으로 밀어 넣음
+          var best = null, bestA = Infinity;
+          order.forEach(function (k) {
+            var c = C[k], px = cx(c.x), py = cy(c.y);
+            var a = Math.max(0, Math.min(px + w, ex.r) - Math.max(px, ex.l)) * Math.max(0, Math.min(py + h, ex.b) - Math.max(py, ex.t));
+            if (a < bestA) { bestA = a; best = k; }
+          });
+          side = best; C[side].x = cx(C[side].x); C[side].y = cy(C[side].y);
+        }
+        show.side = side; x = C[side].x; top = C[side].y;
+        if (slot.getAttribute("data-side") !== side) { slot.setAttribute("data-side", side); }
+      }
+      x += w / 2;   // 자리 칸은 가운데 기준(translateX -50%)
       var sx = Math.round(x) + "px", sy = Math.round(top) + "px";
       if (slot.style.getPropertyValue("--x") !== sx) { slot.style.setProperty("--x", sx); }
       if (slot.style.getPropertyValue("--y") !== sy) { slot.style.setProperty("--y", sy); }
