@@ -89,8 +89,9 @@
     // v7 껍데기 — 안쪽 화면 JS 가 만든 *-v6.html 주소를 같은 판(v7)으로(영문판은 v6-en 이름 그대로라 그대로 둔다)
     if (VER !== "v6" && !EN) {
       to = to.replace(/(\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html/, "$1$2-" + VER + ".html");
-      // [12/07 v7.1] 안전진단 · 보고서는 v7.1 판이 없어 v7 로
-      to = to.replace(/(\/)(safety|report)-v7-1\.html/, "$1$2-v7.html");
+      // [12/07 v7.1] 보고서는 v7.1 판이 없어 v7 로. [12/08] 안전진단은 v6 으로 결정 — v6.1 로
+      to = to.replace(/(\/)report-v7-1\.html/, "$1report-v7.html");
+      if (VER === "v7-1") { to = to.replace(/(\/)safety-v(?:6|7|7-1)\.html/, "$1safety-v6-1.html"); }
     }
     var path = new URL(to).pathname;
     if (/\/main-v\d+(-\d+)?(-en)?\.html$/.test(path)) { toMain(to); }   // [12/07] main-v7-1 도

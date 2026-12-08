@@ -16,8 +16,12 @@
   var V71 = /-v7-1[^\/]*\.html$/.test(location.pathname) ||
     !/(mission-setup|mission-precheck|building|main|control|alert-center)-v7[^\/]*\.html$/.test(location.pathname);
   var RX71 = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v[67]\.html(?=$|[?#])/;
+  // [12/08] 안전진단은 v6 으로 결정(v7, v8 rejected) — v7.1 관제 화면에서 가는 안전진단은 v6.1(safety-v6-1.html)
+  var ON71 = /-v7-1[^\/]*\.html$/.test(location.pathname);
+  var RXSF = /(^|\/)safety-v[67]\.html(?=$|[?#])/;
   function to7(u) {
     if (typeof u !== "string") { return u; }
+    if (ON71) { u = u.replace(RXSF, "$1safety-v6-1.html"); }
     u = u.replace(RX, "$1$2-v7.html");
     return V71 ? u.replace(RX71, "$1$2-v7-1.html") : u;
   }
@@ -54,7 +58,7 @@
     if (!el || !el.getAttribute) { return; }
     for (var i = 0; i < ATTRS.length; i++) {
       var v = el.getAttribute(ATTRS[i]);
-      if (v && (RX.test(v) || (V71 && RX71.test(v)))) { var t = to7(v); if (t !== v) { el.setAttribute(ATTRS[i], t); } }
+      if (v) { var t = to7(v); if (t !== v) { el.setAttribute(ATTRS[i], t); } }
     }
   }
   function sweep(root) {
