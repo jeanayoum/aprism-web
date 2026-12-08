@@ -213,14 +213,16 @@ html body.ver-6 .map-bot .ask-prism[data-st="ask"] { color: var(--bg-inverse, #f
 html body.ver-6 .map-bot .ask-prism[data-st="wait"] { color: var(--ds-map3d-halo-wait, #9ea8bb); --pg: #0a0f18; }
 html body.ver-6 .map-bot .ask-prism[data-st="pause"] { color: var(--ds-map3d-halo-pause, #ffb020); --pg: #1a1300; }
 @keyframes askPrismBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 3px * var(--bot-zoom, 1))); } }
-/* a 면 */
-.ask-prism .pf { fill: currentColor; }
-.ask-prism .pf-sh { fill: #000; fill-opacity: .24; }
-.ask-prism .pf-hi { fill: #fff; fill-opacity: .35; }
+/* a 겹친 면(12/08 2차, 레퍼런스) — 바깥 세모 = 상태색, 안 세모 넷 = 검정 17% 를 한 겹씩 더 얹어 안으로 갈수록 어두움. 기다림은 바깥에서 안으로 한 겹씩 차례로 밝아짐 */
+.ask-prism .pl-0 { fill: currentColor; }
+.ask-prism .pl:not(.pl-0) { fill: #000; fill-opacity: .17; }
 .ask-prism[data-v="a"] .pg { fill: var(--pg); }
-.ask-prism[data-v="a"][data-st="wait"] .pf { animation: askPrismFace 1.2s ease-in-out infinite; opacity: .45; }
-.ask-prism[data-v="a"][data-st="wait"] .pf-l { animation-delay: .2s; }
-.ask-prism[data-v="a"][data-st="wait"] .pf-r { animation-delay: .4s; }
+.ask-prism[data-v="a"][data-st="pause"] .pg { fill: #fff; }   /* 질문은 어두운 기호(흰 면 위), 일시정지는 흰 기호(짙은 주황 속) */
+.ask-prism[data-v="a"][data-st="wait"] .pl:not(.pl-0) { animation: askPrismLayer 1.4s ease-in-out infinite; }
+.ask-prism[data-v="a"][data-st="wait"] .pl-2 { animation-delay: .15s; }
+.ask-prism[data-v="a"][data-st="wait"] .pl-3 { animation-delay: .3s; }
+.ask-prism[data-v="a"][data-st="wait"] .pl-4 { animation-delay: .45s; }
+@keyframes askPrismLayer { 0%, 60%, 100% { fill-opacity: .17; } 25% { fill-opacity: 0; fill: #fff; } }
 @keyframes askPrismFace { 0%, 60%, 100% { opacity: .45; } 25% { opacity: 1; } }
 /* b 테 */
 .ask-prism .pb-fill { fill: rgb(10 15 24 / 72%); }
@@ -230,4 +232,4 @@ html body.ver-6 .map-bot .ask-prism[data-st="pause"] { color: var(--ds-map3d-hal
 .ask-prism[data-v="b"][data-st="wait"] .pe-2 { animation-delay: .2s; }
 .ask-prism[data-v="b"][data-st="wait"] .pe-3 { animation-delay: .4s; }
 .ask-prism text.pg { font: 800 10px/1 var(--font-family-sans); text-anchor: middle; }
-@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-prism, .ask-prism .pf, .ask-prism .pe { animation: none !important; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-prism, .ask-prism .pl, .ask-prism .pe { animation: none !important; opacity: 1; } }

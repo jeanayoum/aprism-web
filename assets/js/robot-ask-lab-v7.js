@@ -332,17 +332,18 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
   /* 프리즘 표식(시안) — 질문 흰색 "?" 떠오름, 기다림 회색(로봇 라이팅 기다림 값) 세 면/변 차례로 밝아짐, 일시정지 주황(로봇 라이팅 일시정지 값) ▮▮ 멈춤, 평소 없음 */
   var PRISM = {
-    a: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pf pf-top" points="1,1 27,1 25,4 3,4"/><polygon class="pf pf-l" points="3,4 14,4 14,25"/><polygon class="pf pf-r" points="14,4 25,4 14,25"/>' +
-       '<polygon class="pf-sh" points="14,4 25,4 14,25"/><polygon class="pf-hi" points="1,1 27,1 25,4 3,4"/>',
+    // [12/08 2차] a = 겹친 역삼각 면(디자이너 레퍼런스): 바깥 면 = 상태색, 안쪽으로 세모 넷이 오른쪽 위로 치우쳐 겹치며 한 단씩 어두워짐(프리즘 속으로 들어가는 깊이)
+    a: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pl pl-0" points="1,2 27,2 14,25"/><polygon class="pl pl-1" points="3.84,3.32 24.64,3.32 14.24,21.72"/><polygon class="pl pl-2" points="6.40,4.51 22.52,4.51 14.46,18.77"/><polygon class="pl pl-3" points="8.67,5.56 20.63,5.56 14.65,16.14"/><polygon class="pl pl-4" points="10.66,6.49 18.98,6.49 14.82,13.85"/>',
     b: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pb-fill" points="3,3 25,3 14,24"/><line class="pe pe-1" x1="3" y1="3" x2="25" y2="3"/><line class="pe pe-2" x1="25" y1="3" x2="14" y2="24"/><line class="pe pe-3" x1="14" y1="24" x2="3" y2="3"/>'
   };
   var GLYPH = { ask: '<text x="14" y="13.2" class="pg">?</text>', pause: '<rect class="pg" x="10.6" y="7" width="2.6" height="7" rx=".6"/><rect class="pg" x="14.8" y="7" width="2.6" height="7" rx=".6"/>', wait: "" };
+  var GLYPH_A = { ask: '<text x="14.7" y="13" class="pg">?</text>', pause: '<rect class="pg" x="12.3" y="7.4" width="2.2" height="5.6" rx=".5"/><rect class="pg" x="15.5" y="7.4" width="2.2" height="5.6" rx=".5"/>', wait: "" };   // 겹친 면 가운데(오른쪽 위로 치우친 깊은 곳)
   function prismDraw(st) {
     if (MK === "badge" || !botBox) { if (prism) { prism.hidden = true; } return; }
     if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; }
     if (prism.parentNode !== botBox) { botBox.appendChild(prism); }
     var key = MK + ":" + st;
-    if (key !== prismKey) { prismKey = key; prism.setAttribute("data-v", MK); prism.setAttribute("data-st", st); prism.innerHTML = st ? PRISM[MK] + GLYPH[st] + "</svg>" : ""; }
+    if (key !== prismKey) { prismKey = key; prism.setAttribute("data-v", MK); prism.setAttribute("data-st", st); prism.innerHTML = st ? PRISM[MK] + (MK === "a" ? GLYPH_A : GLYPH)[st] + "</svg>" : ""; }
     if (prism.hidden === !!st) { prism.hidden = !st; }
   }
   function setMk(m) {
