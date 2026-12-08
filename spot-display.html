@@ -436,8 +436,8 @@
       </div>
       <p class="lead">로봇개 등 위 7인치 디스플레이에 뜨는 화면이다. 시나리오를 펼치면 왼쪽에 재생 화면, 오른쪽에 단계 목록이 보인다. 단계를 누르면 그 화면으로 바뀐다.</p>
       <div class="chips">
-        <span>155×86mm · 800×480</span>
-        <span>A형 장착 · 양쪽 화면 같은 내용</span>
+        <span>155×86mm, 800×480</span>
+        <span>A형 장착, 양쪽 화면 같은 내용</span>
         <span>터치 없음</span>
         <span>단계마다 3.2초 자동 재생</span>
       </div>
@@ -453,25 +453,25 @@
       <div class="boards" id="boards"></div>
 
       <details class="rulebox" id="rules">
-        <summary>표지판 규칙<small>색 · 판 구성 · 글자 · 모션 · 기호</small></summary>
+        <summary>표지판 규칙<small>색, 판 구성, 글자, 모션, 기호</small></summary>
         <div class="rb">
           <div class="tbl-wrap"><table class="tbl">
-            <thead><tr><th>색</th><th>값</th><th>뜻</th><th>배지 · 글자</th><th>대표 기호</th></tr></thead>
+            <thead><tr><th>색</th><th>값</th><th>뜻</th><th>배지, 글자</th><th>대표 기호</th></tr></thead>
             <tbody>
-              <tr><td class="sw"><i style="background:var(--G)"></i>초록</td><td class="hex">#16A145</td><td>안전 · 완료 · 정상 운행</td><td>흰 원 배지 · 흰 글자</td><td>체크, 이동 화살표, 충전 배터리</td></tr>
-              <tr><td class="sw"><i style="background:var(--B)"></i>파랑</td><td class="hex">#156DF0</td><td>확인 중 · 측정 · 연결 · 관제 대기</td><td>흰 원 배지 · 흰 글자</td><td>사람, 게이지, 음향, 마이크</td></tr>
-              <tr><td class="sw"><i style="background:var(--Y)"></i>노랑</td><td class="hex">#FFCA1D</td><td>주의 · 예고 · 양보 요청</td><td>검정 원 배지 · 검정 글자</td><td>안전모, 정지, 카운트다운, 계단, 회전 화살표, 태블릿</td></tr>
-              <tr><td class="sw"><i style="background:var(--R)"></i>빨강 (추가)</td><td class="hex">#FE2E1F</td><td>위험 · 접근 금지 — 시나리오 3 · 7 · 8 위험단계, 조명 적색과 맞춤</td><td>흰 원 배지 · 흰 글자 · 판 1.2초 어두워짐</td><td>금지, 우회, ↗ 화살표, 배터리 부족</td></tr>
+              <tr><td class="sw"><i style="background:var(--G)"></i>초록</td><td class="hex">#16A145</td><td>안전, 완료, 정상 운행</td><td>흰 원 배지, 흰 글자</td><td>체크, 이동 화살표, 충전 배터리</td></tr>
+              <tr><td class="sw"><i style="background:var(--B)"></i>파랑</td><td class="hex">#156DF0</td><td>확인 중, 측정, 연결, 관제 대기</td><td>흰 원 배지, 흰 글자</td><td>사람, 게이지, 음향, 마이크</td></tr>
+              <tr><td class="sw"><i style="background:var(--Y)"></i>노랑</td><td class="hex">#FFCA1D</td><td>주의, 예고, 양보 요청</td><td>검정 원 배지, 검정 글자</td><td>안전모, 정지, 카운트다운, 계단, 회전 화살표, 태블릿</td></tr>
+              <tr><td class="sw"><i style="background:var(--R)"></i>빨강 (추가)</td><td class="hex">#FE2E1F</td><td>위험, 접근 금지 — 시나리오 3, 7, 8 위험단계, 조명 적색과 맞춤</td><td>흰 원 배지, 흰 글자, 판 1.2초 어두워짐</td><td>금지, 우회, ↗ 화살표, 배터리 부족</td></tr>
             </tbody>
           </table></div>
           <div class="rgrid">
             <section><h3>판 구성</h3><ul>
               <li>높이 12칸 그리드, 1u = 화면 높이 ÷ 12 ≈ 4.6cqw(7.2mm)</li>
-              <li>기호 칸 8u(바탕 없음), 원형 배지 지름 = 화면 폭 30% · 기호 칸 왼쪽에서 1u, 배지 중심 = 화면 가운데(6u)</li>
+              <li>기호 칸 8u(바탕 없음), 원형 배지 지름 = 화면 폭 30%, 기호 칸 왼쪽에서 1u, 배지 중심 = 화면 가운데(6u)</li>
               <li>글은 기호 칸 끝에서 1u, 오른쪽은 최소 1u — 넘치면 폭에 맞춰 줄임</li>
               <li>핵심어(또는 숫자) + 안내문 덩어리 중심 = 배지 중심선, 안내문은 핵심어 아래 1u, 핵심어 줄 사이 0.5u (모두 글자 먹 기준)</li>
               <li>배터리는 색이 든 기호라 판 색과 상관없이 흰 배지</li>
-              <li>3 · 2 · 1 카운트다운과 회수 순서(1~4) 숫자도 배지 안, 숫자 높이 ≈ 배지 56%</li>
+              <li>3, 2, 1 카운트다운과 회수 순서(1~4) 숫자도 배지 안, 숫자 높이 ≈ 배지 56%</li>
             </ul></section>
             <section><h3>글자 3단</h3><ul>
               <li>숫자 30cqw — 5m</li>
@@ -479,8 +479,8 @@
               <li>안내문 8cqw, 굵기 700 — 1.5m</li>
               <li>이보다 작은 글자 없음, 핵심어는 두 줄까지</li>
             </ul></section>
-            <section><h3>글자색 · 영문</h3><ul>
-              <li>초록 · 파랑 · 빨강 판은 흰 글자</li>
+            <section><h3>글자색, 영문</h3><ul>
+              <li>초록, 파랑, 빨강 판은 흰 글자</li>
               <li>노랑 판은 검정 글자</li>
               <li>영문은 Archivo 75% 폭, 한글과 같은 크기</li>
             </ul></section>
@@ -490,13 +490,13 @@
               <li>안내문은 왼쪽부터 쓸어 펼쳐지며 글자가 따라 들어옴</li>
               <li>숫자(배터리 %)는 0부터 세어 올라감 0.9초</li>
               <li>빨강은 핵심어가 내려앉은 뒤 한 번 흔들림</li>
-              <li>감지 · 연결은 파동 2겹, 1.2초 간격</li>
-              <li>화살표는 통째로 움직이지 않고 꼬리 → 머리 방향으로 그려짐, 1.6초 반복 · 방향은 바닥 화살표와 같게</li>
+              <li>감지, 연결은 파동 2겹, 1.2초 간격</li>
+              <li>화살표는 통째로 움직이지 않고 꼬리 → 머리 방향으로 그려짐, 1.6초 반복, 방향은 바닥 화살표와 같게</li>
               <li>체크 0.6초 팝, 카운트다운 1초마다</li>
               <li>한 장면에 머물러도 움직임이 이어짐 — 배지 빛 띠 3.2초, 핵심어 글자 물결 3.2초, 체크 다시 그려짐, 정지 막대 번갈아 숨쉬기</li>
             </ul></section>
             <section><h3>쓰지 않는 것</h3><ul>
-              <li>터치 버튼 — [인계 확인] · [회수 가이드 보기]는 담당자 태블릿 · 관제 지시로</li>
+              <li>터치 버튼 — [인계 확인], [회수 가이드 보기]는 담당자 태블릿, 관제 지시로</li>
               <li>3단 밖 글자 크기</li>
               <li>세 줄 핵심어</li>
             </ul></section>
@@ -509,7 +509,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>APRISM · 공장 환경점검 로봇 관제 대시보드</span>
+    <span>APRISM 공장 환경점검 로봇 관제 대시보드</span>
   </footer>
 
   <script>
@@ -524,7 +524,7 @@ const I={
   /* 12/07 Figma Pictogram(828:2780) 디자이너 수정본 반영 — 둥근 모서리. 선이 그려지는 기호(✓, 우회, ↗)는 둥근 도형을 그리는 선(mask, dm-*)으로 드러냄. 온도계는 망울이 테두리가 되어 수은(.thm)을 그 안에 둠 */
   /* 11/17 맞닿은 도형 이음매(흰 실선) 없앰: ↑ → 음향은 한 도형, 우회 · 회전 · ↗ 는 선을 머리 안으로 15, 태블릿 초록은 테두리 안쪽
      11/17 Figma Pictogram(828:2780) 디자이너 수정본 — 240 그리드, 원형 배지 지름 = 240(그림 상자 전체). 배지 원은 CSS(.ic) 가 그린다.
-     bat · batLow 는 색이 든 기호라 판 색과 상관없이 흰 배지(.fx) — tablet 은 11/17 단색으로 바뀜 */
+     bat, batLow 는 색이 든 기호라 판 색과 상관없이 흰 배지(.fx) — tablet 은 11/17 단색으로 바뀜 */
   check:`<svg viewBox="0 0 240 240"><mask id="dm-ck"><path class="ck" pathLength="1" d="M60 120L100 160L180 80" fill="none" stroke="#fff" stroke-width="40" stroke-linejoin="round"/></mask><path mask="url(#dm-ck)" d="M187.071 87.0709C189.024 89.0235 189.024 92.1894 187.071 94.142L110.606 170.606C104.749 176.464 95.2514 176.464 89.3936 170.606L52.9291 134.142C50.9765 132.189 50.9765 129.024 52.9291 127.071L67.0709 112.929C69.0235 110.976 72.1894 110.976 74.142 112.929L100 138.787L165.858 72.9291C167.811 70.9765 170.976 70.9765 172.929 72.9291L187.071 87.0709Z" fill="currentColor"/></svg>`,
   person:`<svg viewBox="0 0 240 240"><path d="M120 70C133.807 70 145 58.8071 145 45C145 31.1929 133.807 20 120 20C106.193 20 95 31.1929 95 45C95 58.8071 106.193 70 120 70Z" fill="currentColor"/><path d="M80 100C80 88.9543 88.9543 80 100 80H140C151.046 80 160 88.9543 160 100V150H140V210H100V150H80V100Z" fill="currentColor"/><rect class="pscan" x="40" y="14" width="160" height="8" fill="currentColor"/></svg>`,
   up:`<svg viewBox="0 0 240 240"><g class="wp-up"><path d="M115.76 36.784C117.718 33.6506 122.282 33.6506 124.24 36.784L165.219 102.35C167.3 105.68 164.906 110 160.979 110H135V195C135 197.761 132.761 200 130 200H110C107.239 200 105 197.761 105 195V110H79.0212C75.0941 110 72.6998 105.68 74.7812 102.35L115.76 36.784Z" fill="currentColor"/></g></svg>`,
@@ -590,11 +590,11 @@ const SCENES=[
    s:()=>A('y',CDR,K3(L('곧 기립','RISING SOON')),L('물러나세요','STEP BACK'))},  /* 11/17 '초 후'가 배지 숫자와 갈라져 끊겨 보여, 숫자 없이도 서는 문구로 · 한 줄 */
   {n:'04',t:['저속기립','Slow rise'],src:['천천히 일어나는 중입니다','Standing up slowly'],m:['↑ 화살표가 아래에서 위로 그려짐, 1.6초 반복','↑ arrow draws bottom to top, 1.6s loop'],
    s:()=>A('y',badge(I.up,{anim:'bob'}),K3(L('기립 중','RISING')),L('천천히 기립 중','SLOW RISE'))},
-  {n:'05',t:['기립완료','Standing'],src:['기립완료·미션 시작 + 체크 아이콘','Standing complete · mission start + check icon'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
+  {n:'05',t:['기립완료','Standing'],src:['기립완료, 미션 시작 + 체크 아이콘','Standing complete, mission start + check icon'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['기립','완료'],['READY']),L('미션 시작','MISSION START'))},
  ]},
  {id:'s2',no:2,lv:['safe',['안전','Safe']],title:['근로자와 마주쳤을 때 놀라지 않고 안전하게 통행','Passing a worker safely without startling them'],file:'SCENARIO 15',steps:[
-  {n:'01',t:['근로자와 만남','Meeting a worker'],src:['지하4층 미션 수행 중 · N₂ 배관 압력계 판독','B4 mission in progress · reading N₂ pipe pressure gauge'],m:['게이지 바늘 1.6초 흔들림, 파동 2겹 (정지 후 측정)','Gauge needle swings, 1.6s, two ripples (stopped to measure)'],
+  {n:'01',t:['근로자와 만남','Meeting a worker'],src:['지하4층 미션 수행 중, N₂ 배관 압력계 판독','B4 mission in progress, reading N₂ pipe pressure gauge'],m:['게이지 바늘 1.6초 흔들림, 파동 2겹 (정지 후 측정)','Gauge needle swings, 1.6s, two ripples (stopped to measure)'],
    s:()=>A('b',badge(I.gauge,{ring:1}),L(K3('측정 중'),K3('READING')),L('B4 압력계 판독','B4 N₂ GAUGE'))},
   {n:'02',t:['전방 근로자 감지','Worker ahead'],src:['전방에 사람이 감지되었습니다 + 사람 아이콘','A person was detected ahead + person icon'],m:['가로선이 사람을 위→아래로 훑음 + 면 파동, 2.4초','Scan line sweeps the figure + filled ripples, 2.4s'],
    s:()=>A('b',badge(I.person,{ring:1}),KL(['사람','감지'],['PERSON','AHEAD']),L('전방 1명','1 DETECTED'))},
@@ -602,11 +602,11 @@ const SCENES=[
    s:()=>A('y',badge(I.pause),KL(['먼저','가세요'],['AFTER','YOU']),L('로봇 정지 대기','ROBOT WAITS'))},
   {n:'04',t:['정지 후 이동의사','Intent to move'],src:['통행을 확인하고 있습니다 (출발 전 알림음)','Checking that the way is clear (chime before departure)'],m:['화살표가 꼬리에서 머리 쪽으로 그려짐, 1.6초 반복, 바닥 화살표 방향과 일치','Arrow draws tail to head, 1.6s loop, matching the floor arrow'],
    s:()=>A('y',badge(I.right,{anim:'nud'}),KL(['곧','출발'],['MOVING','SOON']),L('통행 확인 완료','PATH CLEAR'))},
-  {n:'05',t:['임무재개','Resume mission'],src:['지하4층 미션 수행 중 · way-04로 이동 중','B4 mission in progress · moving to way-04'],m:['화살표가 꼬리에서 머리 쪽으로 그려짐, 1.6초 반복','Arrow draws tail to head, 1.6s loop'],
+  {n:'05',t:['임무재개','Resume mission'],src:['지하4층 미션 수행 중, way-04로 이동 중','B4 mission in progress, moving to way-04'],m:['화살표가 꼬리에서 머리 쪽으로 그려짐, 1.6초 반복','Arrow draws tail to head, 1.6s loop'],
    s:()=>A('g',badge(I.right,{anim:'nud'}),K3(L('이동 중','MOVING')),L('WP-04로 이동','TO WP-04'))},
- ],notes:[['3·4단계는 바닥 투사가 황색이므로 화면도 노랑으로 맞췄습니다. 로봇이 양보하는 단계라 금지 기호는 쓰지 않았습니다.','Steps 3–4 use yellow to match the yellow floor projection. The robot is yielding here, so no prohibition symbol is used.']]},
+ ],notes:[['3, 4단계는 바닥 투사가 황색이므로 화면도 노랑으로 맞췄습니다. 로봇이 양보하는 단계라 금지 기호는 쓰지 않았습니다.','Steps 3–4 use yellow to match the yellow floor projection. The robot is yielding here, so no prohibition symbol is used.']]},
  {id:'s3',no:3,lv:['danger',['위험단계','Danger']],title:['배관 이상 감지 — 위험단계','Pipe anomaly detected — danger level'],file:'SCENARIO 11',steps:[
-  {n:'01',t:['정지 및 정밀확인','Stop & inspect'],src:['N₂ 배관 압력계 판독 중 · 이상 징후를 확인하고 있습니다','Reading N₂ pipe pressure gauge · checking for signs of a fault'],m:['게이지 바늘 1.6초 흔들림','Gauge needle swings, 1.6s'],
+  {n:'01',t:['정지 및 정밀확인','Stop & inspect'],src:['N₂ 배관 압력계 판독 중, 이상 징후를 확인하고 있습니다','Reading N₂ pipe pressure gauge, checking for signs of a fault'],m:['게이지 바늘 1.6초 흔들림','Gauge needle swings, 1.6s'],
    s:()=>A('b',badge(I.gauge,{ring:1}),KL(['이상','확인 중'],['FAULT','CHECK']),L('N₂ 배관 압력계','N₂ PIPE GAUGE'))},
   {n:'02',t:['이상 감지 및 판단','Fault confirmed'],src:['배관 압력계 판독 중 이상현상이 감지되었습니다. 🚫접근하지 마세요','A fault was detected while reading the pipe gauge. 🚫Do not approach'],m:['원이 그려진 뒤 같은 점에서 사선이 그어짐, 2.8초 반복','Ring draws, then the slash from the same point, 2.8s'],
    s:()=>A('r',badge(I.ban,{anim:'pls'}),KL(['접근','금지'],['KEEP','OUT']),L('배관 이상 감지','PIPE FAULT'))},
@@ -616,11 +616,11 @@ const SCENES=[
    s:()=>A('r',badge(I.detour,{anim:'nud'}),KL(['위험','구역'],['DANGER','ZONE']),L('우회하세요','USE DETOUR'))},
   {n:'05',t:['임무복귀','Back to mission'],src:['안전 조치가 완료됐습니다','Safety measures are complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['조치','완료'],['ALL','CLEAR']),L('이동 재개','RESUMING'))},
- ],notes:[['4단계는 시나리오상 표시 내용이 없어 관제 결정 전까지 3단계 화면을 유지합니다. 현장 점검이 결정되면 2·3단계 문구 그대로 두고, 해제되면 5단계로 넘어갑니다.','Step 4 has no display content in the scenario, so the step 3 screen holds until control decides. If an on-site inspection is ordered the step 2–3 copy stays; once cleared, it moves to step 5.']]},
+ ],notes:[['4단계는 시나리오상 표시 내용이 없어 관제 결정 전까지 3단계 화면을 유지합니다. 현장 점검이 결정되면 2, 3단계 문구 그대로 두고, 해제되면 5단계로 넘어갑니다.','Step 4 has no display content in the scenario, so the step 3 screen holds until control decides. If an on-site inspection is ordered the step 2–3 copy stays; once cleared, it moves to step 5.']]},
  {id:'s4',no:4,lv:['warn',['주의단계 1','Caution 1']],title:['안전모 미착용 근로자 감지 — 주의단계 1','Worker without a helmet — caution level 1'],file:'SCENARIO 20',steps:[
   {n:'01',t:['안전모 미착용 감지','No helmet detected'],src:['안전모 미착용이 감지되었습니다','A worker without a helmet was detected'],m:['면 파동 2겹, 1.2초 간격','Two filled ripples, 1.2s apart'],
    s:()=>A('y',badge(I.helmet,{ring:1}),KL(['안전모','미착용'],['NO','HELMET']),L('감지되었습니다','DETECTED'))},
-  {n:'02',t:['감속·정지 및 착용안내','Stop & ask to wear'],src:['안전모를 착용해주세요 + 안전모 아이콘','Please wear your helmet + helmet icon'],m:['챙까지 안전모 전체가 내려와 씌워짐, 3.2초 반복','Helmet pulses, 1.2s, in sync with the floor pictogram'],
+  {n:'02',t:['감속, 정지 및 착용안내','Stop & ask to wear'],src:['안전모를 착용해주세요 + 안전모 아이콘','Please wear your helmet + helmet icon'],m:['챙까지 안전모 전체가 내려와 씌워짐, 3.2초 반복','Helmet pulses, 1.2s, in sync with the floor pictogram'],
    s:()=>A('y',badge(I.helmet,{anim:'pls'}),KL(['안전모','착용'],['WEAR','HELMET']),L('확인 후 출발','THEN WE GO'))},
   {n:'3-1',t:['착용 대기 → 확인','Helmet confirmed'],src:['안전모 착용이 확인되었습니다','Helmet confirmed'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],flag:['분기 A','Branch A'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['착용','확인'],['HELMET','ON']),L('감사합니다','THANK YOU'))},
@@ -630,19 +630,19 @@ const SCENES=[
    s:()=>A('g',badge(I.right,{anim:'nud'}),KL(['이동','재개'],['MOVING','ON']),L('다음 지점으로','NEXT POINT'))},
  ]},
  {id:'s5',no:5,lv:['warn',['주의단계 2','Caution 2']],title:['설비 이상음향 감지 — 주의단계 2','Abnormal equipment sound — caution level 2'],file:'SCENARIO 19',steps:[
-  {n:'01',t:['정지 및 정밀확인','Stop & inspect'],src:['[설비명] 판독 중 · 이상 음향을 확인하고 있습니다','Reading [equipment] · checking an abnormal sound'],m:['음파 두 줄 1.2초 번갈아 켜짐','Sound waves light in turn, 1.2s'],
+  {n:'01',t:['정지 및 정밀확인','Stop & inspect'],src:['[설비명] 판독 중, 이상 음향을 확인하고 있습니다','Reading [equipment], checking an abnormal sound'],m:['음파 두 줄 1.2초 번갈아 켜짐','Sound waves light in turn, 1.2s'],
    s:()=>A('b',badge(I.wave),KL(['음향','확인 중'],['SOUND','CHECK']),L('펌프 P-2 판독','PUMP P-2'))},
-  {n:'02',t:['이상 – 주의 판단','Caution judged'],src:['이상음향 감지 · 관제 확인 대기','Abnormal sound detected · awaiting control review'],m:['음파 두 줄 1.2초 번갈아 켜짐','Sound waves light in turn, 1.2s'],
+  {n:'02',t:['이상 – 주의 판단','Caution judged'],src:['이상음향 감지, 관제 확인 대기','Abnormal sound detected, awaiting control review'],m:['음파 두 줄 1.2초 번갈아 켜짐','Sound waves light in turn, 1.2s'],
    s:()=>A('y',badge(I.wave),KL(['이상','음향'],['ODD','SOUND']),L('관제 확인 대기','CONTROL CHECK'))},
-  {n:'3-1',t:['재측정','Re-measure'],src:['[설비명] 음향 재측정 중 · 측정 진행 상태(프로그레스바)','Re-measuring [equipment] sound · progress bar'],m:['배지 둘레 원형 진행 표시 4초','Circular progress around the badge, 4s'],flag:['분기 A','Branch A'],
+  {n:'3-1',t:['재측정','Re-measure'],src:['[설비명] 음향 재측정 중, 측정 진행 상태(프로그레스바)','Re-measuring [equipment] sound, progress bar'],m:['배지 둘레 원형 진행 표시 4초','Circular progress around the badge, 4s'],flag:['분기 A','Branch A'],
    s:()=>A('b',prog(I.wave),KL(['다시','측정 중'],['CHECK','AGAIN']),L('거리 유지','KEEP DISTANCE'))},
-  {n:'3-2',t:['현장 점검 요청','On-site inspection'],src:['설비명, 감지시각, 감지위치 · [감지음향 듣기]/[인계 확인] 버튼','Equipment, time, location · [Play sound]/[Confirm handover] buttons'],m:['면 파동 2겹, 1.2초 간격','Two filled ripples, 1.2s apart'],flag:['분기 B','Branch B'],
+  {n:'3-2',t:['현장 점검 요청','On-site inspection'],src:['설비명, 감지시각, 감지위치, [감지음향 듣기]/[인계 확인] 버튼','Equipment, time, location, [Play sound]/[Confirm handover] buttons'],m:['면 파동 2겹, 1.2초 간격','Two filled ripples, 1.2s apart'],flag:['분기 B','Branch B'],
    s:()=>A('y',badge(I.tablet,{ring:1}),KL(['점검','인계'],['HAND','OVER']),L('태블릿 확인','SEE TABLET'))},
   {n:'04',t:['임무재개','Resume mission'],src:['임무 재개','Mission resumed'],m:['화살표가 꼬리에서 머리 쪽으로 그려짐, 1.6초 반복','Arrow draws tail to head, 1.6s loop'],
    s:()=>A('g',badge(I.right,{anim:'nud'}),KL(['이동','재개'],['MOVING','ON']),L('다음 점검 지점','NEXT POINT'))},
- ],notes:[['3-1 프로그레스바는 안내문 줄 대신 기호 배지 둘레의 원형 진행 표시로 옮겼습니다(글자 2단 유지).','The 3-1 progress bar moved from the guide line to a circular progress ring around the badge (keeps two text layers).'],['3-2 버튼 두 개는 터치 없음 원칙에 따라 화면에서 뺐습니다. 감지시각·위치·음향 재생과 [인계 확인]은 담당자 태블릿에서 처리하고, 로봇 화면은 “태블릿 확인”만 안내합니다.','The two 3-2 buttons were removed under the no-touch rule. Time, location, sound playback and [Confirm handover] are handled on the staff tablet; the robot screen only says “See tablet”.']]},
+ ],notes:[['3-1 프로그레스바는 안내문 줄 대신 기호 배지 둘레의 원형 진행 표시로 옮겼습니다(글자 2단 유지).','The 3-1 progress bar moved from the guide line to a circular progress ring around the badge (keeps two text layers).'],['3-2 버튼 두 개는 터치 없음 원칙에 따라 화면에서 뺐습니다. 감지시각, 위치, 음향 재생과 [인계 확인]은 담당자 태블릿에서 처리하고, 로봇 화면은 “태블릿 확인”만 안내합니다.','The two 3-2 buttons were removed under the no-touch rule. Time, location, sound playback and [Confirm handover] are handled on the staff tablet; the robot screen only says “See tablet”.']]},
  {id:'s6',no:6,lv:['warn',['배터리 부족','Low battery']],title:['배터리 부족 — 자율 복귀','Low battery — autonomous return'],file:'SCENARIO 17',steps:[
-  {n:'01',t:['배터리 부족','Low battery'],src:['배터리가 부족합니다 · 배터리 잔량 20%','Battery is low · 20% remaining'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
+  {n:'01',t:['배터리 부족','Low battery'],src:['배터리가 부족합니다, 배터리 잔량 20%','Battery is low, 20% remaining'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
    s:()=>A('y',batLowP(20),NUM(20),L('배터리 부족','LOW BATTERY'))},
   {n:'02',t:['복귀 가능성 계산','Return check'],src:['배터리 부족 아이콘 + 충전소 복귀 가능. 복귀 대기 중','Low-battery icon + can return to charger. Waiting to return'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
    s:()=>A('b',I.batLow,KL(['복귀','대기'],['HOLD','RETURN']),L('관제 지시 대기','AWAIT CONTROL'))},
@@ -650,21 +650,21 @@ const SCENES=[
    s:()=>A('y',badge(I.uturn,{anim:'nud'}),KL(['복귀','예정'],['RETURN','SOON']),L('길 비켜주세요','CLEAR PATH'))},
   {n:'04',t:['저속 자율 복귀','Slow return'],src:['배터리 부족 아이콘 + 충전소로 복귀 중','Low-battery icon + returning to charger'],m:['화살표가 꼬리에서 머리 쪽으로 그려짐, 1.6초 반복','Arrow draws tail to head, 1.6s loop'],
    s:()=>A('y',badge(I.right,{anim:'nud'}),L(K3('복귀 중'),keys(['GOING','TO DOCK'])),L('충전소로 이동','SLOW RETURN'))},
-  {n:'05',t:['충전 시작','Charging'],src:['충전 중 · 배터리 잔량 NN%','Charging · battery NN%'],m:['안쪽 칸 차오름 2.4초, 번개 고정 (시나리오 1 대기와 같은 화면)','Fill rises, 2.4s; bolt holds (same as scenario 1 standby)'],
+  {n:'05',t:['충전 시작','Charging'],src:['충전 중, 배터리 잔량 NN%','Charging, battery NN%'],m:['안쪽 칸 차오름 2.4초, 번개 고정 (시나리오 1 대기와 같은 화면)','Fill rises, 2.4s; bolt holds (same as scenario 1 standby)'],
    s:()=>A('g',batP(21),NUM(21),L('충전 중','CHARGING'))},
- ],notes:[['1·2단계는 배터리 기호를 왼쪽 타일에 고정해, 색만 노랑→파랑으로 바뀌며 “부족 → 관제 대기”가 구분되도록 했습니다.','Steps 1–2 keep the battery symbol fixed in the left tile; only the color changes (yellow → blue) to separate “low” from “awaiting control”.']]},
+ ],notes:[['1, 2단계는 배터리 기호를 왼쪽 타일에 고정해, 색만 노랑→파랑으로 바뀌며 “부족 → 관제 대기”가 구분되도록 했습니다.','Steps 1–2 keep the battery symbol fixed in the left tile; only the color changes (yellow → blue) to separate “low” from “awaiting control”.']]},
  {id:'s7',no:7,lv:['danger',['위험단계','Danger']],title:['배터리 20% 이하, 자율 복귀 불가 — 회수','Battery under 20%, cannot return — pickup'],file:'SCENARIO 24',steps:[
   {n:'01',t:['배터리 20% 이하','Battery ≤ 20%'],src:['(적색 배터리 아이콘) 배터리 부족, 자율 복귀 불가','(Red battery icon) Low battery, cannot return on its own'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
    s:()=>A('r',I.batLow,KL(['복귀','불가'],['CAN’T','RETURN']),L('배터리 부족','LOW BATTERY'))},
   {n:'02',t:['통로 가장자리 정지','Stop at aisle edge'],src:['(적색 배터리 아이콘) 자율 복귀 불가, 회수 대기 중','(Red battery icon) Cannot return, waiting for pickup'],m:['배터리 2.4초 숨쉬기','Battery breathes, 2.4s'],
    s:()=>A('r',I.batLow,KL(['회수','대기'],['AWAIT','PICKUP']),L('자율 복귀 불가','CANNOT RETURN'))},
-  {n:'03',t:['접근금지 / 우회 안내','Keep out / detour'],src:['회수 대기중 접근하지 마세요 · [회수 가이드 보기]','Awaiting pickup, do not approach · [View pickup guide]'],m:['원이 그려진 뒤 같은 점에서 사선이 그어짐, 2.8초 반복','Ring draws, then the slash from the same point, 2.8s'],
+  {n:'03',t:['접근금지 / 우회 안내','Keep out / detour'],src:['회수 대기중 접근하지 마세요, [회수 가이드 보기]','Awaiting pickup, do not approach, [View pickup guide]'],m:['원이 그려진 뒤 같은 점에서 사선이 그어짐, 2.8초 반복','Ring draws, then the slash from the same point, 2.8s'],
    s:()=>A('r',badge(I.ban,{anim:'pls'}),KL(['접근','금지'],['KEEP','OUT']),L('회수 대기 중','AWAIT PICKUP'))},
   {n:'04',t:['회수 담당자 호출','Pickup staff called'],src:['회수 준비 → 전원 종료 → 운반 → 인계 순서로 영상 플레이','Video plays: prepare → power off → carry → hand over'],m:['4단계를 2초씩 자동 순환','Cycles through 4 steps, 2s each'],
    s:()=>A('b',`<span class="ic cdb"><span class="num"><span class="sq4"><span>1</span><span>2</span><span>3</span><span>4</span></span></span></span>`,`<div class="sq4">${L([['회수','준비'],['전원','종료'],['로봇','운반'],['충전소','인계']],[['PREP','PICKUP'],['POWER','OFF'],['CARRY','ROBOT'],['HAND','OVER']]).map(keys).join('')}</div>`,L('회수 순서 안내','PICKUP STEPS'))},
   {n:'05',t:['회수 완료 처리','Pickup complete'],src:['off — 완료 처리는 회수 담당자 태블릿','off — completion is handled on the staff tablet'],m:['—','—'],flag:['전원 꺼짐','Power off'],
    s:()=>OFF(L('전원 꺼짐<br>완료 처리는 담당자 태블릿','Power off<br>Completed on staff tablet'))},
- ],notes:[['3단계 [회수 가이드 보기] 버튼은 터치 없음 원칙에 따라 뺐습니다. 관제가 담당자 도착을 표시하면 4단계 순서 안내가 자동으로 나옵니다.','The step 3 [View pickup guide] button was removed under the no-touch rule. When control marks the staff as arrived, the step 4 guide plays automatically.'],['4단계 “영상”은 숫자 1–4 + 핵심어로 바꿔 거리 규칙을 지켰습니다. 기호 타일 숫자는 사전예고 3·2·1과 같은 문법입니다.','The step 4 “video” became numbers 1–4 plus a keyword to keep the distance rules. The numbered tile uses the same grammar as the 3·2·1 countdown.']]},
+ ],notes:[['3단계 [회수 가이드 보기] 버튼은 터치 없음 원칙에 따라 뺐습니다. 관제가 담당자 도착을 표시하면 4단계 순서 안내가 자동으로 나옵니다.','The step 3 [View pickup guide] button was removed under the no-touch rule. When control marks the staff as arrived, the step 4 guide plays automatically.'],['4단계 “영상”은 숫자 1–4 + 핵심어로 바꿔 거리 규칙을 지켰습니다. 기호 타일 숫자는 사전예고 3, 2, 1과 같은 문법입니다.','The step 4 “video” became numbers 1–4 plus a keyword to keep the distance rules. The numbered tile uses the same grammar as the 3, 2, 1 countdown.']]},
  {id:'s8',no:8,lv:['danger',['위험단계','Danger']],title:['계단 이동','Stair climbing'],file:'SCENARIO 21',steps:[
   {n:'01',t:['계단 이동 사전안내','Stair notice'],src:['계단 아이콘 + 계단 이동 예정, 잠시 대기해주세요','Stairs icon + about to climb stairs, please wait'],m:['계단 선이 그려진 뒤 점(로봇)이 한 칸씩 오름, 2.4초','Stair line draws, 1.8s'],
    s:()=>A('y',badge(I.stairs),KL(['계단','진입'],['STAIRS','AHEAD']),L('잠시 대기','PLEASE WAIT'))},
@@ -672,23 +672,23 @@ const SCENES=[
    s:()=>A('r',badge(I.diag,{anim:'dia'}),KL(['계단','이동 중'],['ON','STAIRS']),L('통행 대기','DO NOT ENTER'))},
   {n:'03',t:['계단 이동','Climbing'],src:['(↗아이콘) 계단 이동중입니다. 통행을 대기해주세요','(↗ icon) Climbing stairs. Please hold off passing'],m:['2단계 화면 그대로','Same as step 2'],hold:1,flag:['화면 유지','Hold screen'],
    s:()=>A('r',badge(I.diag,{anim:'dia'}),KL(['계단','이동 중'],['ON','STAIRS']),L('통행 대기','DO NOT ENTER'))},
-  {n:'04',t:['계단 출구 통과','Leaving stairs'],src:['계단을 벗어나는 중 · 조금만 기다려주세요','Leaving the stairs · please wait a moment'],m:['↗ 화살표가 대각선으로 그려짐, 1.6초 반복','↗ arrow moves diagonally, 1.4s'],
+  {n:'04',t:['계단 출구 통과','Leaving stairs'],src:['계단을 벗어나는 중, 조금만 기다려주세요','Leaving the stairs, please wait a moment'],m:['↗ 화살표가 대각선으로 그려짐, 1.6초 반복','↗ arrow moves diagonally, 1.4s'],
    s:()=>A('r',badge(I.diag,{anim:'dia'}),KL(['계단','통과 중'],['STAIRS','EXIT']),L('곧 통과합니다','ALMOST DONE'))},
-  {n:'05',t:['이동완료 · 근로자 통행','Done · workers pass'],src:['계단 이동 완료','Stair climb complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
+  {n:'05',t:['이동완료, 근로자 통행','Done, workers pass'],src:['계단 이동 완료','Stair climb complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['이동','완료'],['ALL','CLEAR']),L('지나가세요','GO AHEAD'))},
- ],notes:[['경사 이동 중에는 조명이 적색이므로 2–4단계를 빨강으로 했습니다. 단, 계단 위/아래에서는 A형 화면의 모서리만 보이므로 이 구간은 음성·조명이 주 신호이고 화면은 보조입니다.','Steps 2–4 are red to match the red lighting on slopes. From above or below the stairs only the edge of the A-frame screens is visible, so voice and lighting are the main signals here and the screen is secondary.']]},
- {id:'s9',no:9,lv:['danger',['위험단계','Danger']],title:['설비 고온 감지 · 근로자 대피 — 위험단계','Equipment overheating · worker evacuation — danger level'],file:'KISTA 2-2',steps:[
+ ],notes:[['경사 이동 중에는 조명이 적색이므로 2–4단계를 빨강으로 했습니다. 단, 계단 위/아래에서는 A형 화면의 모서리만 보이므로 이 구간은 음성, 조명이 주 신호이고 화면은 보조입니다.','Steps 2–4 are red to match the red lighting on slopes. From above or below the stairs only the edge of the A-frame screens is visible, so voice and lighting are the main signals here and the screen is secondary.']]},
+ {id:'s9',no:9,lv:['danger',['위험단계','Danger']],title:['설비 고온 감지, 근로자 대피 — 위험단계','Equipment overheating, worker evacuation — danger level'],file:'KISTA 2-2',steps:[
   {n:'01',t:['정지 및 정밀확인','Stop & inspect'],src:['현재 이상현상을 확인하고 있습니다 (냉각 펌프 P-2 온도 확인)','Checking an anomaly (cooling pump P-2 temperature)'],m:['온도계 수은이 아래에서 차오름, 2.4초 반복','Thermometer fills from the bottom, 2.4s loop'],
    s:()=>A('b',badge(I.thermo,{ring:1}),KL(['온도','확인 중'],['TEMP','CHECK']),L('냉각 펌프 P-2','COOLING PUMP P-2'))},
-  {n:'02',t:['이상 감지 및 판단','Overheat confirmed'],src:['설비 온도가 위험 기준을 넘었습니다 (92℃ · 기준 80℃)','Equipment temperature is over the danger limit (92℃ · limit 80℃)'],m:['온도계 수은이 아래에서 차오름, 2.4초 반복','Thermometer fills from the bottom, 2.4s loop'],
+  {n:'02',t:['이상 감지 및 판단','Overheat confirmed'],src:['설비 온도가 위험 기준을 넘었습니다 (92℃, 기준 80℃)','Equipment temperature is over the danger limit (92℃, limit 80℃)'],m:['온도계 수은이 아래에서 차오름, 2.4초 반복','Thermometer fills from the bottom, 2.4s loop'],
    s:()=>A('r',badge(I.thermo),KL(['고온','92℃'],['HOT','92℃']),L('위험 기준 초과','OVER LIMIT'))},
   {n:'03',t:['작업자 대피 안내','Evacuation'],src:['위험 구역입니다. 현장에서 즉시 벗어나 주세요','Danger zone. Leave the area now'],m:['↗ 화살표가 대각선으로 그려짐, 1.6초 반복, 바닥 대피 방향 초록 화살표와 함께','↗ arrow draws diagonally, 1.6s loop, with green floor arrows toward the exit'],
    s:()=>A('r',badge(I.diag,{anim:'dia'}),KL(['즉시','대피'],['EVACUATE','NOW']),L('현장에서 벗어나세요','LEAVE THE AREA'))},
-  {n:'04',t:['현장 조치 및 상태안내','On-site action'],src:['— (관제사가 설비 담당자 현장 조치 요청) · 고온 설비 접근 금지','— (control asks the equipment owner to act) · keep away from the hot equipment'],m:['원이 그려진 뒤 같은 점에서 사선이 그어짐, 2.8초 반복','Ring draws, then a slash from the same point, 2.8s loop'],
+  {n:'04',t:['현장 조치 및 상태안내','On-site action'],src:['— (관제사가 설비 담당자 현장 조치 요청), 고온 설비 접근 금지','— (control asks the equipment owner to act), keep away from the hot equipment'],m:['원이 그려진 뒤 같은 점에서 사선이 그어짐, 2.8초 반복','Ring draws, then a slash from the same point, 2.8s loop'],
    s:()=>A('r',badge(I.ban,{anim:'pls'}),KL(['접근','금지'],['KEEP','OUT']),L('고온 설비 92℃','HOT EQUIPMENT'))},
   {n:'05',t:['임무복귀','Back to mission'],src:['안전 조치가 완료됐습니다','Safety measures are complete'],m:['체크 0.6초 팝, 머무는 동안 3.2초마다 다시 그려짐','Check pops, 0.6s, then redraws every 3.2s'],
    s:()=>A('g',badge(I.check,{anim:'pop'}),KL(['조치','완료'],['ALL','CLEAR']),L('이동 재개','RESUMING'))},
- ],notes:[['KISTA 발표 2-2(11/20) — 펜스 · 표지판이 없는 곳에서 근로자가 모르는 사이 설비 온도가 위험 기준을 넘은 상황. 로봇이 먼저 알아채 대피시킨다. 시나리오 3(배관 이상)은 그대로 두고 새로 더한 화면이다.','KISTA demo 2-2 (11/20) — no fences or signs; equipment overheats while the worker does not notice, and the robot gets them out first. Added alongside scenario 3 (pipe fault).']]},
+ ],notes:[['KISTA 발표 2-2(11/20) — 펜스, 표지판이 없는 곳에서 근로자가 모르는 사이 설비 온도가 위험 기준을 넘은 상황. 로봇이 먼저 알아채 대피시킨다. 시나리오 3(배관 이상)은 그대로 두고 새로 더한 화면이다.','KISTA demo 2-2 (11/20) — no fences or signs; equipment overheats while the worker does not notice, and the robot gets them out first. Added alongside scenario 3 (pipe fault).']]},
  /* 12/07 에이프로 페이로드 추가 화면 요청 — 판 색은 Figma Pictogram 둘째 묶음에 적은 추천(위험 = 로봇 이상, 동작 불능 / 정보 = 대기, 수동 주행, 계단 내려가기) */
  {id:'s10',no:10,lv:['danger',['위험단계','Danger']],title:['로봇 상태 이상 — 관제실 확인 필요','Robot fault — control room check needed'],file:'에이프로 12/07 ①',steps:[
   {n:'01',t:['통신 오류','Comm error'],src:['관제실과 통신이 끊겼습니다. 관제실 확인이 필요합니다','Lost connection to the control room. Control room check needed'],m:['정지 화면','Static'],
@@ -735,7 +735,7 @@ const SCENES=[
 ];
 
 const PICTO=[
-  ['g',I.check,['체크','Check'],['완료','Done']],['b',I.person,['사람','Person'],['감지','Detected']],['y',I.up,['↑ 화살표','↑ Arrow'],['기립','Rise']],['g',I.right,['→ 화살표','→ Arrow'],['이동 · 진행','Move · heading']],
+  ['g',I.check,['체크','Check'],['완료','Done']],['b',I.person,['사람','Person'],['감지','Detected']],['y',I.up,['↑ 화살표','↑ Arrow'],['기립','Rise']],['g',I.right,['→ 화살표','→ Arrow'],['이동, 진행','Move, heading']],
   ['r',I.ban,['금지','Prohibition'],['접근 금지','Keep out']],['r',I.detour,['우회 화살표','Detour arrow'],['우회','Detour']],['b',I.gauge,['게이지','Gauge'],['계기 판독','Gauge reading']],['b',I.wave,['음향','Sound'],['음향 측정','Sound check']],
   ['y',I.helmet,['안전모','Helmet'],['착용 안내','Wear helmet']],['b',I.mic,['마이크','Mic'],['관제 연결','Call control']],['y',I.pause,['정지','Pause'],['먼저 가세요','After you']],['y',I.uturn,['회전 화살표','Turn arrow'],['복귀 예고','Return notice']],
   ['y',I.stairs,['계단','Stairs'],['계단 진입','Stairs ahead']],['r',I.diag,['↗ 화살표','↗ Arrow'],['계단 이동','On stairs']],['y',I.tablet,['태블릿','Tablet'],['인계 확인','Handover']],
@@ -816,7 +816,7 @@ function setStep(b,i){
   show(b.scr,st.s());
   b.list.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));
   b.pos.textContent=`${pad(i+1)} / ${pad(b.sc.steps.length)}`;
-  b.mo.textContent=P(st.m)==='—'?'':'모션 · '+P(st.m);
+  b.mo.textContent=P(st.m)==='—'?'':'모션: '+P(st.m);
 }
 function setPlay(b,on){
   b.play=on;clearInterval(b.tm);
