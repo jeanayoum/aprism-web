@@ -746,7 +746,7 @@
   function cardC(k, x, extra, mi){
     if(!x) return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok" data-n="${k}"><div class="rw"><span class="nm">${k}</span></div><div class="big">재지 않음</div></div>`;
     const [s, sent, loc, t, rq] = x, md = MD(k, s, mi);
-    if(s==='ok') return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-ok">정상 범위</span></div><div class="big">정상 범위</div><span class="sm">${loc}</span>${extra || ''}<div class="md ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div><span class="more">자세히 보기 →</span></div>`;
+    if(s==='ok') return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-ok">${WORD.ok}</span></div><div class="big">${WORD.ok}</div><span class="sm">${loc}</span>${extra || ''}<div class="md ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div><span class="more">자세히 보기 →</span></div>`;
     /*
      * [11/02 v6] 조치 전 위험 카드 — 테두리가 숨 쉰다(디자이너 "빨리 눌러 조치하라"). 위험이면서 현장 조치 요청 전(rq 없음)만.
      * 요청하면 멈춘다(rq 가 생긴다). 처음 보이는 카드만 두 번 또렷하게(is-new) — 다시 그릴 때마다 되풀이하지 않게 본 카드를 기억한다(KD_SEEN).
