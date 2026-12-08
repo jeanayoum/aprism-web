@@ -21,15 +21,17 @@
    *   일정 시간 뒤 V 표시 응답으로 진행. V 에 남은 시간 카운트(10초 > 9초 … 0초). 질문, 선택지 글은 원문 그대로(띄어쓰기 포함)
    *   우리 제안(30초, 선택지 이름, 말투, 정지의 뜻 등)은 퍼블리싱 인덱스 "확인이 필요한 것"에 따로 */
   var SEC = 10, UNDO = 10;
+  /* [12/08 디자이너] 질문 글 위계 = Delta 글처럼 — 문장은 회색, 핵심 낱말(대상 이름, 숫자, 결과)만 흰색 굵게. 모양은 CSS(.talk-say.is-q .ask-key, 상단 중앙만) */
+  function KEY(t) { return '<b class="ask-key">' + t + "</b>"; }
   var KIND = {
     battery: { what: "배터리 충전 대기", wp: null, loc: "현재 위치", def: "wait",
-      say: ["로봇이 현재 배터리 충전이 60%가 될때 까지 기다리는 중입니다.", "현재 배터리는 46%입니다."],
+      say: ["로봇이 현재 배터리 충전이 " + KEY("60%") + "가 될때 까지 " + KEY("기다리는 중") + "입니다.", "현재 배터리는 " + KEY("46%") + "입니다."],
       opts: [{ id: "ignore", name: "무시하기" }, { id: "wait", name: "기다리기" }] },
     shot: { what: "촬영 실패", wp: 8, loc: "펌프A-2", def: "retry",
-      say: ["장애물로 인해 \"펌프A-2\"를 촬영하지 못했습니다."],
+      say: ["장애물로 인해 " + KEY("\"펌프A-2\"") + "를 " + KEY("촬영하지 못했습니다") + "."],
       opts: [{ id: "ignore", name: "무시하기" }, { id: "retry", name: "다시 시도" }, { id: "dock", name: "도크로 복귀" }] },
     reach: { what: "지점 도달 실패", wp: 32, loc: "waypoint 32 가는 길", def: "retry",
-      say: ["방해로 인해 \"waypoint 32\"에 도달하지 못했습니다."],
+      say: ["방해로 인해 " + KEY("\"waypoint 32\"") + "에 " + KEY("도달하지 못했습니다") + "."],
       opts: [{ id: "stop", name: "정지" }, { id: "retry", name: "다시시도" }, { id: "next", name: "다음 waypoint로 이동" }, { id: "dock", name: "도크로 복귀" }] }
   };
   /* [12/08] 결과 줄 = 로봇이 하는 일 + 대상(선택지 이름 "다시 시도"만으로는 응답을 다시 하는지, 로봇이 다시 하는지 헷갈림). 둘째 줄이 누가 정했는지 */
@@ -144,19 +146,19 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     Object.keys(K).forEach(function (x) { k[x] = K[x]; });
     if (kind === "shot" && cur && cur.name) {
       k.wp = cur.n; k.loc = cur.name;
-      k.say = ["장애물로 인해 \"" + cur.name + "\"" + josa(cur.name, "을", "를") + " 촬영하지 못했습니다."];
+      k.say = ["장애물로 인해 " + KEY("\"" + cur.name + "\"") + josa(cur.name, "을", "를") + " " + KEY("촬영하지 못했습니다") + "."];
       k.res = { retry: cur.name + " 다시 촬영 중", ignore: cur.name + " 건너뛰고 " + (nx ? nx.n + "번 지점으로" : "다음 지점으로") + " 이동 중", dock: "도크로 복귀 중" };
     } else if (kind === "reach" && cur) {
       var w = "waypoint " + cur.n;
       k.wp = cur.n; k.loc = w + " 가는 길";
-      k.say = ["방해로 인해 \"" + w + "\"에 도달하지 못했습니다."];
+      k.say = ["방해로 인해 " + KEY("\"" + w + "\"") + "에 " + KEY("도달하지 못했습니다") + "."];
       k.res = { retry: w + josa(w, "으로", "로") + " 다시 이동 중", next: nx ? "waypoint " + nx.n + josa(String(nx.n), "으로", "로") + " 이동 중" : "도크로 복귀 중", stop: "그 자리에 정지", dock: "도크로 복귀 중" };
       if (!nx) { k.opts = K.opts.filter(function (o) { return o.id !== "next"; }); }   // 마지막 지점이면 "다음 waypoint" 가 없음
     } else if (kind === "battery") {
       var bt = document.querySelector(".robot-strip .is-active .ds-battery, .robot-card .ds-battery, .ds-battery"), b = bt ? parseInt(bt.textContent, 10) : NaN;
       if (isFinite(b)) {
         var goal = b < 60 ? 60 : Math.min(100, Math.ceil((b + 10) / 10) * 10);   // 원문 60%. 이미 넘었으면 다음 10% 단위
-        k.say = ["로봇이 현재 배터리 충전이 " + goal + "%가 될때 까지 기다리는 중입니다.", "현재 배터리는 " + b + "%입니다."];
+        k.say = ["로봇이 현재 배터리 충전이 " + KEY(goal + "%") + "가 될때 까지 " + KEY("기다리는 중") + "입니다.", "현재 배터리는 " + KEY(b + "%") + "입니다."];
         k.res = { wait: "충전 " + goal + "%까지 기다리는 중", ignore: "충전 대기 건너뛰고 이동 재개" };
       }
     }
@@ -529,7 +531,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var who = "";   // [12/08 디자이너] 상단 중앙은 로봇 이름 줄 없이 말부터(다른 선택, 결과 줄도)
     // [12/08 3차] 결과는 한 줄(Figma 2338:2923) — 누가 정했는지 보조 줄은 대화형에서 뺌(카드, 패널은 그대로)
     if (st !== "ask" && st !== "change" && q.onMap) { who = ""; }
-    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join("<br>")   /* [12/08 디자이너] 문장 끝마다 줄바꿈 */ + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
+    var body = (st === "ask" || st === "change") ? '<p class="talk-say is-q">' + k.say.join("<br>")   /* [12/08 디자이너] 문장 끝마다 줄바꿈 */ + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
     var acts = "";
     if (st === "ask" || st === "change") {
       acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
