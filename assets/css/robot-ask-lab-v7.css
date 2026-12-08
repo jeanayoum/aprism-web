@@ -299,3 +299,7 @@ html body .rsim.has-rows { left: auto; right: 16px; transform: none; width: min(
 html body .rsim.has-rows.is-folded { width: auto; flex-direction: row; display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; }
 .rsim.has-rows.is-folded > .rsim-fold-lbl { display: block; padding: 0; border: 0; background: none; color: #e4e8ef; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
 .rsim.has-rows.is-folded > .rsim-fold-lbl:hover { color: #fff; }
+
+/* [12/08 디자이너] 팝오버 질문 카드 면 = 지도 로봇 팝오버(.ds-mappop)와 같게 — 머리 아래는 --ds-mappop-bg + 흐림 12, 머리 띠는 bg/raised */
+body.ver-7 .ask-slot.is-pop .ask { background: var(--ds-mappop-bg); -webkit-backdrop-filter: blur(var(--ds-glass-blur, 12px)); backdrop-filter: blur(var(--ds-glass-blur, 12px)); }
+body.ver-7 .ask-slot.is-pop .ask-head { background: var(--bg-raised); }
