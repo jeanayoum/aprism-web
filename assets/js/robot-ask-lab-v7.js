@@ -436,14 +436,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
   /* 프리즘 표식 — 질문, 기다림, 일시정지에만, 평소 없음 */
   // [12/08 3차] Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
-  // [12/08 5차] 기호 없이 모션으로 나눔 — 질문 = 바깥 테가 시계방향으로 지워짐(남은 시간 SEC 초와 맞춤, 위 가운데에서 시작),
+  // [12/08 5차] 기호 없이 모션으로 나눔 — 질문 = 꽉 찬 세모(예전 남은 시간 지움은 12/08 뺌, 시간은 카드 막대에만),
   //   일시정지 = 바깥 테가 숨 쉼, 기다림 = 속에서 바깥으로 퍼짐. 지움은 테 가운데 선을 따라 그린 가림(mask)의 점선 끝을 옮김
   // [12/08 7차] 세모 모서리 살짝 둥글게(진행 막대 커서처럼, 바깥 1.5 안 구멍 1, 크기에 비례 — 모핑 모양 모두 같은 꼴 M L Q L Q L Q Z)
   // [12/08 6차] 유리 판 = 진행 막대 유리 커서(.ds-progress-cursor.is-glass)와 같은 꼴 — 판은 바깥 세모와 같은 크기(틈 없음, 12/08 디자이너), 면 흰 10% + 안쪽 테 1(흰 빛 대각선 그라데이션), 속 세모는 회색 50 + 아래 그림자
   var PRISM = '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><defs><linearGradient id="askGlassR" x1="0" y1="0" x2="1" y2="1"><stop class="ge-a" offset="0" stop-color="#fff" stop-opacity=".8"/><stop class="ge-b" offset=".5" stop-color="#fff" stop-opacity=".08"/><stop class="ge-c" offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>' +
     '<clipPath id="askGlassC"><path d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z"/></clipPath><filter id="askPmSh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation=".6" flood-color="#000" flood-opacity=".25"/></filter></defs>' +
     '<path class="pr-bg" d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z"/><path class="pr-edge" clip-path="url(#askGlassC)" d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z"/><g filter="url(#askPmSh)"><path class="pm" fill-rule="evenodd" d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z M4.542 2.066 L13.480 2.066 Q14.038 2.066 13.739 2.537 L9.311 9.499 Q9.012 9.970 8.713 9.499 L4.283 2.537 Q3.984 2.066 4.542 2.066 Z"/>';
-  var MASK_A = '<defs><mask id="askMkWipe" maskUnits="userSpaceOnUse" x="-2" y="-2" width="22.03" height="18.17"><path class="pw" pathLength="100" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter" d="M9.0117 1.0332 L16.0308 1.0332 L9.0117 12.0693 L1.9922 1.0332 Z"/></mask></defs>';
   function prismDraw(st, q) {
     if (!botBox) { return; }
     if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; prism.addEventListener("click", function (e) { if (prism.getAttribute("data-st") === "ask") { reopen(e); } }); }
@@ -452,35 +451,12 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (key !== prismKey) {
       prismKey = key; prism.setAttribute("data-v", "a"); prism.setAttribute("data-st", st);
       var svg = st ? PRISM + "</g></svg>" : "";
-      if (st === "ask") { svg = svg.replace('<path class="pm"', MASK_A + '<path class="pm" mask="url(#askMkWipe)"'); }
       prism.innerHTML = svg;
-      var pw = prism.querySelector(".pw");   // 지움 = 질문 남은 시간(뒤 질문이 앞으로 나오면 그때부터 SEC 초)
-      if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - (q.st === "change" && q.cAt ? q.cAt : q.t0)) / 1000) + "s"; }   // [12/08] 다시 선택이면 누른 순간부터 다시 10초(예전엔 질문 시각 기준이라 이미 다 지워진 채 멈춰 있었음)
+      // [12/08 디자이너] 질문 중 남은 시간 지움은 뺌 — 남은 시간은 카드 선택지 막대 한 곳에서만. 표식은 "답하지 않은 질문 있음, 누르면 열림"만(카드를 닫으면 둥둥)
       // [12/08 디자이너] 새 질문이 올 때만 작은 점에서 세모로 뿅(말풍선 등장 값). 팝오버를 닫거나 표시 자리를 바꿔 다시 보일 때는 안 뜀
       if (st === "ask" && q && q.id !== prismPopId) { prismPopId = q.id; var ps = prism.querySelector("svg"); if (ps) { ps.classList.add("is-pop"); } }
     }
     if (prism.hidden === !!st) { prism.hidden = !st; }
-    prismLit(true);
-  }
-  /*
-   * [12/08 디자이너 시험] 유리 테 빛이 보는 각도를 따름 — 지도를 돌리면 테의 대각선 빛(처음엔 왼쪽 위가 밝음)이 그만큼 돎. 빛이 바닥에 붙은 것처럼.
-   *   지도를 가만히 두면 빛도 멈춤(사람이 돌릴 때만 움직임, 빛 기준 안). 흰 빛 하나, 그라데이션 각도만 바꿈. 표식이 보일 때만 매 프레임 각도를 읽고, 바뀌었을 때만 고침
-   */
-  var litDeg = null, litOn = false;
-  function prismLit(force) {
-    if (force) { litDeg = null; }
-    if (litOn) { return; }
-    litOn = true;
-    (function loop() {
-      if (!prism || prism.hidden || !prism.firstChild || !window.APRISM_MAP_YAW) { litOn = false; return; }
-      var d = Math.round(window.APRISM_MAP_YAW() * 180 / Math.PI);
-      if (d !== litDeg) {
-        litDeg = d;
-        var g = prism.querySelector("#askGlassR");
-        if (g) { g.setAttribute("gradientTransform", "rotate(" + d + " .5 .5)"); }
-      }
-      requestAnimationFrame(loop);
-    })();
   }
   // [12/08] 지도 로봇 위 질문 표식(프리즘)을 누르면 닫았던 질문 카드를 다시 열고 맨 앞으로
   function reopen(e) {

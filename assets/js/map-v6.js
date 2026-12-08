@@ -3287,8 +3287,6 @@
     botBox.style.setProperty("--bot-ry", ry.toFixed(0));
   }
   // [12/08] 로봇 질문 팝오버가 둘 자리를 못 찾으면 각도, 배율은 그대로 두고 보는 지점만 로봇으로 옮김
-  // [12/08 디자이너 시험] 지도를 돌린 각도(처음 보는 방향 기준, 라디안) — 로봇 질문 표식 유리 테 빛이 따라 돎(robot-ask-lab-v7.js)
-  window.APRISM_MAP_YAW = function () { return yaw - HOME_YAW; };
   window.APRISM_MAP_CENTER_BOT = function () { if (onLane && renderer) { glide(yaw, pitch, zoom, onLane.here.clone()); } };
 
   // 우측 카드에서 상태를 그대로 읽어 온다. 값을 두 군데 적어 두면 언젠가 어긋난다.

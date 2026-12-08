@@ -239,16 +239,14 @@ html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--
   82% { d: path("M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z M4.542 2.066 L13.480 2.066 Q14.038 2.066 13.739 2.537 L9.311 9.499 Q9.012 9.970 8.713 9.499 L4.283 2.537 Q3.984 2.066 4.542 2.066 Z"); opacity: 1; }
   100% { d: path("M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z M4.542 2.066 L13.480 2.066 Q14.038 2.066 13.739 2.537 L9.311 9.499 Q9.012 9.970 8.713 9.499 L4.283 2.537 Q3.984 2.066 4.542 2.066 Z"); opacity: 0; }
 }
-/* 질문: 가림 선(.pw, 길이 100)의 점선 시작을 0 → 100 으로 옮겨 바깥 테를 위 가운데부터 시계방향으로 지움. 길이와 시작 시각은 JS 가 질문 남은 시간에 맞춤 */
-.ask-prism[data-v="a"] .pw { stroke-dasharray: 100 100; stroke-dashoffset: 0; animation: askMkWipe 10s linear forwards; }
-@keyframes askMkWipe { to { stroke-dashoffset: -100; } }
+/* [12/08 디자이너] 질문 중 남은 시간 지움(.pw)은 뺌 — 카드 선택지 막대와 같은 말을 해서. 질문 = 꽉 찬 세모(등장 뿅, 카드를 닫으면 둥둥) */
 /* 일시정지: 바깥 테가 14% 안으로 줄었다 돌아오며 밝아졌다 흐려짐(예전 질문 숨쉬기를 바깥 테로, 1초) */
 .ask-prism[data-v="a"][data-st="pause"] .pm { animation: askMkBreath 1s ease-in-out infinite; }   /* [12/08] 1.6 → 1초(디자이너) */
 @keyframes askMkBreath {
   0%, 100% { d: path("M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z M4.542 2.066 L13.480 2.066 Q14.038 2.066 13.739 2.537 L9.311 9.499 Q9.012 9.970 8.713 9.499 L4.283 2.537 Q3.984 2.066 4.542 2.066 Z"); opacity: 1; }
   50% { d: path("M2.552 0.728 L15.472 0.728 Q16.762 0.728 16.070 1.816 L9.704 11.825 Q9.012 12.913 8.320 11.825 L1.954 1.816 Q1.262 0.728 2.552 0.728 Z M5.168 2.505 L12.854 2.505 Q13.334 2.505 13.077 2.910 L9.269 8.897 Q9.012 9.302 8.755 8.897 L4.945 2.910 Q4.688 2.505 5.168 2.505 Z"); opacity: .35; }
 }
-@media (prefers-reduced-motion: reduce) { .ask-prism[data-v="a"] .pm { animation: none !important; opacity: 1; } .ask-prism[data-v="a"] .pw { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ask-prism[data-v="a"] .pm { animation: none !important; opacity: 1; } }
 
 /* [12/08 디자이너] v7.1 상태 선택판 정리(.rsim.has-rows) — 왼쪽 이름 칸 72 + 줄 넷, 줄 사이 8, 묶음 사이 세로 구분선. 칩 모양은 판의 칩 그대로 */
 .rsim.has-rows { gap: var(--space-8); }
