@@ -2076,9 +2076,8 @@ body.ver-7 :is(.ac-tab-count, .ds-pager-n, .ac-nth) { font-family: var(--font-fa
  * Delta 펼친 판 면 #1B1F25 에 이름을 붙임(값 그대로)
  * Delta 묻기 칸 — 상자 모서리 4(--ds-field-radius, 입력 칸과 같게), 바깥 테는 2px 밖이라 4 + 2 */
 body.ver-7 { --ds-glass-blur: 12px; --ds-glass-blur-s: 4px; --ds-delta-panel-bg: #1B1F25; }
-/* [12/08 발열] 움직이는 3D 지도 위에 떠 있는 판(로봇 패널, 지도 도구, Delta 카드와 펼친 Delta, 알림 팝업)의 흐림 = 4. 지도가 그려질 때마다 흐림을 새로 계산해 맥북 GPU 가 꽉 찼음
-   (실측 GPU 전력: 그대로 10W, 흐림과 경보 빛 끔 6.4W). 판 흐림 원칙 값(--ds-glass-blur 12)은 그대로 두고 지도 위 자리만 이 값 */
-body.ver-7 { --ds-glass-blur-map: var(--ds-glass-blur-s); }
+/* [12/08 발열] 움직이는 3D 지도 위에 떠 있는 판(로봇 패널, 지도 도구, Delta 카드와 펼친 Delta, 알림 팝업)의 흐림 값 자리 */
+body.ver-7 { --ds-glass-blur-map: var(--ds-glass-blur); }   /* [12/09] 12 → 4 는 전력 실측에서 효과가 없어(흐림 반경이 아니라 흐림이 있는지가 비용) 원래 12 로 되돌림. 값 자리는 남겨 둠 */
 body.ver-7 .right-panel { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }
 body.ver-7 .ma-v3 .ma-lower::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.4) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.4) !important; }
 body.ver-7 .map-alert.ma-v3 { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }

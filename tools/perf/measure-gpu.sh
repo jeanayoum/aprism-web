@@ -4,14 +4,15 @@
 #   - 처음에 맥 로그인 비밀번호를 한 번 묻는다(powermetrics 가 관리자 권한을 씀). 맥에 아무것도 바꾸지 않는다
 #   - 터미널이 크롬을 조종해도 되는지 처음 한 번 묻는다 → 허용
 #   - 크롬 창이 일부라도 보이게 둔다(완전히 가려지면 크롬이 그리기를 줄여 값이 낮게 나옴)
-#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 4분
+#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 3분
 BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
 WAIT="${WAIT:-30}"
 # 12/08 1차: 하나씩 끄면 거의 그대로, glow,blur 를 같이 끄면 6.2W, all 0 → 2차는 glow,blur 위에 하나씩 더 끔
 # 2차: pins, ring 은 상관없음. glow,blur 위에 r2,shimmer 를 더 끄면 3.8W(곱해지는 구조) → 3차는 glow 를 edge, surge, filter 로 나누고 r2, shimmer, orb 를 하나씩
 # 3차: blur + (edge 또는 surge) 가 비싼 층, r2 · shimmer · orb 가 쉬지 않는 움직임(셋 다 멈춰야 1.9W) → 장식 박자기(20/s), 오브 30/s, 파동 층 숨김 적용 뒤 4차
 #   "?…" 로 시작하면 주소 뒤에 그대로 붙임(예: ?decorfps=0 = 장식 박자기 끈 예전 동작)
-CASES=("" "?decorfps=0" "blur" "edge" "blur,edge" "glow,blur")
+# 4차: 장식 박자기 적용 뒤 그대로 9.4W, blur 4.4W, glow,blur 2.4W → 흐림은 유지하고 싶음(디자이너). 5차는 흐림을 판별로 나눔
+CASES=("" "blurpanel" "blursmall" "blur" "blurpanel,filter")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1
