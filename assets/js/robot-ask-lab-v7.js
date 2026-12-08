@@ -324,7 +324,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "?"; }
     if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
     if (badge.hidden === asking) { badge.hidden = !asking; }
-    prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "");
+    prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "", asking ? mq : null);
     // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
     var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
     if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
@@ -333,18 +333,27 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   /* 프리즘 표식(시안) — 질문 흰색 "?" 떠오름, 기다림 회색(로봇 라이팅 기다림 값) 세 면/변 차례로 밝아짐, 일시정지 주황(로봇 라이팅 일시정지 값) ▮▮ 멈춤, 평소 없음 */
   var PRISM = {
     // [12/08 3차] a = Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 셋(속 r1, 가운데 r2, 바깥 r3, text/primary). [4차] 셋을 따로 켜지 않고 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
-    a: '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><path class="pr-bg" d="M0 0 L18.0234 0 L9.0117 14.1689 Z"/><path class="pm" fill-rule="evenodd" d="M3.984 2.066 L14.038 2.066 L9.012 9.970 Z M7.627 4.066 L10.396 4.066 L9.011 6.243 Z"/>',
+    a: '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><path class="pr-bg" d="M0 0 L18.0234 0 L9.0117 14.1689 Z"/><path class="pm" fill-rule="evenodd" d="M0.000 0.000 L18.023 0.000 L9.012 14.169 Z M3.984 2.066 L14.038 2.066 L9.012 9.970 Z"/>',
     b: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pb-fill" points="3,3 25,3 14,24"/><line class="pe pe-1" x1="3" y1="3" x2="25" y2="3"/><line class="pe pe-2" x1="25" y1="3" x2="14" y2="24"/><line class="pe pe-3" x1="14" y1="24" x2="3" y2="3"/>'
   };
   var GLYPH = { ask: '<text x="14" y="13.2" class="pg">?</text>', pause: '<rect class="pg" x="10.6" y="7" width="2.6" height="7" rx=".6"/><rect class="pg" x="14.8" y="7" width="2.6" height="7" rx=".6"/>', wait: "" };
-  var GLYPH_A = { ask: "", wait: "" };   // Figma 표식은 기호 없이 모션으로 나눔(질문 = 가운데 테 깜빡임, 기다림 = 안에서 밖으로 차례로). 일시정지는 Figma 에 없어 지금 배지(▮▮) 그대로
-  function prismDraw(st) {
+  // [12/08 5차] Figma 표식은 기호 없이 모션으로 나눔 — 질문 = 바깥 테가 시계방향으로 지워짐(남은 시간 SEC 초와 맞춤, 위 가운데에서 시작),
+  //   일시정지 = 바깥 테가 숨 쉼(예전 질문 모션을 바깥 테로), 기다림 = 속에서 바깥으로 퍼짐. 지움은 테 가운데 선을 따라 그린 가림(mask)의 점선 끝을 옮김
+  var GLYPH_A = { ask: "", wait: "", pause: "" };
+  var MASK_A = '<defs><mask id="askMkWipe" maskUnits="userSpaceOnUse" x="-2" y="-2" width="22.03" height="18.17"><path class="pw" pathLength="100" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter" d="M9.0117 1.0332 L16.0308 1.0332 L9.0117 12.0693 L1.9922 1.0332 Z"/></mask></defs>';
+  function prismDraw(st, q) {
     if (MK === "badge" || !botBox) { if (prism) { prism.hidden = true; } return; }
-    if (MK === "a" && st === "pause") { st = ""; }
     if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; }
     if (prism.parentNode !== botBox) { botBox.appendChild(prism); }
-    var key = MK + ":" + st;
-    if (key !== prismKey) { prismKey = key; prism.setAttribute("data-v", MK); prism.setAttribute("data-st", st); prism.innerHTML = st ? PRISM[MK] + (MK === "a" ? GLYPH_A : GLYPH)[st] + "</svg>" : ""; }
+    var key = MK + ":" + st + ":" + (q ? q.id + q.st : "");
+    if (key !== prismKey) {
+      prismKey = key; prism.setAttribute("data-v", MK); prism.setAttribute("data-st", st);
+      var svg = st ? PRISM[MK] + (MK === "a" ? GLYPH_A : GLYPH)[st] + "</svg>" : "";
+      if (MK === "a" && st === "ask") { svg = svg.replace('<path class="pm"', MASK_A + '<path class="pm" mask="url(#askMkWipe)"'); }
+      prism.innerHTML = svg;
+      var pw = prism.querySelector(".pw");   // 지움 = 질문 남은 시간(뒤 질문이 앞으로 나오면 그때부터 SEC 초)
+      if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - q.t0) / 1000) + "s"; }
+    }
     if (prism.hidden === !!st) { prism.hidden = !st; }
   }
   function setMk(m) {
