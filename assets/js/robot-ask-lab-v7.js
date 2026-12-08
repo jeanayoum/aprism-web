@@ -95,7 +95,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       '<div class="ask-photo" style="background-image:url(' + PHOTO + ')"><div class="ask-loc">' + (k.wp != null ? '<span class="ask-wp">' + k.wp + "</span>" : "") + "<b>" + k.loc + "</b><time>" + clock(new Date(q.born)) + "</time></div></div>" +
       '<div class="ask-body"><p class="ask-say">' + k.say.join("<br>") + "</p>" + optsHTML(q) + "</div>" +
       "</div>" +
-      '<div class="ask-done"><div class="ask-done-line"><span data-done></span><button type="button" class="btn btn-secondary is-xs" data-ask="change">다른 선택</button></div><div class="ask-done-bar"><i></i></div></div>';
+      '<div class="ask-done"><div class="ask-done-line"><span data-done></span><button type="button" class="btn btn-secondary is-xs" data-ask="change">다른 선택하기</button></div><div class="ask-done-bar"><i></i></div></div>';
   }
 
   function ask(kind, robotId, onMap) {
@@ -297,11 +297,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       var hw = host.clientWidth, hh = host.clientHeight, h = slot.offsetHeight, x, y, top;
       var rsb = document.querySelector(".rsim"), floor = hh;
       if (rsb && !LAB && !rsb.classList.contains("is-folded")) { floor = Math.min(hh, rsb.getBoundingClientRect().top - host.getBoundingClientRect().top); }
+      var ceil = 8;   // 실험실은 위쪽 실험 판(fixed)에 머리가 가려 닫기를 못 눌렀음 — 그 아래부터
+      if (LAB && lab) { ceil = Math.max(8, Math.round(lab.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 8)); }
       if (onBot) { x = parseFloat(botBox.style.getPropertyValue("--x")); y = parseFloat(botBox.style.getPropertyValue("--y")); }
-      if (!onBot || isNaN(x) || isNaN(y)) { x = hw / 2; top = 16; }
-      else if (y - 64 - h >= 8) { top = y - 64 - h; }
+      if (!onBot || isNaN(x) || isNaN(y)) { x = hw / 2; top = Math.max(16, ceil); }
+      else if (y - 64 - h >= ceil) { top = y - 64 - h; }
       else if (y + 48 + h <= floor - 8) { top = y + 48; }
-      else { top = Math.max(8, Math.min(floor - 8 - h, y - 64 - h)); }
+      else { top = Math.max(ceil, Math.min(floor - 8 - h, y - 64 - h)); }
       x = Math.max(156 + 8, Math.min(hw - 156 - 8, x));
       var sx = Math.round(x) + "px", sy = Math.round(top) + "px";
       if (slot.style.getPropertyValue("--x") !== sx) { slot.style.setProperty("--x", sx); }
@@ -324,7 +326,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (waitBadge.parentNode !== botBox) { botBox.appendChild(waitBadge); }
     if (waitBadge.hidden === waiting) { waitBadge.hidden = !waiting; }
     var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq && !mq.closed);   // 팝오버가 로봇 위에 있으면 배지는 숨김
-    if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "?"; }
+    if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("role", "button"); badge.setAttribute("aria-label", "로봇 질문 다시 열기"); badge.textContent = "?"; badge.addEventListener("click", reopen); }
     if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
     if (badge.hidden === asking) { badge.hidden = !asking; }
     prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "", asking ? mq : null);
@@ -346,7 +348,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   var MASK_A = '<defs><mask id="askMkWipe" maskUnits="userSpaceOnUse" x="-2" y="-2" width="22.03" height="18.17"><path class="pw" pathLength="100" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter" d="M9.0117 1.0332 L16.0308 1.0332 L9.0117 12.0693 L1.9922 1.0332 Z"/></mask></defs>';
   function prismDraw(st, q) {
     if (MK === "badge" || !botBox) { if (prism) { prism.hidden = true; } return; }
-    if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; }
+    if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; prism.addEventListener("click", function (e) { if (prism.getAttribute("data-st") === "ask") { reopen(e); } }); }
     if (prism.parentNode !== botBox) { botBox.appendChild(prism); }
     var key = MK + ":" + st + ":" + (q ? q.id + q.st : "");
     if (key !== prismKey) {
@@ -358,6 +360,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       if (pw && q) { pw.style.animationDuration = SEC + "s"; pw.style.animationDelay = -Math.min(SEC, (Date.now() - q.t0) / 1000) + "s"; }
     }
     if (prism.hidden === !!st) { prism.hidden = !st; }
+  }
+  // [12/08] 지도 로봇 위 질문 표식("?" 배지, 프리즘)을 누르면 닫았던 질문 카드를 다시 열고 맨 앞으로
+  function reopen(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    var mq = qs.filter(function (q) { return q.onMap && (q.st === "ask" || q.st === "change"); })[0];
+    if (!mq) { return; }
+    mq.closed = false; mq.front = Date.now(); place();
   }
   function setMk(m) {
     MK = m; document.documentElement.setAttribute("data-ask-mk", m); prismKey = "";
@@ -429,7 +438,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + (d ? '<span class="talk-check" aria-label="기본값"></span>' : "") + "</b>" + (d ? '<span class="talk-v"><em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
       }).join("") + "</ol>";
     } else if (st === "auto") {
-      acts = '<ol class="talk-acts is-after"><li><button type="button" class="is-default" data-ask="change"><b>다른 선택</b><span class="talk-v"><em data-dleft></em></span><i></i></button></li></ol>';
+      // [12/08 4차] Figma 2345:2981 — 결과 한 줄 아래 [다른 선택하기] Small 26(글 너비만큼), 버튼 면이 남은 시간만큼 왼쪽부터 차 있다가 줄어듦(--ask-p)
+      acts = '<button type="button" class="btn btn-secondary is-xs talk-again" data-ask="change">다른 선택하기</button>';
     }
     return '<div class="talk-main">' + who + body + (st === "ask" && q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : "") + "</div>" +
       (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +

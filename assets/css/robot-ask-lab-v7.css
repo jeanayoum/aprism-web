@@ -202,6 +202,11 @@ body.ver-7 .ask-slot.is-pop .ask-body { gap: var(--space-4); padding: var(--spac
 body.ver-7 .ask-slot.is-pop .ask-say { padding: var(--space-4); text-align: left; }
 body.ver-7 .ask-slot.is-pop .ask-done-line { gap: var(--space-4); padding: var(--space-8); text-align: left; }
 body.ver-7 .ask-slot.is-pop .ask-done-line [data-done] { padding: var(--space-4); }
+/* [12/08] 지도 로봇 위 질문 표식을 누르면 질문 카드를 다시 엶(robot-ask-lab-v7.js reopen) */
+html body.ver-6 .map-bot .ask-badge, html body.ver-6 .map-bot .ask-prism[data-st="ask"] { pointer-events: auto; cursor: pointer; }
+/* [12/08] 대화형 무응답 뒤 — Figma UI_00 2345:2981: 결과 한 줄(16/24 가운데) 아래 12 에 [다른 선택하기] Small 26 글 너비, 면(secondary bg)이 남은 시간만큼 왼쪽부터 참 */
+body.ver-7 .talk .talk-again { align-self: center; background: linear-gradient(to right, var(--comp-button-secondary-bg-default) calc(var(--ask-p, 1) * 100%), transparent calc(var(--ask-p, 1) * 100%)); text-shadow: none; }
+body.ver-7 .talk .talk-again:hover, body.ver-7 .talk .talk-again:focus-visible { background-color: var(--comp-button-secondary-bg-hover, var(--comp-button-secondary-bg-default)); }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .ask { animation: none; } }
 
 
