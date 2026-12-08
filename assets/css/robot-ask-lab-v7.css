@@ -122,11 +122,6 @@ body.ver-7 .ask-slot.is-panel { flex-direction: column; flex: none; }
 body.ver-7 .ask-slot.is-panel .ask { width: 100%; animation-name: ask-in; }
 body.ver-7 .ask-slot.is-panel .ask.is-waiting { width: auto; }
 
-/* 지도 꼬리표 — 로봇 위, 남은 초 또는 대기 남은 시간 */
-body.ver-7 .ask-tag { position: absolute; z-index: 6; left: var(--x, 50%); top: var(--y, 50%); transform: translate(-50%, calc(-100% - 28px)); display: inline-flex; align-items: center; gap: var(--space-4); height: 22px; padding: var(--space-0) var(--space-8); border-radius: var(--radius-2); background: var(--ds-mappop-bg); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: var(--ds-pop-shadow); color: var(--text-primary); font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium, 500); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-body.ver-7 .ask-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-warning-icon); }
-body.ver-7 .ask-tag.is-wait i { background: var(--text-tertiary); }
-body.ver-7 .ask-tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 20px; background: var(--text-tertiary); }
 
 /* 실험실은 움직임 시뮬레이션 판을 숨김(카드가 지도 아래쪽을 씀) — 로봇 멈춤, 재생은 이 판 단추를 코드로 누름 */
 html body .rsim { visibility: hidden !important; }
@@ -168,17 +163,9 @@ body.ver-7 .talk-acts.is-after { align-items: flex-start; gap: var(--space-8); }
 body.ver-7 .talk-acts.is-after .talk-link { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--text-primary); }
 body.ver-7 .talk-undo { display: block; width: 160px; height: 2px; background: var(--text-secondary); transform-origin: left center; transform: scaleX(var(--ask-p, 1)); }
 
-/* 다른 로봇 질문, 대기 — 위쪽 한 줄 칩(누르면 맨 앞으로) */
-body.ver-7 .talk-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
-body.ver-7 .talk-chips:empty { display: none; }
-body.ver-7 .talk-chip { display: inline-flex; align-items: center; gap: var(--space-8); height: 26px; padding: var(--space-0) var(--space-8); border: 0; border-radius: var(--radius-4); background: color-mix(in srgb, var(--color-gray-900, #0b0e13) 60%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: var(--text-secondary); font: inherit; font-size: var(--font-size-12); line-height: var(--font-line-height-18); cursor: pointer; }
-body.ver-7 .talk-chip b { color: var(--text-primary); font-weight: var(--font-weight-medium, 500); }
-body.ver-7 .talk-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--status-warning-icon); }
-body.ver-7 .talk-chip.is-wait i { background: var(--text-tertiary); }
-body.ver-7 .talk-chip em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-photo { transition: none; } }
 body.ver-7 .talk-say, body.ver-7 .talk-def, body.ver-7 .talk-acts span { word-break: keep-all; }
-body.ver-7 .talk-link, body.ver-7 .talk-chip { white-space: nowrap; }
+body.ver-7 .talk-link { white-space: nowrap; }
 
 /* [12/07] 에이프로 자료 — 질문마다 선택지 2~4개, 이름 길이 다름. 기본값(V)에 남은 초 */
 body.ver-7 .talk-acts button { grid-template-columns: minmax(0, 1fr) auto; }
@@ -194,7 +181,6 @@ body.ver-7 .ask-what b { font-size: var(--font-size-14); line-height: var(--font
    기본값 = 옅은 유리 면 + 아래 남은 시간 선(왼쪽 표시선 없음), 남은 초 "9초"(V 뺌). 실험 판은 화면 아래 가운데로 옮김(위쪽 자리를 비움) */
 body.ver-7 .talk { top: calc(var(--space-20) * -1); bottom: auto; padding: calc(var(--space-20) + var(--space-20)) var(--space-20) var(--space-24); }
 body.ver-7 .talk::before { top: 0; bottom: auto; height: calc(100% + 96px); background: linear-gradient(to bottom, color-mix(in srgb, var(--color-gray-900, #0b0e13) 88%, transparent) 0%, color-mix(in srgb, var(--color-gray-900, #0b0e13) 60%, transparent) 55%, transparent 100%); }
-body.ver-7 .talk-chips { order: 2; }
 body.ver-7 .talk-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: auto; }
 body.ver-7 .talk-main { align-items: center; gap: var(--space-4); text-align: center; }
 body.ver-7 .talk-say { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-regular, 400); }
@@ -239,3 +225,13 @@ body.ver-7 .talk-acts button:hover, body.ver-7 .talk-acts button:focus-visible {
 body.ver-7 .talk-acts button.is-default { height: 38px; padding-bottom: var(--space-10, 10px); border-radius: var(--radius-0, 0); background: var(--bg-selected); }
 body.ver-7 .talk-acts button b { display: inline-flex; align-items: center; gap: var(--space-4); }
 body.ver-7 .talk-check { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ic-check) center / contain no-repeat; mask: var(--ic-check) center / contain no-repeat; }
+
+/* [12/08] 지도 꼬리표 대신 로봇 머리 위 배지 — 질문 중 = 주황 "?"(일시정지 배지와 같은 자리, 크기, 모서리 4). 색 = 사람이 답해야 함 */
+html body.ver-6 .map-bot .ask-badge { position: absolute; left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); transform: translate(-50%, -50%); display: grid; place-items: center; width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border-radius: calc(var(--radius-control, 4px) * var(--bot-zoom, 1)); background: #ffb020; box-shadow: 0 0 calc(10px * var(--bot-zoom, 1)) rgba(255, 176, 32, .55); color: #1a1300; font-size: calc(14px * var(--bot-zoom, 1)); line-height: 1; font-weight: var(--font-weight-extrabold, 800); pointer-events: none; }
+html body.ver-6 .map-bot .ask-badge[hidden] { display: none; }
+/* 남은 질문 수 — 대화 아래 작게 */
+body.ver-7 .talk-next { margin: var(--space-0); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
+body.ver-7 .talk-next:empty { display: none; }
+/* 오른쪽 패널 상태 줄 — 기다리는 동안 점 회색 */
+html body.ver-6 .rr-banner.is-ask-wait { --rr-dot: var(--bg-selected, #4e5c6a); --rr-dot-fg: #fff; }   /* 지도 배지와 같은 회색 + 점 셋 */
+html body.ver-6 .rr-banner.is-ask-wait .rr-dot::before { width: 12px; height: 4px; -webkit-mask: none; mask: none; background: radial-gradient(circle closest-side, #fff 90%, transparent 100%) 0 50% / 33.34% 100% repeat-x; }

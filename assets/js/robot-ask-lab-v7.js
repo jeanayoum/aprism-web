@@ -196,6 +196,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var now = Date.now(), pend = [];
     qs.slice().forEach(function (q) {
       if (q.st === "ask") {
+        if (at === "talk" && q !== front()) { q.t0 = now; return; }   // [12/08] 줄 선 질문 — 화면에 나오기 전엔 초를 세지 않음
         var left = SEC - (now - q.t0) / 1000;
         if (left <= 0) {
           var d = KIND[q.kind].def;
@@ -245,7 +246,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
    *   카드가 여럿이면 먼저 생긴(남은 시간 짧은) 질문이 맨 앞, 나머지는 사진 없이 작게 */
   var at = (/[?&]at=(panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
   document.documentElement.setAttribute("data-ask-at", at);
-  var slots = {}, tag = null;
+  var slots = {}, badge = null;
   function slotFor(m) {
     if (slots[m]) { return slots[m]; }
     var el = document.createElement("div");
@@ -278,18 +279,20 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   function tagDraw() {
     var mq = qs.filter(function (q) { return q.onMap; })[0];
     var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
-    if (!tag) { tag = document.createElement("div"); tag.className = "ask-tag"; tag.innerHTML = "<i></i><span></span>"; host.appendChild(tag); }
-    // [12/08] 기다리는 중은 꼬리표 대신 로봇 위 일시정지 배지(.rr-pause-go)를 가로 점 셋으로(디자이너) — .map-bot[data-ask-wait]
+    if (!botBox) { return; }
+    // [12/08] 지도 꼬리표(판단 요청 N초) 뺌 — 로봇 머리 위 배지 하나로 상태를 읽음(디자이너)
+    //   질문 중 = 주황 배지 "?"(.ask-badge), 기다리는 중 = 일시정지 배지 틀 회색 + 점 셋(.map-bot[data-ask-wait])
     var waiting = !!(mq && mq.st === "wait");
-    if (botBox) { if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } var pg = botBox.querySelector(".rr-pause-go"); if (pg && !pg.querySelector("i")) { pg.insertAdjacentHTML("beforeend", "<i></i><i></i><i></i>"); } } else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); } }
-    tag.hidden = !(mq && botOn && mq.st !== "done" && mq.st !== "auto" && !waiting);
-    if (!tag.hidden) {
-      var x = botBox.style.getPropertyValue("--x"), y = botBox.style.getPropertyValue("--y");
-      if (tag.style.getPropertyValue("--x") !== x) { tag.style.setProperty("--x", x); }
-      if (tag.style.getPropertyValue("--y") !== y) { tag.style.setProperty("--y", y); }
-      tag.classList.toggle("is-wait", mq.st === "wait");
-      setTxt(tag.querySelector("span"), mq.st === "wait" ? "기다리는 중" : "판단 요청 " + Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)));
-    }
+    if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } var pg = botBox.querySelector(".rr-pause-go"); if (pg && !pg.querySelector("i")) { pg.insertAdjacentHTML("beforeend", "<i></i><i></i><i></i>"); } }
+    else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); }
+    var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change"));
+    if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "?"; }
+    if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
+    if (badge.hidden === asking) { badge.hidden = !asking; }
+    // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
+    var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
+    if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
+    if (b) { setTxt(b, waiting ? (mq.reply || RES.battery.wait) : "일시정지"); }
   }
   function setAt(m) {
     at = m;
@@ -312,7 +315,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!talk) {
       talk = document.createElement("div");
       talk.className = "talk";
-      talk.innerHTML = '<div class="talk-chips"></div><div class="talk-row"></div>';
+      talk.innerHTML = '<div class="talk-row"></div><p class="talk-next"></p>';
       host.insertBefore(talk, host.firstChild);   // 지도 칸 맨 앞 — 같은 z 의 설비 카드, 로봇 표식이 위로
       talk.addEventListener("click", function (e) {
         var c = e.target.closest("[data-front]");
@@ -324,17 +327,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     }
     talk.hidden = false;
     var q = front();
-    // 칩 — 맨 앞이 아닌 질문, 다른 로봇의 대기
-    var chips = qs.filter(function (o) { return o !== q && o.st !== "gone" && !(o.onMap && o.st === "wait") && o.st !== "done"; });
-    var ch = talk.querySelector(".talk-chips"), ck = chips.map(function (o) { return o.id + o.st; }).join();
-    if (ch.getAttribute("data-k") !== ck) {
-      ch.setAttribute("data-k", ck);
-      ch.innerHTML = chips.map(function (o) { return '<button type="button" class="talk-chip' + (o.st === "wait" ? " is-wait" : "") + '" data-front="' + o.id + '"><i></i><b>' + o.robot + "</b><span>" + (o.st === "wait" ? "기다리는 중" : KIND[o.kind].what) + "</span><em data-chip=\"" + o.id + "\"></em></button>"; }).join("");
-    }
-    chips.forEach(function (o) {
-      var em = ch.querySelector('[data-chip="' + o.id + '"]');
-      setTxt(em, o.st === "wait" ? "" : o.st === "ask" ? Math.max(0, Math.ceil(SEC - (Date.now() - o.t0) / 1000)) + "초" : "");
-    });
+    // [12/08] 위쪽 칩 뺌 — 질문은 줄 세움(뒤 질문의 10초는 화면에 나올 때부터, tick). 대화 아래엔 남은 질문 수만
+    var nx = qs.filter(function (o) { return o !== q && (o.st === "ask" || o.st === "change"); }).length;
+    setTxt(talk.querySelector(".talk-next"), nx ? "다음 질문 " + nx : "");
     var row = talk.querySelector(".talk-row");
     var key = q ? q.id + ":" + q.st : "";
     if (key !== talkKey) {
@@ -369,7 +364,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +
       acts;
   }
-  (function loop() { if (qs.length || (tag && !tag.hidden) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
+  (function loop() { if (qs.length || (badge && !badge.hidden) || (botBox && botBox.hasAttribute("data-ask-wait")) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
   setInterval(function () { if (qs.length) { tick(); } }, 250);
 
   /* ---------- 이력 판 ---------- */
