@@ -443,6 +443,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   var PRISM = '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><defs><linearGradient id="askGlassR" x1="0" y1="0" x2="1" y2="1"><stop class="ge-a" offset="0" stop-color="#fff" stop-opacity=".8"/><stop class="ge-b" offset=".5" stop-color="#fff" stop-opacity=".08"/><stop class="ge-c" offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>' +
     '<clipPath id="askGlassC"><path d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z"/></clipPath><filter id="askPmSh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation=".6" flood-color="#000" flood-opacity=".25"/></filter></defs>' +
     '<path class="pr-bg" d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z"/><path class="pr-edge" clip-path="url(#askGlassC)" d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z"/><g filter="url(#askPmSh)"><path class="pm" fill-rule="evenodd" d="M1.500 0.000 L16.523 0.000 Q18.023 0.000 17.218 1.266 L9.817 12.903 Q9.012 14.169 8.207 12.903 L0.805 1.266 Q0.000 0.000 1.500 0.000 Z M4.542 2.066 L13.480 2.066 Q14.038 2.066 13.739 2.537 L9.311 9.499 Q9.012 9.970 8.713 9.499 L4.283 2.537 Q3.984 2.066 4.542 2.066 Z"/>';
+  var RUN_D = "M9.0117 1.0332 L16.0308 1.0332 L9.0117 12.0693 L1.9922 1.0332 Z";
+  var MASK_RUN = '<defs><mask id="askMkRun" maskUnits="userSpaceOnUse" x="-2" y="-2" width="22.03" height="18.17"><path fill="none" stroke="#4d4d4d" stroke-width="4" stroke-linejoin="miter" d="' + RUN_D + '"/><path class="pr-run" pathLength="100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="miter" d="' + RUN_D + '"/></mask></defs>';
   function prismDraw(st, q) {
     if (!botBox) { return; }
     if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; prism.addEventListener("click", function (e) { if (prism.getAttribute("data-st") === "ask") { reopen(e); } }); }
@@ -451,6 +453,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (key !== prismKey) {
       prismKey = key; prism.setAttribute("data-v", "a"); prism.setAttribute("data-st", st);
       var svg = st ? PRISM + "</g></svg>" : "";
+      // [12/08 디자이너] 기다림 = 테 위 밝은 구간이 시계방향으로 돎(CSS .pr-run). 가림 안: 바탕 회색 선(테 30%로 남김) + 흰 점선 구간. 선은 테 가운데 선, 위 가운데에서 시작
+      if (st === "wait") { svg = svg.replace('<path class="pm"', MASK_RUN + '<path class="pm" mask="url(#askMkRun)"'); }
       prism.innerHTML = svg;
       // [12/08 디자이너] 질문 중 남은 시간 지움은 뺌 — 남은 시간은 카드 선택지 막대 한 곳에서만. 표식은 "답하지 않은 질문 있음, 누르면 열림"만(카드를 닫으면 둥둥)
       // [12/08 디자이너] 새 질문이 올 때만 작은 점에서 세모로 뿅(말풍선 등장 값). 팝오버를 닫거나 표시 자리를 바꿔 다시 보일 때는 안 뜀
