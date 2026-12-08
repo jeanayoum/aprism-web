@@ -484,7 +484,24 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button>' +
       '<span class="ask-lab-gap"></span><span>표식</span><button type="button" data-mk="badge">배지</button><button type="button" data-mk="a">프리즘 면</button><button type="button" data-mk="b">프리즘 테</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
-    if (LAB) { document.body.appendChild(lab); } else { rs.insertBefore(lab, rs.querySelector(".rsim-bar")); }
+    if (!LAB) {
+      // [12/08 디자이너] v7.1 상태 선택판 정리 — 왼쪽 이름 칸 + 줄 넷(로봇 상태 / 알림 시뮬레이션 / 로봇 질문 / 질문 표시). 판(route-sim.js)의 상태 칩, 델타, 통신 묶음을 이 줄들로 옮김(묶음마다 제 클릭 처리라 옮겨도 그대로)
+      var K = Object.keys(KIND).map(function (k) { return '<button type="button" data-kind="' + k + '">' + KIND[k].what + "</button>"; }).join("");
+      lab.className = "rsim-rows";
+      lab.innerHTML =
+        '<div class="rsim-row" data-row="state"><span class="rsim-lbl">로봇 상태</span></div>' +
+        '<div class="rsim-row" data-row="sim"><span class="rsim-lbl">알림</span></div>' +
+        '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="other">다른 로봇 질문</button><button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
+          '<span class="rsim-grp is-end"><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button></span></div>' +
+        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button></span>' +
+          '<span class="rsim-grp"><span class="rsim-sub">표식</span><button type="button" data-mk="badge">배지</button><button type="button" data-mk="a">프리즘 면</button><button type="button" data-mk="b">프리즘 테</button></span></div>';
+      var chips = rs.querySelector(".rsim-chips"), simRow = lab.querySelector('[data-row="sim"]');
+      Array.prototype.forEach.call(chips.querySelectorAll(".rsim-dsim"), function (g) { simRow.appendChild(g); });
+      lab.querySelector('[data-row="state"]').appendChild(chips);
+      rs.insertBefore(lab, rs.querySelector(".rsim-bar"));
+      rs.classList.add("has-rows");
+    }
+    if (LAB) { document.body.appendChild(lab); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
     lab.querySelectorAll("[data-mk]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.mk === MK)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
