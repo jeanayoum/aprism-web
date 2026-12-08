@@ -12,7 +12,8 @@ WAIT="${WAIT:-30}"
 # 3차: blur + (edge 또는 surge) 가 비싼 층, r2 · shimmer · orb 가 쉬지 않는 움직임(셋 다 멈춰야 1.9W) → 장식 박자기(20/s), 오브 30/s, 파동 층 숨김 적용 뒤 4차
 #   "?…" 로 시작하면 주소 뒤에 그대로 붙임(예: ?decorfps=0 = 장식 박자기 끈 예전 동작)
 # 4차: 장식 박자기 적용 뒤 그대로 9.4W, blur 4.4W, glow,blur 2.4W → 흐림은 유지하고 싶음(디자이너). 5차는 흐림을 판별로 나눔
-CASES=("" "blurpanel" "blursmall" "blur" "blurpanel,filter")
+# 5차: blurpanel 8.7W(효과 작음), blursmall 3.8W, blur 2.6W → 6차는 작은 판을 하나씩 + 캔버스 불투명(?opaque=1, 흐림 그대로)
+CASES=("" "blurtools" "blurdelta" "blurbtn" "?opaque=1" "?opaque=1&off=blurbtn")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1

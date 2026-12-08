@@ -294,10 +294,12 @@ window.APRISM_ROBOT_LABEL = function (x) {
 })();
 
 /* [12/08] 발열 진단 스위치 ?off=blur,glow,anim,map,orb — 주소에 붙였을 때만 켜짐(평소 화면과 상관없음). 맥북에서 하나씩 꺼 보며 활성 상태 보기의 GPU % 를 견줌.
- *   blur 판 흐림(backdrop-filter) · glow = edge + surge + filter · edge 테두리 경보 빛 · surge 지도 틀 파동 층 · filter 모든 filter · r2 걷는 로봇 그림 · shimmer 문구 반짝임, 경로 흐름 · pins 지도 위 HTML 표식 층 · ring 지도 틀 테두리 링 · blurpanel 로봇 패널 흐림만 · blursmall 지도 도구, Delta 흐림만
+ *   blur 판 흐림(backdrop-filter) · glow = edge + surge + filter · edge 테두리 경보 빛 · surge 지도 틀 파동 층 · filter 모든 filter · r2 걷는 로봇 그림 · shimmer 문구 반짝임, 경로 흐름 · pins 지도 위 HTML 표식 층 · ring 지도 틀 테두리 링 · blurpanel 로봇 패널 흐림만 · blursmall 지도 도구, Delta 흐림만 · blurtools · blurdelta · blurbtn 은 그 셋을 하나씩
  *   anim CSS 애니메이션, 바뀜 멈춤 · map 3D 지도 그리기 멈춤(map-v6.js) · orb Delta 오브 멈춤(prism-orb.js) · all 전부 */
 (function () {
   "use strict";
+  // ?opaque=1 — 3D 지도 캔버스를 불투명하게(map-v6.js 의 성능 실험실 설정 APRISM_PERF.opaque). 지도 위 흐림이 캔버스를 아래층과 섞은 뒤 흐리는 일을 덜어 주는지 재기 위함
+  if (/[?&]opaque=1/.test(window.location.search)) { window.APRISM_PERF = window.APRISM_PERF || {}; window.APRISM_PERF.opaque = true; }
   var m = /[?&]off=([\w,]+)/.exec(window.location.search);
   if (!m) { return; }
   var off = m[1].split(","), all = off.indexOf("all") >= 0, on = function (k) { return all || off.indexOf(k) >= 0; };
@@ -309,6 +311,9 @@ window.APRISM_ROBOT_LABEL = function (x) {
   if (on("glow") || on("surge")) { css += ".two-col" + X + "::before{display:none!important}"; }   // 지도 틀 전체 새 위험 파동 층(drop-shadow 두 겹)
   if (on("glow") || on("filter")) { css += ALL + "{filter:none!important}"; }   // 모든 filter(진행 막대 빛 등)
   if (on("blurpanel")) { css += ".right-panel" + X + "{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"; }   // 오른쪽 로봇 패널 흐림만(뒤에 건물이 그려지지 않는 큰 판)
+  if (on("blurtools")) { css += ".ds-maptools" + X + "{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"; }   // 지도 도구 흐림만
+  if (on("blurdelta")) { css += ".delta3-card" + X + ",.delta3" + X + "{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"; }   // Delta 카드(접힘, 펼침) 흐림만
+  if (on("blurbtn")) { css += ".delta3-plus" + X + ",.delta3-talk" + X + "{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"; }   // Delta 카드 안 버튼 흐림만(흐림 판 안의 흐림)
   if (on("blursmall")) { css += ".ds-maptools" + X + ",.delta3-card" + X + ",.delta3" + X + ",.delta3-plus" + X + ",.delta3-talk" + X + "{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"; }   // 지도 도구, Delta 카드와 버튼 흐림만
   if (on("pins")) { css += ".map-canvas" + X + " > :is(.rr-chev,.rr-dock,.rr-pins,.rr-labels,.map-bot,.tr-pill,.rr-alert-pulse){visibility:hidden!important}"; }   // 지도를 따라 움직이는 HTML 층(지점 핀, 이름표, 로봇 표식, 도크, 꺾쇠, 층 이동 알약)
   if (on("ring")) { css += ".two-col" + X + "::after{display:none!important}"; }   // 지도 틀 1px 색 테두리(마스크로 도려낸 링)
