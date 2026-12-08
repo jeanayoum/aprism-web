@@ -197,3 +197,6 @@ body.ver-7 .ask-slot.is-pop .ask-done-bar i { background: var(--text-primary); }
 .rsim-ask button[hidden] { display: none; }
 .rsim:not(.is-ready) .rsim-ask { opacity: .35; pointer-events: none; }
 html:not([data-ask-lab]) .ask-log { left: 50%; top: auto; bottom: 200px; transform: translateX(-50%); }
+
+/* [12/08] 지점 목록 — 로봇 질문 결과로 측정 없이 지나간 지점. 목록은 신호색 하나만이라 회색 글 */
+body.ver-7 .ask-skip { flex: none; margin-left: auto; color: var(--text-secondary); white-space: nowrap; }

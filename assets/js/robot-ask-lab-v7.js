@@ -52,7 +52,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
 
   var qs = [], seq = 0, log = [];
   var botBox = null, host = null, pill = null, logBox = null, lab = null;
-  var soundOn = true, actx = null;
+  var soundOn = false, actx = null;   // [12/08] 질문은 꼭 대응할 알림이 아님(기본값으로 진행) — 소리는 기본 끔, 판에서 켤 수 있음
 
   /* ---------- 지도 시뮬레이션 — 멈춤, 재생, 자동복귀 ---------- */
   function playBtn() { return document.querySelector(".rsim-play"); }
@@ -95,6 +95,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
 
   function ask(kind, robotId, onMap) {
     var q = { id: ++seq, kind: kind, t0: Date.now(), born: Date.now(), st: "ask", onMap: !!onMap, robot: "" };
+    if (onMap) { var cur = document.querySelector('[data-timeline] .timeline-item[data-wp-state="current"]'); q.wpId = cur ? cur.getAttribute("data-waypoint") : null; }
     q.robot = onMap ? mapRobotName() : LABEL(ROBOT(robotId, "Robot 02"));
     var el = document.createElement("section");
     el.className = "ask";
@@ -142,10 +143,24 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   /* 로봇이 하는 일 — 실험실은 지도 시뮬레이션 단추로 대신 */
   function act(q, a) {
     if (!q.onMap) { return; }
+    // [12/08] 기본값이든 관제사 선택이든, 그 지점을 측정 없이 지나가면 지점 목록에 남김(알림으로 부르지 않는 대신 결과는 그 자리에)
+    if (q.wpId && ((q.kind === "shot" && a === "ignore") || (q.kind === "reach" && a === "next"))) { skips[q.wpId] = q.kind === "shot" ? "측정 못 함" : "건너뜀"; skipDraw(); }
     if (a === "dock") { simMode("return"); simGo(); }
     else if (a === "wait") { var wb = document.querySelector("[data-map-bot]"); if (wb && q.onMap) { wb.setAttribute("data-ask-wait", ""); } simMode("pause"); }   // 표시 먼저 — 지도가 일시정지로 바뀔 때 회색 빛으로 칠함   // [12/08] 기다리기 = 로봇 일시정지 상태(지도에 일시정지 배지, 점 셋으로 바뀜)
     else if (a === "stop") { simStop(); }
     else { simMode("run"); simGo(); }   // 무시하기, 다시 시도, 다음 waypoint로 이동
+  }
+
+  /* 지점 목록 표시 — route-sim 이 목록을 다시 그려도 남게 매 자리 잡기(place)마다 확인 */
+  var skips = {};
+  function skipDraw() {
+    Object.keys(skips).forEach(function (id) {
+      var it = document.querySelector('[data-timeline] .timeline-item[data-waypoint="' + id + '"]'); if (!it) { return; }
+      var row = it.querySelector(".step-title-row"); if (!row) { return; }
+      var n = row.querySelector(".ask-skip");
+      if (!n) { n = document.createElement("span"); n.className = "ask-skip t-caption"; row.appendChild(n); }
+      setTxt(n, skips[id]);
+    });
   }
 
   function done(q, html, sec, canChange) {
@@ -256,6 +271,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   function place() {
     if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; }
     if (!host) { return; }
+    skipDraw();
     if (at === "talk") { talkDraw(); tagDraw(); return; }
     var slot = slotFor(at); if (!slot) { return; }
     var q = front(), show = q && q.st !== "wait" ? q : null;
@@ -376,6 +392,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +
       acts;
   }
+  setInterval(skipDraw, 500);   // 질문이 끝난 뒤에도 목록 표시 유지
   (function loop() { if (qs.length || (badge && !badge.hidden) || (botBox && botBox.hasAttribute("data-ask-wait")) || (talk && !talk.classList.contains("is-empty"))) { place(); } requestAnimationFrame(loop); })();
   setInterval(function () { if (qs.length) { tick(); } }, 250);
 
@@ -412,7 +429,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       '<button type="button" data-lab="clear" hidden>충전 60% 도달</button>' +
       
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button>' +
-      '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
+      '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     if (LAB) { document.body.appendChild(lab); } else { rs.insertBefore(lab, rs.querySelector(".rsim-bar")); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
