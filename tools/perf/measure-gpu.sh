@@ -4,7 +4,7 @@
 #   - 처음에 맥 로그인 비밀번호를 한 번 묻는다(powermetrics 가 관리자 권한을 씀). 맥에 아무것도 바꾸지 않는다
 #   - 터미널이 크롬을 조종해도 되는지 처음 한 번 묻는다 → 허용
 #   - 크롬 창이 일부라도 보이게 둔다(완전히 가려지면 크롬이 그리기를 줄여 값이 낮게 나옴)
-#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 2분
+#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 3분
 BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
 WAIT="${WAIT:-30}"
 # 12/08 1차: 하나씩 끄면 거의 그대로, glow,blur 를 같이 끄면 6.2W, all 0 → 2차는 glow,blur 위에 하나씩 더 끔
@@ -16,7 +16,9 @@ WAIT="${WAIT:-30}"
 # 6차: 작은 판 하나씩 끄면 그대로, 셋 다 꺼야 3.8W, 캔버스 불투명 효과 없음 → 가짜 유리(APRISM_GLASS) 적용 뒤 7차
 # 7차: 가짜 유리(drawImage) 9.2W 로 효과 없음 — 지도 그림 전체를 꺼내 오는 탓으로 보여 필요한 영역만 readPixels 로 → 8차
 #   기준: realblur=1&off=blursmall = 흐림도 가짜 유리도 없음(지난번 3.8W)
-CASES=("" "?glassfps=2" "?realblur=1" "?realblur=1&off=blursmall")
+# 8차: 가짜 유리(readPixels) 5.0W(진짜 흐림 9.3W, 흐림 없음 3.9W) → 9차: 효과 작았던 모양 변화를 되돌려도 되는지 + 관제 껍데기
+#   "@control" = 관제 껍데기(전체 미션 + 미션 관제, 평소 여는 주소). 진단 스위치는 껍데기 안 화면에 안 넘어감
+CASES=("" "?decorfps=0" "?edgeold=1" "?decorfps=0&edgeold=1" "@control")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1
@@ -27,7 +29,7 @@ trap 'kill $KEEP 2>/dev/null' EXIT
 printf "\n%-14s %10s %10s\n" "끈 것" "GPU 전력" "GPU 속도"
 printf "%-14s %10s %10s\n" "--------------" "----------" "----------"
 for c in "${CASES[@]}"; do
-  if [ -z "$c" ]; then url="$BASE?r=$RANDOM"; name="(그대로)"; elif [ "${c:0:1}" = "?" ]; then url="$BASE$c&r=$RANDOM"; name="${c:1}"; else url="$BASE?off=$c&r=$RANDOM"; name="$c"; fi
+  if [ "$c" = "@control" ]; then url="${BASE%/*}/control-v7-1.html?mission=%EC%A0%95%EA%B8%B0%20%EC%88%9C%ED%9A%8C%20%EC%A0%90%EA%B2%80&r=$RANDOM"; name="관제 껍데기"; elif [ -z "$c" ]; then url="$BASE?r=$RANDOM"; name="(그대로)"; elif [ "${c:0:1}" = "?" ]; then url="$BASE$c&r=$RANDOM"; name="${c:1}"; else url="$BASE?off=$c&r=$RANDOM"; name="$c"; fi
   osascript -e "tell application \"Google Chrome\" to set URL of active tab of front window to \"$url\"" >/dev/null || { echo "크롬 조종이 막힘 — 시스템 설정 > 개인정보 보호 및 보안 > 자동화에서 터미널의 Google Chrome 을 켜 주세요"; exit 1; }
   sleep "$WAIT"
   out=$(sudo -n powermetrics --samplers gpu_power -i 2000 -n 3 2>/dev/null)

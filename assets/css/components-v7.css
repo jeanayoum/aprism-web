@@ -2025,11 +2025,16 @@ body.ver-7 .ds-empty > b { font-size: var(--font-size-18); line-height: var(--fo
 /* [12/08 발열] 위험 엣지 맥박을 투명도만 움직이게 — 예전엔 지도 판 전체 크기 안쪽 그림자(box-shadow)의 두께를 매 프레임 바꿔(3 → 8px) 레티나에서 큰 면을 프레임마다 다시 그렸음.
    지금: 두께가 정해진 빛 두 겹(::before 3px 가는 선, ::after 8px 굵은 선)을 한 번만 그려 두고 투명도만 움직임(GPU 는 겹치기만 함).
    한 박(2s) 안에 두 번 뜀 — 가는 선이 밝게 섰다 사라지며 굵은 선이 잠깐 올라와 "안으로 두꺼워지며 사라지는" 꼴, 0.3s 뒤(15%) 한 번 더. 새 위험은 처음 3박만 1.2s */
-body.ver-7 .two-col.is-critical > .edge-light::before, body.ver-7 .two-col.is-critical > .edge-light::after { will-change: opacity; }
-body.ver-7 .two-col.is-critical > .edge-light::before { box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-from) var(--glow-color-60) !important; animation: edge-pulse-thin var(--ds-alert-beat) linear infinite !important; }
-body.ver-7 .two-col.is-critical > .edge-light::after { box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-to) var(--glow-color-60) !important; animation: edge-pulse-thick var(--ds-alert-beat) linear infinite !important; }
-body.ver-7.is-surge .two-col.is-critical > .edge-light::before { animation: edge-pulse-thin var(--ds-alert-beat-new) linear 3, edge-pulse-thin var(--ds-alert-beat) linear 4s infinite !important; }
-body.ver-7.is-surge .two-col.is-critical > .edge-light::after { animation: edge-pulse-thick var(--ds-alert-beat-new) linear 3, edge-pulse-thick var(--ds-alert-beat) linear 4s infinite !important; }
+html:not([data-edge-old]) body.ver-7 .two-col.is-critical > .edge-light::before, html:not([data-edge-old]) body.ver-7 .two-col.is-critical > .edge-light::after { will-change: opacity; }
+html:not([data-edge-old]) body.ver-7 .two-col.is-critical > .edge-light::before { box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-from) var(--glow-color-60) !important; animation: edge-pulse-thin var(--ds-alert-beat) linear infinite !important; }
+html:not([data-edge-old]) body.ver-7 .two-col.is-critical > .edge-light::after { box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-to) var(--glow-color-60) !important; animation: edge-pulse-thick var(--ds-alert-beat) linear infinite !important; }
+html:not([data-edge-old]) body.ver-7.is-surge .two-col.is-critical > .edge-light::before { animation: edge-pulse-thin var(--ds-alert-beat-new) linear 3, edge-pulse-thin var(--ds-alert-beat) linear 4s infinite !important; }
+html:not([data-edge-old]) body.ver-7.is-surge .two-col.is-critical > .edge-light::after { animation: edge-pulse-thick var(--ds-alert-beat-new) linear 3, edge-pulse-thick var(--ds-alert-beat) linear 4s infinite !important; }
+/* 비교용 ?edgeold=1(ds-v7.js 가 html[data-edge-old]) — 예전 맥박(그림자 두께를 움직임) 그대로 */
+html[data-edge-old] body.ver-7 .two-col.is-critical > .edge-light::before { animation: edge-pulse var(--ds-alert-beat) linear infinite !important; }
+html[data-edge-old] body.ver-7 .two-col.is-critical > .edge-light::after { animation: edge-pulse var(--ds-alert-beat) linear .3s infinite !important; }
+html[data-edge-old] body.ver-7.is-surge .two-col.is-critical > .edge-light::before { animation: edge-beat var(--ds-alert-beat-new) linear 3, edge-pulse var(--ds-alert-beat) linear 4s infinite !important; }
+html[data-edge-old] body.ver-7.is-surge .two-col.is-critical > .edge-light::after { animation: edge-beat var(--ds-alert-beat-new) linear .3s 3, edge-pulse var(--ds-alert-beat) linear 4.3s infinite !important; }
 @keyframes edge-pulse-thin { 0% { opacity: 1; } 10% { opacity: .15; } 15% { opacity: .9; } 25% { opacity: .1; } 32%, 100% { opacity: 0; } }
 @keyframes edge-pulse-thick { 0% { opacity: 0; } 5% { opacity: .55; } 14% { opacity: 0; } 20% { opacity: .5; } 32%, 100% { opacity: 0; } }
 body.ver-7 .two-col.is-warning > .edge-light::before { animation: none !important; opacity: .6; box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-from) var(--glow-color-60); }

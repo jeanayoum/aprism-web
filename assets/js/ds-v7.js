@@ -299,6 +299,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
 (function () {
   "use strict";
   // ?opaque=1 — 3D 지도 캔버스를 불투명하게(map-v6.js 의 성능 실험실 설정 APRISM_PERF.opaque). 지도 위 흐림이 캔버스를 아래층과 섞은 뒤 흐리는 일을 덜어 주는지 재기 위함
+  if (/[?&]edgeold=1/.test(window.location.search)) { document.documentElement.setAttribute("data-edge-old", ""); }   // ?edgeold=1 — 위험 엣지 맥박 예전 방식(그림자 두께)으로(비교용, components-v7.css)
   if (/[?&]opaque=1/.test(window.location.search)) { window.APRISM_PERF = window.APRISM_PERF || {}; window.APRISM_PERF.opaque = true; }
   var m = /[?&]off=([\w,]+)/.exec(window.location.search);
   if (!m) { return; }
