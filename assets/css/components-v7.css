@@ -736,7 +736,7 @@ body.ver-7 {
   --ds-map3d-halo-run: var(--color-map3d-halo-run);   /* 로봇 아래 불빛 기본(수행) */
   --ds-map3d-halo-alert: var(--color-red-500);   /* 로봇 불빛 위험 감지, 긴급정지 */
   --ds-map3d-halo-return: var(--color-gray-450);   /* 로봇 불빛 자동복귀 */
-  --ds-map3d-halo-pause: var(--color-map3d-halo-pause);   /* 로봇 불빛 일시정지 */
+  --ds-map3d-halo-pause: var(--color-gray-0);   /* 로봇 불빛 일시정지 — [12/08 디자이너] 노랑 → 흰색(지도 일시정지 배지와 같이) */
   --ds-map3d-halo-track: var(--color-map3d-halo-track);   /* 로봇 불빛 대기 고리(다크) */
 }
 /* ---------- 지도 부품: 지도 위 HTML 층 색 (11/23, 도크, 층 이동 알약, 계단 꼬리표, 평면 지점, 로봇 표식 점, 도크 상자, 경로 규칙 표시) ----------
