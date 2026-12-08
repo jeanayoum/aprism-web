@@ -1,0 +1,22 @@
+{
+ "tris": 20980,
+ "budget": 120000,
+ "objects": 135,
+ "modules": [
+  "m1:boiler",
+  "m2:cabinet",
+  "m3:vpump",
+  "m4:tank",
+  "m5:hpump",
+  "m6:riser",
+  "m7:fire"
+ ],
+ "ao_res": 2048,
+ "samples": 128,
+ "room_m": [
+  23,
+  13.5
+ ],
+ "grid_C": 0.125,
+ "layout": "eq20-layout.json"
+}

@@ -1,0 +1,279 @@
+/* ==========================================================================
+ * v7 배지, 칩, 탭 만드는 함수 (모양은 assets/css/components-v7.css 한 곳)
+ * 화면 JS는 배지, 칩, 탭 HTML을 직접 쓰지 않고 이 함수를 부른다. 글자에 HTML을 넣어도 됨(<b> 등)
+ *
+ *   ds.badge('crit', '위험')                          판정. crit, warn 은 삼각형이 저절로 붙음
+ *   ds.badge('ok', '정상')                             판정 정상은 회색 + 큰 점이 저절로
+ *   ds.badge('crit', '위험', { iconOnly: true })        아이콘만 (글자는 읽어 주기만)
+ *   ds.badge('info', '수행중', { icon: 'play', plain: true })  태그 (면 없음). 아이콘: dot, big, play, ok, power, check, clock, delta, null(없음)
+ *   ds.badge('neutral', 'AI 추천', { icon: 'delta' })   출처
+ *   ds.badge('neutral', '01', { num: true })            로봇 번호
+ *   ds.wp(7)  ds.wp(7, { small: true })  ds.wp(4, { tone: 'crit' })  ds.wp(3, { current: true })  ds.wp('', { skip: true })  ds.wp(2, { map: true })   WP 번호 원 (20, 작은 것 16)
+ *   ds.floor('B4')                                      층 (지금 층 꼬리표 값 그대로)
+ *   ds.badgeRow(ds.badge('warn', '주의', { plain: true }), '09:58')   표 칸 안 태그 + 글자
+ *   ds.chip('위험 2', { on: false, attrs: 'data-f="crit"' })
+ *   ds.tabsLine([{ label: '조치 필요 알림', count: '12건', sel: true, attrs: '...' }, ...])
+ *   ds.tabsChip([{ label: '안전감지', sel: true }, ...])
+ *   ds.seg([{ label: '카드', sel: true }, { label: '표' }], { vertical: false })
+ *
+ * 공통 옵션: cls (덧붙일 클래스), attrs (덧붙일 속성 문자열)
+ * ========================================================================== */
+/* [11/24 디자이너] 로봇 이름 표기 = "Robot 01" 하나(대문자 ROBOT 쓰지 않음). 모든 v7 화면이 읽는 이 파일 한 곳에 둔다.
+ * 순번(0부터) 또는 이름 글("ROBOT 5", "robot 05")을 받아 "Robot 05" 로. 지도(map-v6.js) · 알림 자료(alert-data-v7.js)가 이것을 쓴다 */
+/* [11/25 디자이너] Delta 홀로그램 켜기 · 끄기(우리 구현, CSS 는 components-v7.css .ds-holo). Delta 가 만드는 동안에만 쓴다.
+ * var stop = window.APRISM_DELTA_HOLO.start(iconEl); … stop();  — 켤 때 · 끌 때 0.4초, 움직임 줄이기면 아무것도 안 함 */
+window.APRISM_DELTA_HOLO = {
+  start: function (el) {
+    if (!el || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { return function () {}; }
+    el.classList.add("ds-holo");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("is-holo"); }); });
+    return function stop() { el.classList.remove("is-holo"); setTimeout(function () { if (!el.classList.contains("is-holo")) { el.classList.remove("ds-holo"); } }, 450); };
+  }
+};
+window.APRISM_ROBOT_LABEL = function (x) {
+  function n2(k) { return window.APRISM_ROBOT_AT ? APRISM_ROBOT_AT(k) : "Robot " + (k < 10 ? "0" : "") + k; }   // [11/26] 이름은 기준 목록
+  if (typeof x === "number") { return n2(x + 1); }
+  var m = /robot\s*0*(\d+)/i.exec(String(x || ""));
+  return m ? n2(parseInt(m[1], 10)) : String(x || "");
+};
+(function () {
+  // 칩 안 아이콘 (배지 아이콘은 아래 badge() 주석)
+  function ic(kind, tone) {
+    if (!kind) return '';
+    return '<i class="ds-ic is-' + kind + (kind === 'tri' && tone === 'warn' ? ' is-warn-ic' : '') + '" aria-hidden="true"></i>';
+  }
+  function cls() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
+  function sp(a) { return a ? ' ' + a : ''; }
+
+  // 배지 아이콘은 배지 자신의 ::before (공통 CSS .ds-i-*). icon 을 안 주면 위험, 주의는 삼각형, 정상(ok)은 큰 점이 저절로, null 은 아이콘 없음
+  function badge(tone, text, o) {
+    o = o || {}; tone = tone || 'neutral';
+    var k = o.icon === undefined ? '' : (o.icon === null ? 'ds-i-none' : 'ds-i-' + o.icon);
+    var c = cls('ds-badge', 'is-' + tone, o.plain && 'is-plain', o.iconOnly && 'is-icon', o.num && 'is-num', k, o.cls);
+    var body = o.iconOnly ? '<span class="ds-sr">' + text + '</span>' : text;
+    return '<span class="' + c + '"' + sp(o.attrs) + '>' + body + '</span>';
+  }
+  /*
+   * 운영 상태 태그 (11/19 B안: 점 → 상태 모양 아이콘). 예전 클래스(.badge-info 등) 옆에 붙일 클래스를 한 곳에서 정함
+   *   ds.statusCls('run') → 'ds-badge is-plain is-info ds-i-play'   면 있는 배지는 ds.statusCls('wait', { face: true })
+   *   정하지 않은 아이콘(일시정지, 통신 Online)은 작은 점 그대로. 긴급정지는 위험 삼각형
+   */
+  var STATUS = {
+    run: 'info play', inspect: 'info play', 'return': 'info play', alert: 'info play',
+    avail: 'safe ok', done: 'neutral check', wait: 'neutral clock', idle: 'neutral clock',
+    work: 'info play', lost: 'crit power', off: 'crit power', estop: 'crit', low: 'warn', no: 'crit',
+    pause: 'neutral dot', online: 'safe dot'
+  };
+  // o.face: 면 있는 배지로 (처리 상태처럼 사진, 표 위에서 묻히는 자리, 11/20)
+  function statusCls(key, o) {
+    // 조치 진행(응답 대기, 현장 조치 중, 조치 완료)의 면 있는 배지는 테 있는 꼴(.is-progress, 11/23 Figma 1882:9168)
+    if (o && o.face && { wait: 1, work: 1, done: 1 }[key]) { return cls('ds-badge', 'is-progress', 'is-' + key, 'ds-i-progress'); }
+    var v = (STATUS[key] || 'neutral dot').split(' ');
+    return cls('ds-badge', !(o && o.face) && 'is-plain', 'is-' + v[0], v[1] && 'ds-i-' + v[1]);
+  }
+  /*
+   * 조치 목록 한 줄 (DELTA 조치 제안, 11/20). 목록은 '<div class="ds-acts" role="group">' 로 감쌈
+   *   ds.act('작업 중지 요청', { on: true, ai: true })          고르기: 체크 상자, 줄 전체가 체크(role=checkbox)
+   *   ds.act('작업 중지 요청', { result: true, sub: '현장 작업자' })   결과: 체크 아이콘, 누르지 않음
+   *   o.cls, o.attrs 덧붙임. o.sub 는 받는 사람 같은 보조 줄
+   */
+  function act(text, o) {
+    o = o || {};
+    var lead = o.result ? '<span class="ds-act-ic" aria-hidden="true"><span class="i" style="--i:var(--ic-check)"></span></span>'
+      : '<span class="ds-act-box' + (o.boxCls ? ' ' + o.boxCls : '') + '"><span class="i" style="--i:var(--ic-check)" aria-hidden="true"></span></span>';
+    var body = '<span class="' + cls('ds-act-text', o.textCls) + '">' + text + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' +
+      (o.ai ? badge('neutral', 'AI 추천', { icon: 'delta', cls: 'ma-check-tag' }) : '');
+    return o.result
+      ? '<div class="' + cls('ds-act', 'is-result', o.cls) + '" role="listitem"' + sp(o.attrs) + '>' + lead + body + '</div>'
+      : '<button type="button" class="' + cls('ds-act', o.cls) + '" role="checkbox" aria-checked="' + (o.on ? 'true' : 'false') + '"' + sp(o.attrs) + '>' + lead + body + '</button>';
+  }
+  function deltaHead(id) {
+    return '<div class="ds-delta-head"><span class="ds-delta-mark"><span class="i" style="--i:var(--ic-delta)" aria-hidden="true"></span><span' + (id ? ' id="' + id + '"' : '') + '>DELTA 조치 제안</span></span></div>';
+  }
+  function badgeRow(badgeHtml, text, o) {
+    o = o || {};
+    return '<span class="' + cls('ds-badge-row', o.cls) + '"' + sp(o.attrs) + '>' + badgeHtml + (text ? '<span>' + text + '</span>' : '') + '</span>';
+  }
+  function wp(n, o) {
+    o = o || {};
+    var c = cls('ds-wp', o.small && 'is-s', o.tone && 'is-' + o.tone, o.current && 'is-current', o.skip && 'is-skip', o.map && 'is-map', o.cls);
+    var tag = o.button ? 'button' : 'span';
+    return '<' + tag + (o.button ? ' type="button"' : '') + ' class="' + c + '"' + sp(o.attrs) + '>' + (n == null ? '' : n) + '</' + tag + '>';
+  }
+  function floor(text, o) {
+    o = o || {};
+    return '<span class="' + cls('ds-floor', o.cls) + '"' + sp(o.attrs) + '>' + text + '</span>';
+  }
+  function chip(text, o) {
+    o = o || {};
+    var c = cls('ds-chip', o.check && 'is-check', o.cls);
+    return '<button type="button" class="' + c + '" aria-pressed="' + (o.on ? 'true' : 'false') + '"' + (o.disabled ? ' disabled' : '') + sp(o.attrs) + '>' + (o.before || '') + ic(o.icon, o.tone) + text + '</button>';
+  }
+  function tabs(kind, items, o) {
+    o = o || {};
+    var c = cls(kind, o.vertical && 'is-vertical', o.cls);
+    return '<div class="' + c + '" role="tablist"' + (o.label ? ' aria-label="' + o.label + '"' : '') + sp(o.attrs) + '>' + items.map(function (t) {
+      return '<button type="button" class="' + cls('ds-tab', t.cls) + '" role="tab" aria-selected="' + (t.sel ? 'true' : 'false') + '" tabindex="' + (t.sel ? '0' : '-1') + '"' + sp(t.attrs) + '>' +
+        (t.before || '') + '<span>' + t.label + '</span>' + (t.count != null ? '<span class="ds-tab-count">' + t.count + '</span>' : '') + (t.after || '') + '</button>';
+    }).join('') + '</div>';
+  }
+  /*
+   * [11/20] 배터리 표시(.ds-battery) 단계 한 곳: 20 이하 위험, 40 이하 주의, 그 위 보통(회색). 충전 중이면 번개
+   *   batteryCls(잔량, 충전) → 클래스 글, battery(잔량, {charging, text}) → 표시 마크업(아이콘 + 숫자)
+   */
+  var BAT_CRIT = 20, BAT_WARN = 40;
+  function batteryCls(level, charging) { return "battery ds-battery" + (level <= BAT_CRIT ? " is-critical" : level <= BAT_WARN ? " is-warning" : "") + (charging ? " is-charging" : ""); }
+  function battery(level, o) {
+    o = o || {}; var v = Math.max(0, Math.min(100, Math.round(level)));
+    return '<span class="' + batteryCls(v, o.charging) + '"' + (o.text === false ? ' role="img" aria-label="배터리 ' + v + '%"' : "") + '><span class="battery-body"><span class="battery-fill" style="width:' + v + '%"></span>' + (o.charging ? '<span class="i battery-bolt" style="--i:var(--ic-bolt)" aria-hidden="true"></span>' : "") + '</span><span class="battery-tip"></span>' + (o.text === false ? "" : '<span class="ds-battery-v">' + v + "%</span>") + "</span>";
+  }
+  /*
+   * [11/23] 떠 있는 스크롤 막대(.ds-scroll): 브라우저 막대는 공통 CSS 가 숨기고(줄 너비가 막대 유무로 바뀌지 않게),
+   *   상자 안 오른쪽에 4 막대(.ds-scroll-thumb)를 띄움. 끌어서 넘김. 관제 알림 목록(.ah-list, ah-sort.js)과 같은 꼴
+   *   .ds-scroll 이 붙은 상자는 열릴 때와 나중에 생길 때 저절로 붙음
+   */
+  function scrollThumb(list) {
+    if (!list || list.hasAttribute("data-ds-thumb") || !document.body.classList.contains("ver-7")) { return; }
+    var host = list.parentElement; if (!host) { return; }
+    list.setAttribute("data-ds-thumb", "");
+    if (getComputedStyle(host).position === "static") { host.style.position = "relative"; }
+    var t = document.createElement("span"); t.className = "ds-scroll-thumb"; t.setAttribute("aria-hidden", "true"); t.hidden = true; host.appendChild(t);
+    var th = 0;
+    function update() {
+      var h = list.clientHeight, sh = list.scrollHeight;
+      if (sh <= h + 1 || !h) { t.hidden = true; return; }
+      t.hidden = false; th = Math.max(24, Math.round(h * h / sh));
+      t.style.height = th + "px";
+      t.style.top = Math.round(list.offsetTop + (h - th) * list.scrollTop / (sh - h)) + "px";
+      t.style.left = Math.round(list.offsetLeft + list.offsetWidth - 8) + "px";   /* 상자 오른쪽 끝에서 4 안쪽, 막대 4 */
+    }
+    list.addEventListener("scroll", update, { passive: true });
+    if (window.ResizeObserver) { new ResizeObserver(update).observe(list); }
+    new MutationObserver(update).observe(list, { childList: true, subtree: true });
+    host.addEventListener("mouseenter", function () { host.classList.add("is-ds-scroll-on"); });
+    host.addEventListener("mouseleave", function () { host.classList.remove("is-ds-scroll-on"); });
+    t.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); var y0 = e.clientY, s0 = list.scrollTop; t.classList.add("is-drag"); t.setPointerCapture(e.pointerId);
+      function move(ev) { var h = list.clientHeight, sh = list.scrollHeight; list.scrollTop = s0 + (ev.clientY - y0) * (sh - h) / Math.max(1, h - th); }
+      function up() { t.classList.remove("is-drag"); t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up); }
+      t.addEventListener("pointermove", move); t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
+    });
+    update();
+  }
+  function scrollAll() { Array.prototype.forEach.call(document.querySelectorAll(".ds-scroll"), scrollThumb); }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", scrollAll); } else { scrollAll(); }
+  var scrollQueued = false;
+  if (window.MutationObserver) { new MutationObserver(function () { if (scrollQueued) { return; } scrollQueued = true; requestAnimationFrame(function () { scrollQueued = false; scrollAll(); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
+  // [11/23 디자이너] 드롭다운 칩(.field-select.is-chip) — 고른 항목의 짧은 값(data-chip)을 칩에 보이고, 첫 항목이 아니면 켜짐(.is-on). [data-chip-plain] 은 켜지지 않음
+  function chipMenus() {
+    Array.prototype.forEach.call(document.querySelectorAll(".field-select.is-chip:not([data-chip-on])"), function (sel) {
+      sel.setAttribute("data-chip-on", "");
+      var val = sel.querySelector("[data-select-value]"), btn = sel.querySelector(".ds-chip.is-menu"), first = sel.querySelector(".field-option");
+      if (!val || !btn) { return; }
+      var fix = function () {
+        var opt = sel.querySelector('.field-option[aria-selected="true"]') || first;
+        var label = opt ? (opt.getAttribute("data-chip") || opt.textContent.trim()) : val.textContent.trim();
+        if (val.textContent.trim() !== label) { val.textContent = label; }
+        if (!sel.hasAttribute("data-chip-plain")) { btn.classList.toggle("is-on", !!opt && opt !== first); }
+      };
+      fix();
+      new MutationObserver(fix).observe(sel, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+    });
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", chipMenus); } else { chipMenus(); }
+  window.ds = {
+    scrollThumb: scrollThumb,
+    battery: battery, batteryCls: batteryCls, BAT_CRIT: BAT_CRIT, BAT_WARN: BAT_WARN,
+    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, floor: floor, chip: chip,
+    tabsLine: function (items, o) { return tabs('ds-tab-line', items, o); },
+    tabsChip: function (items, o) { return tabs('ds-tab-chip', items, o); },
+    seg: function (items, o) { return tabs('ds-seg', items, o); },
+  };
+})();
+
+
+/* [11/24 브랜딩] 경보 맥박 위상 맞추기 — 위험 표시가 언제 생겼든 2s 경계에 맞춰 함께 뛴다(components-v7.css "경보 맥박 하나로").
+ * CSS 애니메이션이 시작될 때 startTime 을 문서 시간의 박자 경계로 옮긴다.
+ *   바로 도는 것(지연 < 한 박): 지난 경계로 → 박이 이어서 맞음.
+ *   새 위험의 빠른 3박 뒤에 이어지는 것(지연 4s): 그 지연이 끝날 때 다음 경계에서 합류.
+ * 맥박 모양 · 박자 값은 CSS(--ds-alert-beat)가 정하고, 여기서는 위상만 맞춘다. */
+(function () {
+  'use strict';
+  if (!document.timeline) { return; }
+  // 이 파일은 <head> 에서 읽힌다 — body 가 아직 없으니 판정은 일이 생길 때 한다.
+  var NAMES = { 'edge-pulse': 1, 'kd-beat': 1, 'rr-point': 1, 'bld-ring': 1 };
+  function on() { return document.body && document.body.classList.contains('ver-7'); }
+  function beatMs() {
+    var v = getComputedStyle(document.body).getPropertyValue('--ds-alert-beat').trim();
+    var n = parseFloat(v); if (!n) { return 2000; }
+    return /ms$/.test(v) ? n : n * 1000;
+  }
+  function snapAnim(a, P) {
+    if (!a.effect || a.playState === 'idle' || a.startTime == null) { return; }
+    var t = document.timeline.currentTime, d = a.effect.getTiming().delay || 0;
+    var want = d < P ? Math.floor(t / P) * P : Math.ceil((a.startTime) / P) * P;
+    if (Math.abs(a.startTime - want) > 1) { a.startTime = want; }
+  }
+  function snapAll() {
+    if (!on() || !document.getAnimations) { return; }
+    var P = beatMs();
+    document.getAnimations().forEach(function (a) { if (NAMES[a.animationName]) { snapAnim(a, P); } });
+  }
+  var queued = false;
+  document.addEventListener('animationstart', function (e) {
+    if (!NAMES[e.animationName] || queued) { return; }
+    queued = true;
+    requestAnimationFrame(function () { queued = false; snapAll(); });
+  }, true);
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', snapAll); } else { snapAll(); }
+  window.addEventListener('load', snapAll);
+})();
+
+/* [11/24 브랜딩] 숫자 글꼴 — 알림 제목 · 안전진단 큰 값 끝의 "숫자 + 단위"(잰 값)를 .ds-meas 로 감싸 Mono 로(components-v7.css 끝).
+ * 건수("1명")는 단위 목록에 없어 그대로 SUIT. 목록을 다시 그리면 다음 프레임에 다시 감싼다. */
+(function () {
+  var SEL = ".ah-title > span:not([class]), .ac-c-title[role=\"gridcell\"], .sf .kd .big, .ac-d6-val, .map-alert .ma-reason";
+  var RE = /[+\-−]?\d+(?:[.,]\d+)?\s?(?:MPa|kPa|Pa|bar|℃|°C|%|ppm|dB|mm|kg\/cm²|m³\/h)?\s*$/;
+  function wrap(el) {
+    if (el.querySelector(".ds-meas")) return;
+    var t = el.lastChild;
+    if (!t || t.nodeType !== 3) return;
+    var m = RE.exec(t.nodeValue);
+    if (!m || !m[0].trim()) return;
+    var v = t.splitText(m.index), s = document.createElement("span");
+    s.className = "ds-meas";
+    el.insertBefore(s, v);
+    s.appendChild(v);
+  }
+  var queued = false;
+  function scan() {
+    queued = false;
+    var b = document.body;
+    if (!b || !b.classList.contains("ver-7")) return;
+    b.querySelectorAll(SEL).forEach(wrap);
+    b.querySelectorAll(MARK).forEach(wordmark);
+  }
+  /* [11/24 브랜딩] Delta 판 머리 "DELTA 조치 제안" · "DELTA 인수인계 요약" — 육각 + DELTA 글자를 DELTA 워드마크(이름과 서명)로. 육각은 작은 자리(버튼 · 배지 · 처리 정보)에만
+   * 머리를 만드는 곳이 여럿(ds.deltaHead, alert-center.js, safety.js, safety-v8.js)이라 여기 한 곳에서 바꿈 */
+  var MARK = ".ds-delta-mark, .ac-handover-mark";
+  function wordmark(el) {
+    if (el.querySelector(".ds-delta-wm")) return;
+    var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    while ((n = tw.nextNode())) {
+      if (!/^\s*DELTA\s+\S/.test(n.nodeValue)) continue;
+      n.nodeValue = n.nodeValue.replace(/^\s*DELTA\s+/, "");
+      var host = n.parentElement;
+      if (host && host.id) host.setAttribute("aria-label", "DELTA " + n.nodeValue.trim());   // aria-labelledby 로 읽는 이름엔 DELTA 를 남김
+      var w = document.createElement("span");
+      w.className = "ds-delta-wm";
+      w.setAttribute("role", "img");
+      w.setAttribute("aria-label", "DELTA");
+      var ic = el.querySelector(":scope > .i, :scope > .dlogo, :scope > svg");
+      if (ic) { ic.replaceWith(w); } else { el.insertBefore(w, el.firstChild); }
+      return;
+    }
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(scan); } }
+  new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", queue);
+})();
