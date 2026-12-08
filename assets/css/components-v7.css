@@ -674,7 +674,7 @@ body.ver-7 .ds-switch:focus-visible { outline: 2px solid var(--border-focus); ou
  * 화면: 관제, 전체 미션, 미션설정, 사전 점검. 예전 .map-tools-box(층 판 .is-floors 는 빼고) 옆에 .ds-maptools. 안의 버튼은 공통 아이콘 버튼
  * 면은 관제 기준 반투명 유리(흐림 10 + 위 밝은 선 + 아래 옅은 그림자)로 통일(11/20: 예전 미션설정, 사전 점검은 불투명 회색 800 면이었음)
  * 미션설정, 사전 점검은 monitor.css 를 안 불러 유리 값(--map-glass-*)이 없어 여기서 값을 따로 둠 */
-body.ver-7 { --ds-maptools-bg: var(--color-alpha-gray-750-55); --ds-maptools-blur: blur(var(--ds-glass-blur)); --ds-maptools-shadow: inset 0 1px 0 var(--effect-glass-edge), 0 14px 30px -18px var(--effect-glass-shadow); }
+body.ver-7 { --ds-maptools-bg: var(--color-alpha-gray-750-55); --ds-maptools-blur: blur(var(--ds-glass-blur-map)); --ds-maptools-shadow: inset 0 1px 0 var(--effect-glass-edge), 0 14px 30px -18px var(--effect-glass-shadow); }
 :root[data-theme="light"] body.ver-7 { --ds-maptools-bg: color-mix(in srgb, var(--color-gray-100) 80%, transparent); }
 body.ver-7 .ds-maptools { display: flex !important; flex-direction: column !important; gap: var(--ds-maptools-gap) !important; box-sizing: border-box !important; padding: var(--ds-maptools-pad) !important; border: 0 !important; border-radius: var(--ds-maptools-radius) !important; background-color: var(--ds-maptools-bg) !important; -webkit-backdrop-filter: var(--ds-maptools-blur) !important; backdrop-filter: var(--ds-maptools-blur) !important; box-shadow: var(--ds-maptools-shadow) !important; }
 
@@ -1810,7 +1810,7 @@ body.ver-7 .delta3:not(.is-open) { border-radius: 0 !important; }
 :root[data-theme="light"] body.ver-7 .delta3:not(.is-open).is-critical { background-image: radial-gradient(circle 226px at 0 0, color-mix(in srgb, var(--comp-alert-critical-glow-halo) 35%, transparent) 0%, color-mix(in srgb, var(--comp-alert-critical-glow-halo) 12%, transparent) 50%, transparent 100%) !important; }
 /* [11/26] 다크 Delta 판의 보라(11/24 "살짝 보라", --ds-delta-tint)를 걷음: 정상, 주의, 위험 모두 단계색만. 보라는 새 위험 순간 파동(맨 아래)에만 남김 */
 /* 접힘 카드 면 */
-body.ver-7 .delta3:not(.is-open) .delta3-card { border-radius: var(--radius-container) !important; -webkit-backdrop-filter: blur(var(--ds-glass-blur)) !important; backdrop-filter: blur(var(--ds-glass-blur)) !important; }
+body.ver-7 .delta3:not(.is-open) .delta3-card { border-radius: var(--radius-container) !important; -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }
 :root:not([data-theme="light"]) body.ver-7 .delta3:not(.is-open) .delta3-card { background-color: transparent !important; }
 :root[data-theme="light"] body.ver-7 .delta3:not(.is-open) .delta3-card { background-color: var(--tone-base) !important; }
 :root:not([data-theme="light"]) body.ver-7 .delta3:not(.is-open):not(.is-warning):not(.is-critical) .delta3-card { box-shadow: inset 0 2px 3px -1px var(--effect-glass-edge) !important; background-image: linear-gradient(to bottom, var(--bg-cell), var(--bg-glass)) !important; }
@@ -2022,10 +2022,16 @@ body.ver-7 .ds-empty > b { font-size: var(--font-size-18); line-height: var(--fo
  *   새로 생긴 위험: 처음 3번만 --ds-alert-beat-new(1.2s), 4s 부터 한 박자로(3.6s 뒤 0.4s 쉬고 2s 경계에서 합류).
  *   주의: 맥박 없이 멈춘 빛(엣지 글로우 1번 줄을 숨 가장 밝은 자리에 세움).
  * 예전: 엣지 2s(기본) · 2.4s(유리) · 급증 1.2s 계속 · 감지 카드 2.4s · 고른 핀 1.2s · 전체 층 링 1.6s. 맥박 모양(keyframes)은 그대로, 박자만 바꿈. */
-body.ver-7 .two-col.is-critical > .edge-light::before { animation: edge-pulse var(--ds-alert-beat) linear infinite !important; }
-body.ver-7 .two-col.is-critical > .edge-light::after { animation: edge-pulse var(--ds-alert-beat) linear .3s infinite !important; }
-body.ver-7.is-surge .two-col.is-critical > .edge-light::before { animation: edge-beat var(--ds-alert-beat-new) linear 3, edge-pulse var(--ds-alert-beat) linear 4s infinite !important; }
-body.ver-7.is-surge .two-col.is-critical > .edge-light::after { animation: edge-beat var(--ds-alert-beat-new) linear .3s 3, edge-pulse var(--ds-alert-beat) linear 4.3s infinite !important; }
+/* [12/08 발열] 위험 엣지 맥박을 투명도만 움직이게 — 예전엔 지도 판 전체 크기 안쪽 그림자(box-shadow)의 두께를 매 프레임 바꿔(3 → 8px) 레티나에서 큰 면을 프레임마다 다시 그렸음.
+   지금: 두께가 정해진 빛 두 겹(::before 3px 가는 선, ::after 8px 굵은 선)을 한 번만 그려 두고 투명도만 움직임(GPU 는 겹치기만 함).
+   한 박(2s) 안에 두 번 뜀 — 가는 선이 밝게 섰다 사라지며 굵은 선이 잠깐 올라와 "안으로 두꺼워지며 사라지는" 꼴, 0.3s 뒤(15%) 한 번 더. 새 위험은 처음 3박만 1.2s */
+body.ver-7 .two-col.is-critical > .edge-light::before, body.ver-7 .two-col.is-critical > .edge-light::after { will-change: opacity; }
+body.ver-7 .two-col.is-critical > .edge-light::before { box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-from) var(--glow-color-60) !important; animation: edge-pulse-thin var(--ds-alert-beat) linear infinite !important; }
+body.ver-7 .two-col.is-critical > .edge-light::after { box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-to) var(--glow-color-60) !important; animation: edge-pulse-thick var(--ds-alert-beat) linear infinite !important; }
+body.ver-7.is-surge .two-col.is-critical > .edge-light::before { animation: edge-pulse-thin var(--ds-alert-beat-new) linear 3, edge-pulse-thin var(--ds-alert-beat) linear 4s infinite !important; }
+body.ver-7.is-surge .two-col.is-critical > .edge-light::after { animation: edge-pulse-thick var(--ds-alert-beat-new) linear 3, edge-pulse-thick var(--ds-alert-beat) linear 4s infinite !important; }
+@keyframes edge-pulse-thin { 0% { opacity: 1; } 10% { opacity: .15; } 15% { opacity: .9; } 25% { opacity: .1; } 32%, 100% { opacity: 0; } }
+@keyframes edge-pulse-thick { 0% { opacity: 0; } 5% { opacity: .55; } 14% { opacity: 0; } 20% { opacity: .5; } 32%, 100% { opacity: 0; } }
 body.ver-7 .two-col.is-warning > .edge-light::before { animation: none !important; opacity: .6; box-shadow: inset 0 0 var(--pulse-blur) var(--pulse-from) var(--glow-color-60); }
 body.ver-7 .two-col.is-warning > .edge-light::after { animation: none !important; opacity: 0; }
 body.ver-7 .sf .kd.is-todo { animation: kd-beat var(--ds-alert-beat) ease-in-out infinite !important; }
@@ -2068,10 +2074,13 @@ body.ver-7 :is(.ac-tab-count, .ds-pager-n, .ac-nth) { font-family: var(--font-fa
  * Delta 펼친 판 면 #1B1F25 에 이름을 붙임(값 그대로)
  * Delta 묻기 칸 — 상자 모서리 4(--ds-field-radius, 입력 칸과 같게), 바깥 테는 2px 밖이라 4 + 2 */
 body.ver-7 { --ds-glass-blur: 12px; --ds-glass-blur-s: 4px; --ds-delta-panel-bg: #1B1F25; }
-body.ver-7 .right-panel { -webkit-backdrop-filter: blur(var(--ds-glass-blur)) !important; backdrop-filter: blur(var(--ds-glass-blur)) !important; }
-body.ver-7 .ma-v3 .ma-lower::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4) !important; backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4) !important; }
-body.ver-7 .map-alert.ma-v3 { -webkit-backdrop-filter: blur(var(--ds-glass-blur)) !important; backdrop-filter: blur(var(--ds-glass-blur)) !important; }
-body.ver-7 .delta3.is-open { -webkit-backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.12) !important; backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.12) !important; }
+/* [12/08 발열] 움직이는 3D 지도 위에 떠 있는 판(로봇 패널, 지도 도구, Delta 카드와 펼친 Delta, 알림 팝업)의 흐림 = 4. 지도가 그려질 때마다 흐림을 새로 계산해 맥북 GPU 가 꽉 찼음
+   (실측 GPU 전력: 그대로 10W, 흐림과 경보 빛 끔 6.4W). 판 흐림 원칙 값(--ds-glass-blur 12)은 그대로 두고 지도 위 자리만 이 값 */
+body.ver-7 { --ds-glass-blur-map: var(--ds-glass-blur-s); }
+body.ver-7 .right-panel { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }
+body.ver-7 .ma-v3 .ma-lower::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.4) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.4) !important; }
+body.ver-7 .map-alert.ma-v3 { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) !important; }
+body.ver-7 .delta3.is-open { -webkit-backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.12) !important; backdrop-filter: blur(var(--ds-glass-blur-map)) saturate(1.12) !important; }
 body.ver-7 .delta3 :is(.delta3-plus, .delta3-talk) { -webkit-backdrop-filter: blur(var(--ds-glass-blur-s)) !important; backdrop-filter: blur(var(--ds-glass-blur-s)) !important; }
 body.ver-7 .delta3 .ai-input { border-radius: var(--ds-field-radius) !important; }
 body.ver-7 .delta3 .ai-input::before { border-radius: calc(var(--ds-field-radius) + 2px) !important; }
