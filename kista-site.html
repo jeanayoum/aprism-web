@@ -258,7 +258,7 @@
       steps: ["전원 끄기", "두 명이 양옆에서 들어 올리기", "지정 회수 장소로 이동"],
       // (12/08) 페이로드 디스플레이에 넣을 영상 — disp: 디스플레이 비율(155:86) 칸, 작업현장 칩, 오른쪽 위 디스플레이, 단계 바 없음. 카메라는 세 몸을 잡은 채 고정
       //   (12/08 2차) 단계명은 디스플레이 아래 띠에 글자로 — 영상 칸은 띠를 뺀 위쪽(약 155:64, 녹화 1240×514). 카메라는 동쪽에서 봐 남쪽(보행자 통로)으로 옮기는 게 옆으로 지나간다
-      //   (12/08 3차) 더 가까이(3.8 → 2.6m, 몸 일부가 잘려도 됨). 검정 바탕에 그림자가 보이게 발밑만 옅은 회색 바닥(DISP_FLOOR)
+      //   (12/08 3차) 더 가까이(3.8 → 2.6m, 몸 일부가 잘려도 됨). 바닥, 그림자 없이 검정만(12/08 디자이너)
       disp: true, cam: { pos: [4.9, 1.6, 1.31], target: [2.6, 0.8, 0.4], fov: 40, view: { from: [0.93, 0.37], pitch: 18 }, fixed: true } },
   ];
 
@@ -286,14 +286,6 @@
   scene.background = new THREE.Color(0xA7ABAD);
   scene.fog = new THREE.Fog(0xA7ABAD, 34, 80);
   const FOG_PPT = scene.fog;
-  /* (12/08) 디스플레이 영상(검정 배경)용 바닥 — 가운데 옅은 회색이 가장자리로 갈수록 검정에 녹는 원판. 그림자를 받는다(검정만으론 그림자가 안 보여서) */
-  const DISP_FLOOR = (() => {
-    const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
-    const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "#fff"); r.addColorStop(0.45, "rgba(255,255,255,.75)"); r.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = r; g.fillRect(0, 0, 256, 256);
-    const m = new THREE.Mesh(new THREE.CircleGeometry(4.2, 64), new THREE.MeshStandardMaterial({ color: 0x4A4D52, roughness: 1, alphaMap: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set(2.6, 0.002, 0.7); m.receiveShadow = true; m.visible = false; scene.add(m); return m;
-  })();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
@@ -1655,7 +1647,7 @@
     document.body.style.setProperty("--arw", f.PW); document.body.style.setProperty("--arh", f.PH);
     hudScene.visible = disp ? false : document.getElementById("optHud").checked;
     // (12/08) 디스플레이 영상은 배경 없이 검정 — 공장(벽, 바닥, 설비) 묶음을 숨기고 안개를 끈다. 로봇, 작업자, 바닥 호만 남음
-    world.visible = !disp; scene.background.setHex(disp ? 0x000000 : 0xA7ABAD); scene.fog = disp ? null : FOG_PPT; DISP_FLOOR.visible = disp;
+    world.visible = !disp; scene.background.setHex(disp ? 0x000000 : 0xA7ABAD); scene.fog = disp ? null : FOG_PPT;
     const rn = document.getElementById("recNote"); if (rn) rn.textContent = `MP4(H.264) · ${W}×${H}`;
     dirty = true;
   }
