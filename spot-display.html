@@ -60,6 +60,7 @@
     @media (max-width: 1100px) { .rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .rgrid { grid-template-columns: minmax(0, 1fr); } }
     .picto-h { margin: 0; color: var(--text-primary); font-size: var(--font-size-14); }
+    .picto .pno { display: block; color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 600; font-variant-numeric: tabular-nums; }
     .picto-h small { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
     .picto-h a { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 400; }
     .picto { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-12); }
@@ -747,11 +748,17 @@ const PICTO=[
   ['r',I.ban,['금지','Prohibition'],['접근 금지','Keep out']],['r',I.detour,['우회 화살표','Detour arrow'],['우회','Detour']],['b',I.gauge,['게이지','Gauge'],['계기 판독','Gauge reading']],['b',I.wave,['음향','Sound'],['음향 측정','Sound check']],
   ['y',I.helmet,['안전모','Helmet'],['착용 안내','Wear helmet']],['b',I.mic,['마이크','Mic'],['관제 연결','Call control']],['y',I.pause,['정지','Pause'],['먼저 가세요','After you']],['y',I.uturn,['회전 화살표','Turn arrow'],['복귀 예고','Return notice']],
   ['y',I.stairs,['계단','Stairs'],['계단 진입','Stairs ahead']],['r',I.diag,['↗ 화살표','↗ Arrow'],['계단 이동','On stairs']],['y',I.tablet,['태블릿','Tablet'],['인계 확인','Handover']],
-  /* 12/07 로봇 상태 추가 */
-  ['y',I.batMid,['배터리(반)','Battery half'],['배터리 주의','Battery caution']],['r',I.commErr,['통신상태 오류','Comm error'],['통신 끊김','Signal lost']],['r',I.batHot,['배터리 과열','Battery overheat'],['배터리 과열','Battery overheat']],
-  ['r',I.robotHot,['로봇 과열','Robot overheat'],['로봇 과열','Robot overheat']],['r',I.motorHot,['모터 과열','Motor overheat'],['모터 과열','Motor overheat']],['r',I.sensor,['센서 이상','Sensor fault'],['센서 이상','Sensor fault']],
-  ['b',I.ctrlWait,['관제실 대기','Control wait'],['관제실 응답 대기 중','Waiting for control room']],['r',I.robotDown,['동작 불능','Robot down'],['주저앉음','Sat down']],
-  ['b',I.joystick,['수동 주행','Manual drive'],['관제실, 태블릿 조종','Remote or tablet']],['b',I.stairsDown,['계단 내려가기','Stairs down'],['계단 하강','Going down']]
+  /* 12.04 메일 기준 추가 항목 — 메일 번호 순, 마지막 값 = 메일 번호(배터리(반)은 메일 밖) */
+  ['r',I.commErr,['통신상태 오류','Comm error'],['통신 끊김','Signal lost'],'1.1'],
+  ['r',I.batHot,['배터리 과열','Battery overheat'],['배터리 과열','Battery overheat'],'1.2'],
+  ['r',I.robotHot,['로봇 과열','Robot overheat'],['로봇 과열','Robot overheat'],'1.3'],
+  ['r',I.motorHot,['모터 과열','Motor overheat'],['모터 과열','Motor overheat'],'1.4'],
+  ['r',I.sensor,['센서 이상','Sensor fault'],['센서 이상','Sensor fault'],'1.5'],
+  ['b',I.ctrlWait,['관제실 대기','Control wait'],['관제실 응답 대기 중','Waiting for control room'],'2.1'],
+  ['r',I.robotDown,['동작 불능','Robot down'],['주저앉음','Sat down'],'3'],
+  ['b',I.joystick,['수동 주행','Manual drive'],['관제실, 태블릿 조종','Remote or tablet'],'3.2, 4'],
+  ['b',I.stairsDown,['계단 내려가기','Stairs down'],['계단 하강','Going down'],'5'],
+  ['y',I.batMid,['배터리(반)','Battery half'],['배터리 주의','Battery caution'],'메일 외']
 ];
 
 /* ----- 이 문서의 레이아웃 (D안 시안 꼴: 재생 화면 + 단계 목록) ----- */
@@ -818,7 +825,7 @@ function bylv(){
 /* 업데이트 항목 — PICTO 앞 15종은 이전 기호, 그 뒤는 12/07 로봇 상태 추가 기호 */
 const PICTO_NEW_FROM=15;
 function picto(){
-  const fig=([c,svg,n,d])=>`<figure><div class="pt ${c}"><span class="ic">${svg}</span></div><figcaption><b>${P(n)}</b>${P(d)}</figcaption></figure>`;
+  const fig=([c,svg,n,d,no])=>`<figure><div class="pt ${c}"><span class="ic">${svg}</span></div><figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
   const nw=PICTO.slice(PICTO_NEW_FROM),old=PICTO.slice(0,PICTO_NEW_FROM);
   document.getElementById('picto-new').innerHTML=nw.map(fig).join('');
   document.getElementById('picto-old').innerHTML=old.map(fig).join('');
