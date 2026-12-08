@@ -476,7 +476,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   function talkHTML(q) {
     var k = KIND[q.kind], st = q.st;
     // [12/08] 질문 중 지도 로봇이면 이름 줄 없이 말부터(시점 보기 버튼은 디자이너 요청으로 뺌). 다른 로봇 질문, 결과 줄은 이름 그대로
-    var who = st === "ask" && q.onMap ? "" : '<div class="talk-who"><b>' + q.robot + "</b></div>";
+    var who = "";   // [12/08 디자이너] 상단 중앙은 로봇 이름 줄 없이 말부터(다른 선택, 결과 줄도)
     // [12/08 3차] 결과는 한 줄(Figma 2338:2923) — 누가 정했는지 보조 줄은 대화형에서 뺌(카드, 패널은 그대로)
     if (st !== "ask" && st !== "change" && q.onMap) { who = ""; }
     var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join("<br>")   /* [12/08 디자이너] 문장 끝마다 줄바꿈 */ + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
