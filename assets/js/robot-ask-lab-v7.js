@@ -547,13 +547,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       lab.querySelector('[data-row="state"]').appendChild(chips);
       rs.insertBefore(lab, rs.querySelector(".rsim-bar"));
       rs.classList.add("has-rows");
-      // [12/08 디자이너] 판은 폭을 줄여 지도 오른쪽 아래에(중앙 하단 질문 카드를 가리지 않게) — 지도 칸 오른쪽 끝에 맞춤
-      var dock = function () {
-        var hb = document.querySelector("[data-map-bot]"), h = hb && hb.parentNode; if (!h) { return; }
-        var v = Math.max(16, Math.round(window.innerWidth - h.getBoundingClientRect().right + 16)) + "px";
-        if (rs.style.getPropertyValue("--rsim-r") !== v) { rs.style.setProperty("--rsim-r", v); }
-      };
-      dock(); window.addEventListener("resize", dock); setInterval(dock, 1000);
+      // [12/08 디자이너] 판은 화면 오른쪽 아래(웨이포인트 패널과 겹쳐도 됨) — 중앙 하단 질문 카드를 가리지 않게. 자리는 CSS(.rsim.has-rows)
     }
     if (LAB) { document.body.appendChild(lab); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });

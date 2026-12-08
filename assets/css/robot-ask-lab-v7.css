@@ -284,8 +284,8 @@ body.ver-7 .ask-slot.is-pop .ask { transform-origin: var(--ox, 50%) var(--oy, 10
 @keyframes ask-pop-out { from { opacity: 0; transform: scale(.2); } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-row.is-enter, body.ver-7 .ask-slot :is(.is-bottom, .is-pop) .ask, body.ver-7 .ask-slot.is-bottom .ask, body.ver-7 .ask-slot.is-pop .ask { animation: none; } }
 
-/* [12/08 디자이너] 상태 선택판 — 폭 472(중앙 하단 질문 카드 600 이 판 왼쪽에 들어가게), 지도 오른쪽 아래(--rsim-r = 지도 칸 오른쪽 끝, robot-ask-lab-v7.js). 줄이 넘치면 이름 칸 오른쪽에서 줄바꿈, 단추 작게 */
-html body .rsim.has-rows { left: auto; right: var(--rsim-r, 16px); transform: none; width: min(472px, calc(100% - 32px)); font-size: 12px; }
+/* [12/08 디자이너] 상태 선택판 — 폭 600, 화면 오른쪽 아래 16(웨이포인트 패널과 겹쳐도 됨, 중앙 하단 질문 카드는 겹치면 판 왼쪽으로 비킴). 줄이 넘치면 이름 칸 오른쪽에서 줄바꿈, 단추 작게 */
+html body .rsim.has-rows { left: auto; right: 16px; transform: none; width: min(600px, calc(100% - 32px)); font-size: 12px; }
 .rsim.has-rows .rsim-row { position: relative; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; padding-left: 64px; min-height: 26px; }
 .rsim.has-rows .rsim-lbl { position: absolute; left: 0; top: 4px; width: 60px; }
 .rsim.has-rows .rsim-row .rsim-chips { gap: 4px; }
