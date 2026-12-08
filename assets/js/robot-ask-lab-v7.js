@@ -354,6 +354,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         if (slot.getAttribute("data-side") !== side) { slot.setAttribute("data-side", side); }
       }
       x += w / 2;   // 자리 칸은 가운데 기준(translateX -50%)
+      // [12/08 디자이너] 팝오버는 로봇에서 말풍선처럼 튀어나옴 — 커지는 기준점 = 카드 안에서 본 로봇 자리(몸 가운데)
+      var ox = isNaN(bx) ? w / 2 : bx - x + w / 2, oy = isNaN(by) ? 0 : by - (parseFloat(bs.getPropertyValue("--bot-head")) || 30) / 2 - top;
+      slot.style.setProperty("--ox", Math.round(ox) + "px"); slot.style.setProperty("--oy", Math.round(oy) + "px");
       var sx = Math.round(x) + "px", sy = Math.round(top) + "px";
       if (slot.style.getPropertyValue("--x") !== sx) { slot.style.setProperty("--x", sx); }
       if (slot.style.getPropertyValue("--y") !== sy) { slot.style.setProperty("--y", sy); }
@@ -420,7 +423,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   /* ---------- 대화형(12/02 기본) — 상자 없이 요소만: 얼굴, 이름, 남은 초, 로봇 말, 사진, 선택지 목록. 지도 중앙 하단
    *   디자이너 레퍼런스: 동물의 숲(이름 탭 + 말 + 오른쪽 선택지), 중국 전기차 HUD(판 없이 글과 아이콘만 장면 위에)
    *   맨 앞 질문 하나만 크게, 나머지는 위쪽 한 줄 칩(누르면 맨 앞으로) */
-  var talk = null, talkKey = "";
+  var talk = null, talkKey = "", talkId = null;
   function front() {
     return qs.filter(function (q) { return q.st !== "gone" && !(q.st === "wait"); })
       .sort(function (a, b) { return (b.front || 0) - (a.front || 0) || a.t0 - b.t0; })[0] || null;
@@ -451,6 +454,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       talkKey = key;
       row.innerHTML = q ? talkHTML(q) : "";
       talk.classList.toggle("is-empty", !q);
+      // [12/08 디자이너] 상단 중앙은 새 질문이 뜰 때만 위에서 아래로 들어옴(같은 질문의 상태 바뀜은 그대로)
+      if (q && q.id !== talkId) { row.classList.remove("is-enter"); void row.offsetWidth; row.classList.add("is-enter"); }
+      talkId = q ? q.id : null;
     }
     if (!q) { return; }
     var left = Math.max(0, SEC - (Date.now() - (q.st === "change" ? q.cAt : q.t0)) / 1000);   // 다른 선택은 누른 때부터 10초
