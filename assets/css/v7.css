@@ -655,7 +655,7 @@ body.ver-7 .ma-req-actions > .btn { flex: 1 1 0; min-width: 0; height: var(--siz
 body.ver-7 .rr-pin .rr-pin-head::before {
   --fw: calc(8px * var(--pz, 1)); --fr: calc(2.875px * var(--pz, 1)); --fh: calc(4px * var(--pz, 1));
   content: ""; position: absolute; left: 50%; top: 100%; width: var(--fw); height: 0;
-  border-top: var(--fh) solid; border-top-color: inherit; transform: translateX(-50%); pointer-events: none;
+  border-top: var(--fh) solid; border-top-color: var(--pin, currentColor);   /* [12/08] 목 = 막대 색(예전 = 원 테 색 — 측정 중 흰 테, 측정 끝 어두운 테라 머리와 막대 사이가 끊겨 보임) */ transform: translateX(-50%); pointer-events: none;
   -webkit-mask: radial-gradient(var(--fr) var(--fh) at 0 100%, transparent calc(100% - .5px), #000 100%) left / 50% 100% no-repeat,
                 radial-gradient(var(--fr) var(--fh) at 100% 100%, transparent calc(100% - .5px), #000 100%) right / 50% 100% no-repeat;
           mask: radial-gradient(var(--fr) var(--fh) at 0 100%, transparent calc(100% - .5px), #000 100%) left / 50% 100% no-repeat,
