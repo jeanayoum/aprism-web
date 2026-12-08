@@ -342,7 +342,7 @@
     if (st === "ask" || st === "change") {
       acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
         var d = st === "ask" && o.id === k.def;
-        return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + "</b>" + (d ? '<span class="talk-v">V <em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
+        return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + "</b>" + (d ? '<span class="talk-v"><em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
       }).join("") + "</ol>";
     } else if (st === "auto") {
       acts = '<div class="talk-acts is-after"><button type="button" class="talk-link" data-ask="change">다른 선택</button><i class="talk-undo"></i></div>';

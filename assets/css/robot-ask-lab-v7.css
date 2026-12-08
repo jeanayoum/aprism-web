@@ -188,3 +188,22 @@ body.ver-7 .ask-acts { display: flex; flex-wrap: wrap; }
 body.ver-7 .ask-acts .btn { flex: 1 1 0; min-width: max-content; }
 body.ver-7 .ask-v { margin-left: var(--space-4); font-variant-numeric: tabular-nums; }
 body.ver-7 .ask-what b { font-size: var(--font-size-14); line-height: var(--font-line-height-22, 22px); font-weight: var(--font-weight-medium, 500); }
+
+/* ---------- [12/08] 대화형 = 지도 위쪽 가운데(디자이너 Figma UI_00 2338:2900) ----------
+   로봇 이름 → 말 → 선택지(폭 296)를 가운데로 쌓음. 사진과 [로봇 시점으로 보기]는 뺌(Figma 수정본). 그늘은 위에서 아래로 옅어짐
+   기본값 = 옅은 유리 면 + 아래 남은 시간 선(왼쪽 표시선 없음), 남은 초 "9초"(V 뺌). 실험 판은 화면 아래 가운데로 옮김(위쪽 자리를 비움) */
+body.ver-7 .talk { top: calc(var(--space-20) * -1); bottom: auto; padding: calc(var(--space-20) + var(--space-20)) var(--space-20) var(--space-24); }
+body.ver-7 .talk::before { top: 0; bottom: auto; height: calc(100% + 96px); background: linear-gradient(to bottom, color-mix(in srgb, var(--color-gray-900, #0b0e13) 88%, transparent) 0%, color-mix(in srgb, var(--color-gray-900, #0b0e13) 60%, transparent) 55%, transparent 100%); }
+body.ver-7 .talk-chips { order: 2; }
+body.ver-7 .talk-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: auto; }
+body.ver-7 .talk-main { align-items: center; gap: var(--space-4); text-align: center; }
+body.ver-7 .talk-say { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-regular, 400); }
+body.ver-7 .talk-photo, body.ver-7 .talk-main [data-ask="chase"] { display: none; }
+body.ver-7 .talk-acts { width: 296px; }
+body.ver-7 .talk-acts button b { color: var(--text-secondary); font-weight: var(--font-weight-extrabold, 800); }
+body.ver-7 .talk-acts button.is-default { background: var(--bg-glass, color-mix(in srgb, #2c3843 55%, transparent)); }
+body.ver-7 .talk-acts button.is-default b, body.ver-7 .talk-acts button:hover b { color: var(--text-primary); }
+body.ver-7 .talk-acts button.is-default::before { display: none; }
+body.ver-7 .talk-acts button i { left: 0; right: 0; bottom: 0; opacity: 1; background: var(--text-primary); }
+body.ver-7 .talk-acts.is-after { align-items: center; }
+.ask-lab { top: auto; bottom: 16px; left: 50%; transform: translateX(-50%); }
