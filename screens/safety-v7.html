@@ -5,10 +5,10 @@
 <head>
   <meta charset="UTF-8" />
   <!-- v7(11/06~) — v6 화면 복제. 화면 사이 *-v6.html 주소를 v7 로 잇는다(v7.js). 영문판은 이 줄을 빼고 만든다 -->
-  <script src="../assets/js/demo-base-v7.js?v=cf8f7f31"></script>
-  <script src="../assets/js/v7.js?v=79c6843e"></script>
+  <script src="../assets/js/demo-base-v7.js?v=67eefc2d"></script>
+  <script src="../assets/js/v7.js?v=2e9d7906"></script>
   <!-- [11/10] 알림 데이터 한 곳 — 관제 · 안전진단 · 알림 센터 · 전체 미션이 같은 알림 12건을 읽는다(alert-data-v7.js) -->
-  <script src="../assets/js/alert-data-v7.js?v=499e3979"></script>
+  <script src="../assets/js/alert-data-v7.js?v=c8b8e02c"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>v7 안전진단 — APRISM</title>
   <meta name="description" content="안전진단 — 순회 미션마다 감지 6종(안전 · 누출 · 온도 · 계기 · 이상음향 · 부분방전)의 판정을 카드 · 표로 보고, 자세히 보기에서 근거를 확인해 현장 조치를 요청한다." />
@@ -16,20 +16,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" />
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=d79c1b24" />
-  <link rel="stylesheet" href="../assets/css/app-shell.css?v=38ece0f3" />
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=cb338e94" />
+  <link rel="stylesheet" href="../assets/css/app-shell.css?v=63273372" />
   <link rel="stylesheet" href="../assets/css/icons-outline.css?v=86d19675" />
   <link rel="stylesheet" href="../assets/css/text-parts.css?v=e38e19ea" />
-  <link rel="stylesheet" href="../assets/css/safety.css?v=179d5738" />
+  <link rel="stylesheet" href="../assets/css/safety.css?v=8477d74a" />
   <!-- v3 전용 규칙 — v2.2 는 10/21 부로 멈췄다. v3 에서 바꾸는 것은 여기(body.ver-3)에. -->
-  <link rel="stylesheet" href="../assets/css/v3.css?v=842e8b00" />
+  <link rel="stylesheet" href="../assets/css/v3.css?v=52e5612e" />
   <!-- v5 전용 규칙 — v4 는 10/29 부로 멈췄다. v5 에서 바꾸는 것은 여기(body.ver-5)에. -->
   <link rel="stylesheet" href="../assets/css/v5.css?v=aefc22b4" />
   <!-- v6 전용 규칙 — v5 는 10/30 부로 멈췄다. v6 에서 바꾸는 것은 여기(body.ver-6)에. -->
   <link rel="stylesheet" href="../assets/css/v6.css?v=bb3fd290" />
-  <link rel="stylesheet" href="../assets/css/v7.css?v=a9196206" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=38cdf5f8" />
-  <script src="../assets/js/ds-v7.js?v=f07e5824"></script>
+  <link rel="stylesheet" href="../assets/css/v7.css?v=bfad9477" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=1491a91d" />
+  <script src="../assets/js/ds-v7.js?v=34afbf7c"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -45,7 +45,7 @@
   </style>
   <!-- [11/02] [진단 상세] 모핑 — 이 두 화면만 페이지 전환을 연다(morph-v6.js 가 다른 길은 건너뛴다) -->
   <style>@view-transition { navigation: auto; }</style>
-  <script src="../assets/js/morph-v6.js?v=5a01ec7d"></script>
+  <script src="../assets/js/morph-v6.js?v=9f4ab2ba"></script>
 </head>
 <!-- .v2-2 — v2.2 와 같은 아웃라인 아이콘 세트(icons-outline.css). -->
 <body class="v2-2 ver-3 ver-5 ver-6 ver-7">
@@ -161,11 +161,11 @@
   </div>
 </div>
 
-<script src="../assets/js/theme.js?v=f47a1618"></script>
+<script src="../assets/js/theme.js?v=b3fb5a3a"></script>
 <!-- [11/02] 미니맵 경로 = 관제 지도의 미션별 길(mini-routes.js) — safety.js svg2 가 routeL 로 읽는다 -->
-<script src="../assets/js/mini-routes.js?v=3d6c0f64"></script>
-<script src="../assets/js/mini-plan.js?v=12b3a704"></script>
-<script src="../assets/js/verdict-v6.js?v=ee80312a"></script>
+<script src="../assets/js/mini-routes.js?v=4c19e4ab"></script>
+<script src="../assets/js/mini-plan.js?v=2c6f4081"></script>
+<script src="../assets/js/verdict-v6.js?v=90e4199e"></script>
 <script src="../assets/js/safety.js?v=efa5bae8"></script>
 <!-- [10/30 v6] 상단 미션 탭(관제 · 통합 순회 현황과 같다) — safety.js 가 그린 미션 메뉴를 읽는다 -->
 <script src="../assets/js/mission-tabs-v6.js?v=78d31b42"></script>

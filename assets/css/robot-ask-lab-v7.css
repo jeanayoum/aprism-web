@@ -98,6 +98,8 @@ body.ver-7 .talk-main { width: 296px; padding-bottom: var(--space-8); gap: var(-
 body.ver-7 .talk-cam { text-shadow: none; }
 body.ver-7 .talk::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-s, 4px)); backdrop-filter: blur(var(--ds-glass-blur-s, 4px)); -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent); mask-image: linear-gradient(to bottom, #000 50%, transparent); }
 body.ver-7 .talk-acts button.is-default { border-radius: var(--radius-2); }
+/* [12/08 디자이너] 상단 중앙 그늘은 오른쪽 로봇 패널(.floating col-3) 앞에서 끊기지 않고 지도 틀 오른쪽 끝까지 — 넘친 쪽은 지도 틀(.two-col, overflow hidden, 모서리 8)이 자름. 로봇 패널은 DOM 뒤라 그늘 위에 그대로 */
+body.ver-7 .talk::before { right: -100vw; }
 
 
 /* [12/08 3차] Figma 2338:2895 — 말 아래 흰 빛 뺌, 말과 선택지 사이 12. 선택지는 유리 판 하나(bg/glass, 흐림 20, 모서리 4) 안에 줄만
