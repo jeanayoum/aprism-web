@@ -3,8 +3,6 @@
  *   v6 한글판은 11/06 피드백 전 상태로 멈춘다. 영문판 *-v6-en.html 은 v7 한글판에서 만든다(tools/build-en.mjs).
  */
 
-html[lang="en"] body.ver-7 .sb-tab[data-mission] .sb-tab-name { overflow: hidden; text-overflow: ellipsis; }
-html[lang="en"] body.ver-7 .sb-tabs { overflow-x: visible; flex: 1 1 auto; }
 
 /*
  * [11/06 디자이너] 왼쪽 "오늘 확인된 알림" 머리를 예전 배치로 — 이름 · 건수(점) …… 오른쪽 끝 접기, [전체보기]는 위 최신 알림 하나만(HTML).
@@ -14,23 +12,8 @@ body.ver-7 .done-head { justify-content: space-between; gap: var(--space-8); }
 body.ver-7 .done-head .done-count { margin-left: auto; }
 body.ver-7 .done-head .done-fold { margin-right: calc(var(--space-4) * -1); }
 /* [11/06 디자이너] 두 목록 사이 선은 다시 뺀다(v6 처럼 투명) — 머리 이름 위계(16 / 14)로 나뉜다 */
-/* [11/06] 탭 줄이 남는 자리를 다 쓰게 — 탭 묶음이 글 폭만큼만 잡혀(1203) 오른쪽 226px 이 비어 있었다. 줄을 채우고 양옆 여백을 8 로:
- *   1920 에서 미션 탭 하나 ≈ 168(가장 긴 "M2 발전기실 설비 점검 ▲" 가 말줄임 없이 든다), 좁은 화면에선 같은 폭으로 함께 줄고 넘치면 말줄임 */
-body.ver-7 .sb-tabs { flex: 1 1 auto; padding: 0 var(--space-8) 0 0; }   /* 왼쪽은 0 — v6 처럼 [전체 미션] 탭이 로고 칸(76)에 바로 붙는다 */
-body.ver-7 .sb-tab[data-mission] { padding: 0 var(--space-8); }
 
-/*
- * [11/10 v7 · UT 개선 시각화 1b — 내부 결정] 미션 탭은 기본을 번호만(M2 ▲), 지금 보는 탭만 번호 + 이름.
- *   v6 사용성 테스트에서 미션 이름을 16명 중 12명이 지금 지점 이름으로 답했고, 상태 파악 중 탭을 누른 사람은 0명 — 아홉 개의 긴 이름이 읽히지 않았다.
- *   위 "모두 같은 폭(최대 184)" 규칙(11/06)을 대신한다: 탭은 제 내용 폭. 전체 이름은 마우스 올림(title)으로 그대로 본다.
- *   알림 기호(▲ · ⓧ)와 새 위험 점은 번호 옆에 남는다 — 다른 미션에 무슨 일이 났는지는 이름 없이도 보인다.
- *   탭 줄을 쓰는 다섯 화면(관제 · 전체 미션 · 안전진단 · 미션 설정 · 사전 점검)과 영문판이 같은 규칙을 탄다.
- */
-body.ver-7 .sb-tab[data-mission],
-html[lang="en"] body.ver-7 .sb-tab[data-mission] { flex: 0 0 auto; max-width: none; min-width: 56px; justify-content: center; padding: 0 var(--space-12); }
-body.ver-7 .sb-tab[data-mission]:not(.is-on) .sb-tab-name { display: none; }
-body.ver-7 .sb-tab[data-mission].is-on .sb-tab-name,
-html[lang="en"] body.ver-7 .sb-tab[data-mission].is-on .sb-tab-name { overflow: visible; text-overflow: clip; white-space: nowrap; }
+/* [12/08] 상단 미션 탭 너비 규칙(11/06, 11/10)은 components-v7.css "상단 미션 탭" 절로 옮김 — v7.css 를 싣지 않는 안전진단 v6.1 도 같게 */
 
 /* [11/06 디자이너] [알림 센터 ›] — 조치 필요 알림 머리 오른쪽(알림 목록 바로 위). 글 뒤 화살표 사이 2 */
 body.ver-7 .ah-head .ah-all { display: inline-flex; align-items: center; gap: var(--space-2); }

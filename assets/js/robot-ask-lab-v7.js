@@ -491,7 +491,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!talk) {
       talk = document.createElement("div");
       talk.className = "talk";
-      talk.innerHTML = '<div class="talk-row"></div><p class="talk-next"></p>';
+      talk.innerHTML = '<div class="talk-blur" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="talk-row"></div><p class="talk-next"></p>';   // [12/08] 흐림 층 넷(아래로 갈수록 옅게, CSS .talk-blur)
       host.insertBefore(talk, host.firstChild);   // 지도 칸 맨 앞 — 같은 z 의 설비 카드, 로봇 표식이 위로
       talk.addEventListener("click", function (e) {
         var c = e.target.closest("[data-front]");
