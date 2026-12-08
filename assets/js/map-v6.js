@@ -3033,12 +3033,12 @@
    *   앞은 빛이 퍼지게 강조한다(10/29 디자이너) — 링 안 부채꼴 그라데이션 + 앞 호, 링 밖은 초록 시야 빔이 이어받는다(파랑 빔과 겹치던 것).
    *   그림은 시안의 05 기립완료: 빗금 원판 + 겹친 원 넷(보조선) + 옅은 3방위 호(30%) + 갈 방향(앞) 호만 그린 점멸(2.4초 · 35↔100%).
    *   상태 — 걷기(이동 · 위험 감지 · 자동복귀)는 앞 호 점멸, 서기(측정 · 일시정지)는 앞 호를 켠 채 멈춤, 완료는 01 대기(링 12%),
-   *   긴급정지 · 끊김은 끈다 — 초록 빛이 "괜찮다"로 읽히면 안 된다. 휠 로봇(Robot 05)은 시안 밖이라 뺀다.
+   *   끊김은 끈다(긴급정지는 11/05 부터 빨강) — 초록 빛이 "괜찮다"로 읽히면 안 된다. 규칙 정리 = aprism-web/CLAUDE.md "로봇 라이팅"(12/08). 휠 로봇(Robot 05)은 시안 밖이라 뺀다.
    * [11/05 디자이너] 빗금 원판 · 테 · 겹친 원 넷 · 앞 부채꼴 빛을 걷고 호만 남긴다. 호는 흰색으로 그려 상태색을 입힌다(HALO_TINT) —
    *   위험 감지 빨강, 자동복귀 회색. 지점 측정은 파란 눈금(.rr-ring, v6.css 가 숨김) 대신 앞 호가 시야 빔과 함께 좌우를 둘러보며 밝기가 숨 쉰다(11/06).
    */
   var HALO_R = 0.77, HALO_G = "#3BE07A", HALO_GX = 0x3BE07A;
-  var HALO_TINT = { alert: 0xff383c, estop: 0xff383c, "return": 0x9ea8bb, pause: 0xffb020 };   // [11/05] 긴급정지도 빨강, 일시정지 노랑(주의 세모 #ffcc00 보다 주황 쪽)
+  var HALO_TINT = { alert: 0xff383c, estop: 0xff383c, "return": 0x9ea8bb, pause: 0xffb020, wait: 0x9ea8bb };   // [11/05] 긴급정지도 빨강, 일시정지 노랑(주의 세모 #ffcc00 보다 주황 쪽)
   var HALO_PAUSE = 0xffb020, HALO_TRACK = "#1F3328", MAP3D_HOME = 0x8894aa;   // 그 밖은 초록(HALO_GX). 빨강 = danger/500, 회색 = 복귀 회색(RR_GRAY)
   var HALO_BREATH = 1800;   // 측정 중 앞 호 밝기 숨 한 번(ms)
   var halo = null;
@@ -3132,7 +3132,7 @@
     halo.base.material.opacity = 0.3; halo.ring.material.opacity = 1;
     var walk = DOG_MOTION[st] === "walk", now = performance.now();
     var tint = HALO_TINT[st] || HALO_GX;
-    if (st === "pause" && botBox && botBox.hasAttribute("data-ask-wait")) { tint = HALO_TINT["return"]; }   // [12/08] 로봇 응답 실험실 — 관제사가 고른 기다리기(충전 대기)는 사람이 할 일이 없어 주황 대신 회색
+    if (st === "pause" && botBox && botBox.hasAttribute("data-ask-wait")) { tint = HALO_TINT.wait; }   // [12/08] 로봇 응답 실험실 — 관제사가 고른 기다리기(충전 대기)는 사람이 할 일이 없어 주황 대신 회색
     halo.base.material.color.setHex(tint); halo.front.material.color.setHex(tint); halo.duo.material.color.setHex(tint); halo.brk.material.color.setHex(tint);
     halo.duo.material.opacity = walk ? 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(now / 2400 * Math.PI * 2)) : 1;   // 걷는 동안 두 줄이 천천히 숨 쉰다
     // [11/06 리뷰 제안] 측정 중 — 앞 호가 시야 빔과 같은 각도로 좌우를 둘러보고(빔: rrTick 의 sin(t / 650) · 0.42), 1.8초 박자로 밝기가 숨 쉰다.
@@ -4394,7 +4394,7 @@
       ln.fan.add(ln.fanEdge);
     }
     // [10/29] Spot 은 시야 빔도 바닥 투사(라이팅 A)의 초록 — 파랑 빔과 초록 호가 앞쪽에서 겹쳤다(디자이너). 앞 호에서 빔으로 빛이 퍼져 나간다.
-    var fanHex = robotKind(ln.id) === "spot" ? (m === "alert" ? 0xff383c : m === "pause" ? (botBox && botBox.hasAttribute("data-ask-wait") ? HALO_TINT["return"] : HALO_PAUSE) : m === "return" ? HALO_TINT["return"] : HALO_GX) : (m === "pause" ? RR_GRAY : m === "return" ? rrNeutral() : blue);
+    var fanHex = robotKind(ln.id) === "spot" ? (m === "alert" ? 0xff383c : m === "pause" ? (botBox && botBox.hasAttribute("data-ask-wait") ? HALO_TINT.wait : HALO_PAUSE) : m === "return" ? HALO_TINT["return"] : HALO_GX) : (m === "pause" ? RR_GRAY : m === "return" ? rrNeutral() : blue);
     if (ln.fanEdge) { var fo = rrGhostMats.filter(function (o) { return o.fan === ln.fan; })[0]; if (fo) { fo.p.color.setHex(fanHex); } }
     if (ln.fan && ln.fan.material) { ln.fan.material.color.setHex(fanHex); ln.fan.material.opacity = robotKind(ln.id) === "spot" ? (m === "pause" ? 0.45 : 0.55) : 0.9; }   // F 시야 빔 — 로봇색 부채꼴. Spot 초록은 진해서 0.9 면 칠한 면이 된다 — 0.55(일시정지 0.3)로 빛처럼
     if (botBox) {
@@ -7367,7 +7367,7 @@
     WP_HALO = hx("wp-ring", WP_HALO);
     HALO_GX = hx("halo-run", HALO_GX); HALO_G = css(HALO_GX);
     HALO_TINT.alert = HALO_TINT.estop = hx("halo-alert", HALO_TINT.alert); HALO_TINT["return"] = hx("halo-return", HALO_TINT["return"]);
-    HALO_PAUSE = HALO_TINT.pause = hx("halo-pause", HALO_PAUSE); HALO_TRACK = css(hx("halo-track", 0x1f3328));
+    HALO_PAUSE = HALO_TINT.pause = hx("halo-pause", HALO_PAUSE); HALO_TINT.wait = hx("halo-wait", HALO_TINT.wait); HALO_TRACK = css(hx("halo-track", 0x1f3328));
     MAP3D_HOME = hx("home", MAP3D_HOME);
     probe.remove();
   }
