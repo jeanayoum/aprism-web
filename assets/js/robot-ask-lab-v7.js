@@ -234,7 +234,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   /* 지금 로봇 상황 — 가는(재는) 지점, 지도 상태. 다른 선택을 닫는 기준 */
   var RR_NAME = { estop: "긴급정지", lost: "통신 끊김", done: "미션 완료", "return": "자동복귀", pause: "일시정지" };
   function sitNow() {
-    var it = document.querySelector("[data-timeline] .timeline-item[data-waypoint].is-running"), wp = it ? it.getAttribute("data-waypoint") : "";
+    // [12/08] 질문으로 멈춘 동안은 is-running 이 빠져 빈 값이 됐고, 다시 붙는 순간 "지점이 바뀜"으로 읽혀 다시 선택이 곧바로 닫혔음 → 지금 지점(data-wp-state=current)도 봄
+    var it = document.querySelector("[data-timeline] .timeline-item[data-waypoint].is-running") || document.querySelector('[data-timeline] .timeline-item[data-waypoint][data-wp-state="current"]'), wp = it ? it.getAttribute("data-waypoint") : "";
     var b = document.querySelector("[data-map-bot]");
     return { wp: wp, n: parseInt(wp.replace(/\D+/g, ""), 10) || "", rr: b ? b.getAttribute("data-rr") || "" : "" };
   }
@@ -289,7 +290,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         //   로봇은 기본값대로 이미 움직이는 중이라 오래 열어 두면 지금 행동과 어긋난 선택을 하게 됨
         if (q !== front()) { q.cAt = now; return; }
         var cl = SEC - (now - q.cAt) / 1000, sn = q.onMap ? sitNow() : null, why = "";
-        if (sn && q.cCtx && sn.wp !== q.cCtx.wp && sn.wp) { why = "로봇이 " + sn.n + "번 지점으로 이동해 선택 닫힘"; }
+        if (sn && q.cCtx && sn.wp && q.cCtx.wp && sn.wp !== q.cCtx.wp) { why = "로봇이 " + sn.n + "번 지점으로 이동해 선택 닫힘"; }
         else if (sn && q.cCtx && sn.rr !== q.cCtx.rr && /^(estop|lost|done|return|pause)$/.test(sn.rr)) { why = "로봇이 " + (RR_NAME[sn.rr] || "다른 상태") + "(으)로 바뀌어 선택 닫힘"; }   // 이동, 측정, 위험 감지 사이 오감은 순회 안이라 닫지 않음
         else if (cl <= 0) { why = "선택 시간 지남, 기본값(" + oname(q.kind, q.auto) + ") 유지"; }
         if (why) { record(q, why, true); q.reply = why; q.sub = ""; done(q, why, 4); return; }
