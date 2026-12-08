@@ -383,8 +383,7 @@ body.ver-7 :is(
   body.ver-7 .ma-v3 .ma-reason,
   body.ver-7 .ma-v3 .ma-title,
   body.ver-7 .ma-wp-label .mwl-place,
-  body.ver-7 .progress-percent,
-  body.ver-7 .rr-st .rr-resume
+  body.ver-7 .progress-percent
 ) { font-weight: var(--font-weight-bold) !important; }
 body.ver-7 :is(
   .ac-mono,

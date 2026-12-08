@@ -217,7 +217,7 @@
       if (m === "inspect") { return st7("blue is-measure", "", "측정 중", '<span data-rr="pct">0%</span>'); }
       if (m === "run") { return st7("blue", "", "이동 중", '<span data-rr="eta"></span>'); }
       if (m === "alert") { return st7("red", "", "위험 감지", '<span data-rr="eta"></span>'); }
-      if (m === "pause") { return st7("gray", "", '일시정지 <span data-rr="held">1:24</span>', "", '<button type="button" class="rr-resume">재개</button>'); }
+      if (m === "pause") { return st7("gray", "", '일시정지 <span data-rr="held">1:24</span>', "", '<button type="button" class="rr-go btn btn-secondary is-xs" data-rr-resume>재개</button>'); }   // [12/08 디자이너] 공통 보조 버튼 Small 26(예전 .rr-resume 꼴을 안 받게 이름을 나눔)
       if (m === "estop") { return st7("red", "", "긴급정지", "현장 복구 필요"); }
       if (m === "lost") { return st7("gray", "", "통신 끊김", "마지막 통신 2분 전"); }
       return "";
@@ -252,7 +252,7 @@
         wrap.className = "rr-notes";
         wrap.innerHTML = html;
         card.appendChild(wrap);
-        var rb = wrap.querySelector(".rr-resume");
+        var rb = wrap.querySelector(".rr-resume, [data-rr-resume]");
         if (rb) { rb.addEventListener("click", function (e) { e.stopPropagation(); resume(); }); }
       }
     }
