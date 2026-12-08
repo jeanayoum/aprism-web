@@ -660,6 +660,7 @@
   window.addEventListener("aprism:shown", function () { if (bgMissed) { bgMissed = false; frame(); } });
   function frame() {
     if (bgHidden()) { bgMissed = true; return; }
+    if (window.APRISM_OFF && window.APRISM_OFF.map) { return; }   // [12/08] 발열 진단 ?off=map(ds-v7.js)
     if (inFrame) { return frameBody(); }   // 그리는 중에 다시 불리면(재귀) 잰 자리를 그대로 쓴다
     inFrame = true; boxMemo = null;
     try { frameBody(); } finally { inFrame = false; boxMemo = null; }
