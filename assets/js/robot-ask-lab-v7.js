@@ -513,7 +513,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     lab.setAttribute("aria-label", LAB ? "질의 응답 실험" : "로봇 질문 시뮬레이션");
     lab.innerHTML = (LAB ? '<span>지도 로봇 질문</span>' : "<span>로봇 질문</span>") +
       Object.keys(KIND).map(function (k) { return '<button type="button" data-kind="' + k + '">' + KIND[k].what + "</button>"; }).join("") +
-      '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
+      '<span class="ask-lab-gap"></span>' +
       '<button type="button" data-lab="clear" hidden>충전 60% 도달</button>' +
       
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button>' +
@@ -525,7 +525,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       lab.innerHTML =
         '<div class="rsim-row" data-row="state"><span class="rsim-lbl">로봇 상태</span></div>' +
         '<div class="rsim-row" data-row="sim"><span class="rsim-lbl">알림</span></div>' +
-        '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="other">다른 로봇 질문</button><button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
+        '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
           '<span class="rsim-grp is-end"><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button></span></div>' +
         '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button></span></div>';
       var chips = rs.querySelector(".rsim-chips"), simRow = lab.querySelector('[data-row="sim"]');
