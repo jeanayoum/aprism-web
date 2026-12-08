@@ -27,7 +27,7 @@
 
 
 
-html body .rsim { visibility: hidden !important; }
+html[data-ask-lab] body .rsim { visibility: hidden !important; }   /* 실험실만. v7.1 관제는 판을 보이고 "로봇 질문" 줄을 그 안에 둠 */
 
 /* ---------- 대화형(12/02 기본, 얼굴 그림은 12/02 디자이너 결정으로 뺌) — 판, 상자 없이 요소만 장면 위에. 읽히는 것은 아래에서 올라오는 옅은 그늘과 글자 그림자로 ---------- */
 /* 그늘은 지도 칸(.map-canvas)보다 20 바깥, 지도 틀(.two-col, 모서리 8 잘림) 끝까지 — 12/02 디자이너 "바깥쪽 여백 없이 꽉차게". 글 자리는 그대로(안쪽 여백에 20 더함) */
@@ -174,9 +174,7 @@ body.ver-7 .ask-slot.is-bottom .ask-photo { width: 300px; min-height: 188px; }
 body.ver-7 .ask-slot.is-bottom .ask-body { width: 300px; }
 
 /* 팝오버 — 지도 로봇 위 폭 312(사진 312 x 176 위, 글 아래). 결과는 말 한 줄 + 폭 가득 [다른 선택] + 카드 아래 시간 선 */
-body.ver-7 .ask-slot.is-pop { position: absolute; z-index: 7; left: var(--x, 50%); top: var(--y, 16px); width: 312px; transform: translate(-50%, calc(-100% - 64px)); }
-body.ver-7 .ask-slot.is-pop[data-pos="below"] { transform: translate(-50%, 48px); }
-body.ver-7 .ask-slot.is-pop[data-pos="top"] { transform: translate(-50%, 0); }
+body.ver-7 .ask-slot.is-pop { position: absolute; z-index: 7; left: var(--x, 50%); top: var(--y, 16px); width: 312px; transform: translateX(-50%); }   /* 세로 자리(--y = 카드 위 끝)는 JS place() 가 정함 */
 body.ver-7 .ask-slot.is-pop .ask { width: 312px; }
 body.ver-7 .ask-slot.is-pop .ask-ask { flex-direction: column; }
 body.ver-7 .ask-slot.is-pop .ask-photo { width: 312px; height: 176px; }
@@ -188,3 +186,14 @@ body.ver-7 .ask-slot.is-pop .ask-done-bar { background: transparent; }
 body.ver-7 .ask-slot.is-pop .ask-done-bar i { background: var(--text-primary); }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .ask { animation: none; } }
 
+
+/* [12/08] v7.1 관제 — 상태 선택판(.rsim) 안 "로봇 질문" 줄. 칩 모양은 판의 상태 칩(route-rules .rsim-chips)과 같음 */
+.rsim-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rsim-ask > span:not(.ask-lab-gap) { color: #8b95a7; }
+.rsim-ask .ask-lab-gap { width: 1px; height: 18px; margin: 0 4px; background: #2f3a4c; }
+.rsim-ask button { font: inherit; border: 1px solid #2f3a4c; background: transparent; color: #c5ccd8; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.rsim-ask button:hover { background: #1b2230; }
+.rsim-ask button[aria-pressed="true"] { background: #e4e8ef; color: #0a0e15; border-color: #e4e8ef; font-weight: 700; }
+.rsim-ask button[hidden] { display: none; }
+.rsim:not(.is-ready) .rsim-ask { opacity: .35; pointer-events: none; }
+html:not([data-ask-lab]) .ask-log { left: 50%; top: auto; bottom: 200px; transform: translateX(-50%); }

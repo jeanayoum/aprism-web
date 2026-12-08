@@ -262,19 +262,26 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (show && show.el.parentNode !== slot) { slot.insertBefore(show.el, slot.firstChild); }
     Array.prototype.forEach.call(slot.querySelectorAll(".ask"), function (e) { if (!show || e !== show.el) { slot.removeChild(e); } });
     slot.hidden = !show;
+    if (at === "bottom" && !LAB) {   // v7.1 — 지도 아래 상태 선택판(fixed)에 가리지 않게 그 위로
+      var rsb = document.querySelector(".rsim"), off = "";
+      if (rsb && !rsb.classList.contains("is-folded")) { off = Math.max(16, Math.round(host.getBoundingClientRect().bottom - rsb.getBoundingClientRect().top + 8)) + "px"; }
+      if (slot.style.bottom !== off) { slot.style.bottom = off; }
+    }
     var nx = qs.filter(function (o) { return o !== show && (o.st === "ask" || o.st === "change"); }).length;
     setTxt(slot.querySelector(".ask-next"), nx ? "다음 질문 " + nx : "");
     if (show && at === "pop") {
+      // 로봇 위(머리 배지 위 64)에 둘 자리가 있으면 위, 없으면 아래(48), 둘 다 모자라면 지도 안에 들어오게 밀어 넣음. 아래 끝 = 상태 선택판 위
       var onBot = show.onMap && botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
-      var hw = host.clientWidth, x, y, below = false;
-      if (onBot) {
-        x = parseFloat(botBox.style.getPropertyValue("--x")); y = parseFloat(botBox.style.getPropertyValue("--y"));
-        below = y - slot.offsetHeight - 64 < 8;
-      }
-      if (!onBot || isNaN(x) || isNaN(y)) { x = hw / 2; y = 16; slot.setAttribute("data-pos", "top"); }
-      else { slot.setAttribute("data-pos", below ? "below" : "above"); }
+      var hw = host.clientWidth, hh = host.clientHeight, h = slot.offsetHeight, x, y, top;
+      var rsb = document.querySelector(".rsim"), floor = hh;
+      if (rsb && !LAB && !rsb.classList.contains("is-folded")) { floor = Math.min(hh, rsb.getBoundingClientRect().top - host.getBoundingClientRect().top); }
+      if (onBot) { x = parseFloat(botBox.style.getPropertyValue("--x")); y = parseFloat(botBox.style.getPropertyValue("--y")); }
+      if (!onBot || isNaN(x) || isNaN(y)) { x = hw / 2; top = 16; }
+      else if (y - 64 - h >= 8) { top = y - 64 - h; }
+      else if (y + 48 + h <= floor - 8) { top = y + 48; }
+      else { top = Math.max(8, Math.min(floor - 8 - h, y - 64 - h)); }
       x = Math.max(156 + 8, Math.min(hw - 156 - 8, x));
-      var sx = Math.round(x) + "px", sy = Math.round(y) + "px";
+      var sx = Math.round(x) + "px", sy = Math.round(top) + "px";
       if (slot.style.getPropertyValue("--x") !== sx) { slot.style.setProperty("--x", sx); }
       if (slot.style.getPropertyValue("--y") !== sy) { slot.style.setProperty("--y", sy); }
     }
@@ -389,18 +396,24 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     lab.querySelector('[data-lab="clear"]').hidden = !qs.some(function (q) { return q.onMap && q.st === "wait"; });
     setTxt(lab.querySelector('[data-lab="log"]'), "조치 이력 " + log.length);
   }
+  // [12/08] v7.1 관제(main-v7-1)에도 실음 — 실험 판 대신 지도 아래 상태 선택판(.rsim, route-sim.js)에 "로봇 질문" 줄로 합침(디자이너)
+  var LAB = /lab-robot-ask/.test(location.pathname);
+  if (LAB) { document.documentElement.setAttribute("data-ask-lab", ""); }
   function build() {
+    var rs = LAB ? null : document.querySelector(".rsim");
+    if (!LAB && !rs) { setTimeout(build, 300); return; }   // 상태 선택판이 먼저 생겨야 함
     lab = document.createElement("div");
-    lab.className = "ask-lab";
-    lab.setAttribute("aria-label", "질의 응답 실험");
-    lab.innerHTML = '<span>지도 로봇 질문</span>' +
+    lab.className = LAB ? "ask-lab" : "rsim-ask";
+    lab.setAttribute("role", "group");
+    lab.setAttribute("aria-label", LAB ? "질의 응답 실험" : "로봇 질문 시뮬레이션");
+    lab.innerHTML = (LAB ? '<span>지도 로봇 질문</span>' : "<span>로봇 질문</span>") +
       Object.keys(KIND).map(function (k) { return '<button type="button" data-kind="' + k + '">' + KIND[k].what + "</button>"; }).join("") +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="other">다른 로봇 질문</button>' +
       '<button type="button" data-lab="clear" hidden>충전 60% 도달</button>' +
       
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="true">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
-    document.body.appendChild(lab);
+    if (LAB) { document.body.appendChild(lab); } else { rs.insertBefore(lab, rs.querySelector(".rsim-bar")); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
     lab.addEventListener("click", function (e) {
@@ -415,7 +428,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     });
     logBox = document.createElement("section");
     logBox.className = "ask-log"; logBox.hidden = true;
-    logBox.innerHTML = "<h2>조치 이력 (실험실 기록)</h2><p>아직 기록 없음</p><ol></ol>";
+    logBox.innerHTML = "<h2>조치 이력 (" + (LAB ? "실험실" : "시연") + " 기록)</h2><p>아직 기록 없음</p><ol></ol>";
     document.body.appendChild(logBox);
     pill = document.createElement("button");
     pill.type = "button"; pill.className = "ask-pill";
