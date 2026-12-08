@@ -17,7 +17,8 @@
     !/(mission-setup|mission-precheck|building|main|control|alert-center)-v7[^\/]*\.html$/.test(location.pathname);
   var RX71 = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v[67]\.html(?=$|[?#])/;
   // [12/08] 안전진단은 v6 으로 결정(v7, v8 rejected) — v7.1 관제 화면에서 가는 안전진단은 v6.1(safety-v6-1.html)
-  var ON71 = /-v7-1[^\/]*\.html$/.test(location.pathname);
+  //   보고서 v7 도 작업판(v7.1 관제, v6.1 안전진단)과 같이 쓰므로 보고서에서 가는 안전진단도 v6.1
+  var ON71 = /-v7-1[^\/]*\.html$/.test(location.pathname) || /\/report-v7\.html$/.test(location.pathname);
   var RXSF = /(^|\/)safety-v[67]\.html(?=$|[?#])/;
   function to7(u) {
     if (typeof u !== "string") { return u; }

@@ -1,7 +1,7 @@
 /*
  * [12/08] 안전진단 v6.1 주소 잇기 — 안전진단은 v6 으로 결정(디자이너, v7 · v8 은 rejected). safety-v6-1.html 에만 싣는다.
- *   화면 모양은 v6 그대로(v7.js 를 싣지 않음 — v7 계정 메뉴, 글자 바꾸기 등이 끼어들지 않게).
- *   주소만: 안전진단 → safety-v6-1, 관제 여섯 장(미션 설정, 사전 점검, 통합 순회 현황, 미션 관제, 알림 센터, 관제 껍데기) → 작업판 v7.1. 보고서는 v6 그대로
+ *   v7.js 는 싣지 않는다 — v7.js 주소 잇기가 안전진단을 v7 로 보내므로. 공용 CSS, 알림 데이터는 화면이 따로 싣는다.
+ *   주소만: 안전진단 → safety-v6-1, 관제 여섯 장(미션 설정, 사전 점검, 통합 순회 현황, 미션 관제, 알림 센터, 관제 껍데기) → 작업판 v7.1, 보고서 → v7(12/08 디자이너)
  *   1) JS 가 부르는 window.aprismHref  2) 링크 · iframe 등의 속성(바뀔 때마다)  3) 그래도 빠진 이동은 Navigation API 로
  */
 (function () {
@@ -10,9 +10,10 @@
   var RX_SAFE = /(^|\/)safety-v[678](-[ab]|-study)?\.html(?=$|[?#])/;
   function to61(u) {
     if (typeof u !== "string") { return u; }
-    return u.replace(RX_CTRL, "$1$2-v7-1.html").replace(RX_SAFE, "$1safety-v6-1.html");
+    return u.replace(RX_CTRL, "$1$2-v7-1.html").replace(RX_SAFE, "$1safety-v6-1.html").replace(/(^|\/)report-v6\.html(?=$|[?#])/, "$1report-v7.html");
   }
   window.aprismHref = to61;
+  window.APRISM_VER = 7;   // 공용 JS 가 v7 화면으로 읽는 표시(v7.js 와 같은 값)
   var ATTRS = ["href", "src", "data-goto", "data-monitor-href", "data-modal-confirm", "action"];
   function fix(el) {
     if (!el || !el.getAttribute) { return; }
