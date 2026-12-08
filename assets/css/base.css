@@ -53,6 +53,12 @@ body {
   gap: var(--space-8);
 }
 
+/* 12/08 문서 머리줄 로고 = 클라이언트 최신 워드마크(assets/img/logo, 로그인 v2 와 같음). 어두운 바탕 흰색, 밝은 바탕 검정 */
+.brand-wordmark { display: block; height: 14px; width: auto; }
+.brand-wordmark-light { display: none; }
+:root[data-theme="light"] .brand-wordmark-dark { display: none; }
+:root[data-theme="light"] .brand-wordmark-light { display: block; }
+
 .brand-mark {
   width: 14px;
   height: 14px;

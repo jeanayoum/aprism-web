@@ -6,13 +6,13 @@
   <title>APRISM — 화면 퍼블리싱</title>
   <meta name="description" content="APRISM 공장 환경점검 로봇 관제 대시보드 화면 퍼블리싱" />
   <link rel="stylesheet" href="./assets/css/tokens.css?v=d79c1b24" />
-  <link rel="stylesheet" href="./assets/css/base.css?v=1472dbd3" />
+  <link rel="stylesheet" href="./assets/css/base.css?v=25eaa663" />
 </head>
 <body>
   <header class="site-header">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">APRISM</span>
+      <img class="brand-wordmark brand-wordmark-dark" src="./assets/img/logo/aprism-dark.svg" alt="APRISM" />
+      <img class="brand-wordmark brand-wordmark-light" src="./assets/img/logo/aprism.svg" alt="APRISM" />
     </div>
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="테마 전환">
       <span data-theme-label>Dark</span>
@@ -112,6 +112,21 @@
          [11/20] 보기는 index-fold.js 가 바꾼다 — 최신 판이 제목 옆 카드, 이전 판은 오른쪽 한 줄 목록(내림차순). 화면 이름 링크도 최신 판으로 맞춘다. -->
     <section class="screens" aria-labelledby="screens-title">
       <h2 id="screens-title" class="visually-hidden">화면</h2>
+
+      <!-- 12/08 디자이너: 페이로드 디스플레이 화면은 내부 문서에서 꺼내 맨 위 항목으로 -->
+      <article class="screen-row">
+        <header class="screen-head">
+          <span class="screen-code">SPOT</span>
+          <a class="screen-title" href="./spot-display.html">페이로드 디스플레이 화면</a>
+        </header>
+        <ol class="ver-list">
+          <li class="ver-card is-latest">
+            <a class="ver-link" href="./spot-display.html"><span class="ver-name">v1</span><span class="ver-tag">시나리오 14개, 12.04 메일 추가 항목</span></a>
+            <span class="ver-date">2026.12.08</span>
+            <span class="ver-badge">최신</span>
+          </li>
+        </ol>
+      </article>
 
       <article class="screen-row">
         <header class="screen-head">
@@ -490,7 +505,6 @@
         <section class="internal-group" aria-label="리서치">
           <p class="internal-label">리서치</p>
           <ul class="internal-list">
-            <li><a href="./spot-display.html">페이로드 디스플레이 화면 — 시나리오 14개 (26.12.08)</a></li>
             <li><a href="./kista-site.html">KISTA 발표 작업현장 3D 공간 — 장면 6개 · 영상 녹화 (26.11.18)</a></li>
           </ul>
         </section>
