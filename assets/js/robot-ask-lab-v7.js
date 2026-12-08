@@ -516,7 +516,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       '<span class="ask-lab-gap"></span>' +
       '<button type="button" data-lab="clear" hidden>충전 60% 도달</button>' +
       
-      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button>' +
+      '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">상단 중앙</button><button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     if (!LAB) {
       // [12/08 디자이너] v7.1 상태 선택판 정리 — 왼쪽 이름 칸 + 줄 넷(로봇 상태 / 알림 시뮬레이션 / 로봇 질문 / 질문 표시). 판(route-sim.js)의 상태 칩, 델타, 통신 묶음을 이 줄들로 옮김(묶음마다 제 클릭 처리라 옮겨도 그대로)
@@ -527,7 +527,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         '<div class="rsim-row" data-row="sim"><span class="rsim-lbl">알림</span></div>' +
         '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
           '<span class="rsim-grp is-end"><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button></span></div>' +
-        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button></span></div>';
+        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">상단 중앙</button><button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button></span></div>';
       var chips = rs.querySelector(".rsim-chips"), simRow = lab.querySelector('[data-row="sim"]');
       Array.prototype.forEach.call(chips.querySelectorAll(".rsim-dsim"), function (g) { simRow.appendChild(g); });
       lab.querySelector('[data-row="state"]').appendChild(chips);
