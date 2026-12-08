@@ -197,6 +197,11 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!q.onMap) { return; }
     // [12/08] 기본값이든 관제사 선택이든, 그 지점을 측정 없이 지나가면 지점 목록에 남김(알림으로 부르지 않는 대신 결과는 그 자리에)
     if (q.wpId && ((q.kind === "shot" && a === "ignore") || (q.kind === "reach" && a === "next"))) { skips[q.wpId] = q.kind === "shot" ? "측정 못 함" : "건너뜀"; skipDraw(); }
+    var RS = window.APRISM_RSIM;
+    // [12/09] 답과 같은 행동 — 촬영 실패 "다시 시도"는 그 지점에서 다시 측정, 도달 실패 "다음 waypoint로"는 그 지점을 측정 없이 지나 다음 지점으로, "정지"는 일시정지 상태로(예전엔 멈추기만 해 상태가 "이동 중"으로 남음)
+    if (q.kind === "shot" && a === "retry" && RS) { RS.retake(); return; }
+    if (q.kind === "reach" && a === "next" && RS) { RS.skipNext(); return; }
+    if (a === "stop") { simStop(); simMode("pause"); return; }
     if (a === "dock") { simMode("return"); simGo(); }
     else if (a === "wait") { var wb = document.querySelector("[data-map-bot]"); if (wb && q.onMap) { wb.setAttribute("data-ask-wait", ""); } simMode("pause"); }   // 표시 먼저 — 지도가 일시정지로 바뀔 때 회색 빛으로 칠함   // [12/08] 기다리기 = 로봇 일시정지 상태(지도에 일시정지 배지, 점 셋으로 바뀜)
     else if (a === "stop") { simStop(); }

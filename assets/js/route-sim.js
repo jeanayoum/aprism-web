@@ -91,6 +91,7 @@
 
   var api = null, range = box.querySelector("input"), pct = box.querySelector(".rsim-pct"), play = box.querySelector(".rsim-play");
   var mode = "run", playing = false, dwell = null, last = 0, modeAt = performance.now(), touched = false;
+  var skipAt = null;   // [12/09] 로봇 질문 "다음 waypoint로 이동" — 이 지점은 측정 없이 지나감(APRISM_RSIM.skipNext)
   var SPEED_SEC = 70;   // 한 바퀴 시간
 
   function press(m) {
@@ -679,13 +680,36 @@
     var total = api.total(), speed = total / SPEED_SEC, s0 = api.get(), back = mode === "return";
     var s1 = s0 + (back ? -1 : 1) * speed * dt;
     if (!back) {
-      var hit = api.stops().filter(function (x) { return x > s0 + 1e-6 && x <= s1; })[0];
+      var hit = api.stops().filter(function (x) { return x > s0 + 1e-6 && x <= s1 && x !== skipAt; })[0];
+      if (skipAt !== null && s1 > skipAt + 1e-6) { skipAt = null; }   // 건너뛸 지점을 지났으면 풀기(닿았는지 본 뒤에 — 먼저 풀면 넘는 그 순간 측정해 버림)
       if (hit !== undefined) { api.set(hit); press("inspect"); api.mode("inspect"); dwell = { at: hit, until: t + 3600 }; show(); return; }
       if (s1 >= total) { api.set(total); setMode("done"); stop(); return; }
     } else if (s1 <= 0) { api.set(0); setMode("done"); stop(); return; }
     api.set(s1);
     show();
   }
+
+  /* [12/09] 로봇 질문 답에 맞춘 동작(robot-ask-lab-v7.js) — 예전엔 "다시 촬영"도 이동 재개만 해 그 지점을 떠났고, "다음 waypoint로"도 원래 지점에 가서 측정했음
+   *   retake()   지금 지점(서 있거나 바로 앞 지점)에 다시 세워 측정(평소 측정 시간 3.6초) 뒤 이어서 이동
+   *   skipNext() 앞에 있는 지점 하나를 측정 없이 지나 그다음 지점으로 이동 */
+  function go() { playing = true; last = 0; play.textContent = "멈춤"; }
+  window.APRISM_RSIM = {
+    retake: function () {
+      if (!api) { return; }
+      var s = api.get(), st = api.stops(); if (!st.length) { return; }
+      var at = st.filter(function (x) { return x >= s - api.total() * 0.001; })[0];   // 지금 지점 = 서 있는 지점이나 바로 앞 지점(오른쪽 목록의 "지금")
+      if (at === undefined) { at = st[st.length - 1]; }
+      api.set(at); press("inspect"); api.mode("inspect");
+      go(); dwell = { at: at, until: performance.now() + 3600 }; show();
+    },
+    skipNext: function () {
+      if (!api) { return; }
+      var s = api.get();
+      skipAt = api.stops().filter(function (x) { return x > s + 1e-6; })[0];
+      if (skipAt === undefined) { skipAt = null; }
+      dwell = null; press("run"); api.mode("run"); go(); show();
+    }
+  };
 
   var tries = 0;
   (function wait() {
