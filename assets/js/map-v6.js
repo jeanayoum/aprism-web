@@ -3330,8 +3330,16 @@
       var tone = (ban.parentNode.className.match(/rr-tone-\S+/) || [""])[0], is = (ban.parentNode.className.match(/(^|\s)is-\S+/) || [""])[0].trim();
       html += '<p class="mbt-act rr-banner ' + is + " " + tone + '">' + ban.outerHTML + "</p>";
       var why = left && left.textContent.trim();
-      if (why) { html += '<p class="mbt-sub">' + esc(why) + "</p>"; }
-      if (route && !/is-(done|lost|estop)/.test(is)) { html += '<p class="mbt-sub mbt-route num">' + route + "</p>"; }
+      // [12/08 디자이너] 내용은 두 줄 — 설명글을 번호 원 줄 오른쪽 회색 글로 합침. "X로 이동 중" + 남은 시간 = "X까지 약 4초", 서 있는 상태(기다림, 일시정지)는 설명글만, 측정 중은 그대로
+      if (route && !/is-(done|lost|estop)/.test(is)) {
+        var etaT = eta && eta.textContent.trim(), mv = why && !en && /^(.+?)(으로|로) 이동 중$/.exec(why), meta = why;
+        if (measuring) { meta = en ? "Measuring" : "측정 중"; }
+        else if (mv) { meta = mv[1] + "까지" + (etaT ? " " + etaT.replace(/\s*남음$/, "") : ""); }
+        else if (!why) { meta = etaT; }
+        //   한 줄을 지킴 — 길면 행선지 이름만 말줄임(.mbt-to), "까지 약 4초"는 남김
+        var metaHtml = mv ? '<span class="mbt-to">' + esc(mv[1]) + "</span>" + esc(meta.slice(mv[1].length)) : esc(meta || "");
+        html += '<p class="mbt-sub mbt-route num">' + (measuring ? pinOf(to) : (from ? pinOf(from) + arrow : "") + pinOf(to)) + (meta ? '<span class="mbt-meta" title="' + esc(meta) + '">' + metaHtml + "</span>" : "") + "</p>";
+      } else if (why) { html += '<p class="mbt-sub">' + esc(why) + "</p>"; }
     } else {
       if (ttl) { html += '<p class="mbt-act">' + actHtml(ttl.textContent.trim()) + "</p>"; }
       if (route) { html += '<p class="mbt-sub mbt-route num">' + route + "</p>"; }

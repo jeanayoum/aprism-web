@@ -1648,3 +1648,7 @@ body.ver-7 .rp-cm.is-on::after { background-color: currentColor; }
 
 /* [12/08 디자이너] 지도 로봇 일시정지 배지(▮▮) = 로봇 일시정지 빛과 같은 색 — 둘 다 디자인 값 --ds-map3d-halo-pause 한 곳에서 읽음(예전 v6.css 날 값 #ffb020) */
 html body.ver-7 .map-bot .rr-pause-go { background: var(--ds-map3d-halo-pause); box-shadow: 0 0 calc(10px * var(--bot-zoom, 1)) color-mix(in srgb, var(--ds-map3d-halo-pause) 55%, transparent); }
+
+/* [12/08 디자이너] 지도 로봇 팝오버 내용 두 줄 — 설명글을 번호 원 줄 오른쪽 회색 글로 합침(map-v6.js botNow). 줄을 넘기지 않고 행선지 이름만 말줄임 */
+body.ver-7 .map-card-rows .mbt-route .mbt-meta { display: flex; min-width: 0; white-space: nowrap; }
+body.ver-7 .map-card-rows .mbt-route .mbt-to { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
