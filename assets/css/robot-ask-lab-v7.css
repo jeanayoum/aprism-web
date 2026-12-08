@@ -200,3 +200,34 @@ html:not([data-ask-lab]) .ask-log { left: 50%; top: auto; bottom: 200px; transfo
 
 /* [12/08] 지점 목록 — 로봇 질문 결과로 측정 없이 지나간 지점. 목록은 신호색 하나만이라 회색 글 */
 body.ver-7 .ask-skip { flex: none; margin-left: auto; color: var(--text-secondary); white-space: nowrap; }
+
+/* [12/08] 로봇 머리 위 상태 표식 시안 — 역삼각 프리즘(로고 Δ 를 뒤집어 아래 꼭짓점이 로봇을 가리킴). 실험 판 "표식"으로 배지와 바꿔 봄
+   색: 질문 흰색(bg/inverse), 기다림 = 로봇 라이팅 --ds-map3d-halo-wait, 일시정지 = --ds-map3d-halo-pause. 파랑, 분광은 쓰지 않음(Delta 와 나눔)
+   a = 면(왼 면 밝게, 오른 면 그늘, 윗면 빛), b = 테(속 빈 세모 + 어두운 유리 속, 기호는 상태색) */
+html[data-ask-mk="a"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait, .rr-pause-go),
+html[data-ask-mk="b"] body.ver-6 .map-bot :is(.ask-badge, .ask-wait, .rr-pause-go) { display: none !important; }
+html body.ver-6 .map-bot .ask-prism { position: absolute; left: 50%; top: calc(50% - 52px * var(--bot-zoom, 1)); width: calc(28px * var(--bot-zoom, 1)); height: calc(26px * var(--bot-zoom, 1)); transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 calc(2px * var(--bot-zoom, 1)) calc(3px * var(--bot-zoom, 1)) rgb(0 0 0 / 55%)); }
+html body.ver-6 .map-bot .ask-prism[hidden] { display: none; }
+html body.ver-6 .map-bot .ask-prism svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html body.ver-6 .map-bot .ask-prism[data-st="ask"] { color: var(--bg-inverse, #fff); --pg: var(--text-on-inverse, #0a0f18); animation: askPrismBob 1.6s ease-in-out infinite; }
+html body.ver-6 .map-bot .ask-prism[data-st="wait"] { color: var(--ds-map3d-halo-wait, #9ea8bb); --pg: #0a0f18; }
+html body.ver-6 .map-bot .ask-prism[data-st="pause"] { color: var(--ds-map3d-halo-pause, #ffb020); --pg: #1a1300; }
+@keyframes askPrismBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 3px * var(--bot-zoom, 1))); } }
+/* a 면 */
+.ask-prism .pf { fill: currentColor; }
+.ask-prism .pf-sh { fill: #000; fill-opacity: .24; }
+.ask-prism .pf-hi { fill: #fff; fill-opacity: .35; }
+.ask-prism[data-v="a"] .pg { fill: var(--pg); }
+.ask-prism[data-v="a"][data-st="wait"] .pf { animation: askPrismFace 1.2s ease-in-out infinite; opacity: .45; }
+.ask-prism[data-v="a"][data-st="wait"] .pf-l { animation-delay: .2s; }
+.ask-prism[data-v="a"][data-st="wait"] .pf-r { animation-delay: .4s; }
+@keyframes askPrismFace { 0%, 60%, 100% { opacity: .45; } 25% { opacity: 1; } }
+/* b 테 */
+.ask-prism .pb-fill { fill: rgb(10 15 24 / 72%); }
+.ask-prism .pe { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.ask-prism[data-v="b"] .pg { fill: currentColor; }
+.ask-prism[data-v="b"][data-st="wait"] .pe { animation: askPrismFace 1.2s ease-in-out infinite; opacity: .45; }
+.ask-prism[data-v="b"][data-st="wait"] .pe-2 { animation-delay: .2s; }
+.ask-prism[data-v="b"][data-st="wait"] .pe-3 { animation-delay: .4s; }
+.ask-prism text.pg { font: 800 10px/1 var(--font-family-sans); text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot .ask-prism, .ask-prism .pf, .ask-prism .pe { animation: none !important; opacity: 1; } }

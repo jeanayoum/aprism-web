@@ -52,6 +52,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
 
   var qs = [], seq = 0, log = [];
   var botBox = null, host = null, pill = null, logBox = null, lab = null;
+  // [12/08] 로봇 머리 위 상태 표식 시안 — badge(지금 배지 셋) | a(역삼각 프리즘 면) | b(역삼각 프리즘 테). 로고 Δ 를 뒤집어 로봇을 가리킴(▲ 경고와 섞이지 않게)
+  var MK = (function () { var m = new URLSearchParams(location.search).get("mk"); return m === "a" || m === "b" ? m : "badge"; })(), prism = null, prismKey = "";
+  document.documentElement.setAttribute("data-ask-mk", MK);
   var soundOn = false, actx = null;   // [12/08] 질문은 꼭 대응할 알림이 아님(기본값으로 진행) — 소리는 기본 끔, 판에서 켤 수 있음
 
   /* ---------- 지도 시뮬레이션 — 멈춤, 재생, 자동복귀 ---------- */
@@ -321,11 +324,33 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "?"; }
     if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
     if (badge.hidden === asking) { badge.hidden = !asking; }
+    prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "");
     // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
     var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
     if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
     if (b) { setTxt(b, waiting ? (mq.reply || RES.battery.wait) : "일시정지"); }
   }
+  /* 프리즘 표식(시안) — 질문 흰색 "?" 떠오름, 기다림 회색(로봇 라이팅 기다림 값) 세 면/변 차례로 밝아짐, 일시정지 주황(로봇 라이팅 일시정지 값) ▮▮ 멈춤, 평소 없음 */
+  var PRISM = {
+    a: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pf pf-top" points="1,1 27,1 25,4 3,4"/><polygon class="pf pf-l" points="3,4 14,4 14,25"/><polygon class="pf pf-r" points="14,4 25,4 14,25"/>' +
+       '<polygon class="pf-sh" points="14,4 25,4 14,25"/><polygon class="pf-hi" points="1,1 27,1 25,4 3,4"/>',
+    b: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pb-fill" points="3,3 25,3 14,24"/><line class="pe pe-1" x1="3" y1="3" x2="25" y2="3"/><line class="pe pe-2" x1="25" y1="3" x2="14" y2="24"/><line class="pe pe-3" x1="14" y1="24" x2="3" y2="3"/>'
+  };
+  var GLYPH = { ask: '<text x="14" y="13.2" class="pg">?</text>', pause: '<rect class="pg" x="10.6" y="7" width="2.6" height="7" rx=".6"/><rect class="pg" x="14.8" y="7" width="2.6" height="7" rx=".6"/>', wait: "" };
+  function prismDraw(st) {
+    if (MK === "badge" || !botBox) { if (prism) { prism.hidden = true; } return; }
+    if (!prism) { prism = document.createElement("span"); prism.className = "ask-prism"; }
+    if (prism.parentNode !== botBox) { botBox.appendChild(prism); }
+    var key = MK + ":" + st;
+    if (key !== prismKey) { prismKey = key; prism.setAttribute("data-v", MK); prism.setAttribute("data-st", st); prism.innerHTML = st ? PRISM[MK] + GLYPH[st] + "</svg>" : ""; }
+    if (prism.hidden === !!st) { prism.hidden = !st; }
+  }
+  function setMk(m) {
+    MK = m; document.documentElement.setAttribute("data-ask-mk", m); prismKey = "";
+    if (lab) { lab.querySelectorAll("[data-mk]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.mk === m)); }); }
+    tagDraw();
+  }
+  setInterval(function () { if (!botBox) { botBox = document.querySelector("[data-map-bot]"); host = botBox && botBox.parentNode; } if (MK !== "badge") { tagDraw(); } }, 200);   // 질문 없이 일시정지만 해도 표식이 뜨게
   function setAt(m) {
     at = m;
     document.documentElement.setAttribute("data-ask-at", m);   // [12/08] 실험 판 자리: 대화형(위쪽)이면 아래, 그 밖은 위
@@ -433,13 +458,16 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       '<button type="button" data-lab="clear" hidden>충전 60% 도달</button>' +
       
       '<span class="ask-lab-gap"></span><span>카드 자리</span><button type="button" data-at="talk">대화형</button><button type="button" data-at="bottom">중앙 하단 카드</button><button type="button" data-at="pop">팝오버</button>' +
+      '<span class="ask-lab-gap"></span><span>표식</span><button type="button" data-mk="badge">배지</button><button type="button" data-mk="a">프리즘 면</button><button type="button" data-mk="b">프리즘 테</button>' +
       '<span class="ask-lab-gap"></span><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button>';
     if (LAB) { document.body.appendChild(lab); } else { rs.insertBefore(lab, rs.querySelector(".rsim-bar")); }
     lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.at === at)); });
+    lab.querySelectorAll("[data-mk]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.mk === MK)); });
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
     lab.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) { return; }
       if (b.dataset.kind) { simGo(); setTimeout(function () { ask(b.dataset.kind, null, true); }, 600); return; }
+      if (b.dataset.mk) { setMk(b.dataset.mk); return; }
       if (b.dataset.at) { setAt(b.dataset.at); lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       var l = b.dataset.lab;
       if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false); oi += 1; }
