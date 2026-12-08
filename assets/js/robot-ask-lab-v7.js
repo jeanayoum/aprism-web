@@ -137,7 +137,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       return;
     }
     if (a === "close") { q.closed = true; place(); return; }
-    if (a === "change") { q.st = "change"; q.el.setAttribute("data-st", "change"); return; }
+    if (a === "change") { q.st = "change"; q.cAt = Date.now(); q.cCtx = sitNow(); q.el.setAttribute("data-st", "change"); return; }
     var after = q.st === "change" ? q.auto : null;
     act(q, a);
     record(q, after ? "기본값(" + oname(q.kind, after) + ") 뒤 관제사 변경: " + oname(q.kind, a) : "관제사 선택: " + oname(q.kind, a), false);
@@ -187,6 +187,14 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     labSync();
   }
 
+  /* 지금 로봇 상황 — 가는(재는) 지점, 지도 상태. 다른 선택을 닫는 기준 */
+  var RR_NAME = { estop: "긴급정지", lost: "통신 끊김", done: "미션 완료", "return": "자동복귀", pause: "일시정지" };
+  function sitNow() {
+    var it = document.querySelector("[data-timeline] .timeline-item[data-waypoint].is-running"), wp = it ? it.getAttribute("data-waypoint") : "";
+    var b = document.querySelector("[data-map-bot]");
+    return { wp: wp, n: parseInt(wp.replace(/\D+/g, ""), 10) || "", rr: b ? b.getAttribute("data-rr") || "" : "" };
+  }
+
   function close(q) {
     q.st = "gone";
     if (q.el.parentNode) { q.el.parentNode.removeChild(q.el); }
@@ -233,7 +241,18 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         if (rest <= 0) { close(q); return; }
         q.el.querySelector(".ask-done-bar").style.setProperty("--ask-p", (rest / q.doneSec).toFixed(3));
       } else if (q.st === "change") {
-        pend.push(0);
+        // [12/08 디자이너] 다른 선택도 닫는 조건 둘 — 질문과 같은 10초가 지나거나, 그 전에 로봇 상황(지금 가는 지점, 상태)이 바뀌면 기본값 그대로 두고 닫음.
+        //   로봇은 기본값대로 이미 움직이는 중이라 오래 열어 두면 지금 행동과 어긋난 선택을 하게 됨
+        if (q !== front()) { q.cAt = now; return; }
+        var cl = SEC - (now - q.cAt) / 1000, sn = q.onMap ? sitNow() : null, why = "";
+        if (sn && q.cCtx && sn.wp !== q.cCtx.wp && sn.wp) { why = "로봇이 " + sn.n + "번 지점으로 이동해 선택 닫힘"; }
+        else if (sn && q.cCtx && sn.rr !== q.cCtx.rr && /^(estop|lost|done|return|pause)$/.test(sn.rr)) { why = "로봇이 " + (RR_NAME[sn.rr] || "다른 상태") + "(으)로 바뀌어 선택 닫힘"; }   // 이동, 측정, 위험 감지 사이 오감은 순회 안이라 닫지 않음
+        else if (cl <= 0) { why = "선택 시간 지남, 기본값(" + oname(q.kind, q.auto) + ") 유지"; }
+        if (why) { record(q, why, true); q.reply = why; q.sub = ""; done(q, why, 4); return; }
+        pend.push(cl);
+        setTxt(q.el.querySelector("[data-left]"), Math.ceil(cl));
+        setTxt(q.el.querySelector("[data-vleft]"), Math.ceil(cl) + "초");
+        q.el.style.setProperty("--ask-p", (cl / SEC).toFixed(3));
       } else if (q.st === "wait") {
         if (q.waitSec == null) { return; }
         var w = q.waitSec - (now - q.waitAt) / 1000;
@@ -434,9 +453,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       talk.classList.toggle("is-empty", !q);
     }
     if (!q) { return; }
-    var left = Math.max(0, SEC - (Date.now() - q.t0) / 1000);
+    var left = Math.max(0, SEC - (Date.now() - (q.st === "change" ? q.cAt : q.t0)) / 1000);   // 다른 선택은 누른 때부터 10초
     talk.querySelectorAll("[data-vleft]").forEach(function (e) { setTxt(e, Math.ceil(left) + "초"); });
-    if (q.st === "ask") { row.style.setProperty("--ask-p", (left / SEC).toFixed(3)); }
+    if (q.st === "ask" || q.st === "change") { row.style.setProperty("--ask-p", (left / SEC).toFixed(3)); }
     if (q.st === "auto") { talk.querySelectorAll("[data-dleft]").forEach(function (e) { setTxt(e, Math.max(0, Math.ceil(q.doneSec - (Date.now() - q.doneAt) / 1000)) + "초"); }); }
     if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
   }
@@ -450,7 +469,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var acts = "";
     if (st === "ask" || st === "change") {
       acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
-        var d = st === "ask" && o.id === k.def;
+        var d = (st === "ask" || st === "change") && o.id === k.def;   // [12/08] 다른 선택도 남은 시간(10초)을 기본값 줄에
         return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + (d ? '<span class="talk-check" aria-label="기본값"></span>' : "") + "</b>" + (d ? '<span class="talk-v"><em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
       }).join("") + "</ol>";
     } else if (st === "auto") {
