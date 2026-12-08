@@ -284,6 +284,7 @@
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xA7ABAD);
   scene.fog = new THREE.Fog(0xA7ABAD, 34, 80);
+  const FOG_PPT = scene.fog;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
@@ -1636,7 +1637,7 @@
     else if (recording && document.getElementById("optDrift")?.checked) driftAt(t / SEG.dur);
     else { camera.position.copy(camBase.pos); camera.lookAt(camBase.target); }
   }
-  // (12/08) 칸 크기 바꾸기 — 디스플레이 영상 장면(disp)이면 155:86 칸에 작업현장 칩, 오른쪽 위 디스플레이, 단계 바를 뺀다
+  // (12/08) 칸 크기 바꾸기 — 디스플레이 영상 장면(disp)이면 155:86 칸에 작업현장 칩, 오른쪽 위 디스플레이, 단계 바를 빼고 배경을 검정으로
   function applyFrame(disp) {
     const f = disp ? FRAME_DISP : FRAME_PPT;
     ({ W, H, PW, PH } = f);
@@ -1644,6 +1645,8 @@
     document.body.classList.toggle("disp-frame", disp);
     document.body.style.setProperty("--arw", f.PW); document.body.style.setProperty("--arh", f.PH);
     hudScene.visible = disp ? false : document.getElementById("optHud").checked;
+    // (12/08) 디스플레이 영상은 배경 없이 검정 — 공장(벽, 바닥, 설비) 묶음을 숨기고 안개를 끈다. 로봇, 작업자, 바닥 호만 남음
+    world.visible = !disp; scene.background.setHex(disp ? 0x000000 : 0xA7ABAD); scene.fog = disp ? null : FOG_PPT;
     const rn = document.getElementById("recNote"); if (rn) rn.textContent = `MP4(H.264) · ${W}×${H}`;
     dirty = true;
   }
