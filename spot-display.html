@@ -115,7 +115,7 @@
     .ctl .mo { margin-left: auto; text-align: right; word-break: keep-all; }
     .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .steps button {
-      position: relative; overflow: hidden; width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 2px var(--space-8);
+      position: relative; overflow: hidden; width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px var(--space-8);
       padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16); text-align: left; cursor: pointer;
       border: var(--border-width-thin) solid var(--border-divider); border-radius: var(--radius-card); background-color: var(--bg-panel); color: var(--text-primary); font: inherit;
     }
@@ -816,7 +816,7 @@ function bylv(){
     el.dataset.lang=LANG;
     const G={r:[],y:[],b:[],g:[]};
     SCENES.forEach(sc=>sc.steps.forEach(st=>{const h=st.s(),m=h.match(/c1 ([gbyr])/);if(m)G[m[1]].push([sc,st,h]);}));
-    el.innerHTML=LVG.map(([c,n,col])=>`<section><h3 style="--c:${col}"><i></i>${P(n)}<small>${G[c].length}</small></h3><div class="legend">${G[c].map(([sc,st])=>`<figure><div class="bezel"><div class="scr"></div></div><figcaption><a href="#${sc.id}"><b>${pad(sc.no)} ${P(sc.title).split(' — ')[0]}</b>${st.n} ${P(st.t)}</a></figcaption></figure>`).join('')}</div></section>`).join('');
+    el.innerHTML=LVG.map(([c,n,col])=>`<section><h3 style="--c:${col}"><i></i>${P(n)}<small>${G[c].length}</small></h3><div class="legend">${G[c].map(([sc,st])=>`<figure><div class="bezel"><div class="scr"></div></div><figcaption><a href="#${sc.id}"><b>${pad(sc.no)} ${P(sc.title).split(' — ')[0]}</b>${sc.no}-${sc.steps.indexOf(st)+1} ${P(st.t)}</a></figcaption></figure>`).join('')}</div></section>`).join('');
     const scrs=el.querySelectorAll('.scr');let k=0;
     LVG.forEach(([c])=>G[c].forEach(([,,h])=>show(scrs[k++],h)));
   };
@@ -863,7 +863,7 @@ function render(){
       <div class="bezel"><div class="scr" role="img" aria-label="${P(s.title)} 화면"></div></div>
       <div class="ctl"><button type="button" class="pl"></button><span class="pos"></span><span class="mo"></span></div>
     </div>
-    <ol class="steps">${s.steps.map(st=>`<li><button type="button" style="--c:${COL[(st.s().match(/c1 ([gbyr])/)||[])[1]]||'var(--border-strong)'}"><span class="no">${st.n}</span><span class="nm">${P(st.t)}${st.flag?`<span class="fl">${P(st.flag)}</span>`:''}</span><span class="src">${P(st.src)}</span></button></li>`).join('')}</ol>
+    <ol class="steps">${s.steps.map((st,j)=>`<li><button type="button" style="--c:${COL[(st.s().match(/c1 ([gbyr])/)||[])[1]]||'var(--border-strong)'}"><span class="no">${s.no}-${j+1}</span><span class="nm">${P(st.t)}${st.flag?`<span class="fl">${P(st.flag)}</span>`:''}</span><span class="src">${P(st.src)}</span></button></li>`).join('')}</ol>
   </div>
   ${s.notes?`<ul class="notes">${s.notes.map(n=>`<li>${P(n)}</li>`).join('')}</ul>`:''}
   </div>
