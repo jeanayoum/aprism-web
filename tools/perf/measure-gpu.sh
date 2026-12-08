@@ -1,10 +1,10 @@
 #!/bin/bash
 # [12/08] 발열 진단 — 관제 v7.1 화면의 진단 스위치(?off=…, ds-v7.js)를 하나씩 켜 가며 맥 GPU 전력을 잰다.
-# 쓰는 법: 크롬에서 아무 탭이나 앞에 두고, 터미널에서  bash tools/perf/measure-gpu.sh
+# 쓰는 법: 크롬에서 아무 탭이나 앞에 두고, 터미널에서  bash tools/perf/measure-gpu.sh  (안전진단은 끝에 safety)
 #   - 처음에 맥 로그인 비밀번호를 한 번 묻는다(powermetrics 가 관리자 권한을 씀). 맥에 아무것도 바꾸지 않는다
 #   - 터미널이 크롬을 조종해도 되는지 처음 한 번 묻는다 → 허용
 #   - 크롬 창이 일부라도 보이게 둔다(완전히 가려지면 크롬이 그리기를 줄여 값이 낮게 나옴)
-#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 3분
+#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 화면마다 약 2분
 BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
 WAIT="${WAIT:-30}"
 # 12/08 1차: 하나씩 끄면 거의 그대로, glow,blur 를 같이 끄면 6.2W, all 0 → 2차는 glow,blur 위에 하나씩 더 끔
@@ -18,7 +18,15 @@ WAIT="${WAIT:-30}"
 #   기준: realblur=1&off=blursmall = 흐림도 가짜 유리도 없음(지난번 3.8W)
 # 8차: 가짜 유리(readPixels) 5.0W(진짜 흐림 9.3W, 흐림 없음 3.9W) → 9차: 효과 작았던 모양 변화를 되돌려도 되는지 + 관제 껍데기
 #   "@control" = 관제 껍데기(전체 미션 + 미션 관제, 평소 여는 주소). 진단 스위치는 껍데기 안 화면에 안 넘어감
-CASES=("" "?decorfps=0" "?edgeold=1" "?decorfps=0&edgeold=1" "@control")
+# 9차: 박자기 유지(끄면 +4.8W), 엣지 맥박은 원래대로(차이 0.5W), 관제 껍데기 6.1W
+# 쓰는 법: bash tools/perf/measure-gpu.sh          → 미션 관제
+#          bash tools/perf/measure-gpu.sh safety   → 안전진단 v6.1
+if [ "$1" = "safety" ]; then
+  BASE="${BASE%/*}/safety-v6-1.html"
+  CASES=("" "?decorfps=0" "?off=all")
+else
+  CASES=("" "?decorfps=0" "@control")
+fi
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1

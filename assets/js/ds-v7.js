@@ -333,7 +333,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   if (!document.timeline || !document.getAnimations) { return; }
   var m = /[?&]decorfps=(\d+)/.exec(window.location.search), FPS = m ? +m[1] : 20;
   if (!FPS) { return; }
-  var STEP = 1000 / FPS, held = typeof WeakMap === "function" ? new WeakMap() : null, last = 0;
+  var STEP = 1000 / FPS, held = typeof WeakMap === "function" ? new WeakMap() : null;
   if (!held) { return; }
   function on() { return document.body && document.body.classList.contains("ver-7") && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function grab(a) {
@@ -343,18 +343,24 @@ window.APRISM_ROBOT_LABEL = function (x) {
     held.set(a, a.startTime);
     a.pause();
   }
-  function tick(now) {
-    requestAnimationFrame(tick);
-    if (now - last < STEP - 4) { return; }   // 4ms 는 갱신 흔들림 여유
-    last = now;
-    if (!on()) { return; }
-    var t = document.timeline.currentTime, list = document.getAnimations();
-    for (var i = 0; i < list.length; i++) {
-      var a = list[i];
-      if (!held.has(a)) { grab(a); }
-      else if (a.playState === "running" && a.startTime != null) { held.set(a, a.startTime); a.pause(); }   // 위 박자 맞춤이 시작 시각을 새로 넣어 다시 돌기 시작한 것 — 새 시작 시각으로 다시 붙잡음
-      if (held.has(a) && a.playState === "paused") { a.currentTime = t - held.get(a); }
+  /* [12/09] 갱신할 때만 깨어남 — 예전엔 매 프레임(120Hz 면 초당 120번) 깨어 할 일이 없어도 스타일 계산이 한 바퀴씩 돌았음(안전진단 실측 초당 60번).
+   *   STEP 마다 한 번 다음 프레임에 갱신하고, 반복 애니메이션이 하나도 없으면 0.5초 뒤에 다시 둘러봄 */
+  /* [12/09] 읽기를 먼저 다 하고 쓰기를 나중에 한꺼번에 — 예전엔 애니메이션마다 상태 읽기(playState)와 시간 쓰기(currentTime)를 번갈아 해,
+   *   쓰기 뒤 읽기마다 크롬이 스타일 계산을 처음부터 다시 했음(애니메이션 수 x 초당 20번: 미션 관제 실측 초당 550번, 메인 스레드 초당 350ms) */
+  function tick() {
+    var busy = false;
+    if (on()) {
+      var t = document.timeline.currentTime, list = document.getAnimations(), go = [];
+      for (var i = 0; i < list.length; i++) {   // 읽기(그리고 붙잡기 — pause 는 스타일을 더럽히지 않음)
+        var a = list[i];
+        if (!held.has(a)) { grab(a); }
+        else if (a.playState === "running" && a.startTime != null) { held.set(a, a.startTime); a.pause(); }   // 위 박자 맞춤이 시작 시각을 새로 넣어 다시 돌기 시작한 것 — 새 시작 시각으로 다시 붙잡음
+        if (held.has(a) && a.playState === "paused") { go.push(a); }
+      }
+      for (var j = 0; j < go.length; j++) { go[j].currentTime = t - held.get(go[j]); }   // 쓰기
+      busy = go.length > 0;
     }
+    setTimeout(function () { requestAnimationFrame(tick); }, busy ? STEP - 8 : 500);   // 8ms 는 다음 프레임을 기다리는 몫
   }
   requestAnimationFrame(tick);
 })();
