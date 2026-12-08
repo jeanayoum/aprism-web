@@ -218,20 +218,13 @@ body.ver-7 .talk-acts button.is-default { border-radius: var(--radius-2); }
 body.ver-7 .ask-done-line [data-done] { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 body.ver-7 .ask-done-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
 
-/* [12/08] 기다리는 중 = 일시정지 배지 틀 그대로, ▮▮ 대신 가로 점 셋(천천히 숨쉬기). 누르면 재개되던 단추는 기다리는 동안 막음(충전 60% 전 재개 방지) */
-html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go { pointer-events: none; }
-html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { width: 64%; height: 18%; background: radial-gradient(circle closest-side, #1a1300 92%, transparent 100%) 0 50% / 33.34% 100% repeat-x; animation: askWaitDots 1.2s ease-in-out infinite; }
-@keyframes askWaitDots { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { animation: none; } }
-
-/* [12/08 3차] Figma 2338:2895 — 말 아래 흰 빛 뺌, 말과 선택지 사이 12. 선택지는 유리 판 하나(bg/glass, 흐림 20, 모서리 4) 안에 줄만
-   기본값 줄 = bg/selected + 이름 옆 체크 + 오른쪽 남은 초 + 줄 아래 2 남은 시간 선. 무응답 뒤 = 결과 한 줄 + 같은 꼴 [다른 선택] 줄(10초) */
-body.ver-7 .talk-row { gap: var(--space-12); }
-body.ver-7 .talk-main { padding-bottom: var(--space-0); background: none; }
-body.ver-7 .talk-acts { gap: var(--space-0); border-radius: var(--radius-4); overflow: hidden; background: var(--bg-glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); text-shadow: none; }
-body.ver-7 .talk-acts.is-after { align-items: stretch; gap: var(--space-0); background: none; }
-body.ver-7 .talk-acts button { align-items: center; height: 36px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-0, 0); }
-body.ver-7 .talk-acts button:hover, body.ver-7 .talk-acts button:focus-visible { background: color-mix(in srgb, #fff 6%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.ver-7 .talk-acts button.is-default { height: 38px; padding-bottom: var(--space-10, 10px); border-radius: var(--radius-0, 0); background: var(--bg-selected); }
-body.ver-7 .talk-acts button b { display: inline-flex; align-items: center; gap: var(--space-4); }
-body.ver-7 .talk-check { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ic-check) center / contain no-repeat; mask: var(--ic-check) center / contain no-repeat; }
+/* [12/08] 기다리는 중 = 일시정지 배지 틀 그대로, ▮▮ 대신 가로 점 셋. 누르면 재개되던 단추는 기다리는 동안 막음(충전 60% 전 재개 방지)
+   [12/08 2차] 색은 주황 대신 회색(bg/selected, 점 흰색) — 관제사가 정한 기다림이라 사람이 할 일이 없음. 점은 하나씩 차례로 밝아짐(로딩) */
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go { pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 12%; background: var(--bg-selected, #4e5c6a); box-shadow: 0 0 calc(8px * var(--bot-zoom, 1)) rgb(0 0 0 / 45%); }
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { display: none; }
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go i { display: block; width: 16%; aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: .3; animation: askWaitDot 1.2s ease-in-out infinite; }
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go i:nth-of-type(2) { animation-delay: .2s; }
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go i:nth-of-type(3) { animation-delay: .4s; }
+@keyframes askWaitDot { 0%, 60%, 100% { opacity: .3; } 25% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go i { animation: none; opacity: 1; } }
+html body.ver-6 .map-bot:not([data-ask-wait]) .rr-pause-go i { display: none; }

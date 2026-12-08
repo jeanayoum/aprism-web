@@ -3131,6 +3131,7 @@
     halo.base.material.opacity = 0.3; halo.ring.material.opacity = 1;
     var walk = DOG_MOTION[st] === "walk", now = performance.now();
     var tint = HALO_TINT[st] || HALO_GX;
+    if (st === "pause" && botBox && botBox.hasAttribute("data-ask-wait")) { tint = HALO_TINT["return"]; }   // [12/08] 로봇 응답 실험실 — 관제사가 고른 기다리기(충전 대기)는 사람이 할 일이 없어 주황 대신 회색
     halo.base.material.color.setHex(tint); halo.front.material.color.setHex(tint); halo.duo.material.color.setHex(tint); halo.brk.material.color.setHex(tint);
     halo.duo.material.opacity = walk ? 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(now / 2400 * Math.PI * 2)) : 1;   // 걷는 동안 두 줄이 천천히 숨 쉰다
     // [11/06 리뷰 제안] 측정 중 — 앞 호가 시야 빔과 같은 각도로 좌우를 둘러보고(빔: rrTick 의 sin(t / 650) · 0.42), 1.8초 박자로 밝기가 숨 쉰다.
@@ -4392,7 +4393,7 @@
       ln.fan.add(ln.fanEdge);
     }
     // [10/29] Spot 은 시야 빔도 바닥 투사(라이팅 A)의 초록 — 파랑 빔과 초록 호가 앞쪽에서 겹쳤다(디자이너). 앞 호에서 빔으로 빛이 퍼져 나간다.
-    var fanHex = robotKind(ln.id) === "spot" ? (m === "alert" ? 0xff383c : m === "pause" ? HALO_PAUSE : m === "return" ? HALO_TINT["return"] : HALO_GX) : (m === "pause" ? RR_GRAY : m === "return" ? rrNeutral() : blue);
+    var fanHex = robotKind(ln.id) === "spot" ? (m === "alert" ? 0xff383c : m === "pause" ? (botBox && botBox.hasAttribute("data-ask-wait") ? HALO_TINT["return"] : HALO_PAUSE) : m === "return" ? HALO_TINT["return"] : HALO_GX) : (m === "pause" ? RR_GRAY : m === "return" ? rrNeutral() : blue);
     if (ln.fanEdge) { var fo = rrGhostMats.filter(function (o) { return o.fan === ln.fan; })[0]; if (fo) { fo.p.color.setHex(fanHex); } }
     if (ln.fan && ln.fan.material) { ln.fan.material.color.setHex(fanHex); ln.fan.material.opacity = robotKind(ln.id) === "spot" ? (m === "pause" ? 0.45 : 0.55) : 0.9; }   // F 시야 빔 — 로봇색 부채꼴. Spot 초록은 진해서 0.9 면 칠한 면이 된다 — 0.55(일시정지 0.3)로 빛처럼
     if (botBox) {
