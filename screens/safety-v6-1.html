@@ -37,7 +37,11 @@
   </style>
   <!-- [11/02] [진단 상세] 모핑 — 이 두 화면만 페이지 전환을 연다(morph-v6.js 가 다른 길은 건너뛴다) -->
   <style>@view-transition { navigation: auto; }</style>
-  <!-- [12/08] v6.1 — safety-v6 복제(안전진단은 v6 으로 결정). 주소만 v6-1.js 가 잇는다: 관제는 v7.1, 안전진단은 v6.1. v6.1 에만 줄 규칙은 body.ver-6-1 로 -->
+  <!-- [12/08 디자이너] v6 모양은 그대로, 알림 데이터만 v7.1 관제와 같게 — 예시 기준 목록(demo-base-v7.js) + 알림 데이터 한 곳(alert-data-v7.js).
+       body 에 ver-7 을 두지 않아 공용 CSS, v7 화면 규칙은 걸리지 않는다. safety.js 는 알림 데이터가 있으면(window.APRISM_ALERTS7) 그것을 읽는다 -->
+  <script src="../assets/js/demo-base-v7.js?v=cf8f7f31"></script>
+  <script src="../assets/js/alert-data-v7.js?v=2fc64392"></script>
+  <!-- [12/08] v6.1 — safety-v6 복제(안전진단은 v6 으로 결정). 주소만 v6-1.js 가 잇는다: 관제는 v7.1, 안전진단은 v6.1, 보고서는 v7. v6.1 에만 줄 규칙은 body.ver-6-1 로 -->
   <script src="../assets/js/v6-1.js?v=0871b4a2"></script>
   <script src="../assets/js/morph-v6.js?v=5a01ec7d"></script>
 </head>
