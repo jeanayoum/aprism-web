@@ -9,6 +9,12 @@
   <meta charset="UTF-8" />
   <!-- v7(11/06~) — v6 화면 복제. 화면 사이 *-v6.html 주소를 v7 로 잇는다(v7.js). 영문판은 이 줄을 빼고 만든다 -->
   <!-- v7.1(12/07~) — v7 화면 복제(*-v7-1.html). 화면 사이 주소는 v7.js 가 같은 v7.1 화면으로 잇는다(안전진단, 보고서는 v7). v7.1 에만 줄 규칙은 body.ver-7-1 로 -->
+  <script>
+    /* [12/08] 로봇 응답 실험실(lab-robot-ask-v7)에서 고친 경로와 지도-로봇 비율만 가져옴(설비 모델은 뺌, 디자이너)
+     *   wps = Robot 01 웨이포인트 고정, block = 경로가 피해 가는 자리(실험실 설비 자리, 경로 모양을 같게), mapScale 3 + liftMap = 지도를 실제 로봇 크기에 맞춰 키움,
+     *   realRobot = 확대하면 로봇 실제 크기, fanReachM = 시야 4 m, cutH = 벽 단면 3 m */
+    window.APRISM_TWIN_SLOT = { floor: "B4", block: [[14.4, 46.6, 18.4, 55.5], [19.3, 47.8, 22.7, 55.2], [23.9, 48.6, 29.3, 55.6], [29.2, 49.2, 33.6, 55.2], [19.4, 62.5, 28.6, 68.0]], wps: { "Robot 01": [[25.5, 40], [8, 40.5], [3.5, 25], [3.5, 17], [3.5, 34.5], [7.5, 51], [17.5, 59], [33.5, 59], [17, 63], [11, 78], [11, 96], [18, 107], [36, 107], [40, 107], [22, 107], [10.5, 97], [10.5, 79], [10.5, 61], [10.5, 43], [25.5, 40]] }, mapScale: 3, liftMap: true, realRobot: true, fanReachM: 4, cutH: 3 };
+  </script>
   <script src="../assets/js/demo-base-v7.js?v=cf8f7f31"></script>
   <script src="../assets/js/v7.js?v=c1d9994d"></script>
   <!-- [11/10] 알림 데이터 한 곳 — 관제 · 안전진단 · 알림 센터 · 전체 미션이 같은 알림 12건을 읽는다(alert-data-v7.js) -->
@@ -1716,7 +1722,7 @@
 <script src="../assets/js/map-fx-v6.js?v=e4209ff1"></script>
 <script src="../assets/js/mini-routes.js?v=3d6c0f64"></script>
 <script src="../assets/js/mini-plan.js?v=12b3a704"></script>
-<script src="../assets/js/map-v6.js?v=9838c1d0"></script>
+<script src="../assets/js/map-v6.js?v=d7e2ce77"></script>
 <script src="../assets/js/count-up-v7.js?v=5c25113e"></script>
 <!-- 지도 위 3D 로봇(SPOT · 휠 로봇) — 10/29 디자이너 "SPOT 로봇 360 시안". 예전 로봇개(robot-stage.js)는 v5 에서 안 쓴다. -->
 <script src="../assets/js/robot-spot.js?v=2a3061e4"></script>

@@ -556,6 +556,7 @@
       u.union(it.mesh.geometry.boundingBox);
     });
     var mid = hide.size ? u.getCenter(new THREE.Vector3()) : z ? toWorld(z.X + z.W / 2, z.Y + z.H / 2, TWIN.floor) : new THREE.Vector3();
+    if (!TWIN.glb) { return hide.size ? hide : null; }   // [12/08] v7.1 관제 — 설비 모델 없이 경로, 배율, 단면 높이만 씀
     var room = TWIN.room || [8, 6], s = (TWIN.mapScale || 1) / NAV.unit;   // [12/07] 트윈 모듈(실제 m)을 지도 배율로 키움
     Promise.all([
       new GltfCls().loadAsync(TWIN.glb),
