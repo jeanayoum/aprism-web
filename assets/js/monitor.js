@@ -1373,7 +1373,7 @@
       "부분방전 · 이상 점수 9.41": "alert/wp06-pd-941.webp",
       [("진동 상승 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2"))]: "alert/wp12-vib.webp",
       "이상음향 · 이상 점수 21.6": "alert/wp12-sound-216.webp",   // v6 — WP-12 진동 상승을 이상음향으로(10/30)
-      [("과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃")]: "alert/wp02-temp-684.webp",
+      [("과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃")]: (document.body.classList.contains("ver-6") ? "alert/wp02-temp-684-ir.png" : "alert/wp02-temp-684.webp"),   // [12/08] 공동작업자 11/23 edit/inspect-arc-beam 옮김 — 발전기 베어링 68.4 ℃ 새 열화상(v6 이후)
       [("압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1"))]: "alert/wp13-gauge-comp.webp",
       "지하발전소 B3 터빈 2 NG 1건 발견": "alert/wp04-gauge-spiral.webp",
       "지하발전소 터빈 2 NG 1건 발견": "alert/wp04-gauge-spiral.webp",   // v2.2 부터 쓰는 제목(CRITICAL.title)

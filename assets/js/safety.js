@@ -31,6 +31,7 @@
   //   0 정기 순회 점검은 기본(MDF), 1 전기실 열화상 점검 · 2 발전기실 설비 점검에서 겹치던 칸만 새로 만든 그림을 쓴다.
   const MV = {'1|부분방전|warn':'m1_pd_warn.png', '2|온도감지|warn':'m2_temp_warn.jpg', '2|이상음향|ok':'m2_sound_ok.jpg', '2|안전감지|ok':'m2_safety_na.jpg'};
   const MD = (k, st, mi) => { const s3 = st==='crit' ? 'crit' : st==='warn' || st==='done' ? 'warn' : 'ok';
+    if (String(mi) === '2' && k === '온도감지' && s3 === 'warn' && document.body.classList.contains('ver-6')) { return ['', '<img src="../assets/img/alert/wp02-temp-684-ir.png" alt="">']; }   // [12/08] 공동작업자 11/23 edit/inspect-arc-beam 옮김 — 발전기 베어링 68.4 ℃ 새 열화상
     // [11/23 v7] 위험 · 주의는 감지별 한 장(alert-data-v7.js img) — 관제 팝오버, 알림 센터와 같은 사진
     const i7 = s3 !== 'ok' && document.body.classList.contains('ver-7') && window.APRISM_ALERTS7 && window.APRISM_ALERTS7.img(k);
     if(i7) return ['', `<img src="../assets/img/${i7}" alt="">`];
@@ -109,7 +110,10 @@
   const RQ_BTN = S7 ? '조치 요청' : '현장 조치 요청', RQ_DONE = S7 ? '요청됨' : '현장 조치 요청됨';
   const NEWR = [1, '온도감지', ['crit','최고 71.2 ℃',('WP-104 ' + (window.APRISM_PLACE ? APRISM_PLACE('pl10') : '변압기 TR-1')),'10:15']];
   const RANK = {crit:3, warn:2, done:1, ok:0};
-  const V7 = document.body.classList.contains('ver-7');
+  // [12/08] v6.1(body.ver-7 ver-6-1) — 레이아웃은 v6, 공용 CSS 와 알림 데이터(사진, 조치 제안 표, 조치 요청 기록)는 v7 과 같게. V7 은 레이아웃, D7 은 데이터
+  const V61 = document.body.classList.contains('ver-6-1');
+  const V7 = document.body.classList.contains('ver-7') && !V61;
+  const D7 = V7 || V61;
   const WORD = {crit:'위험', warn:'주의', done:'요청됨', ok:V7 ? '정상' : '정상 범위', plan:'예정'};   // [11/23 v7] 판정 칩은 정상, 주의, 위험 셋(정상 범위 → 정상)
   const COLR = {crit:'var(--status-critical-icon)', warn:'var(--status-warning-icon)', done:'var(--text-tertiary)', ok:'var(--text-disabled)'};
   let M, scope, menu, fired, toasts, drawer, newSeen, lay = 'card', dt = null, bigD = false;
@@ -174,7 +178,7 @@
    *   S7 이 없는 화면(v6 · 영문판 · v5)은 예전처럼 sessionStorage 'aprism-handled'.
    */
   const key7 = id => { const a = S7 && S7.list.find(x => x.id === id); if(!a) return null; const mi = M.findIndex(m => m.mis === a.mission); return mi >= 0 && M[mi].r[a.detect] ? mi + '|' + a.detect + '|' + a.wp : null; };
-  function hPut(key){ if(!V7) return; const R = REQ[key], [mi, k, w] = key.split('|');
+  function hPut(key){ if(!D7) return; const R = REQ[key], [mi, k, w] = key.split('|');
     if(S7){ const id = S7.req.find(M[+mi].mis, k, w); if(!id) return;
       if(R) S7.req.set(id, {t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}); else S7.req.clear(id);
       return; }
@@ -182,7 +186,7 @@
     if(R) l.push({mis:M[+mi].mis, k, wp:w, t:R.t, t2:R.t2, t3:R.t3, acts:R.acts, memo:R.memo, who:R.who, st:R.st, src:R.src || 'sf'}); hWrite(l); }
   // 처음 그리기 전 — 기록에 있는 요청을 이 화면 자료(요청 시각 x[4] · REQ)에 얹는다
   function hLoad(){
-    if(!V7) return;
+    if(!D7) return;
     if(S7){   // 기록 → 이 화면 자료(요청 시각 x[4] · REQ). 다른 화면에서 지운(되돌린) 요청은 여기서도 요청 전으로. 여러 번 불러도 같다
       const all = S7.req.all(), seen = {};
       const setT = (mi, k, w, t) => { const m = M[mi]; if(m.rs && m.rs[k]){ const it = m.rs[k].find(y => wpOf(y)===w); if(it) it[4] = t; sync(m, mi); } else if(m.r[k]) m.r[k][4] = t; };
@@ -264,7 +268,7 @@
     const cond = !isHit ? `<span class="why1">기준: ${STD[k]}</span>` : cd && !isNaN(num) ? (() => { const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
         return `<span class="sm2 ${st}">${x[1].includes(String(num)) ? '' : num + u + ', '}${num >= c2 ? '위험 기준 ' + c2 + u + ' 초과' : '주의 기준 ' + w2 + u + ' 초과'}</span><div class="trk"><span class="f ${st}" style="width:${p(num)}%"></span><span class="m w" style="left:${p(w2)}%"><span>주의 ${w2}${u}</span></span><span class="m c" style="left:${p(c2)}%"><span>위험 ${c2}${u}</span></span></div><span class="why1">기준: ${STD[k]}</span>`; })()
       : `<span class="why1">기준: ${STD[k]}</span>`;
-    const SG = (V7 && window.APRISM_ALERTS7 && window.APRISM_ALERTS7.sug && window.APRISM_ALERTS7.sug(m.mis, k)) || (mi===0 && SUG0[k]) || SUG[k];   // [11/23] v7 은 공용 표(alert-data-v7.js)
+    const SG = (D7 && window.APRISM_ALERTS7 && window.APRISM_ALERTS7.sug && window.APRISM_ALERTS7.sug(m.mis, k)) || (mi===0 && SUG0[k]) || SUG[k];   // [11/23] v7 은 공용 표(alert-data-v7.js)
     const prevAct = (SG ? SG[1][0][0] : '현장 조치').replace(/ 요청$/, '') + ' 요청';
     const nowAct = !isHit ? (st==='plan' ? '' : '조치 없음') : st==='done' ? (x[4] || '10:17') + ' ' + RQ_DONE : '';
     // [11/02 v6] 지난 순회 날짜 — 상태바 시계(2026-11-02 = 오늘)보다 앞(예전 10/22 · 10/23 은 오늘보다 뒤였다)
@@ -939,7 +943,7 @@
         const memo = (v.querySelector('#sfMemo') || {}).value || '';
         if(m.rs && m.rs[dt.k]){ const w = dt.w || wpOf(m.r[dt.k]), it = m.rs[dt.k].find(y => wpOf(y)===w); if(it){ it[4] = '10:17'; } sync(m, dt.mi); dt.w = w; }
         else { m.r[dt.k][4] = '10:17'; }
-        if(V7) reqSend(dt.mi, dt.k, dt.wp, {acts, memo:memo.trim(), who:to0.split(',')[0].trim()});
+        if(D7) reqSend(dt.mi, dt.k, dt.wp, {acts, memo:memo.trim(), who:to0.split(',')[0].trim()});
         return render(); }
       if(e.target.closest('[data-reqdone]')){ reqStep(dt.mi + '|' + dt.k + '|' + dt.wp, 'done'); return; }
       if(e.target.closest('[data-dret]')){ dt = {mi:dt.mi, k:dt.from.k, w:dt.from.w}; return render(); }

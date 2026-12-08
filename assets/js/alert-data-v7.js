@@ -111,7 +111,7 @@
         btn: "윤활 상태 점검 요청"
       },
       center: {
-        img: "alert/wp02-temp-684.webp",
+        img: "alert/wp02-temp-684-ir.png",   // [12/08] 공동작업자 11/23 edit/inspect-arc-beam 옮김 — 발전기 베어링 68.4 ℃ 새 열화상
         why: ["표면 온도 68.4 ℃ · 주의 기준 65 ℃ 초과", "주변 온도보다 31 ℃ 높음", "어제 09:00 에도 주의(66.1 ℃) — 부하 감소 뒤에도 다시 오름"]
       } },
     { id: "A-11", slot: "WARNINGS.4", sev: "warning", mission: (window.APRISM_MISSION ? APRISM_MISSION("m2") : "발전기실 설비 점검"), robot: 4, floor: "B4", wp: "WP-13", place: (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1"), detect: "계기인식", label: "압력", value: "7.9 bar", ch: "", time: "10:01:12", uv: [0.5, 0.74],
