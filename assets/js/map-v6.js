@@ -3228,6 +3228,7 @@
     });
   }
 
+  var HEAD_BOX = null;
   function placeBot() {
     if (!botBox || !onLane || botBox.hidden) { return; }
     // 층을 건너는 길(crossLane)의 로봇은 제 층에서만 보인다 — B4 에 선 로봇이 B3 화면에 뜨면 안 된다.
@@ -3272,6 +3273,16 @@
       var px = (p.x * 0.5 + 0.5) * v.width + v.left - c.left, py = (-p.y * 0.5 + 0.5) * v.height + v.top - c.top;
       rx = Math.max(rx, Math.abs(px - ax)); ry = Math.max(ry, Math.abs(py - ay));
     });
+    // [12/08 디자이너] 로봇 머리 위 표식 높이 — 지금 자세(서기, 앉기)의 몸 꼭대기를 화면에 옮겨 잼. 축소하면 로봇이 작아지고 앉으면 낮아져도 표식이 붙어 따라감
+    if (dog3 && dog3.cur && dog3.cur.group && dog3.turn && dog3.turn.visible) {
+      if (!HEAD_BOX) { HEAD_BOX = new THREE.Box3(); }
+      HEAD_BOX.setFromObject(dog3.cur.group);
+      if (isFinite(HEAD_BOX.max.y)) {
+        var tp = onLane.here.clone(); tp.y = HEAD_BOX.max.y; tp.project(camera);
+        var head = Math.max(0, ay - ((-tp.y * 0.5 + 0.5) * v.height + v.top - c.top));
+        botBox.style.setProperty("--bot-head", head.toFixed(1) + "px");
+      }
+    }
     botBox.style.setProperty("--bot-rx", rx.toFixed(0));
     botBox.style.setProperty("--bot-ry", ry.toFixed(0));
   }
