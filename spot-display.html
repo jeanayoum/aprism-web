@@ -60,6 +60,7 @@
     @media (max-width: 1100px) { .rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .rgrid { grid-template-columns: minmax(0, 1fr); } }
     .picto-h { margin: 0; color: var(--text-primary); font-size: var(--font-size-14); }
+    .pt .pt-txt { color: #fff; font-family: var(--f-num); font-size: 24cqw; font-weight: 900; }
     .picto .pno { display: block; color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 600; font-variant-numeric: tabular-nums; }
     .picto-h small { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
     .picto-h a { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 400; }
@@ -555,7 +556,6 @@ const I={
   batLow:`<span class="ic fx"><svg viewBox="0 0 240 240" class="fx"><rect x="30" y="60" width="160" height="120" rx="20" fill="#111"/><rect class="chg" x="50" y="80" width="29" height="80" rx="5" style="fill:var(--pl)"/><rect x="205" y="105" width="10" height="30" rx="5" fill="none" stroke="#111" stroke-width="10"/></svg></span>`,
   /* 12/07 batHot 은 배터리 몸통 = 판 색(빨강), 열기 선 = 흰색(디자이너) */
   /* 12/07 로봇 상태 추가(에이프로 페이로드 요청) — Figma Pictogram 828:2780 둘째 묶음. 흰 칸(눈, !, 점)은 뚫린 자리(mask). lift2(두 명이 들기)는 디자이너 검토 중이라 뺌. 열기 선 .hw */
-  batMid:`<span class="ic fx"><svg viewBox="0 0 240 240" class="fx"><rect x="30" y="60" width="160" height="120" rx="20" fill="#111"/><rect x="50.5" y="80" width="66" height="80" rx="5" style="fill:var(--pl, #FFCA1D)"/><rect x="205" y="105" width="10" height="30" rx="5" fill="none" stroke="#111" stroke-width="10"/></svg></span>`,
   commErr:`<svg viewBox="0 0 240 240"><path d="M50 70L80 100M80 70L50 100" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><rect x="170" y="70" width="30" height="110" rx="10" fill="currentColor"/><rect x="130" y="110" width="30" height="70" rx="10" fill="currentColor"/><rect x="90" y="140" width="30" height="40" rx="10" fill="currentColor"/><rect x="50" y="160" width="30" height="20" rx="10" fill="currentColor"/></svg>`,
   batHot:`<span class="ic fx"><svg viewBox="0 0 240 240" class="fx"><rect x="30" y="60" width="160" height="120" rx="20" style="fill:var(--pl, #FE2E1F)"/><rect x="205" y="105" width="10" height="30" rx="5" fill="none" stroke-width="10" style="stroke:var(--pl, #FE2E1F)"/><path class="hw hw-b" d="M69.7841 142C78.8362 134.5 78.8362 127 69.7841 119.5C60.7388 112 60.7388 104.5 69.7841 97M109.997 142C119.049 134.5 119.049 127 109.997 119.5C100.945 112 100.945 104.5 109.997 97M150.211 142C159.263 134.5 159.263 127 150.211 119.5C141.159 112 141.159 104.5 150.211 97" fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" stroke="#fff"/></svg></span>`,
   robotHot:`<svg viewBox="0 0 240 240"><path fill-rule="evenodd" d="M169 110C176.732 110 183 116.199 183 123.846V186.154C183 193.801 176.732 200 169 200H71C63.268 200 57 193.801 57 186.154V123.846C57 116.199 63.268 110 71 110H169ZM88.5 144.615C82.701 144.615 78 149.265 78 155C78 160.735 82.701 165.385 88.5 165.385C94.299 165.385 99 160.735 99 155C99 149.265 94.299 144.615 88.5 144.615ZM151.5 144.615C145.701 144.615 141 149.265 141 155C141 160.735 145.701 165.385 151.5 165.385C157.299 165.385 162 160.735 162 155C162 149.265 157.299 144.615 151.5 144.615Z" fill="currentColor"/><path class="hw" d="M79.784 93C88.8361 85.5 88.8361 78 79.784 70.5C70.7387 63 70.7387 55.5 79.784 48M119.997 83C129.049 75.5 129.049 68 119.997 60.5C110.945 53 110.945 45.5 119.997 38M160.211 93C169.263 85.5 169.263 78 160.211 70.5C151.159 63 151.159 55.5 160.211 48" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -748,17 +748,16 @@ const PICTO=[
   ['r',I.ban,['금지','Prohibition'],['접근 금지','Keep out']],['r',I.detour,['우회 화살표','Detour arrow'],['우회','Detour']],['b',I.gauge,['게이지','Gauge'],['계기 판독','Gauge reading']],['b',I.wave,['음향','Sound'],['음향 측정','Sound check']],
   ['y',I.helmet,['안전모','Helmet'],['착용 안내','Wear helmet']],['b',I.mic,['마이크','Mic'],['관제 연결','Call control']],['y',I.pause,['정지','Pause'],['먼저 가세요','After you']],['y',I.uturn,['회전 화살표','Turn arrow'],['복귀 예고','Return notice']],
   ['y',I.stairs,['계단','Stairs'],['계단 진입','Stairs ahead']],['r',I.diag,['↗ 화살표','↗ Arrow'],['계단 이동','On stairs']],['y',I.tablet,['태블릿','Tablet'],['인계 확인','Handover']],
-  /* 12.04 메일 기준 추가 항목 — 메일 번호 순, 마지막 값 = 메일 번호(배터리(반)은 메일 밖) */
+  /* 12.04 메일 기준 추가 항목 — 메일 번호 순, 마지막 값 = 메일 번호(DTC 는 기호 없는 글자 화면이라 칸에 글자로) */
   ['r',I.commErr,['통신상태 오류','Comm error'],['통신 끊김','Signal lost'],'1.1'],
   ['r',I.batHot,['배터리 과열','Battery overheat'],['배터리 과열','Battery overheat'],'1.2'],
   ['r',I.robotHot,['로봇 과열','Robot overheat'],['로봇 과열','Robot overheat'],'1.3'],
   ['r',I.motorHot,['모터 과열','Motor overheat'],['모터 과열','Motor overheat'],'1.4'],
-  ['r',I.sensor,['센서 이상','Sensor fault'],['센서 이상','Sensor fault'],'1.5'],
+  ['r',I.sensor,['센서 이상','Sensor fault'],['센서 이상','Sensor fault'],'1.5'],['r','',['DTC','DTC'],['코드 표시','Fault code'],'1.6'],
   ['b',I.ctrlWait,['관제실 대기','Control wait'],['관제실 응답 대기 중','Waiting for control room'],'2.1'],
   ['r',I.robotDown,['동작 불능','Robot down'],['주저앉음','Sat down'],'3'],
   ['b',I.joystick,['수동 주행','Manual drive'],['관제실, 태블릿 조종','Remote or tablet'],'3.2, 4'],
-  ['b',I.stairsDown,['계단 내려가기','Stairs down'],['계단 하강','Going down'],'5'],
-  ['y',I.batMid,['배터리(반)','Battery half'],['배터리 주의','Battery caution'],'메일 외']
+  ['b',I.stairsDown,['계단 내려가기','Stairs down'],['계단 하강','Going down'],'5']
 ];
 
 /* ----- 이 문서의 레이아웃 (D안 시안 꼴: 재생 화면 + 단계 목록) ----- */
@@ -825,7 +824,7 @@ function bylv(){
 /* 업데이트 항목 — PICTO 앞 15종은 이전 기호, 그 뒤는 12/07 로봇 상태 추가 기호 */
 const PICTO_NEW_FROM=15;
 function picto(){
-  const fig=([c,svg,n,d,no])=>`<figure><div class="pt ${c}"><span class="ic">${svg}</span></div><figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
+  const fig=([c,svg,n,d,no])=>`<figure><div class="pt ${c}">${svg?`<span class="ic">${svg}</span>`:`<span class="pt-txt">${P(n)}</span>`}</div><figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
   const nw=PICTO.slice(PICTO_NEW_FROM),old=PICTO.slice(0,PICTO_NEW_FROM);
   document.getElementById('picto-new').innerHTML=nw.map(fig).join('');
   document.getElementById('picto-old').innerHTML=old.map(fig).join('');
