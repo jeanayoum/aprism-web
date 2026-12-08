@@ -4422,24 +4422,25 @@
     if (road && road.geometry) { road.geometry.setPositions(rrFlat(rrBetween(ln, Math.max(0, A - drawn), Math.max(A, 1e-4)))); road.computeLineDistances(); }
     var layer = rrChevLayer();
     if (!layer) { return; }
-    var r = hit.getBoundingClientRect();
+    // [12/08] 버벅임 — 이 함수는 frame() 밖(rrTick)이라 onCanvas 가 점마다 칸 자리를 새로 쟀고, 그 사이 path 를 붙여 배치가 매번 다시 계산됨
+    //   (점선 토막 x 점 4 = 한 번에 수십 번 강제 배치, 자동복귀 중 초당 3장). 칸 자리는 한 번만 재고 점선은 다 모은 뒤 한 번에 넣음
+    var keepIn = inFrame; inFrame = true; boxMemo = null;
+    try { rrReturnDash(ln, t, layer, A, drawn); } finally { inFrame = keepIn; boxMemo = null; }
+  }
+  function rrReturnDash(ln, t, layer, A, drawn) {
+    var r = boxes().c;
     layer.setAttribute("viewBox", "0 0 " + Math.max(1, r.width) + " " + Math.max(1, r.height));
-    layer.textContent = "";
     // [11/05 디자이너] 꺾쇠 대신 우측 복귀 카드의 행진 점선(.rr-homebar — 8 칸 · 6 쉼, 0.9초에 28px)과 같은 점선이 충전 스테이션 쪽으로 흐른다
     var ppx = perPixel(), z = 1.3, dash = ppx * 8 * z, period = ppx * 14 * z;
     var off = rrReduce ? 0 : ((t / 1000) * ppx * 31 * z) % period;
-    var col = isLight() ? "#eef0f3" : "#0a0f18", wdt = (3 * z).toFixed(1);
+    var col = isLight() ? "#eef0f3" : "#0a0f18", wdt = (3 * z).toFixed(1), ds = [];
     for (var d = off; d < drawn - dash * 0.5; d += period) {
       var m0 = A - d, m1 = Math.max(A - drawn, m0 - dash), pts = [];
       for (var q = 0; q <= 3; q += 1) { var P = onCanvas(alongRoute(ln.turns, ln.mile, m0 + (m1 - m0) * q / 3)); pts.push(P.x.toFixed(1) + " " + P.y.toFixed(1)); }
-      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", "M" + pts.join(" L"));
-      path.setAttribute("stroke", col);
-      path.setAttribute("stroke-width", wdt);
-      path.setAttribute("stroke-linecap", "butt");
-      path.setAttribute("opacity", "0.7");
-      layer.appendChild(path);
+      ds.push("M" + pts.join(" L"));
     }
+    var html = ds.length ? '<path d="' + ds.join(" ") + '" stroke="' + col + '" stroke-width="' + wdt + '" stroke-linecap="butt" fill="none" opacity="0.7"/>' : "";
+    if (layer.innerHTML !== html) { layer.innerHTML = html; }   // 토막을 path 하나로(겹침 없어 투명도 같음)
   }
   function rrPlace(ln, s, dir) {
     s = Math.max(0, Math.min(ln.total, s));
