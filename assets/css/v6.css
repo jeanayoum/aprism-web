@@ -1640,7 +1640,7 @@ body.ver-6 .map-bot .rr-pause > svg { display: none !important; }
 /* [11/05] 화면을 보는 회색 도커 네모를 숨긴다 — 바닥에 눕힌 초록 DOCK 판(map-v6.js dockPad)이 대신한다 */
 body.ver-6 .rr-dock { display: none !important; }
 /* [11/05] 일시정지 배지 — 재개 단추(.rr-pause-go)를 로봇 머리 위 노란 ▮▮ 배지로 바꾼다. 누르면 그대로 재개한다 */
-body.ver-6 .map-bot .rr-pause-go { left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border: 0; border-radius: calc(6px * var(--bot-zoom, 1)); background: #ffb020; box-shadow: 0 0 calc(10px * var(--bot-zoom, 1)) rgba(255, 176, 32, .55); }
+body.ver-6 .map-bot .rr-pause-go { left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border: 0; border-radius: calc(var(--radius-control, 4px) * var(--bot-zoom, 1));   /* [12/08] 6 → 4(DS radius-control) */ background: #ffb020; box-shadow: 0 0 calc(10px * var(--bot-zoom, 1)) rgba(255, 176, 32, .55); }
 body.ver-6 .map-bot .rr-pause-go svg { display: none; }
 body.ver-6 .map-bot .rr-pause-go::before { content: ""; width: 44%; height: 50%; background: linear-gradient(to right, #1a1300 0 34%, transparent 34% 66%, #1a1300 66% 100%); }
 /* [11/05] 통신 끊김 — 우측 패널 로봇도 지도 로봇처럼 옅게(40%) */
