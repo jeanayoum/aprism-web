@@ -346,21 +346,24 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var left = Math.max(0, SEC - (Date.now() - q.t0) / 1000);
     talk.querySelectorAll("[data-vleft]").forEach(function (e) { setTxt(e, Math.ceil(left) + "초"); });
     if (q.st === "ask") { row.style.setProperty("--ask-p", (left / SEC).toFixed(3)); }
+    if (q.st === "auto") { talk.querySelectorAll("[data-dleft]").forEach(function (e) { setTxt(e, Math.max(0, Math.ceil(q.doneSec - (Date.now() - q.doneAt) / 1000)) + "초"); }); }
     if (q.st === "auto" || q.st === "done") { row.style.setProperty("--ask-p", Math.max(0, (q.doneSec - (Date.now() - q.doneAt) / 1000) / q.doneSec).toFixed(3)); }
   }
   function talkHTML(q) {
     var k = KIND[q.kind], st = q.st;
     // [12/08] 질문 중 지도 로봇이면 이름 줄 없이 말부터(시점 보기 버튼은 디자이너 요청으로 뺌). 다른 로봇 질문, 결과 줄은 이름 그대로
     var who = st === "ask" && q.onMap ? "" : '<div class="talk-who"><b>' + q.robot + "</b></div>";
-    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>" + (q.sub ? '<p class="talk-def">' + q.sub + "</p>" : "");
+    // [12/08 3차] 결과는 한 줄(Figma 2338:2923) — 누가 정했는지 보조 줄은 대화형에서 뺌(카드, 패널은 그대로)
+    if (st !== "ask" && st !== "change" && q.onMap) { who = ""; }
+    var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
     var acts = "";
     if (st === "ask" || st === "change") {
       acts = '<ol class="talk-acts" aria-label="로봇에게 보낼 응답">' + k.opts.map(function (o) {
         var d = st === "ask" && o.id === k.def;
-        return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + "</b>" + (d ? '<span class="talk-v"><em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
+        return '<li><button type="button" data-ask="' + o.id + '"' + (d ? ' class="is-default"' : "") + "><b>" + o.name + (d ? '<span class="talk-check" aria-label="기본값"></span>' : "") + "</b>" + (d ? '<span class="talk-v"><em data-vleft></em></span><i></i>' : "<span></span>") + "</button></li>";
       }).join("") + "</ol>";
     } else if (st === "auto") {
-      acts = '<div class="talk-acts is-after"><button type="button" class="talk-link" data-ask="change">다른 선택</button><i class="talk-undo"></i></div>';
+      acts = '<ol class="talk-acts is-after"><li><button type="button" class="is-default" data-ask="change"><b>다른 선택</b><span class="talk-v"><em data-dleft></em></span><i></i></button></li></ol>';
     }
     return '<div class="talk-main">' + who + body + (st === "ask" && q.onMap ? '<button type="button" class="talk-link" data-ask="chase">로봇 시점으로 보기</button>' : "") + "</div>" +
       (st === "ask" || st === "change" ? '<button type="button" class="talk-photo" style="background-image:url(' + PHOTO + ')" aria-label="로봇 카메라 사진 크게 보기"><span>로봇 카메라</span></button>' : "") +

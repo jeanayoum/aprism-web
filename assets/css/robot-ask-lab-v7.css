@@ -223,3 +223,15 @@ html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go { pointer-events: none; }
 html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { width: 64%; height: 18%; background: radial-gradient(circle closest-side, #1a1300 92%, transparent 100%) 0 50% / 33.34% 100% repeat-x; animation: askWaitDots 1.2s ease-in-out infinite; }
 @keyframes askWaitDots { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { animation: none; } }
+
+/* [12/08 3차] Figma 2338:2895 — 말 아래 흰 빛 뺌, 말과 선택지 사이 12. 선택지는 유리 판 하나(bg/glass, 흐림 20, 모서리 4) 안에 줄만
+   기본값 줄 = bg/selected + 이름 옆 체크 + 오른쪽 남은 초 + 줄 아래 2 남은 시간 선. 무응답 뒤 = 결과 한 줄 + 같은 꼴 [다른 선택] 줄(10초) */
+body.ver-7 .talk-row { gap: var(--space-12); }
+body.ver-7 .talk-main { padding-bottom: var(--space-0); background: none; }
+body.ver-7 .talk-acts { gap: var(--space-0); border-radius: var(--radius-4); overflow: hidden; background: var(--bg-glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); text-shadow: none; }
+body.ver-7 .talk-acts.is-after { align-items: stretch; gap: var(--space-0); background: none; }
+body.ver-7 .talk-acts button { align-items: center; height: 36px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-0, 0); }
+body.ver-7 .talk-acts button:hover, body.ver-7 .talk-acts button:focus-visible { background: color-mix(in srgb, #fff 6%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ver-7 .talk-acts button.is-default { height: 38px; padding-bottom: var(--space-10, 10px); border-radius: var(--radius-0, 0); background: var(--bg-selected); }
+body.ver-7 .talk-acts button b { display: inline-flex; align-items: center; gap: var(--space-4); }
+body.ver-7 .talk-check { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ic-check) center / contain no-repeat; mask: var(--ic-check) center / contain no-repeat; }
