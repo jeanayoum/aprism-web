@@ -332,8 +332,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
   /* 프리즘 표식(시안) — 질문 흰색 "?" 떠오름, 기다림 회색(로봇 라이팅 기다림 값) 세 면/변 차례로 밝아짐, 일시정지 주황(로봇 라이팅 일시정지 값) ▮▮ 멈춤, 평소 없음 */
   var PRISM = {
-    // [12/08 3차] a = Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass, 흐림 20) 안 세모 셋(바깥 테 r3, 가운데 테 r2, 속 작은 세모 r1, text/primary). 한 번에 하나만 켜짐
-    a: '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><path class="pr-bg" d="M0 0 L18.0234 0 L9.0117 14.1689 Z"/><path class="pr pr-3" fill-rule="evenodd" d="M9.0117 14.1689 L0 0 L18.0234 0 Z M9.0117 9.9697 L14.0381 2.0664 L3.9844 2.0664 Z"/><path class="pr pr-2" fill-rule="evenodd" d="M14.0381 2.0664 L9.0117 9.9697 L3.9844 2.0664 Z M9.0107 6.2432 L10.3955 4.0664 L7.627 4.0664 Z"/><path class="pr pr-1" d="M7.63 4.063 L10.399 4.063 L9.014 6.24 Z"/>',
+    // [12/08 3차] a = Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 셋(속 r1, 가운데 r2, 바깥 r3, text/primary). [4차] 셋을 따로 켜지 않고 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
+    a: '<svg viewBox="0 0 18.0234 14.1689" aria-hidden="true"><path class="pr-bg" d="M0 0 L18.0234 0 L9.0117 14.1689 Z"/><path class="pm" fill-rule="evenodd" d="M3.984 2.066 L14.038 2.066 L9.012 9.970 Z M7.627 4.066 L10.396 4.066 L9.011 6.243 Z"/>',
     b: '<svg viewBox="0 0 28 26" aria-hidden="true"><polygon class="pb-fill" points="3,3 25,3 14,24"/><line class="pe pe-1" x1="3" y1="3" x2="25" y2="3"/><line class="pe pe-2" x1="25" y1="3" x2="14" y2="24"/><line class="pe pe-3" x1="14" y1="24" x2="3" y2="3"/>'
   };
   var GLYPH = { ask: '<text x="14" y="13.2" class="pg">?</text>', pause: '<rect class="pg" x="10.6" y="7" width="2.6" height="7" rx=".6"/><rect class="pg" x="14.8" y="7" width="2.6" height="7" rx=".6"/>', wait: "" };
