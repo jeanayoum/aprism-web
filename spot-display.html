@@ -60,11 +60,14 @@
     @media (max-width: 1100px) { .rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .rgrid { grid-template-columns: minmax(0, 1fr); } }
     .picto-h { margin: 0; color: var(--text-primary); font-size: var(--font-size-14); }
-    .pt .pt-txt { color: #fff; font-family: var(--f-num); font-size: 24cqw; font-weight: 900; }
+    /* DTC 는 기호 없는 화면이라 실제 화면을 155:86 그대로 — 높이는 기호 칸과 같게 */
+    .picto > figure.wide { width: calc(var(--tile) * 155 / 86); }
+    .pt-wide .scr { border-radius: var(--radius-8); }
     .picto .pno { display: block; color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 600; font-variant-numeric: tabular-nums; }
     .picto-h small { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
     .picto-h a { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 400; }
-    .picto { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-12); }
+    .picto { display: flex; flex-wrap: wrap; gap: var(--space-12); --tile: 96px; }
+    .picto > figure { width: var(--tile); }
     .picto figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); color: var(--text-tertiary); font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
     .picto figure b { display: block; color: var(--text-primary); font-size: var(--font-size-13); }
     .pt { aspect-ratio: 1; border-radius: var(--radius-8); display: grid; place-items: center; container-type: inline-size; --ib:#fff; }
@@ -824,9 +827,11 @@ function bylv(){
 /* 업데이트 항목 — PICTO 앞 15종은 이전 기호, 그 뒤는 12/07 로봇 상태 추가 기호 */
 const PICTO_NEW_FROM=15;
 function picto(){
-  const fig=([c,svg,n,d,no])=>`<figure><div class="pt ${c}">${svg?`<span class="ic">${svg}</span>`:`<span class="pt-txt">${P(n)}</span>`}</div><figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
+  const fig=([c,svg,n,d,no])=>`<figure${svg?'':' class="wide"'}>${svg?`<div class="pt ${c}"><span class="ic">${svg}</span></div>`:'<div class="pt-wide"><div class="scr"></div></div>'}<figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
   const nw=PICTO.slice(PICTO_NEW_FROM),old=PICTO.slice(0,PICTO_NEW_FROM);
-  document.getElementById('picto-new').innerHTML=nw.map(fig).join('');
+  const pn=document.getElementById('picto-new');pn.innerHTML=nw.map(fig).join('');
+  const dtc=pn.querySelector('.pt-wide .scr');  /* 시나리오 10의 DTC 화면 그대로 */
+  if(dtc)show(dtc,SCENES.find(s=>s.id==='s10').steps.find(st=>st.n==='06').s());
   document.getElementById('picto-old').innerHTML=old.map(fig).join('');
   document.getElementById('picto-new-n').textContent=nw.length+'종';
   document.getElementById('picto-old-n').textContent=old.length+'종';
