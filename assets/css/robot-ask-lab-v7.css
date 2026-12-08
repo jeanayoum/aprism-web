@@ -271,7 +271,8 @@ html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--
 .rsim:not(.is-ready) .rsim-rows { opacity: .35; pointer-events: none; }
 
 /* [12/08 디자이너] 대화형 라이트 테마 — 위에서 내려오는 그늘을 밝은 면(gray-50)으로, 글자 그림자는 어두운 그늘용이라 뺌 */
-:root[data-theme="light"] body.ver-7 .talk::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-gray-50, #f7f9fa) 92%, transparent) 0%, color-mix(in srgb, var(--color-gray-50, #f7f9fa) 70%, transparent) 55%, transparent 100%); }
+/* [12/08 디자이너] 라이트 그늘 = 지도 바닥색(--v5-map-bg, v6.css 라이트 #D6DAE1) 그레이 톤. 예전 회색 50 은 지도 위에서 흰 띠처럼 떠 보였음 */
+:root[data-theme="light"] body.ver-7 .talk::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--v5-map-bg, #D6DAE1) 92%, transparent) 0%, color-mix(in srgb, var(--v5-map-bg, #D6DAE1) 70%, transparent) 55%, transparent 100%); }
 :root[data-theme="light"] body.ver-7 :is(.talk-row, .talk-next) { text-shadow: none; }
 :root[data-theme="light"] body.ver-7 .talk-acts button:hover, :root[data-theme="light"] body.ver-7 .talk-acts button:focus-visible { background: var(--state-hover, rgb(0 0 0 / 5%)); }
 
