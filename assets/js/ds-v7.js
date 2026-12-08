@@ -277,3 +277,18 @@ window.APRISM_ROBOT_LABEL = function (x) {
   new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", queue);
 })();
+
+/* [11/20 디자이너 · 정의서 공통-00 Q4, 12/08 v7.js 에서 옮김] 화면이 없는 메뉴는 비활성(개발 전) — GNB 로봇, AI, 스케줄러, Delta, 계정관리, 환경설정,
+ * 계정 메뉴 안 계정 정보, 비밀번호 변경. 흐림(0.38)은 components-v7.css GNB 절. v7.js 를 싣지 않는 안전진단 v6.1 도 관제와 같은 GNB 가 되게 이 공통 파일에 둠 */
+(function () {
+  "use strict";
+  function offMenus() {
+    var off = document.querySelectorAll('.gnb-item[href="#"]:not([aria-current]), .account-menu a.menu-item[href="#"]');
+    for (var i = 0; i < off.length; i++) {
+      off[i].removeAttribute("href");
+      off[i].setAttribute("aria-disabled", "true");
+      off[i].setAttribute("title", "개발 전");
+    }
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", offMenus); } else { offMenus(); }
+})();

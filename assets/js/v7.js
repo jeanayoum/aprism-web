@@ -92,12 +92,7 @@
  */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
-  var off = document.querySelectorAll('.gnb-item[href="#"]:not([aria-current]), .account-menu a.menu-item[href="#"]');
-  for (var i = 0; i < off.length; i++) {
-    off[i].removeAttribute("href");
-    off[i].setAttribute("aria-disabled", "true");
-    off[i].setAttribute("title", "개발 전");
-  }
+  // Q4 비활성(개발 전)은 12/08 공통 ds-v7.js 로 옮김 — v7.js 를 싣지 않는 안전진단 v6.1 도 같게
   var home = document.querySelectorAll(".gnb-item[href]");
   for (var j = 0; j < home.length; j++) {
     if (/control-v[67](-1)?\.html$/.test(home[j].getAttribute("href"))) { home[j].setAttribute("href", "./control-" + (window.APRISM_SUB || "v7") + ".html?view=last"); }
