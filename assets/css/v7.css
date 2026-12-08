@@ -983,7 +983,9 @@ body.ver-7 .ah-body .ah-sec { padding-top: var(--space-12); }
  *   왼쪽 = 배너(24) · 사이 4 · 설명 줄, 오른쪽 % 는 두 줄의 세로 가운데 */
 body.ver-7 .rc-box.ds-card .progress-meta:has(> .rr-banner) { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-4) !important; column-gap: var(--space-12) !important; align-items: center; }   /* [12/08] 로봇 카드 글 칸 gap 12 !important(components-v7 1164, 구체성 같고 나중에 읽힘)가 세로 4를 덮어 상태 이름과 아랫줄이 12로 벌어짐 — 평소 제목과 아랫줄처럼 4 */
 body.ver-7 .rc-box .progress-meta:has(> .rr-banner) > .rr-banner { grid-column: 1; grid-row: 1; }
-body.ver-7 .rc-box .progress-meta > .rr-banner .rr-dot { display: none; }   /* [12/08 디자이너] 로봇 카드 진행 막대 글 칸의 상태 기호 뺌 — 위 미션 정보(미션 상태 줄)가 상태를 알려 줌. 지도 로봇 팝오버 줄(.mbt-act)은 그대로 */
+body.ver-7 .rc-box .progress-meta > .rr-banner .rr-dot,
+body.ver-7 .map-card-rows .mbt-act.rr-banner .rr-dot { display: none; }
+/* [12/08 디자이너] 로봇 카드 진행 막대 글 칸의 상태 기호 뺌 — 위 미션 정보(미션 상태 줄)가 상태를 알려 줌. 지도 로봇 팝오버 줄(.mbt-act)도 12/08 뺌 */
 body.ver-7 .rc-box .progress-meta:has(> .rr-banner) > .progress-titles { grid-column: 1; grid-row: 2; order: 0; flex-basis: auto; }
 body.ver-7 .rc-box .progress-meta:has(> .rr-banner) > .progress-percent { grid-column: 2; grid-row: 1 / span 2; }
 
