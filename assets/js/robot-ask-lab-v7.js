@@ -430,11 +430,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     logBox.className = "ask-log"; logBox.hidden = true;
     logBox.innerHTML = "<h2>조치 이력 (" + (LAB ? "실험실" : "시연") + " 기록)</h2><p>아직 기록 없음</p><ol></ol>";
     document.body.appendChild(logBox);
-    pill = document.createElement("button");
-    pill.type = "button"; pill.className = "ask-pill";
-    pill.innerHTML = "<i></i><span></span>";
-    pill.addEventListener("click", function () { var q = qs.filter(function (o) { return o.st === "ask"; })[0]; if (q) { q.el.querySelector(".is-default").focus(); } });
-    document.body.appendChild(pill);
+    // [12/08] 상태 줄 가운데 남은 시간 알약(.ask-pill)은 뺌(디자이너) — 지도 배지 "?"와 카드의 남은 초가 같은 말을 함
     window.APRISM_ASK = { ask: ask, list: function () { return qs; }, log: log, KIND: KIND };
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", build); } else { build(); }
