@@ -114,6 +114,7 @@ html body.ver-6 .map-bot .ask-wait i:nth-of-type(3) { animation-delay: .4s; }
    기본값 줄 = bg/selected + 이름 옆 체크 + 오른쪽 남은 초 + 줄 아래 2 남은 시간 선. 무응답 뒤 = 결과 한 줄 + 같은 꼴 [다른 선택] 줄(10초) */
 body.ver-7 .talk-row { gap: var(--space-12); }
 body.ver-7 .talk-main { padding-bottom: var(--space-0); background: none; }
+body.ver-7 .talk-main { width: max-content; max-width: min(640px, 100%); }   /* [12/08 디자이너] 로봇 말은 선택지 너비(296)에 맞춰 자르지 않고 넘침 — 640 넘으면 줄바꿈 */
 body.ver-7 .talk-acts { gap: var(--space-0); border-radius: var(--radius-4); overflow: hidden; background: var(--bg-glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); text-shadow: none; }
 body.ver-7 .talk-acts.is-after { align-items: stretch; gap: var(--space-0); background: none; }
 body.ver-7 .talk-acts button { align-items: center; height: 36px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-0, 0); }
