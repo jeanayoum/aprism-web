@@ -382,6 +382,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); }
     var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq && !mq.closed);   // 팝오버가 로봇 위에 있으면 배지는 숨김
     prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "", asking ? mq : null);
+    // [12/08 디자이너] 팝오버 카드를 닫아 표식만 남았을 때만 작고 느리게 위아래로 뜸 — 표식이 다시 여는 유일한 입구. 카드가 열려 있으면 가만히
+    if (prism) { var alone = asking && at === "pop" && mq.closed; if (prism.hasAttribute("data-alone") !== alone) { prism.toggleAttribute("data-alone", alone); } }
     // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
     var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
     if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
