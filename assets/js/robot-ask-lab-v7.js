@@ -89,7 +89,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
   function cardHTML(q) {
     var k = KIND[q.kind];
-    return '<div class="ask-ask">' +
+    // [12/08 팝오버 2차] Figma 2339:2907 — 팝오버만 머리(로봇 이름 16/24 굵게 + 닫기 24). 닫으면 카드만 내려가고 질문은 그대로 흐름(지도 로봇 표식이 남음)
+    return '<div class="ask-head"><b>' + q.robot + '</b><button type="button" class="ask-x" data-ask="close" aria-label="닫기"></button></div>' +
+      '<div class="ask-ask">' +
       '<div class="ask-photo" style="background-image:url(' + PHOTO + ')"><div class="ask-loc">' + (k.wp != null ? '<span class="ask-wp">' + k.wp + "</span>" : "") + "<b>" + k.loc + "</b><time>" + clock(new Date(q.born)) + "</time></div></div>" +
       '<div class="ask-body"><p class="ask-say">' + k.say.join("<br>") + "</p>" + optsHTML(q) + "</div>" +
       "</div>" +
@@ -134,6 +136,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       })();
       return;
     }
+    if (a === "close") { q.closed = true; place(); return; }
     if (a === "change") { q.st = "change"; q.el.setAttribute("data-st", "change"); return; }
     var after = q.st === "change" ? q.auto : null;
     act(q, a);
@@ -277,7 +280,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     skipDraw();
     if (at === "talk") { talkDraw(); tagDraw(); return; }
     var slot = slotFor(at); if (!slot) { return; }
-    var q = front(), show = q && q.st !== "wait" ? q : null;
+    var q = front(), show = q && q.st !== "wait" && !(at === "pop" && q.closed) ? q : null;
     if (show && show.el.parentNode !== slot) { slot.insertBefore(show.el, slot.firstChild); }
     Array.prototype.forEach.call(slot.querySelectorAll(".ask"), function (e) { if (!show || e !== show.el) { slot.removeChild(e); } });
     slot.hidden = !show;
@@ -320,7 +323,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!waitBadge) { waitBadge = document.createElement("span"); waitBadge.className = "ask-wait"; waitBadge.setAttribute("aria-hidden", "true"); waitBadge.innerHTML = "<i></i><i></i><i></i>"; }
     if (waitBadge.parentNode !== botBox) { botBox.appendChild(waitBadge); }
     if (waitBadge.hidden === waiting) { waitBadge.hidden = !waiting; }
-    var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq);   // 팝오버가 로봇 위에 있으면 배지는 숨김
+    var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq && !mq.closed);   // 팝오버가 로봇 위에 있으면 배지는 숨김
     if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "?"; }
     if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
     if (badge.hidden === asking) { badge.hidden = !asking; }
