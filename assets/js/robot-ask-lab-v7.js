@@ -256,7 +256,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   var at = (/[?&]at=(pop|panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
   if (at === "panel") { at = "pop"; }   // [12/08] 오른쪽 패널 안 → 로봇 위 팝오버로 바뀜(예전 주소 그대로 받음)
   document.documentElement.setAttribute("data-ask-at", at);
-  var slots = {}, badge = null;
+  var slots = {}, badge = null, waitBadge = null;
   function slotFor(m) {
     if (slots[m]) { return slots[m]; }
     if (!host) { return null; }
@@ -309,10 +309,14 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
     if (!botBox) { return; }
     // [12/08] 지도 꼬리표(판단 요청 N초) 뺌 — 로봇 머리 위 배지 하나로 상태를 읽음(디자이너)
-    //   질문 중 = 주황 배지 "?"(.ask-badge), 기다리는 중 = 일시정지 배지 틀 회색 + 점 셋(.map-bot[data-ask-wait])
+    //   질문 중 = 흰 배지 "?"(.ask-badge), 기다리는 중 = 회색 배지 점 셋(.ask-wait)
     var waiting = !!(mq && mq.st === "wait");
-    if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } var pg = botBox.querySelector(".rr-pause-go"); if (pg && !pg.querySelector("i")) { pg.insertAdjacentHTML("beforeend", "<i></i><i></i><i></i>"); } }
+    // [12/08 4차] 기다리는 중 배지를 일시정지 배지(.rr-pause-go ▮▮)와 나눔 — 따로 만든 .ask-wait(점 셋), 기다리는 동안 일시정지 배지는 숨김(디자이너)
+    if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } }
     else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); }
+    if (!waitBadge) { waitBadge = document.createElement("span"); waitBadge.className = "ask-wait"; waitBadge.setAttribute("aria-hidden", "true"); waitBadge.innerHTML = "<i></i><i></i><i></i>"; }
+    if (waitBadge.parentNode !== botBox) { botBox.appendChild(waitBadge); }
+    if (waitBadge.hidden === waiting) { waitBadge.hidden = !waiting; }
     var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq);   // 팝오버가 로봇 위에 있으면 배지는 숨김
     if (!badge) { badge = document.createElement("span"); badge.className = "ask-badge"; badge.setAttribute("aria-hidden", "true"); badge.textContent = "?"; }
     if (badge.parentNode !== botBox) { botBox.appendChild(badge); }
