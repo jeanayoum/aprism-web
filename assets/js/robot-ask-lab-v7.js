@@ -460,6 +460,27 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       if (st === "ask" && q && q.id !== prismPopId) { prismPopId = q.id; var ps = prism.querySelector("svg"); if (ps) { ps.classList.add("is-pop"); } }
     }
     if (prism.hidden === !!st) { prism.hidden = !st; }
+    prismLit(true);
+  }
+  /*
+   * [12/08 디자이너 시험] 유리 테 빛이 보는 각도를 따름 — 지도를 돌리면 테의 대각선 빛(처음엔 왼쪽 위가 밝음)이 그만큼 돎. 빛이 바닥에 붙은 것처럼.
+   *   지도를 가만히 두면 빛도 멈춤(사람이 돌릴 때만 움직임, 빛 기준 안). 흰 빛 하나, 그라데이션 각도만 바꿈. 표식이 보일 때만 매 프레임 각도를 읽고, 바뀌었을 때만 고침
+   */
+  var litDeg = null, litOn = false;
+  function prismLit(force) {
+    if (force) { litDeg = null; }
+    if (litOn) { return; }
+    litOn = true;
+    (function loop() {
+      if (!prism || prism.hidden || !prism.firstChild || !window.APRISM_MAP_YAW) { litOn = false; return; }
+      var d = Math.round(window.APRISM_MAP_YAW() * 180 / Math.PI);
+      if (d !== litDeg) {
+        litDeg = d;
+        var g = prism.querySelector("#askGlassR");
+        if (g) { g.setAttribute("gradientTransform", "rotate(" + d + " .5 .5)"); }
+      }
+      requestAnimationFrame(loop);
+    })();
   }
   // [12/08] 지도 로봇 위 질문 표식(프리즘)을 누르면 닫았던 질문 카드를 다시 열고 맨 앞으로
   function reopen(e) {
