@@ -432,7 +432,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
     var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
     if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
-    if (b) { setTxt(b, waiting ? (mq.reply || RES.battery.wait) : "일시정지"); }
+    if (b) { setTxt(b, waiting ? rtext(mq, "wait") : "일시정지"); }   // [12/08] 질문과 같은 값(지금 배터리에서 정한 목표 %, kindNow). 예전엔 기다리기를 누른 순간 답 글이 비어 원문 60% 가 나왔음
   }
   /* 프리즘 표식 — 질문, 기다림, 일시정지에만, 평소 없음 */
   // [12/08 3차] Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
