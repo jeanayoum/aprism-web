@@ -294,7 +294,8 @@ window.APRISM_ROBOT_LABEL = function (x) {
 })();
 
 /* [12/08] 발열 진단 스위치 ?off=blur,glow,anim,map,orb — 주소에 붙였을 때만 켜짐(평소 화면과 상관없음). 맥북에서 하나씩 꺼 보며 활성 상태 보기의 GPU % 를 견줌.
- *   blur 판 흐림(backdrop-filter) · glow 테 빛, 빛 필터 · anim CSS 애니메이션, 바뀜 멈춤 · map 3D 지도 그리기 멈춤(map-v6.js) · orb Delta 오브 멈춤(prism-orb.js) · all 전부 */
+ *   blur 판 흐림(backdrop-filter) · glow = edge + surge + filter · edge 테두리 경보 빛 · surge 지도 틀 파동 층 · filter 모든 filter · r2 걷는 로봇 그림 · shimmer 문구 반짝임, 경로 흐름
+ *   anim CSS 애니메이션, 바뀜 멈춤 · map 3D 지도 그리기 멈춤(map-v6.js) · orb Delta 오브 멈춤(prism-orb.js) · all 전부 */
 (function () {
   "use strict";
   var m = /[?&]off=([\w,]+)/.exec(window.location.search);
@@ -304,7 +305,11 @@ window.APRISM_ROBOT_LABEL = function (x) {
   var X = ":not(#\\9):not(#\\9)", ALL = "*" + X + ",*" + X + "::before,*" + X + "::after";   // 화면 규칙의 !important 보다 앞서게(아이디 둘 몫의 우선순위)
   var css = "";
   if (on("blur")) { css += ALL + "{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"; }
-  if (on("glow")) { css += ".edge-light" + X + ",.edge-corner" + X + ",.two-col" + X + "::before{display:none!important}" + ALL + "{filter:none!important}"; }
+  if (on("glow") || on("edge")) { css += ".edge-light" + X + ",.edge-corner" + X + "{display:none!important}"; }   // 지도 테두리 경보 빛
+  if (on("glow") || on("surge")) { css += ".two-col" + X + "::before{display:none!important}"; }   // 지도 틀 전체 새 위험 파동 층(drop-shadow 두 겹)
+  if (on("glow") || on("filter")) { css += ALL + "{filter:none!important}"; }   // 모든 filter(진행 막대 빛 등)
+  if (on("r2")) { css += ".robot-2d" + X + " *{animation:none!important}"; }   // 로봇 카드의 걷는 로봇 그림
+  if (on("shimmer")) { css += ".delta3-clue-txt" + X + ",.rail-flow" + X + "::before{animation:none!important}"; }   // Delta 문구 반짝임, 경로 흐름
   if (on("anim")) { css += ALL + "{animation-play-state:paused!important;transition:none!important}"; }
   if (on("map")) { css += ".map-view canvas{visibility:hidden!important}"; }
   if (css) { var s = document.createElement("style"); s.setAttribute("data-perf-off", off.join(",")); s.textContent = css; (document.head || document.documentElement).appendChild(s); }

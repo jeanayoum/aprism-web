@@ -1,0 +1,31 @@
+#!/bin/bash
+# [12/08] 발열 진단 — 관제 v7.1 화면의 진단 스위치(?off=…, ds-v7.js)를 하나씩 켜 가며 맥 GPU 전력을 잰다.
+# 쓰는 법: 크롬에서 아무 탭이나 앞에 두고, 터미널에서  bash tools/perf/measure-gpu.sh
+#   - 처음에 맥 로그인 비밀번호를 한 번 묻는다(powermetrics 가 관리자 권한을 씀). 맥에 아무것도 바꾸지 않는다
+#   - 터미널이 크롬을 조종해도 되는지 처음 한 번 묻는다 → 허용
+#   - 크롬 창이 일부라도 보이게 둔다(완전히 가려지면 크롬이 그리기를 줄여 값이 낮게 나옴)
+#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 6분
+BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
+WAIT="${WAIT:-30}"
+CASES=("" "surge" "edge" "filter" "blur" "r2" "shimmer" "orb" "map" "glow,blur" "all")
+
+echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
+sudo -v || exit 1
+( while true; do sudo -n true; sleep 50; done ) 2>/dev/null &
+KEEP=$!
+trap 'kill $KEEP 2>/dev/null' EXIT
+
+printf "\n%-14s %10s %10s\n" "끈 것" "GPU 전력" "GPU 속도"
+printf "%-14s %10s %10s\n" "--------------" "----------" "----------"
+for c in "${CASES[@]}"; do
+  if [ -z "$c" ]; then url="$BASE?r=$RANDOM"; name="(그대로)"; else url="$BASE?off=$c&r=$RANDOM"; name="$c"; fi
+  osascript -e "tell application \"Google Chrome\" to set URL of active tab of front window to \"$url\"" >/dev/null || { echo "크롬 조종이 막힘 — 시스템 설정 > 개인정보 보호 및 보안 > 자동화에서 터미널의 Google Chrome 을 켜 주세요"; exit 1; }
+  sleep "$WAIT"
+  out=$(sudo -n powermetrics --samplers gpu_power -i 2000 -n 3 2>/dev/null)
+  mw=$(echo "$out" | awk '/GPU Power/ {s+=$3; n++} END { if (n) printf "%d", s/n; else print "?" }')
+  mhz=$(echo "$out" | awk '/GPU HW active frequency/ {s+=$5; n++} END { if (n) printf "%d", s/n; else print "?" }')
+  printf "%-14s %7s mW %6s MHz\n" "$name" "$mw" "$mhz"
+done
+osascript -e "tell application \"Google Chrome\" to set URL of active tab of front window to \"$BASE\"" >/dev/null
+echo
+echo "끝. 이 표를 그대로 복사해서 보내 주세요."
