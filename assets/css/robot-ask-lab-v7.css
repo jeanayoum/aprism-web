@@ -198,7 +198,7 @@ body.ver-7 .talk-chips { order: 2; }
 body.ver-7 .talk-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: auto; }
 body.ver-7 .talk-main { align-items: center; gap: var(--space-4); text-align: center; }
 body.ver-7 .talk-say { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-regular, 400); }
-body.ver-7 .talk-photo, body.ver-7 .talk-main [data-ask="chase"] { display: none; }
+body.ver-7 .talk-photo, body.ver-7 .talk-main .talk-link[data-ask="chase"] { display: none; }
 body.ver-7 .talk-acts { width: 296px; }
 body.ver-7 .talk-acts button b { color: var(--text-secondary); font-weight: var(--font-weight-extrabold, 800); }
 body.ver-7 .talk-acts button.is-default { background: var(--bg-glass, color-mix(in srgb, #2c3843 55%, transparent)); }
@@ -207,3 +207,9 @@ body.ver-7 .talk-acts button.is-default::before { display: none; }
 body.ver-7 .talk-acts button i { left: 0; right: 0; bottom: 0; opacity: 1; background: var(--text-primary); }
 body.ver-7 .talk-acts.is-after { align-items: center; }
 .ask-lab { top: auto; bottom: 16px; left: 50%; transform: translateX(-50%); }
+
+/* [12/08 2차] Figma 수정본 — 이름 자리 [시점 보기] 버튼, 말은 폭 296 안에서 감김 + 아래 옅은 흰 빛, 대화 뒤 흐림 */
+body.ver-7 .talk-main { width: 296px; padding-bottom: var(--space-8); gap: var(--space-8); background: radial-gradient(ellipse 60% 55% at 50% 100%, rgb(255 255 255 / 20%), transparent 90%); }
+body.ver-7 .talk-cam { text-shadow: none; }
+body.ver-7 .talk::before { -webkit-backdrop-filter: blur(var(--ds-glass-blur-s, 4px)); backdrop-filter: blur(var(--ds-glass-blur-s, 4px)); -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent); mask-image: linear-gradient(to bottom, #000 50%, transparent); }
+body.ver-7 .talk-acts button.is-default { border-radius: var(--radius-2); }

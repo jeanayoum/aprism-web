@@ -336,7 +336,8 @@
   }
   function talkHTML(q) {
     var k = KIND[q.kind], st = q.st;
-    var who = '<div class="talk-who"><b>' + q.robot + "</b></div>";
+    // [12/08] 질문 중 지도 로봇이면 이름 자리 = [Robot 01 시점 보기] 버튼(Small 26, Figma UI_00 2338:2900)
+    var who = st === "ask" && q.onMap ? '<div class="talk-who"><button type="button" class="btn btn-secondary is-xs talk-cam" data-ask="chase">' + q.robot + ' 시점 보기</button></div>' : '<div class="talk-who"><b>' + q.robot + "</b></div>";
     var body = (st === "ask" || st === "change") ? '<p class="talk-say">' + k.say.join(" ") + "</p>" : '<p class="talk-say">' + (q.reply || "") + "</p>";
     var acts = "";
     if (st === "ask" || st === "change") {
