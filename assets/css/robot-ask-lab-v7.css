@@ -293,3 +293,9 @@ html body .rsim.has-rows { left: auto; right: 16px; transform: none; width: min(
 .rsim.has-rows .rsim-row .rsim-dsim + .rsim-dsim, .rsim.has-rows .rsim-row .rsim-grp + .rsim-grp { padding-left: 8px; }
 .rsim.has-rows .rsim-grp.is-end { margin-left: auto; }
 .rsim.has-rows .rsim-bar { padding-left: 64px; }
+
+/* [12/08 디자이너] 접힌 상태 선택판 — 글 "로봇 상태 설정" + 펼침 단추 한 줄(화면 오른쪽 아래) */
+.rsim-fold-lbl { display: none; }
+html body .rsim.has-rows.is-folded { width: auto; flex-direction: row; display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; }
+.rsim.has-rows.is-folded > .rsim-fold-lbl { display: block; padding: 0; border: 0; background: none; color: #e4e8ef; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.rsim.has-rows.is-folded > .rsim-fold-lbl:hover { color: #fff; }

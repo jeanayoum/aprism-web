@@ -547,6 +547,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       lab.querySelector('[data-row="state"]').appendChild(chips);
       rs.insertBefore(lab, rs.querySelector(".rsim-bar"));
       rs.classList.add("has-rows");
+      // [12/08 디자이너] 접혔을 때 = 글 "로봇 상태 설정" + 펼침 단추(글을 눌러도 펼침)
+      var fb = rs.querySelector(".rsim-fold");
+      if (fb && !rs.querySelector(".rsim-fold-lbl")) {
+        var fl = document.createElement("button"); fl.type = "button"; fl.className = "rsim-fold-lbl"; fl.textContent = "로봇 상태 설정";
+        fl.addEventListener("click", function () { fb.click(); });
+        rs.insertBefore(fl, fb);
+      }
       // [12/08 디자이너] 판은 화면 오른쪽 아래(웨이포인트 패널과 겹쳐도 됨) — 중앙 하단 질문 카드를 가리지 않게. 자리는 CSS(.rsim.has-rows)
     }
     if (LAB) { document.body.appendChild(lab); }
