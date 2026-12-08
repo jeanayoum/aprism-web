@@ -4843,6 +4843,7 @@
 
   /* 충전 스테이션(시안) — 평소 회색, 자동복귀 중엔 복귀 도로색으로 맥동, 미션 완료(충전 중)면 초록으로 채움 */
   var rrDockBox = null, rrPulse = null, rrAlertId = null, rrNumBox = null, rrNumKey = "";
+  var V7PIN = document.body.classList.contains("ver-7");
   var rrPinBox = null, rrPinKey = "", rrBadge = {}, rrFadeSig = "", rrFadeT = 0;
   var rrOk = {}, rrToneWas = {}, RR_OK_MS = 1400;   // [11/05] 측정을 마친 정상 지점 — 번호가 초록으로 뿅 떴다 사라진다(rrPins)
   /* [10/22] 설비 이름 상시 노출 — 멀리 보면(축소) 숨기고, 일정 배율 이상 다가가면 설비 윗면 가운데에 이름이 뜬다 */
@@ -4960,6 +4961,12 @@
       w.pinEl.hidden = !vis;
       if (vis) {
         put(w.pinEl, w.spot); rrPinEdge(w, pz);
+        // [12/08 디자이너] 로봇이 서 있는 지점 — 핀 기둥을 접고 번호 원을 바닥에 붙임(v7.css is-atbot). 머리 위 자리는 로봇 질문 표식 몫. 바닥 빛 고리(1m) 안이면 "서 있음"
+        if (V7PIN) {
+          var hb = onLane.here, atb = !!(hb && botBox && !botBox.hidden && (!onLane.floor || onLane.floor === "stair" || onLane.floor === floorNow) &&
+            Math.hypot(w.spot.x - hb.x, w.spot.z - hb.z) < dogSz() * HALO_R * 1.1);
+          w.pinEl.classList.toggle("is-atbot", atb);
+        }
         var quiet = w.pinEl.classList.contains("is-quiet"), hot = w.id === rrHotId;
         // [11/04] 위험 · 주의는 솎지 않는다 — 축소해도 늘 보인다. 감춘 번호는 다툼에 넣지 않고, 손 닿은 번호는 늘 이긴다
         if (RR.thin === "on" && !w.pinEl.classList.contains("is-alert") && (!quiet || hot)) { var q = onCanvas(w.spot); cand.push({ w: w, x: q.x, y: q.y, p: hot ? -1 : rrPinRank(w, lastNo) }); } else { w.pinEl.classList.remove("is-thin"); }

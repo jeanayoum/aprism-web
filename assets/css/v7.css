@@ -662,6 +662,10 @@ body.ver-7 .rr-pin .rr-pin-head::before {
                 radial-gradient(var(--fr) var(--fh) at 100% 100%, transparent calc(100% - .5px), #000 100%) right / 50% 100% no-repeat;
 }
 body.ver-7 .rr-pin.is-low .rr-pin-head::before { display: none; }
+/* [12/08 디자이너] 로봇이 서 있는 지점(map-v6.js is-atbot, 바닥 빛 고리 1m 안) — 기둥과 목을 접고 번호 원 가운데를 바닥 지점에. 머리 위는 로봇 질문 표식 자리, 단계 색과 세모는 그대로 */
+body.ver-7 .rr-pin.is-atbot { --stem: 0px; }
+body.ver-7 .rr-pin.is-atbot::before, body.ver-7 .rr-pin.is-atbot .rr-pin-head::before { display: none; }
+body.ver-7 .rr-pin.is-atbot .rr-pin-head { bottom: calc(-10px * var(--pz, 1)); transform-origin: 50% 50%; }
 
 /* [11/11 v7 디자이너] 웨이포인트 상자 머리 — Figma UI_00 1736:14747 실측(map-v6.js wpHead)
  *   머리: bg/raised · 안쪽 8 8 16 8 · 사이 8 — 줄 1 "웨이포인트" 16/24 bold + "7/20" 14/20 medium(둘 다 primary) · 오른쪽 꺾쇠 20(secondary)
