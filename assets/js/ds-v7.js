@@ -294,7 +294,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
 })();
 
 /* [12/08] 발열 진단 스위치 ?off=blur,glow,anim,map,orb — 주소에 붙였을 때만 켜짐(평소 화면과 상관없음). 맥북에서 하나씩 꺼 보며 활성 상태 보기의 GPU % 를 견줌.
- *   blur 판 흐림(backdrop-filter) · glow = edge + surge + filter · edge 테두리 경보 빛 · surge 지도 틀 파동 층 · filter 모든 filter · r2 걷는 로봇 그림 · shimmer 문구 반짝임, 경로 흐름
+ *   blur 판 흐림(backdrop-filter) · glow = edge + surge + filter · edge 테두리 경보 빛 · surge 지도 틀 파동 층 · filter 모든 filter · r2 걷는 로봇 그림 · shimmer 문구 반짝임, 경로 흐름 · pins 지도 위 HTML 표식 층 · ring 지도 틀 테두리 링
  *   anim CSS 애니메이션, 바뀜 멈춤 · map 3D 지도 그리기 멈춤(map-v6.js) · orb Delta 오브 멈춤(prism-orb.js) · all 전부 */
 (function () {
   "use strict";
@@ -308,6 +308,8 @@ window.APRISM_ROBOT_LABEL = function (x) {
   if (on("glow") || on("edge")) { css += ".edge-light" + X + ",.edge-corner" + X + "{display:none!important}"; }   // 지도 테두리 경보 빛
   if (on("glow") || on("surge")) { css += ".two-col" + X + "::before{display:none!important}"; }   // 지도 틀 전체 새 위험 파동 층(drop-shadow 두 겹)
   if (on("glow") || on("filter")) { css += ALL + "{filter:none!important}"; }   // 모든 filter(진행 막대 빛 등)
+  if (on("pins")) { css += ".map-canvas" + X + " > :is(.rr-chev,.rr-dock,.rr-pins,.rr-labels,.map-bot,.tr-pill,.rr-alert-pulse){visibility:hidden!important}"; }   // 지도를 따라 움직이는 HTML 층(지점 핀, 이름표, 로봇 표식, 도크, 꺾쇠, 층 이동 알약)
+  if (on("ring")) { css += ".two-col" + X + "::after{display:none!important}"; }   // 지도 틀 1px 색 테두리(마스크로 도려낸 링)
   if (on("r2")) { css += ".robot-2d" + X + " *{animation:none!important}"; }   // 로봇 카드의 걷는 로봇 그림
   if (on("shimmer")) { css += ".delta3-clue-txt" + X + ",.rail-flow" + X + "::before{animation:none!important}"; }   // Delta 문구 반짝임, 경로 흐름
   if (on("anim")) { css += ALL + "{animation-play-state:paused!important;transition:none!important}"; }

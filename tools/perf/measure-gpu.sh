@@ -4,10 +4,11 @@
 #   - 처음에 맥 로그인 비밀번호를 한 번 묻는다(powermetrics 가 관리자 권한을 씀). 맥에 아무것도 바꾸지 않는다
 #   - 터미널이 크롬을 조종해도 되는지 처음 한 번 묻는다 → 허용
 #   - 크롬 창이 일부라도 보이게 둔다(완전히 가려지면 크롬이 그리기를 줄여 값이 낮게 나옴)
-#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 6분
+#   - 설정마다 30초 기다린 뒤 2초씩 3번 재서 평균. 전부 약 5분
 BASE="${BASE:-https://jeanayoum.github.io/aprism-web/screens/main-v7-1.html}"
 WAIT="${WAIT:-30}"
-CASES=("" "surge" "edge" "filter" "blur" "r2" "shimmer" "orb" "map" "glow,blur" "all")
+# 12/08 1차: 하나씩 끄면 거의 그대로, glow,blur 를 같이 끄면 6.2W, all 0 → 2차는 glow,blur 위에 하나씩 더 끔
+CASES=("" "glow,blur" "glow,blur,pins" "glow,blur,ring" "glow,blur,pins,ring" "glow,blur,pins,ring,r2,shimmer" "pins" "pins,ring")
 
 echo "관리자 비밀번호를 한 번 입력해 주세요(화면에 안 보이는 게 정상)."
 sudo -v || exit 1
