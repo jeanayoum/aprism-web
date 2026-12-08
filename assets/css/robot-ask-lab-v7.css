@@ -198,12 +198,12 @@ body.ver-7 .talk .talk-again:hover, body.ver-7 .talk .talk-again:focus-visible {
 
 
 /* [12/08] v7.1 관제 — 상태 선택판(.rsim) 안 "로봇 질문" 줄. 칩 모양은 판의 상태 칩(route-rules .rsim-chips)과 같음 */
-.rsim-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.rsim-ask > span:not(.ask-lab-gap) { color: #8b95a7; }
-.rsim-ask .ask-lab-gap { width: 1px; height: 18px; margin: 0 4px; background: #2f3a4c; }
-.rsim-ask button { font: inherit; border: 1px solid #2f3a4c; background: transparent; color: #c5ccd8; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.rsim-ask button:hover { background: #1b2230; }
-.rsim-ask button[aria-pressed="true"] { background: #e4e8ef; color: #0a0e15; border-color: #e4e8ef; font-weight: 700; }
+.rsim-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.rsim-ask > span:not(.ask-lab-gap) { color: var(--ds-sim-muted); }
+.rsim-ask .ask-lab-gap { width: 1px; height: 18px; margin: var(--space-0) var(--space-4); background: var(--ds-sim-line); }
+.rsim-ask button { font: inherit; border: 1px solid var(--ds-sim-line); background: transparent; color: var(--ds-sim-sub); border-radius: var(--radius-full); padding: var(--space-4) var(--space-12); cursor: pointer; }
+.rsim-ask button:hover { background: var(--ds-sim-hover); }
+.rsim-ask button[aria-pressed="true"] { background: var(--ds-sim-on-bg); color: var(--ds-sim-on-fg); border-color: var(--ds-sim-on-bg); font-weight: 700; }
 .rsim-ask button[hidden] { display: none; }
 .rsim:not(.is-ready) .rsim-ask { opacity: .35; pointer-events: none; }
 html:not([data-ask-lab]) .ask-log { left: 50%; top: auto; bottom: 200px; transform: translateX(-50%); }
@@ -226,8 +226,8 @@ html body.ver-6 .map-bot .ask-prism[data-st="pause"] { color: var(--ds-map3d-hal
    [5차] 질문 = 바깥 테 시계방향 지움(남은 시간), 일시정지 = 바깥 테 숨쉬기, 기다림 = 퍼짐. 일시정지 모양은 Figma 에 없어 질문 모션을 바꿔 씀(디자이너) */
 /* [12/08 디자이너] 표식 높이 = 로봇 몸 꼭대기(map-v6 --bot-head, 자세 따라 바뀜) + 6 위, 아래 꼭짓점 기준 */
 html body.ver-6 .map-bot .ask-prism[data-v="a"] { top: calc(50% - var(--bot-head, 40px) - 6px - 7.08px * var(--bot-zoom, 1)); }
-html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--bot-zoom, 1)); height: calc(14.1689px * var(--bot-zoom, 1)); color: var(--color-gray-50, #f7f9fa); filter: none; animation: none; }   /* 흐림 20 은 뺌 — 세모로 자른 판에 배경 흐림을 걸면 Chrome 이 네모로 흐려 칠함 */
-.ask-prism[data-v="a"] .pr-bg { fill: rgb(255 255 255 / 10%); }   /* [12/08 6차] 진행 막대 유리 커서와 같은 유리 — 면 흰 10% + 안쪽 테 1 빛 그라데이션(테 2 를 판 모양으로 잘라 안쪽 반만) */
+html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--bot-zoom, 1)); height: calc(14.1689px * var(--bot-zoom, 1)); color: var(--ds-glass-mark-ink); filter: none; animation: none; }   /* 흐림 20 은 뺌 — 세모로 자른 판에 배경 흐림을 걸면 Chrome 이 네모로 흐려 칠함 */
+.ask-prism[data-v="a"] .pr-bg { fill: var(--ds-glass-mark-face); }   /* [12/08 6차] 진행 막대 유리 커서와 같은 유리 — 면 흰 10% + 안쪽 테 1 빛 그라데이션(테 2 를 판 모양으로 잘라 안쪽 반만) */
 .ask-prism[data-v="a"] .pr-edge { fill: none; stroke: url(#askGlassR); stroke-width: 2; }
 /* [12/08 4차] 부드럽게 — 세모 하나(.pm)가 Figma 세 단계 모양 사이를 모핑(path d 보간, 꼭짓점 수 같음). 속 세모 r1 은 구멍이 한 점으로 모인 테
    기다림(처리중): 속 r1 에서 나타나 → 가운데 r2 → 바깥 r3 으로 퍼지며 사라짐(1.8초) */
@@ -252,21 +252,21 @@ html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--
 @media (prefers-reduced-motion: reduce) { .ask-prism[data-v="a"] .pm { animation: none !important; opacity: 1; } .ask-prism[data-v="a"] .pw { animation: none !important; } }
 
 /* [12/08 디자이너] v7.1 상태 선택판 정리(.rsim.has-rows) — 왼쪽 이름 칸 72 + 줄 넷, 줄 사이 8, 묶음 사이 세로 구분선. 칩 모양은 판의 칩 그대로 */
-.rsim.has-rows { gap: 10px; }
-.rsim-rows { display: flex; flex-direction: column; gap: 8px; padding-right: 24px; }
-.rsim-row { display: flex; align-items: center; gap: 12px; min-height: 30px; }
-.rsim-lbl { flex: none; width: 72px; color: #8b95a7; font-size: 12px; }
-.rsim-row .rsim-chips { padding-right: 0; gap: 6px; }
+.rsim.has-rows { gap: var(--space-8); }
+.rsim-rows { display: flex; flex-direction: column; gap: var(--space-8); padding-right: var(--space-24); }
+.rsim-row { display: flex; align-items: center; gap: var(--space-12); min-height: 30px; }
+.rsim-lbl { flex: none; width: 72px; color: var(--ds-sim-muted); font-size: 12px; }
+.rsim-row .rsim-chips { padding-right: 0; gap: var(--space-4); }
 .rsim-row .rsim-dsim { margin-left: 0; }
-.rsim-row .rsim-dsim + .rsim-dsim, .rsim-row .rsim-grp + .rsim-grp { padding-left: 12px; border-left: 1px solid #2f3a4c; }
-.rsim-row .rsim-dsim > span, .rsim-sub { color: #8b95a7; font-size: 12px; margin-right: 2px; }
-.rsim-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rsim-row .rsim-dsim + .rsim-dsim, .rsim-row .rsim-grp + .rsim-grp { padding-left: var(--space-12); border-left: 1px solid var(--ds-sim-line); }
+.rsim-row .rsim-dsim > span, .rsim-sub { color: var(--ds-sim-muted); font-size: 12px; margin-right: var(--space-2); }
+.rsim-grp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .rsim-grp.is-end { margin-left: auto; }
-.rsim-rows .rsim-grp button { font: inherit; border: 1px solid #2f3a4c; background: transparent; color: #c5ccd8; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.rsim-rows .rsim-grp button:hover { background: #1b2230; }
-.rsim-rows .rsim-grp button[aria-pressed="true"] { background: #e4e8ef; color: #0a0e15; border-color: #e4e8ef; font-weight: 700; }
+.rsim-rows .rsim-grp button { font: inherit; border: 1px solid var(--ds-sim-line); background: transparent; color: var(--ds-sim-sub); border-radius: var(--radius-full); padding: var(--space-4) var(--space-12); cursor: pointer; }
+.rsim-rows .rsim-grp button:hover { background: var(--ds-sim-hover); }
+.rsim-rows .rsim-grp button[aria-pressed="true"] { background: var(--ds-sim-on-bg); color: var(--ds-sim-on-fg); border-color: var(--ds-sim-on-bg); font-weight: 700; }
 .rsim-rows button[hidden] { display: none; }
-.rsim.has-rows .rsim-bar { padding-left: 84px; }
+.rsim.has-rows .rsim-bar { padding-left: var(--space-64); }
 .rsim:not(.is-ready) .rsim-rows { opacity: .35; pointer-events: none; }
 
 /* [12/08 디자이너] 대화형 라이트 테마 — 위에서 내려오는 그늘을 밝은 면(gray-50)으로, 글자 그림자는 어두운 그늘용이라 뺌 */
@@ -274,32 +274,36 @@ html body.ver-6 .map-bot .ask-prism[data-v="a"] { width: calc(18.0234px * var(--
 :root[data-theme="light"] body.ver-7 :is(.talk-row, .talk-next) { text-shadow: none; }
 :root[data-theme="light"] body.ver-7 .talk-acts button:hover, :root[data-theme="light"] body.ver-7 .talk-acts button:focus-visible { background: var(--state-hover, rgb(0 0 0 / 5%)); }
 
-/* [12/08 디자이너] 질문 표시 자리마다 들어오는 모션 — 길이 --ds-motion-enter(420), 곡선 --ds-ease-enter. 움직임 줄이기면 없음
+/* [12/08 디자이너] 질문 표시 자리마다 들어오는 모션 — 상단 중앙, 중앙 하단 = 공통 들어오기(--ds-motion-enter, --ds-ease-enter, 거리 --ds-motion-rise), 팝오버 = 말풍선 등장(--ds-motion-pop 값들). 움직임 줄이기면 없음
    상단 중앙(대화형): 위에서 아래로 / 중앙 하단: 아래에서 위로 / 팝오버: 로봇 자리(--ox, --oy, robot-ask-lab-v7.js place)에서 말풍선처럼 커지며 살짝 넘쳤다 멈춤 */
-body.ver-7 .talk-row.is-enter { animation: ask-from-top var(--ds-motion-enter, 420ms) var(--ds-ease-enter, ease-out) both; }
-body.ver-7 .ask-slot.is-bottom .ask { animation: ask-from-bottom var(--ds-motion-enter, 420ms) var(--ds-ease-enter, ease-out) both; }
-body.ver-7 .ask-slot.is-pop .ask { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: ask-pop-out 360ms cubic-bezier(.34, 1.4, .64, 1) both; }
-@keyframes ask-from-top { from { opacity: 0; transform: translateY(-24px); } }
-@keyframes ask-from-bottom { from { opacity: 0; transform: translateY(24px); } }
-@keyframes ask-pop-out { from { opacity: 0; transform: scale(.2); } 40% { opacity: 1; } }
+body.ver-7 .talk-row.is-enter { animation: ask-from-top var(--ds-motion-enter) var(--ds-ease-enter) both; }
+body.ver-7 .ask-slot.is-bottom .ask { animation: ask-from-bottom var(--ds-motion-enter) var(--ds-ease-enter) both; }
+body.ver-7 .ask-slot.is-pop .ask { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: ask-pop-out var(--ds-motion-pop) var(--ds-ease-pop) both; }
+@keyframes ask-from-top { from { opacity: 0; transform: translateY(calc(var(--ds-motion-rise) * -1)); } }
+@keyframes ask-from-bottom { from { opacity: 0; transform: translateY(var(--ds-motion-rise)); } }
+@keyframes ask-pop-out { from { opacity: 0; transform: scale(var(--ds-motion-pop-from)); } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .talk-row.is-enter, body.ver-7 .ask-slot :is(.is-bottom, .is-pop) .ask, body.ver-7 .ask-slot.is-bottom .ask, body.ver-7 .ask-slot.is-pop .ask { animation: none; } }
 
 /* [12/08 디자이너] 상태 선택판 — 폭 600, 화면 오른쪽 아래 16(웨이포인트 패널과 겹쳐도 됨, 중앙 하단 질문 카드는 겹치면 판 왼쪽으로 비킴). 줄이 넘치면 이름 칸 오른쪽에서 줄바꿈, 단추 작게 */
-html body .rsim.has-rows { left: auto; right: 16px; transform: none; width: min(600px, calc(100% - 32px)); font-size: 12px; }
-.rsim.has-rows .rsim-row { position: relative; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; padding-left: 64px; min-height: 26px; }
-.rsim.has-rows .rsim-lbl { position: absolute; left: 0; top: 4px; width: 60px; }
-.rsim.has-rows .rsim-row .rsim-chips { gap: 4px; }
-.rsim.has-rows :is(.rsim-chips button, .rsim-dsim button, .rsim-grp button) { padding: 3px 10px; font-size: 12px; }
-.rsim.has-rows .rsim-row .rsim-dsim + .rsim-dsim, .rsim.has-rows .rsim-row .rsim-grp + .rsim-grp { padding-left: 8px; }
+html body .rsim.has-rows { left: auto; right: var(--space-16); transform: none; width: min(600px, calc(100% - 32px)); font-size: 12px; }
+.rsim.has-rows .rsim-row { position: relative; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-8); padding-left: var(--space-64); min-height: 26px; }
+.rsim.has-rows .rsim-lbl { position: absolute; left: 0; top: var(--space-4); width: 60px; }
+.rsim.has-rows .rsim-row .rsim-chips { gap: var(--space-4); }
+.rsim.has-rows :is(.rsim-chips button, .rsim-dsim button, .rsim-grp button) { padding: var(--space-2) var(--space-8); font-size: 12px; }
+.rsim.has-rows .rsim-row .rsim-dsim + .rsim-dsim, .rsim.has-rows .rsim-row .rsim-grp + .rsim-grp { padding-left: var(--space-8); }
 .rsim.has-rows .rsim-grp.is-end { margin-left: auto; }
-.rsim.has-rows .rsim-bar { padding-left: 64px; }
+.rsim.has-rows .rsim-bar { padding-left: var(--space-64); }
 
 /* [12/08 디자이너] 접힌 상태 선택판 — 글 "로봇 상태 설정" + 펼침 단추 한 줄(화면 오른쪽 아래) */
 .rsim-fold-lbl { display: none; }
-html body .rsim.has-rows.is-folded { width: auto; flex-direction: row; display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; }
-.rsim.has-rows.is-folded > .rsim-fold-lbl { display: block; padding: 0; border: 0; background: none; color: #e4e8ef; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
-.rsim.has-rows.is-folded > .rsim-fold-lbl:hover { color: #fff; }
+html body .rsim.has-rows.is-folded { width: auto; flex-direction: row; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12); }
+.rsim.has-rows.is-folded > .rsim-fold-lbl { display: block; padding: var(--space-0); border: 0; background: none; color: var(--ds-sim-fg); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.rsim.has-rows.is-folded > .rsim-fold-lbl:hover { color: var(--color-gray-0, #fff); }
 
-/* [12/08 디자이너] 팝오버 질문 카드 면 = 지도 로봇 팝오버(.ds-mappop)와 같게 — 머리 아래는 --ds-mappop-bg + 흐림 12, 머리 띠는 bg/raised */
-body.ver-7 .ask-slot.is-pop .ask { background: var(--ds-mappop-bg); -webkit-backdrop-filter: blur(var(--ds-glass-blur, 12px)); backdrop-filter: blur(var(--ds-glass-blur, 12px)); }
+/* [12/08 디자이너] 질문 카드 면(팝오버, 중앙 하단) = 지도 로봇 팝오버(.ds-mappop)와 같게 — 머리 아래는 --ds-mappop-bg + 흐림 12, 머리 띠는 bg/raised */
+body.ver-7 .ask-slot .ask { background: var(--ds-mappop-bg); -webkit-backdrop-filter: blur(var(--ds-glass-blur, 12px)); backdrop-filter: blur(var(--ds-glass-blur, 12px)); }   /* 중앙 하단 카드도 같은 면(같은 부품 같은 꼴) */
 body.ver-7 .ask-slot.is-pop .ask-head { background: var(--bg-raised); }
+/* [12/08] 유리 테 2단계(작은 유리 표식) 빛 그라데이션 — 값은 공통 디자인 값 --ds-glass-edge-*, 색은 --ds-glass-mark-edge(라이트 반전) */
+.ask-prism .ge-a { stop-color: var(--ds-glass-mark-edge); stop-opacity: var(--ds-glass-edge-a); }
+.ask-prism .ge-b { stop-color: var(--ds-glass-mark-edge); stop-opacity: var(--ds-glass-edge-b); }
+.ask-prism .ge-c { stop-color: var(--ds-glass-mark-edge); stop-opacity: var(--ds-glass-edge-c); }

@@ -58,29 +58,29 @@
 /* ---------- 움직임 시뮬레이션 패널 ---------- */
 .rsim { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9998;
   width: min(1000px, calc(100% - 32px)); display: grid; gap: 8px; padding: 10px 12px;
-  background: rgba(12, 16, 23, .94); color: #e4e8ef; border: 1px solid #2a3343; border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  background: var(--ds-sim-bg, rgba(12, 16, 23, .94)); color: var(--ds-sim-fg, #e4e8ef); border: 1px solid var(--ds-sim-line, #2a3343); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
   font: 13px/1.4 "SUIT", "Malgun Gothic", system-ui, sans-serif; color-scheme: dark; }
 .rsim-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.rsim-chips button { font: inherit; border: 1px solid #2f3a4c; background: transparent; color: #c5ccd8; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.rsim-chips button[aria-pressed="true"] { background: #e4e8ef; color: #0a0e15; border-color: #e4e8ef; font-weight: 700; }
+.rsim-chips button { font: inherit; border: 1px solid var(--ds-sim-line, #2f3a4c); background: transparent; color: var(--ds-sim-sub, #c5ccd8); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.rsim-chips button[aria-pressed="true"] { background: var(--ds-sim-on-bg, #e4e8ef); color: var(--ds-sim-on-fg, #0a0e15); border-color: var(--ds-sim-on-bg, #e4e8ef); font-weight: 700; }
 .rsim-bar { display: flex; align-items: center; gap: 12px; }
-.rsim-play { font: inherit; border: 1px solid #2f3a4c; background: #1b2230; color: #e4e8ef; border-radius: 7px; padding: 5px 14px; cursor: pointer; }
-.rsim-bar input { flex: 1; accent-color: #4990e0; min-width: 0; }
-.rsim-pct { width: 40px; text-align: right; color: #8b95a7; font: 12px "JetBrains Mono", Consolas, monospace; }
-.rsim-wait { margin: 0; color: #e2b45a; font-size: 12px; }
+.rsim-play { font: inherit; border: 1px solid var(--ds-sim-line, #2f3a4c); background: var(--ds-sim-hover, #1b2230); color: var(--ds-sim-fg, #e4e8ef); border-radius: 7px; padding: 5px 14px; cursor: pointer; }
+.rsim-bar input { flex: 1; accent-color: var(--ds-sim-accent, #4990e0); min-width: 0; }
+.rsim-pct { width: 40px; text-align: right; color: var(--ds-sim-muted, #8b95a7); font: 12px "JetBrains Mono", Consolas, monospace; }
+.rsim-wait { margin: 0; color: var(--ds-sim-wait, #e2b45a); font-size: 12px; }
 .rsim:not(.is-ready) .rsim-chips, .rsim:not(.is-ready) .rsim-bar { opacity: .35; pointer-events: none; }
-.rsim button:focus-visible, .rsim input:focus-visible { outline: 2px solid #4990e0; outline-offset: 2px; }
+.rsim button:focus-visible, .rsim input:focus-visible { outline: 2px solid var(--ds-sim-accent, #4990e0); outline-offset: 2px; }
 /* [10/30] 접기 — 펼침에선 패널 오른쪽 위 작은 화살표, 접힘에선 화면 오른쪽 아래 구석의 화살표만 */
 .rsim-chips { padding-right: 24px; }
 /* [11/05] 델타 시뮬레이션 — 상태 칩 줄 오른쪽 끝, 접기 화살표 바로 옆 */
 .rsim-dsim { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.rsim-dsim > span { color: #8b95a7; }
-.rsim-chips .rsim-dsim button { border-color: #5a2a2e; color: #f0a5a8; }
-.rsim-chips .rsim-dsim button:hover { background: #2a1517; }
-.rsim-chips .rsim-dsim button[aria-pressed="true"] { background: #e5484d; border-color: #e5484d; color: #fff; }
+.rsim-dsim > span { color: var(--ds-sim-muted, #8b95a7); }
+.rsim-chips .rsim-dsim button { border-color: var(--ds-sim-alert-line, #5a2a2e); color: var(--ds-sim-alert-fg, #f0a5a8); }
+.rsim-chips .rsim-dsim button:hover { background: var(--ds-sim-alert-hover, #2a1517); }
+.rsim-chips .rsim-dsim button[aria-pressed="true"] { background: var(--ds-sim-alert-on, #e5484d); border-color: var(--ds-sim-alert-on, #e5484d); color: #fff; }
 .rsim-fold { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; display: grid; place-items: center; padding: 0;
-  border: 0; border-radius: 6px; background: transparent; color: #8b95a7; cursor: pointer; }
-.rsim-fold:hover { color: #e4e8ef; background: #1b2230; }
+  border: 0; border-radius: 6px; background: transparent; color: var(--ds-sim-muted, #8b95a7); cursor: pointer; }
+.rsim-fold:hover { color: var(--ds-sim-fg, #e4e8ef); background: var(--ds-sim-hover, #1b2230); }
 .rsim-fold svg { transition: transform .15s ease; }
 .rsim.is-folded { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: none;
   width: auto; padding: 0; gap: 0; border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
@@ -304,11 +304,11 @@
 .rr-wpnums { display: none !important; }   /* [10/21] 번호 일단 뺌 */
 
 /* [10/21] 겹치는 길 — 겹치기 / 나란히 전환 */
-.rsim-lanes { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 12px; color: #8b95a7; white-space: nowrap; }
+.rsim-lanes { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 12px; color: var(--ds-sim-muted, #8b95a7); white-space: nowrap; }
 .rsim-lanes span { margin-right: 2px; }
-.rsim-lanes button { font: inherit; border: 1px solid #2f3a4c; background: transparent; color: #c5ccd8; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
-.rsim-lanes button[aria-pressed="true"] { background: #e4e8ef; color: #0a0e15; border-color: #e4e8ef; font-weight: 700; }
-.rsim-lanes button:focus-visible { outline: 2px solid #4990e0; outline-offset: 2px; }
+.rsim-lanes button { font: inherit; border: 1px solid var(--ds-sim-line, #2f3a4c); background: transparent; color: var(--ds-sim-sub, #c5ccd8); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.rsim-lanes button[aria-pressed="true"] { background: var(--ds-sim-on-bg, #e4e8ef); color: var(--ds-sim-on-fg, #0a0e15); border-color: var(--ds-sim-on-bg, #e4e8ef); font-weight: 700; }
+.rsim-lanes button:focus-visible { outline: 2px solid var(--ds-sim-accent, #4990e0); outline-offset: 2px; }
 @media (max-width: 640px) { .rsim-bar { flex-wrap: wrap; } }
 
 /* ---------- [10/22] 웨이포인트 번호 핀 — 시안의 핀 형태 ----------
@@ -429,5 +429,5 @@
 }
 
 /* [11/11] 요청 기록 지우기 — 재생 단추와 같은 꼴, 슬라이더 오른쪽 끝 */
-.rsim-reset { flex: none; font: inherit; border: 1px solid #2f3a4c; background: transparent; color: #c5ccd8; border-radius: 7px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
-.rsim-reset:hover { background: #1b2230; color: #e4e8ef; }
+.rsim-reset { flex: none; font: inherit; border: 1px solid var(--ds-sim-line, #2f3a4c); background: transparent; color: var(--ds-sim-sub, #c5ccd8); border-radius: 7px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.rsim-reset:hover { background: var(--ds-sim-hover, #1b2230); color: var(--ds-sim-fg, #e4e8ef); }

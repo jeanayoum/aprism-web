@@ -272,6 +272,35 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   --ds-ease-enter: cubic-bezier(.22, 1, .36, 1);  /* 들어오기: 빨리 와서 천천히 멈춤 */
   --ds-ease-exit: cubic-bezier(.55, 0, .8, .25);  /* 나가기: 천천히 떠나 빨리 사라짐 */
   --ds-motion-rise: var(--space-8);               /* 나타날 때 아래에서 올라오는 거리 */
+  /* [12/08] 말풍선 등장 — 로봇에서 튀어나오는 판(로봇 질문 팝오버). 기준점(로봇 자리)에서 20% 크기로 시작해 살짝 넘쳤다 멈춤 */
+  --ds-motion-pop: 360ms;
+  --ds-ease-pop: cubic-bezier(.34, 1.4, .64, 1);
+  --ds-motion-pop-from: .2;
+
+  /* [12/08] 유리 테 단계 — 1단계 떠 있는 Delta 면(--ds-delta-edge), 2단계 지도와 막대 위 작은 유리 표식(진행 막대 커서, 로봇 질문 표식) = 안쪽 테 1 흰 빛 대각선(왼쪽 위 → 가운데 → 오른쪽 아래 진하기),
+     그 밖(판, 카드, 팝오버, 칩)은 유리 테 없음. 표식 면은 흰 10%(다크) / 검정 8%(라이트, 색 반전) */
+  --ds-glass-edge-a: .8;
+  --ds-glass-edge-b: .08;
+  --ds-glass-edge-c: .45;
+  --ds-glass-mark-face: rgb(255 255 255 / 10%);
+  --ds-glass-mark-ink: var(--color-gray-50);
+  --ds-glass-mark-edge: #fff;
+
+  /* [12/08] 시연용 상태 선택판(.rsim, route-rules.css) 색 — 다크 고정 판. v6 는 이 값이 없어 route-rules 의 예전 값 그대로 */
+  --ds-sim-bg: color-mix(in srgb, var(--color-gray-900) 94%, transparent);
+  --ds-sim-fg: var(--color-gray-200);
+  --ds-sim-sub: var(--color-gray-300);
+  --ds-sim-muted: var(--color-gray-450);
+  --ds-sim-line: var(--color-gray-700);
+  --ds-sim-hover: var(--color-gray-800);
+  --ds-sim-on-bg: var(--color-gray-200);
+  --ds-sim-on-fg: var(--color-gray-900);
+  --ds-sim-accent: var(--color-blue-600);
+  --ds-sim-wait: var(--color-yellow-600);
+  --ds-sim-alert-line: var(--color-red-800);
+  --ds-sim-alert-fg: var(--color-red-200);
+  --ds-sim-alert-hover: var(--color-red-900);
+  --ds-sim-alert-on: var(--color-red-500);
 
   /* 지도 팝오버 (11/20): 로봇, 지점, 설비 */
   --ds-mappop-pad: var(--space-12);              /* 예전 14(토큰 밖) → 12 */
@@ -2187,3 +2216,6 @@ body.ver-7 .ds-tab-line > .ds-tab.is-warn:is([aria-selected="true"], .on, .is-on
 /* ---------- 기간 고르기 큰 크기 (12/01, .ds-seg.is-l): 칸 높이 32(칩 Large 와 같은 높이), 글자 14, 좌우 16, 칸 최소 폭 80. 넓은 그래프 위(안전진단 v8 측정 이력) ---------- */
 body.ver-7 .ds-seg.is-l { --ds-seg-item-h: 32px; --ds-seg-item-pad-x: var(--space-16); --ds-seg-font-size: var(--font-size-14); }
 body.ver-7 .ds-seg.is-l > .ds-tab { min-width: 80px !important; }
+
+/* [12/08 디자이너] 라이트 테마 유리 표식(로봇 질문 표식) = 색 반전 — 면 검정 8%, 속 세모 회색 900, 빛 테 검정 */
+:root[data-theme="light"] body.ver-7 { --ds-glass-mark-face: rgb(0 0 0 / 8%); --ds-glass-mark-ink: var(--color-gray-900); --ds-glass-mark-edge: #000; }
