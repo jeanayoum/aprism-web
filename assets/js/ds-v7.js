@@ -316,3 +316,38 @@ window.APRISM_ROBOT_LABEL = function (x) {
   if (on("map")) { css += ".map-view canvas{visibility:hidden!important}"; }
   if (css) { var s = document.createElement("style"); s.setAttribute("data-perf-off", off.join(",")); s.textContent = css; (document.head || document.documentElement).appendChild(s); }
 })();
+
+/* [12/08 발열] 장식 움직임 박자기 — 끝없이 반복되는 CSS 애니메이션(걷는 로봇 그림, Delta 문구 반짝임, 경로 흐름, 경보 맥박, 지도 핀 맥박 등)을
+ * 멈춰 두고 초당 20번 한꺼번에 시간을 밀어 줌. 맥북(120Hz)에서 이 움직임들이 매 갱신 화면 전체를 다시 합성하게 해 GPU 가 꽉 찼음
+ * (실측 GPU 전력: 그대로 9.8W, 흐림·빛과 이 움직임들을 끄면 1.9W). 모두 같은 순간에 바뀌어 다시 그리기가 초당 20번으로 묶임.
+ * 시간은 원래 시작 시각 기준이라 경보 맥박 위상(위 박자 맞춤)은 그대로. 움직임 줄이기면 손대지 않음. ?decorfps=0 이면 예전처럼(비교용), ?decorfps=30 처럼 값 바꿈 */
+(function () {
+  "use strict";
+  if (!document.timeline || !document.getAnimations) { return; }
+  var m = /[?&]decorfps=(\d+)/.exec(window.location.search), FPS = m ? +m[1] : 20;
+  if (!FPS) { return; }
+  var STEP = 1000 / FPS, held = typeof WeakMap === "function" ? new WeakMap() : null, last = 0;
+  if (!held) { return; }
+  function on() { return document.body && document.body.classList.contains("ver-7") && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function grab(a) {
+    if (held.has(a) || a.playState !== "running" || a.startTime == null || !a.effect) { return; }
+    var tm = a.effect.getTiming();
+    if (tm.iterations !== Infinity) { return; }   // 한 번 도는 들어오기, 나가기 같은 것은 그대로
+    held.set(a, a.startTime);
+    a.pause();
+  }
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (now - last < STEP - 4) { return; }   // 4ms 는 갱신 흔들림 여유
+    last = now;
+    if (!on()) { return; }
+    var t = document.timeline.currentTime, list = document.getAnimations();
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (!held.has(a)) { grab(a); }
+      else if (a.playState === "running" && a.startTime != null) { held.set(a, a.startTime); a.pause(); }   // 위 박자 맞춤이 시작 시각을 새로 넣어 다시 돌기 시작한 것 — 새 시작 시각으로 다시 붙잡음
+      if (held.has(a) && a.playState === "paused") { a.currentTime = t - held.get(a); }
+    }
+  }
+  requestAnimationFrame(tick);
+})();

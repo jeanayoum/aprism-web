@@ -783,11 +783,15 @@
       draw(STILL_T);
     }
 
+    var lastDraw = 0;
     function tick(now) {
       if (dead) return;
       // [12/08] 관제 껍데기에서 숨은 탭이면 그리지 않고 다음 프레임만 기다린다(map-v6.js bgHidden 과 같은 규칙)
       try { var bf = global.frameElement; if (bf && /^v-(building|main)$/.test(bf.id) && !bf.classList.contains("is-on")) { raf = requestAnimationFrame(tick); return; } } catch (e) { /* 다른 출처 */ }
       if (global.APRISM_OFF && global.APRISM_OFF.orb) { raf = 0; running = false; return; }   // [12/08] 발열 진단 ?off=orb(ds-v7.js)
+      // [12/08 발열] 초당 30번만 그림(120Hz 화면에서 매 갱신 그리면 화면 전체 합성이 같이 돌아 GPU 가 꽉 참). 33ms 는 120Hz 4번 몫이라 지도(갱신 두 번에 한 번)와 박자가 겹침
+      if (lastDraw && now - lastDraw < 29) { raf = requestAnimationFrame(tick); return; }
+      lastDraw = now;
       if (!start) start = now;
       if (needsResize) resize();
       draw((now - start) / 1000);
