@@ -150,10 +150,6 @@ body.ver-7 .ask { position: relative; box-sizing: border-box; display: flex; fle
 body.ver-7 .ask-ask { display: flex; }
 body.ver-7 .ask-photo { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-8); box-sizing: border-box; background: var(--bg-frame) center / cover no-repeat; }
 body.ver-7 .ask-photo::before { content: ""; position: absolute; inset: 40% 0 0 0; background: linear-gradient(to top, rgb(0 0 0 / 55%), transparent); pointer-events: none; }   /* 사진 위 글자 읽힘 */
-body.ver-7 .ask-loc { position: relative; display: flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
-body.ver-7 .ask-loc b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-medium, 500); }
-body.ver-7 .ask-loc time { font-variant-numeric: tabular-nums; }
-body.ver-7 .ask-wp { flex: none; display: grid; place-items: center; width: 20px; height: 20px; box-sizing: border-box; border-radius: var(--radius-full, 9999px); border: 2px solid var(--status-critical-icon); background: var(--bg-raised); font-size: var(--font-size-12); line-height: 1; font-weight: var(--font-weight-bold); }
 body.ver-7 .ask-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8); box-sizing: border-box; }
 body.ver-7 .ask-say { margin: var(--space-0); padding: var(--space-4); font-size: var(--font-size-16); line-height: var(--font-line-height-24); word-break: keep-all; }
 body.ver-7 .ask-opts { display: flex; flex-direction: column; margin: var(--space-0); padding: var(--space-0); list-style: none; border: 1px solid var(--border-default); border-radius: var(--radius-4); overflow: hidden; background: var(--bg-cell); }
@@ -199,9 +195,6 @@ body.ver-7 .ask-x::before { content: ""; width: 16px; height: 16px; background: 
 body.ver-7 .ask-x:hover, body.ver-7 .ask-x:focus-visible { background: var(--state-hover); outline: none; }
 body.ver-7 .ask-slot.is-pop .ask-photo { height: 175.5px; }
 body.ver-7 .ask-slot.is-pop .ask-photo::before { display: none; }
-body.ver-7 .ask-slot.is-pop .ask-loc { padding: var(--space-4) var(--space-8) var(--space-4) var(--space-4); border-radius: var(--radius-full, 9999px); background: var(--bg-raised); }
-body.ver-7 .ask-slot.is-pop .ask-loc b { font-weight: var(--font-weight-medium, 500); }
-body.ver-7 .ask-slot.is-pop .ask-wp { border-color: var(--border-strong); background: var(--bg-cell); }
 body.ver-7 .ask-slot.is-pop .ask-body { gap: var(--space-4); padding: var(--space-8); }
 body.ver-7 .ask-slot.is-pop .ask-say { padding: var(--space-4); text-align: left; }
 body.ver-7 .ask-slot.is-pop .ask-done-line { gap: var(--space-4); padding: var(--space-8); text-align: left; }

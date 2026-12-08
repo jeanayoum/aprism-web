@@ -94,7 +94,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     // [12/08 팝오버 2차] Figma 2339:2907 — 팝오버만 머리(로봇 이름 16/24 굵게 + 닫기 24). 닫으면 카드만 내려가고 질문은 그대로 흐름(지도 로봇 표식이 남음)
     return '<div class="ask-head"><b>' + q.robot + '</b><button type="button" class="ask-x" data-ask="close" aria-label="닫기"></button></div>' +
       '<div class="ask-ask">' +
-      '<div class="ask-photo" style="background-image:url(' + PHOTO + ')"><div class="ask-loc">' + (k.wp != null ? '<span class="ask-wp">' + k.wp + "</span>" : "") + "<b>" + k.loc + "</b><time>" + clock(new Date(q.born)) + "</time></div></div>" +
+      '<div class="ask-photo" style="background-image:url(' + PHOTO + ')"><p class="ma-stamp t-caption ma-stamp6">' + (window.ds && window.ds.wpStamp ? window.ds.wpStamp(k.wp, k.loc, clock(q.shown)) : k.loc + " " + clock(q.shown)) + "</p></div>" +   // [12/09] 위치 알약 = 관제 알림 팝업과 같은 요소(ds.wpStamp)
       '<div class="ask-body"><p class="ask-say">' + k.say.join("<br>") + "</p>" + optsHTML(q) + "</div>" +
       "</div>" +
       '<div class="ask-done"><div class="ask-done-line"><span data-done></span><button type="button" class="btn btn-secondary is-xs" data-ask="change">다른 선택하기</button></div><div class="ask-done-bar"><i></i></div></div>';
@@ -102,6 +102,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
 
   function ask(kind, robotId, onMap) {
     var q = { id: ++seq, kind: kind, t0: Date.now(), born: Date.now(), st: "ask", onMap: !!onMap, robot: "" };
+    q.shown = window.APRISM_SHOW_NOW ? window.APRISM_SHOW_NOW() : new Date();   // [12/09] 알약 시각 = 화면 시각(상단 시계, 알림과 같은 시계)
     if (onMap) { var cur = document.querySelector('[data-timeline] .timeline-item[data-wp-state="current"]'); q.wpId = cur ? cur.getAttribute("data-waypoint") : null; }
     q.robot = onMap ? mapRobotName() : LABEL(ROBOT(robotId, "Robot 02"));
     q.k = kindNow(kind, onMap);

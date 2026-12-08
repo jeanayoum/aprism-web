@@ -42,6 +42,7 @@
     var m = /(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec((document.querySelector(".status-bar") || document.body).textContent || "");
     return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
   })();
+  window.APRISM_SHOW_NOW = function () { return BASE ? new Date(BASE + Date.now() - T0) : new Date(); };   // [12/09] 화면 시각(상단 시계에서 흐름) — 로봇 질문 알약 시각도 이것(robot-ask-lab-v7.js)
   function clock(date) {
     var d = date || (BASE ? new Date(BASE + Date.now() - T0) : new Date());
     return [d.getHours(), d.getMinutes(), d.getSeconds()]
@@ -1252,6 +1253,8 @@
         if (where6.indexOf(a.wp) === 0) { where6 = where6.slice(a.wp.length).trim(); }
         stamp.textContent = "";
         stamp.classList.add("ma-stamp6");
+        if (window.ds && window.ds.wpStamp) { stamp.innerHTML = window.ds.wpStamp(wn, where6, when6); if (headTime7) { headTime7.textContent = when6; } }   // [12/09] v7 — 로봇 질문과 같은 함수(ds-v7.js)
+        else {
         var pin6 = document.createElement("span"); pin6.className = "mbt-pin" + (document.body.classList.contains("ver-7") ? " ds-wp" : ""); pin6.setAttribute("data-n", isNaN(wn) ? "" : String(wn));
         pin6.setAttribute("role", "img"); pin6.setAttribute("aria-label", a.wp);
         // [11/06 디자이너] 번호 원은 세 팝오버 · Delta 와 같은 꼴(지도 핀 색, 16px · 1px 테 — v6.css .mbt-pin). 지도 핀이 없으면(다른 층) 회색 기본 꼴
@@ -1260,6 +1263,7 @@
         var tm6 = document.createElement("span"); tm6.className = "ma-st-time num"; tm6.textContent = when6;
         stamp.appendChild(pin6); stamp.appendChild(pl6); stamp.appendChild(tm6);
         if (headTime7) { headTime7.textContent = when6; }
+        }
       }
 
       $("[data-ma-wp]", box).textContent = a.wp || "";

@@ -100,6 +100,17 @@ window.APRISM_ROBOT_LABEL = function (x) {
     var tag = o.button ? 'button' : 'span';
     return '<' + tag + (o.button ? ' type="button"' : '') + ' class="' + c + '"' + sp(o.attrs) + '>' + (n == null ? '' : n) + '</' + tag + '>';
   }
+  /* [12/09] 사진 위 위치 알약 안쪽(p.ma-stamp.ma-stamp6 에 넣음) — 지점 번호 원 + 지점 이름 + 시각. 관제 알림 팝업(monitor.js)과 로봇 질문(robot-ask-lab-v7.js)이 같이 씀.
+   *   번호 원은 지도 핀 색 그대로(위험 빨강, 주의 노랑 — .rr-pin-head 의 칠), 핀이 없으면(알림 없는 지점, 다른 층) 회색 테 .is-plain. 번호가 없으면 원 없이 */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function wpStamp(n, place, time) {
+    var num = parseInt(String(n == null ? '' : n).replace(/\D+/g, ''), 10), pin = '';
+    if (!isNaN(num)) {
+      var ph = document.querySelector('.rr-pin-head[data-n="' + num + '"]'), st = ph && ph.getAttribute('style');
+      pin = '<span class="mbt-pin ds-wp' + (ph ? '' : ' is-plain') + '" data-n="' + num + '" role="img" aria-label="WP-' + (num < 10 ? '0' : '') + num + '"' + (st ? ' style="' + esc(st) + '"' : '') + '></span>';
+    }
+    return pin + '<span class="ma-st-place">' + esc(place) + '</span><span class="ma-st-time num">' + esc(time) + '</span>';
+  }
   function floor(text, o) {
     o = o || {};
     return '<span class="' + cls('ds-floor', o.cls) + '"' + sp(o.attrs) + '>' + text + '</span>';
@@ -184,7 +195,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   window.ds = {
     scrollThumb: scrollThumb,
     battery: battery, batteryCls: batteryCls, BAT_CRIT: BAT_CRIT, BAT_WARN: BAT_WARN,
-    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, floor: floor, chip: chip,
+    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, floor: floor, chip: chip,
     tabsLine: function (items, o) { return tabs('ds-tab-line', items, o); },
     tabsChip: function (items, o) { return tabs('ds-tab-chip', items, o); },
     seg: function (items, o) { return tabs('ds-seg', items, o); },
