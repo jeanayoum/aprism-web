@@ -147,7 +147,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   function act(q, a) {
     if (!q.onMap) { return; }
     if (a === "dock") { simMode("return"); simGo(); }
-    else if (a === "stop" || a === "wait") { simStop(); }
+    else if (a === "wait") { simMode("pause"); }   // [12/08] 기다리기 = 로봇 일시정지 상태(지도에 일시정지 배지, 점 셋으로 바뀜)
+    else if (a === "stop") { simStop(); }
     else { simMode("run"); simGo(); }   // 무시하기, 다시 시도, 다음 waypoint로 이동
   }
 
@@ -278,7 +279,10 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var mq = qs.filter(function (q) { return q.onMap; })[0];
     var botOn = botBox && !botBox.hidden && botBox.style.visibility !== "hidden";
     if (!tag) { tag = document.createElement("div"); tag.className = "ask-tag"; tag.innerHTML = "<i></i><span></span>"; host.appendChild(tag); }
-    tag.hidden = !(mq && botOn && mq.st !== "done" && mq.st !== "auto");
+    // [12/08] 기다리는 중은 꼬리표 대신 로봇 위 일시정지 배지(.rr-pause-go)를 가로 점 셋으로(디자이너) — .map-bot[data-ask-wait]
+    var waiting = !!(mq && mq.st === "wait");
+    if (botBox) { if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } } else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); } }
+    tag.hidden = !(mq && botOn && mq.st !== "done" && mq.st !== "auto" && !waiting);
     if (!tag.hidden) {
       var x = botBox.style.getPropertyValue("--x"), y = botBox.style.getPropertyValue("--y");
       if (tag.style.getPropertyValue("--x") !== x) { tag.style.setProperty("--x", x); }

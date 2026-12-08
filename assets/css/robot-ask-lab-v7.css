@@ -217,3 +217,9 @@ body.ver-7 .talk-acts button.is-default { border-radius: var(--radius-2); }
 /* [12/08] 결과 두 줄 — 로봇이 하는 일(굵게) + 누가 정했는지(보조) */
 body.ver-7 .ask-done-line [data-done] { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 body.ver-7 .ask-done-sub { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
+
+/* [12/08] 기다리는 중 = 일시정지 배지 틀 그대로, ▮▮ 대신 가로 점 셋(천천히 숨쉬기). 누르면 재개되던 단추는 기다리는 동안 막음(충전 60% 전 재개 방지) */
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go { pointer-events: none; }
+html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { width: 64%; height: 18%; background: radial-gradient(circle closest-side, #1a1300 92%, transparent 100%) 0 50% / 33.34% 100% repeat-x; animation: askWaitDots 1.2s ease-in-out infinite; }
+@keyframes askWaitDots { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html body.ver-6 .map-bot[data-ask-wait] .rr-pause-go::before { animation: none; } }
