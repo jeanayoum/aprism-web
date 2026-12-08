@@ -60,6 +60,7 @@
     @media (max-width: 1100px) { .rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .rgrid { grid-template-columns: minmax(0, 1fr); } }
     .picto-h { margin: 0; color: var(--text-primary); font-size: var(--font-size-14); }
+    .picto-h small { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-13); font-weight: 400; }
     .picto-h a { margin-left: var(--space-8); color: var(--text-tertiary); font-size: var(--font-size-12); font-weight: 400; }
     .picto { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-12); }
     .picto figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); color: var(--text-tertiary); font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
@@ -444,6 +445,16 @@
     </section>
 
     <div class="stack">
+      <details class="rulebox" id="update" open>
+        <summary>업데이트 항목<small>기호 <span id="picto-n"></span>종</small></summary>
+        <div class="rb">
+          <p class="picto-h">12/07 추가<small id="picto-new-n"></small><a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=828-2780">Figma 원본</a></p>
+          <div class="picto" id="picto-new"></div>
+          <p class="picto-h">이전 항목<small id="picto-old-n"></small></p>
+          <div class="picto" id="picto-old"></div>
+        </div>
+      </details>
+
 
       <details class="rulebox" id="bylv-box">
         <summary>위험 단계별 화면<small>모든 장면의 단계를 판 색(위험, 주의, 정보, 안전)으로 모아 봄</small></summary>
@@ -453,7 +464,7 @@
       <div class="boards" id="boards"></div>
 
       <details class="rulebox" id="rules">
-        <summary>표지판 규칙<small>색, 판 구성, 글자, 모션, 기호</small></summary>
+        <summary>표지판 규칙<small>색, 판 구성, 글자, 모션</small></summary>
         <div class="rb">
           <div class="tbl-wrap"><table class="tbl">
             <thead><tr><th>색</th><th>값</th><th>뜻</th><th>배지, 글자</th><th>대표 기호</th></tr></thead>
@@ -501,8 +512,6 @@
               <li>세 줄 핵심어</li>
             </ul></section>
           </div>
-          <p class="picto-h">기호 15종<a href="https://www.figma.com/design/6jlcnuP9HDFNNHwaAhX5vz/KISTA-2026?node-id=828-2780">Figma 컴포넌트 (배터리 2종 포함 17종)</a></p>
-          <div class="picto" id="picto"></div>
         </div>
       </details>
     </div>
@@ -807,8 +816,16 @@ function bylv(){
   if(!box.dataset.on){box.dataset.on=1;box.addEventListener('toggle',draw);}
   el.dataset.lang='';draw();
 }
+/* 업데이트 항목 — PICTO 앞 15종은 이전 기호, 그 뒤는 12/07 로봇 상태 추가 기호 */
+const PICTO_NEW_FROM=15;
 function picto(){
-  document.getElementById('picto').innerHTML=PICTO.map(([c,svg,n,d])=>`<figure><div class="pt ${c}"><span class="ic">${svg}</span></div><figcaption><b>${P(n)}</b>${P(d)}</figcaption></figure>`).join('');
+  const fig=([c,svg,n,d])=>`<figure><div class="pt ${c}"><span class="ic">${svg}</span></div><figcaption><b>${P(n)}</b>${P(d)}</figcaption></figure>`;
+  const nw=PICTO.slice(PICTO_NEW_FROM),old=PICTO.slice(0,PICTO_NEW_FROM);
+  document.getElementById('picto-new').innerHTML=nw.map(fig).join('');
+  document.getElementById('picto-old').innerHTML=old.map(fig).join('');
+  document.getElementById('picto-new-n').textContent=nw.length+'종';
+  document.getElementById('picto-old-n').textContent=old.length+'종';
+  document.getElementById('picto-n').textContent=PICTO.length;
 }
 const boards=[];
 function setStep(b,i){
