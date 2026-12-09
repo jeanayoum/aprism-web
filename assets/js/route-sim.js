@@ -660,7 +660,7 @@
         if (he) { setTxt(he, mmss(held)); }
         if (au) { setTxt(au, mmss(600 - held)); }
         // [11/12 v7 디자이너] 자동복귀까지 남은 시간은 위 진행 글 칸 아랫줄("남은 시간 멈춤" 자리) — 일시정지라는 말과 겹치는 글 대신 다음 일
-        if (document.body.classList.contains("ver-7")) { var lf7 = document.querySelector("[data-progress-left]"); if (lf7) { setTxt(lf7, "자동복귀까지 " + mmss(600 - held)); } }
+        if (document.body.classList.contains("ver-7")) { var lf7 = document.querySelector("[data-progress-left]"); if (lf7) { var pn7 = window.APRISM_PAUSE_NOTE && window.APRISM_PAUSE_NOTE(); setTxt(lf7, pn7 || "자동복귀까지 " + mmss(600 - held)); } }   // [12/09] 로봇 질문 답을 기다리는 중이면 그 글(robot-ask-lab-v7.js)
       }
     }
     syncProgress();

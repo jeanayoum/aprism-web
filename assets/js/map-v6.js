@@ -4524,14 +4524,17 @@
       if (Math.abs(w.mile - s) <= eps * 1.5) { atId = w.id; }
     });
     var lastDone = null, lastMile = -1, runItem = null, lastSpot = null;
+    // [12/09] 일시정지인데 지점 위에 서서 아직 넘어서지 않았으면(재다가 멈춤 — 로봇 질문) 그 지점이 지금 지점. 다 재고 떠나면 지점을 살짝 넘어서므로(route-sim dwell) 그 뒤는 지나감
+    var holdId = null;
+    if (m === "pause" && atId) { list.forEach(function (w) { if (w.id === atId && w.mile >= s - span * 0.0001) { holdId = w.id; } }); }
     list.forEach(function (w) {
       var item = rail.querySelector('[data-waypoint="' + w.id + '"]');
       if (!item) { return; }
       var st;
       if (m === "done") { st = "done"; }
-      else if (m === "inspect" && w.id === atId) { st = "running"; }
+      else if ((m === "inspect" && w.id === atId) || w.id === holdId) { st = "running"; }
       else if (w.mile <= s + eps) { st = "done"; }
-      else if (w.id === nextId && m !== "return" && m !== "lost" && !(m === "inspect" && atId)) { st = "running"; }
+      else if (w.id === nextId && m !== "return" && m !== "lost" && !(m === "inspect" && atId) && !holdId) { st = "running"; }
       else { st = "pending"; }
       item.classList.remove("is-done", "is-running", "is-pending", "is-active");
       // 예정 칸은 처음부터 점이 없다(screen.js) — 지나온 칸 · 지금 칸이 되면 점을 붙이고, 다시 예정이 되면 뗀다

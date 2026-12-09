@@ -115,7 +115,10 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     q.el = el;
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-ask]"); if (b) { press(q, b.getAttribute("data-ask")); } });
     // 지도 로봇에 이미 열린 질문이 있으면 새 질문이 그 자리를 이어받음
-    if (onMap) { qs.filter(function (o) { return o.onMap && o.st !== "gone"; }).forEach(function (o) { close(o); }); simStop(); }
+    if (onMap) { qs.filter(function (o) { return o.onMap && o.st !== "gone"; }).forEach(function (o) { close(o); }); var wasMeasure = !!document.querySelector('.rsim-chips [data-m="inspect"][aria-pressed="true"]'); simStop(); simMode("pause");
+      // 지점에서 재던 중이면 지점 바로 앞(보이지 않는 거리)에 세움 — 일시정지는 "지점 위 = 지나감"으로 세어, 재지도 못한 지점이 완료로 바뀌고 진행률이 뛰었음(7/20 → 8/20)
+      var rr = window.APRISM_RR; if (wasMeasure && rr && rr.ready()) { rr.set(Math.max(0, rr.get() - rr.total() * 0.0005)); }
+    }   // [12/09] 답을 기다리는 동안 로봇은 멈춤 — 상태도 일시정지로(예전엔 멈춘 채 "이동 중", "측정 중"으로 남음). 답을 고르면 act 가 그 답의 상태로
     qs.push(q);
     place();
     beep();
@@ -162,6 +165,11 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         k.say = ["로봇이 현재 배터리 충전이 " + KEY(goal + "%") + "가 될때 까지 " + KEY("기다리는 중") + "입니다.", "현재 배터리는 " + KEY(b + "%") + "입니다."];
         k.res = { wait: "충전 " + goal + "%까지 기다리는 중", ignore: "충전 대기 건너뛰고 이동 재개" };
       }
+      // [12/09 디자이너] 위치 알약 = 지금 지점(오른쪽 목록의 "지금") — "현재 위치"는 어디인지 말해 주지 않음. 도크(경로 맨 앞)에 있으면 번호 없이 "충전 스테이션"
+      var rr = window.APRISM_RR, atDock = false;
+      try { atDock = !!(rr && rr.ready() && rr.get() <= rr.total() * 0.002); } catch (e) { atDock = false; }
+      if (atDock) { k.wp = null; k.loc = "충전 스테이션"; }
+      else if (cur && cur.name) { k.wp = cur.n; k.loc = cur.name; }
     }
     return k;
   }
@@ -202,6 +210,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     // [12/09] 답과 같은 행동 — 촬영 실패 "다시 시도"는 그 지점에서 다시 측정, 도달 실패 "다음 waypoint로"는 그 지점을 측정 없이 지나 다음 지점으로, "정지"는 일시정지 상태로(예전엔 멈추기만 해 상태가 "이동 중"으로 남음)
     if (q.kind === "shot" && a === "retry" && RS) { RS.retake(); return; }
     if (q.kind === "reach" && a === "next" && RS) { RS.skipNext(); return; }
+    if (q.kind === "shot" && a === "ignore" && RS) { RS.skipNext(); return; }   // 질문 때 지점 바로 앞에 세워 두므로 그 지점을 측정 없이 지나 다음 지점으로
     if (a === "stop") { simStop(); simMode("pause"); return; }
     if (a === "dock") { simMode("return"); simGo(); }
     else if (a === "wait") { var wb = document.querySelector("[data-map-bot]"); if (wb && q.onMap) { wb.setAttribute("data-ask-wait", ""); } simMode("pause"); }   // 표시 먼저 — 지도가 일시정지로 바뀔 때 회색 빛으로 칠함   // [12/08] 기다리기 = 로봇 일시정지 상태(지도에 일시정지 배지, 점 셋으로 바뀜)
@@ -430,8 +439,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (!botBox) { return; }
     // [12/08] 지도 꼬리표(판단 요청 N초) 뺌 — 로봇 머리 위 배지 하나로 상태를 읽음(디자이너)
     //   질문, 기다림, 일시정지는 프리즘 표식 하나가 모션으로 나눔(data-ask-wait 는 지도 빛 회색에 씀)
-    var waiting = !!(mq && mq.st === "wait");
-    if (waiting) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } }
+    var waiting = !!(mq && mq.st === "wait"), askNow = !!(mq && mq.st === "ask");   // askNow — 답을 기다리는 중(로봇 멈춤)
+    if (waiting || askNow) { if (!botBox.hasAttribute("data-ask-wait")) { botBox.setAttribute("data-ask-wait", ""); } }   // 지도 빛 회색(로봇 라이팅: 로봇 응답 기다림)
     else if (botBox.hasAttribute("data-ask-wait")) { botBox.removeAttribute("data-ask-wait"); }
     var asking = !!(mq && botOn && (mq.st === "ask" || mq.st === "change")) && !(at === "pop" && front() === mq && !mq.closed);   // 팝오버가 로봇 위에 있으면 배지는 숨김
     prismDraw(asking ? "ask" : waiting ? "wait" : (botOn && botBox.getAttribute("data-rr") === "pause") ? "pause" : "", asking ? mq : null);
@@ -439,8 +448,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (prism) { if (prism.hasAttribute("data-bob") !== asking) { prism.toggleAttribute("data-bob", asking); } }
     // 오른쪽 패널 상태 줄 — 기다리는 동안 "일시정지" 대신 무엇을 기다리는지(점은 회색)
     var ban = document.querySelector(".rr-banner.is-pause"), b = ban && ban.querySelector(".rr-state b");
-    if (ban) { ban.classList.toggle("is-ask-wait", waiting); }
-    if (b) { setTxt(b, waiting ? rtext(mq, "wait") : "일시정지"); }   // [12/08] 질문과 같은 값(지금 배터리에서 정한 목표 %, kindNow). 예전엔 기다리기를 누른 순간 답 글이 비어 원문 60% 가 나왔음
+    if (ban) { ban.classList.toggle("is-ask-wait", waiting || askNow); }
+    if (b) { setTxt(b, askNow ? "관제사 응답 기다리는 중" : waiting ? rtext(mq, "wait") : "일시정지"); }   // [12/08] 질문과 같은 값(지금 배터리에서 정한 목표 %, kindNow). 예전엔 기다리기를 누른 순간 답 글이 비어 원문 60% 가 나왔음
   }
   /* 프리즘 표식 — 질문, 기다림, 일시정지에만, 평소 없음 */
   // [12/08 3차] Figma UI_00 2354:3421 "로봇 표식 모션" — 유리 역삼각(bg/glass) 안 세모 하나(.pm)가 모양을 바꿔 가며 이어짐(CSS d 모핑)
@@ -633,6 +642,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     document.body.appendChild(logBox);
     // [12/08] 상태 줄 가운데 남은 시간 알약(.ask-pill)은 뺌(디자이너) — 지도 배지 "?"와 카드의 남은 초가 같은 말을 함
     window.APRISM_ASK = { ask: ask, list: function () { return qs; }, log: log, KIND: KIND };
+    // [12/09] 일시정지 아랫줄(route-sim.js "자동복귀까지") — 답을 기다리는 동안은 실제로 일어날 일: 응답 없으면 N초 뒤 기본값
+    window.APRISM_PAUSE_NOTE = function () {
+      var mq = qs.filter(function (q) { return q.onMap && q.st === "ask"; })[0];
+      if (!mq) { return null; }
+      var left = Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)), d = (mq.k || KIND[mq.kind]).def;
+      return "응답 없으면 " + left + "초 뒤 " + oname(mq.kind, d);
+    };
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", build); } else { build(); }
 })();
