@@ -103,13 +103,19 @@ window.APRISM_ROBOT_LABEL = function (x) {
   /* [12/09] 사진 위 위치 알약 안쪽(p.ma-stamp.ma-stamp6 에 넣음) — 지점 번호 원 + 지점 이름 + 시각. 관제 알림 팝업(monitor.js)과 로봇 질문(robot-ask-lab-v7.js)이 같이 씀.
    *   번호 원은 지도 핀 색 그대로(위험 빨강, 주의 노랑 — .rr-pin-head 의 칠), 핀이 없으면(알림 없는 지점, 다른 층) 회색 테 .is-plain. 번호가 없으면 원 없이 */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function wpStamp(n, place, time) {
+  function wpStamp(n, place, time, tone) {   // tone: 'crit' | 'warn' — 지도 핀 대신 단계 색(3D 지도 없는 화면, 안전진단 v6.1 감지 카드)
     var num = parseInt(String(n == null ? '' : n).replace(/\D+/g, ''), 10), pin = '';
     if (!isNaN(num)) {
-      var ph = document.querySelector('.rr-pin-head[data-n="' + num + '"]'), st = ph && ph.getAttribute('style');
-      pin = '<span class="mbt-pin ds-wp' + (ph ? '' : ' is-plain') + '" data-n="' + num + '" role="img" aria-label="WP-' + (num < 10 ? '0' : '') + num + '"' + (st ? ' style="' + esc(st) + '"' : '') + '></span>';
+      var ph = tone ? null : document.querySelector('.rr-pin-head[data-n="' + num + '"]'), st = ph && ph.getAttribute('style');
+      pin = '<span class="mbt-pin ds-wp' + (tone ? ' is-' + tone : ph ? '' : ' is-plain') + '" data-n="' + num + '" role="img" aria-label="WP-' + (num < 10 ? '0' : '') + num + '"' + (st ? ' style="' + esc(st) + '"' : '') + '></span>';
     }
     return pin + '<span class="ma-st-place">' + esc(place) + '</span><span class="ma-st-time num">' + esc(time) + '</span>';
+  }
+  /* [12/09] 감지 이름 → 감지 아이콘(CLAUDE.md 감지 아이콘 세트) — 안전감지·장비착용 cone, 계기인식 gauge, 누출감지 drop, 온도감지 thermometer, 이상음향 sound, 부분방전 bolt */
+  var DETECT_IC = [[/안전|장비/, 'cone'], [/계기/, 'gauge'], [/누출/, 'drop'], [/온도/, 'thermometer'], [/음향|소리/, 'sound'], [/방전/, 'bolt']];
+  function detectIcon(name, size) {
+    var hit = DETECT_IC.filter(function (x) { return x[0].test(String(name || '')); })[0];
+    return hit ? '<span class="i i-' + (size || 16) + ' ds-detect-ic" style="--i:var(--ic-' + hit[1] + ')" aria-hidden="true"></span>' : '';
   }
   function floor(text, o) {
     o = o || {};
@@ -195,7 +201,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   window.ds = {
     scrollThumb: scrollThumb,
     battery: battery, batteryCls: batteryCls, BAT_CRIT: BAT_CRIT, BAT_WARN: BAT_WARN,
-    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, floor: floor, chip: chip,
+    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, detectIcon: detectIcon, floor: floor, chip: chip,
     tabsLine: function (items, o) { return tabs('ds-tab-line', items, o); },
     tabsChip: function (items, o) { return tabs('ds-tab-chip', items, o); },
     seg: function (items, o) { return tabs('ds-seg', items, o); },
