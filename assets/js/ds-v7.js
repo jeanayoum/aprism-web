@@ -358,12 +358,19 @@ window.APRISM_ROBOT_LABEL = function (x) {
    *   STEP 마다 한 번 다음 프레임에 갱신하고, 반복 애니메이션이 하나도 없으면 0.5초 뒤에 다시 둘러봄 */
   /* [12/09] 읽기를 먼저 다 하고 쓰기를 나중에 한꺼번에 — 예전엔 애니메이션마다 상태 읽기(playState)와 시간 쓰기(currentTime)를 번갈아 해,
    *   쓰기 뒤 읽기마다 크롬이 스타일 계산을 처음부터 다시 했음(애니메이션 수 x 초당 20번: 미션 관제 실측 초당 550번, 메인 스레드 초당 350ms) */
+  var cache = null, scanAt = 0, dirty = true;
+  document.addEventListener("animationstart", function () { dirty = true; }, true);
+  document.addEventListener("animationcancel", function () { dirty = true; }, true);
   function tick() {
     var busy = false;
     if (on()) {
-      var t = document.timeline.currentTime, list = document.getAnimations(), go = [];
+      var t = document.timeline.currentTime, now = performance.now(), go = [];
+      // [12/09] 애니메이션 목록은 새 애니메이션이 시작될 때나 1초에 한 번만 다시 훑음 — 초당 20번 문서 전체를 훑는 게 CPU 를 꽤 썼음(측정 초당 38ms)
+      if (!cache || dirty || now - scanAt > 1000) { cache = document.getAnimations(); scanAt = now; dirty = false; }
+      var list = cache;
       for (var i = 0; i < list.length; i++) {   // 읽기(그리고 붙잡기 — pause 는 스타일을 더럽히지 않음)
         var a = list[i];
+        if (a.playState === "idle" || !a.effect || !a.effect.target || !a.effect.target.isConnected) { continue; }   // 끝났거나 떨어져 나간 것(다음 훑기 때 빠짐)
         if (!held.has(a)) { grab(a); }
         else if (a.playState === "running" && a.startTime != null) { held.set(a, a.startTime); a.pause(); }   // 위 박자 맞춤이 시작 시각을 새로 넣어 다시 돌기 시작한 것 — 새 시작 시각으로 다시 붙잡음
         if (held.has(a) && a.playState === "paused") { go.push(a); }

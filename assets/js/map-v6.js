@@ -651,6 +651,9 @@
   }
 
   var sizeW = 0, sizeH = 0, sizePr = 0;
+  /* [12/09] 지도 칸 크기는 바뀔 때만 ResizeObserver 로 받아 둠 — 예전엔 frameBody 가 매 프레임 clientWidth/Height 를 읽어, 같은 프레임에 표식을 옮긴 뒤라 스타일, 배치 계산이 강제됐음 */
+  var obsW = 0, obsH = 0;
+  if (view && window.ResizeObserver) { new ResizeObserver(function () { obsW = view.clientWidth; obsH = view.clientHeight; }).observe(view); }
   /* [12/08] 관제 껍데기(control-*.html)에서 숨은 탭이면 그리지 않는다 — 껍데기는 전체 미션과 미션 관제를 iframe 둘로 함께 띄우고 하나를 숨기는데,
    *   숨은 쪽도 매 프레임 3D 를 그려 맥북(120Hz)이 뜨거워졌다. 보이는 탭은 iframe 에 is-on. 다시 보이면 껍데기가 aprism:shown 을 보낸다 */
   function bgHidden() {
@@ -667,7 +670,7 @@
   }
   function frameBody() {
     if (!renderer) { return; }
-    var w = view.clientWidth, h = view.clientHeight;
+    var w = obsW || view.clientWidth, h = obsH || view.clientHeight;
     if (!w || !h) { return; }
     // 크기가 그대로면 건너뛴다 — setSize 는 캔버스 width 를 다시 써서, 같은 값이어도 그리기 판을 매번 새로 잡는다.
     if (w !== sizeW || h !== sizeH || renderer.getPixelRatio() !== sizePr) {
@@ -867,7 +870,7 @@
 
   // 창 한 픽셀이 월드에서 갖는 길이. 이동과 확대 셈이 전부 이 값으로 돈다.
   function perPixel() {
-    var h = view.clientHeight || 1;
+    var h = sizeH || view.clientHeight || 1;   // [12/09] 프레임 첫머리에 잰 높이 — 매번 읽으면 표식을 옮긴 뒤라 스타일, 배치를 다시 셈
     return (baseSize / zoom) / h;
   }
 
@@ -2440,7 +2443,7 @@
   var _fsQ = null, _fsM = null, _fsP = null, _fsS = null;
   function floorPx(spot) {   // 그 자리에서 화면 1px 의 월드 길이
     var d = camera.position.distanceTo(spot);
-    return 2 * d * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1) / (view.clientHeight || 1);
+    return 2 * d * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1) / (sizeH || view.clientHeight || 1);   // [12/09] 프레임 첫머리에 잰 높이(sizeH) — 매번 clientHeight 를 읽으면 표식을 옮긴 뒤라 스타일, 배치를 다시 셈
   }
   function floorPlate(spots, color, tex, sizePx, order, opacity) {
     var geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
@@ -3025,7 +3028,7 @@
    *   멀리서는 지금처럼 46px 표식, 가까이서는 실제 크기 — 실제 크기 기계실 옆에서 로봇이 4~5배 거인으로 보이던 것(디자이너)
    */
   function dogSz() {
-    var h = view.clientHeight || 1, mark = DOG_PX * baseSize / h;
+    var h = sizeH || view.clientHeight || 1, mark = DOG_PX * baseSize / h;   // [12/09] 프레임 첫머리에 잰 높이(sizeH) — floorPx 와 같은 까닭
     var T = window.APRISM_TWIN_SLOT;
     if (!T || !T.realRobot) { return mark; }
     var r1 = (T.mapScale || 1) / NAV.unit;   // [12/07] mapScale = 지도 1칸이 실제보다 몇 배 크게 그려졌나(도면 대조 약 3) — 로봇도 같은 배율로
@@ -4444,6 +4447,7 @@
     if (botBox) {
       var was = botBox.getAttribute("data-rr");
       botBox.setAttribute("data-rr", m);
+      if (document.body.getAttribute("data-bot-rr") !== m) { document.body.setAttribute("data-bot-rr", m); }   // [12/09] CSS 가 body:has(.map-bot[data-rr]) 대신 이 값을 봄 — body 에 :has 가 걸리면 안쪽이 조금만 바뀌어도 문서 전체 스타일을 다시 셈(초당 58번, 요소 약 1,000개)
       if (was !== m && (was === "done" || m === "done")) { setTimeout(function () { document.dispatchEvent(new CustomEvent("aprism:rr-mode", { detail: { mode: m } })); }, 0); }   // [11/05] 미션 완료 들고 날 때 Delta 를 다시 그리게(monitor.js)
     }
     var cl = rrChevLayer();
@@ -4844,7 +4848,7 @@
         if (onLane) { rrApply(onLane); }
         // 시뮬레이션 길이 없는 로봇(Robot 05)은 rrApply 가 지나가므로 완료 표시를 여기서 푼다
         if (botBox && botBox.getAttribute("data-rr") === "done" && onLane && !onLane.bot.ended) {
-          botBox.setAttribute("data-rr", "run");
+          botBox.setAttribute("data-rr", "run"); document.body.setAttribute("data-bot-rr", "run");
           document.dispatchEvent(new CustomEvent("aprism:rr-mode", { detail: { mode: "run" } }));
         }
         frame();

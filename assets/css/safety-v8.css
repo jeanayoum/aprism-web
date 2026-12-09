@@ -28,7 +28,7 @@
 .sv8 button:focus-visible, .sv8 [tabindex]:focus-visible { outline: var(--border-width-strong) solid var(--border-focus); outline-offset: var(--space-2); }
 /* 본문 = 창 크기를 따라 채움(오른쪽, 아래 8 띄움, v7 안전진단과 같음). 11/30 최소 1836 x 1016 삭제(1080 모니터 브라우저에서도 상하좌우 스크롤이 생겼음). 폭은 v7.css 공통 규칙(1440 미만 가로 스크롤)만, 높이는 A안 감지 카드가 눌려 겹치지 않는 800(창 높이 약 864)까지만 줄고 그 아래는 세로 스크롤 */
 .sv8 .body { position: absolute; left: var(--space-0); top: var(--space-0); right: var(--space-8); bottom: var(--space-8); min-height: 800px; border-radius: var(--radius-8); background-color: var(--panel); }
-body.ver-7:has(.sb-tab.is-on:first-child) .sv8 .body { border-top-left-radius: var(--radius-none); }
+body.ver-7[data-first-tab-on] .sv8 .body { border-top-left-radius: var(--radius-none); }
 .sv8 .abs, .sv8 main.body > :is(.ds-detail, .live) { position: absolute; }
 .sv8[data-scr="all"] main.body { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bg-selected) transparent; }
 .sv8 .sp { flex: 1; }

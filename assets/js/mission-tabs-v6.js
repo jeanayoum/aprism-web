@@ -113,6 +113,7 @@
     if (isBtn) { var ov = overview; first.addEventListener("click", function () { if (!first.classList.contains("is-on")) { ov.click(); } }); }
     else if (!onOverview && overview) { first.href = overview.getAttribute("href") || "building-v6.html"; }
     bar.appendChild(first);
+    document.body.toggleAttribute("data-first-tab-on", !!onOverview);   // [12/09] CSS 가 body:has(.sb-tab.is-on:first-child) 대신 이 값을 봄(문서 전체 스타일 다시 셈을 피함)
 
     // 끌어서 바꾼 순서(저장된 이름 차례)를 먼저, 처음 보는 미션은 메뉴 차례대로 뒤에
     var saved = loadOrder();
