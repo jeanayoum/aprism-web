@@ -1119,6 +1119,13 @@ body.ver-7 .sf .cx .kd .more { background-color: transparent !important; color: 
 body.ver-7 .jinfo .sf-wpv { display: inline-flex; align-items: center; gap: var(--space-4); max-width: 100%; }
 body.ver-7 .jinfo .sf-wpv > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---------- 값 강조 .ds-val(12/09, 컴포넌트): "이름 + 값" 글에서 값만 단계 색 — 이름은 놓인 자리 글자색 그대로, 굵기도 그대로.
+   위험 .is-crit status/critical/text, 주의 .is-warn status/warning/text, 정상은 붙이지 않음. 관제 알림 팝업 제목 .ma-val(v6.css)과 같은 규칙.
+   쓰는 곳: 안전진단 v6.1 감지 카드 큰 제목(예: 안전모 미착용 [1명], 압력 [0.86 MPa]) ---------- */
+body.ver-7 .ds-val { font-weight: inherit; color: inherit; }
+body.ver-7 .ds-val.is-crit { color: var(--status-critical-text); }
+body.ver-7 .ds-val.is-warn { color: var(--status-warning-text); }
+
 /* ---------- 사진 위 위치 알약(12/09, 컴포넌트 — 예전 v7.css 관제 알림 팝업 것을 옮김): p.ma-stamp.ma-stamp6 안에 ds.wpStamp(지점 번호 원 + 지점 이름 + Mono 시각).
    쓰는 곳: 관제 알림 팝업 사진(.ma-v3 .ma-snap), 로봇 질문 사진(.ask-photo, 중앙 하단, 팝오버), 안전진단 v6.1 감지 카드 사진(.sf .kd .md) ---------- */
 /* 위치 · 시각 띠 — Title Block: 알약 · bg/cell · 여백 4/8/4/4 · 칸 사이 6 · 글 12/18 text/primary · 사진 끝에서 4 */
