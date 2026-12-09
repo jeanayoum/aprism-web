@@ -896,6 +896,14 @@
     // [11/05] v6 는 관제 껍데기(control-v6)로 — 탭을 오갈 때 페이지를 새로 열지 않는다
     if(gnbMain && V6) gnbMain.href = (window.aprismHref || String)('./control-v6.html' + (scope==='all' ? '?view=building' : '?mission=' + encodeURIComponent(M[scope].mis) + '&floor=' + (PLANOF[viewF(scope).cur] || viewF(scope).cur)));
     else if(gnbMain) gnbMain.href = scope==='all' ? './building-v5.html' : mainUrl(scope, viewF(scope).cur);
+    // [12/09 v6.1] 보던 범위를 주소에 남김 — 새로고침하면 늘 M1 로 돌아갔다. 미션 하나 ?mission=이름(자세히 보기면 &detect=감지), 전체 #all(아래 주소 읽기와 같은 꼴)
+    if(V61) try {
+      const u = new URL(location.href), mi = dt ? dt.mi : scope;
+      u.searchParams.delete('detect');
+      if(mi==='all'){ u.searchParams.delete('mission'); u.hash = 'all'; }
+      else { u.searchParams.set('mission', M[mi].mis); if(dt) u.searchParams.set('detect', dt.k); u.hash = ''; }
+      if(u.href !== location.href) history.replaceState(null, '', u.href);
+    } catch(e) { /* 주소 막힘 */ }
     requestAnimationFrame(() => v.querySelectorAll('canvas[data-spec3]').forEach(spec3));
   }
   /*
