@@ -1282,8 +1282,8 @@ body.ver-7 .ds-sec.is-fill { flex: 1; }
 body.ver-7 .ds-sec-head { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); }
 body.ver-7 .ds-sec-head > span { font-size: var(--font-size-14); color: var(--text-tertiary); font-weight: var(--font-weight-medium); }
 /* [12/09] 작은 묶음 제목 .ds-sec-head.is-s — 카드 묶음 위 감지 항목 이름(안전진단 v6.1 미션 하나 칸 머리 .mch, 미션 전체 머리 줄 .mhead). 예전 safety.css 값 그대로:
-   이름 b 13/20 굵게 text/primary(앞 감지 아이콘 16, 사이 4) + 보조 small 12/18 text/tertiary(기준, 길면 말줄임), 이름과 보조 사이 8, 글자 아래줄 맞춤 */
-body.ver-7 .ds-sec-head.is-s { align-items: baseline; min-width: 0; white-space: nowrap; font-size: var(--font-size-13); line-height: var(--font-line-height-20); }
+   이름 b 13/20 굵게 text/primary(앞 감지 아이콘 16, 사이 4) + 보조 small 12/18 text/tertiary(기준, 길면 말줄임), 이름과 보조 사이 8, 세로 가운데 맞춤(12/09: 아래줄 맞춤은 앞 아이콘이 이름 묶음의 기준선이 돼 보조 글이 처졌음) */
+body.ver-7 .ds-sec-head.is-s { align-items: center; min-width: 0; white-space: nowrap; font-size: var(--font-size-13); line-height: var(--font-line-height-20); }
 body.ver-7 .ds-sec-head.is-s > b { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; font-weight: var(--font-weight-bold); color: var(--text-primary); }
 body.ver-7 .ds-sec-head.is-s > b .ds-detect-ic { flex: none; color: currentColor; }
 body.ver-7 .ds-sec-head.is-s > :is(small, span) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-regular); color: var(--text-tertiary); }
