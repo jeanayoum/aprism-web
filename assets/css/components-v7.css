@@ -1112,6 +1112,13 @@ body.ver-7 :is(.dc6-row-s, .dl-m, .dl-no, .dl-br, .dc6-rule, .dc6-sugg-l) { font
 body.ver-7 :is(.dc6-row-s, .dl-m, .dl-no, .dc6-rule) { color: var(--text-tertiary); }
 body.ver-7 .dc6-sugg-l { font-weight: var(--font-weight-bold) !important; color: var(--text-secondary); }
 body.ver-7 .dc6-sugg { gap: var(--space-8) !important; padding: var(--space-12) var(--space-8) var(--space-8) !important; }
+/* ---------- 안전진단 공통(12/09, 예전 v7.css 에서 옮김 — v7 과 v6.1 이 같이 씀) ----------
+   감지 카드 오른쪽 아래 화살표: 카드 전체를 누르는 곳에 붙은 화살표라 버튼이 아니라 아이콘 — 면 없이 글자색 아이콘 16(CLAUDE.md, 11/20)
+   감지 상세 지점 줄 .sf-wpv: 번호 원(.ds-wp) + 지점 이름, 사이 4(예전 6 — 여백 토큰 밖) */
+body.ver-7 .sf .cx .kd .more { background-color: transparent !important; color: var(--text-secondary) !important; box-shadow: none !important; }
+body.ver-7 .jinfo .sf-wpv { display: inline-flex; align-items: center; gap: var(--space-4); max-width: 100%; }
+body.ver-7 .jinfo .sf-wpv > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ---------- 사진 위 위치 알약(12/09, 컴포넌트 — 예전 v7.css 관제 알림 팝업 것을 옮김): p.ma-stamp.ma-stamp6 안에 ds.wpStamp(지점 번호 원 + 지점 이름 + Mono 시각).
    쓰는 곳: 관제 알림 팝업 사진(.ma-v3 .ma-snap), 로봇 질문 사진(.ask-photo, 중앙 하단, 팝오버), 안전진단 v6.1 감지 카드 사진(.sf .kd .md) ---------- */
 /* 위치 · 시각 띠 — Title Block: 알약 · bg/cell · 여백 4/8/4/4 · 칸 사이 6 · 글 12/18 text/primary · 사진 끝에서 4 */

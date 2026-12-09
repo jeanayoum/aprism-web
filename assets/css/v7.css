@@ -1360,7 +1360,7 @@ body.ver-7 .tag-running::before { margin-left: calc((12px - 6px) / 2) !important
 :root[data-theme] body.ver-7.sian .map-tools > .map-tools-box.is-floors { display: flex; flex-direction: column; }
 
 /* [11/20] 안전진단 감지 카드 오른쪽 아래 화살표(.more): 카드 전체가 누르는 곳이고 화살표는 그 표시 아이콘(버튼 아님). 면을 빼고 글자색 아이콘 16만 */
-body.ver-7 .sf .cx .kd .more { background-color: transparent !important; color: var(--text-secondary) !important; box-shadow: none !important; }
+/* 감지 카드 화살표(면 없는 아이콘)는 12/09 공통 CSS 로 옮김 */
 body.ver-7 .sf .cx .kd:hover .more, body.ver-7 .sf .cx .kd:focus-visible .more { color: var(--text-primary) !important; }
 
 /* [11/20 정의서 공통-00 Q4] 화면이 없는 메뉴 = 비활성(개발 전) — v7.js 가 aria-disabled 를 붙인다 */
@@ -1475,8 +1475,7 @@ body.ver-7 .ac-row[aria-selected="true"] .ds-floor { background-color: var(--bg-
 body.ver-7 .ac-row[aria-selected="true"] .ds-wp.ac-wp { background-color: var(--bg-inset); }
 
 /* [11/23 디자이너] 안전진단 상세 발생위치 — 번호 원 + 지점 이름 */
-body.ver-7 .jinfo .sf-wpv { display: inline-flex; align-items: center; gap: var(--space-6); max-width: 100%; }
-body.ver-7 .jinfo .sf-wpv > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 감지 상세 지점 줄 .sf-wpv 는 12/09 공통 CSS 로 옮김 */
 body.ver-7 .jinfo .ds-wp.sf-wp { flex: none; background-color: var(--bg-raised); color: var(--text-secondary); }
 :root[data-theme="light"] body.ver-7 .jinfo .ds-wp.sf-wp { background-color: var(--color-gray-100); color: var(--text-tertiary); }
 
