@@ -150,6 +150,17 @@ window.APRISM_ROBOT_LABEL = function (x) {
     return '<div class="' + cls('ds-zone', o.cls) + '"' + (o.label ? ' role="img" aria-label="' + o.label + '"' : ' aria-hidden="true"') + '>' + seg +
       '<span class="ds-zone-ndl" style="left:calc((100% - ' + (Z.length - 1) + ' * var(--ds-zone-gap)) * ' + x.toFixed(4) + ' + ' + Math.max(0, on) + ' * var(--ds-zone-gap))"></span></div>';   // 칸 사이 틈만큼 바로잡음
   }
+  /*
+   * [12/09 디자이너] 장비 셋 .ds-equip(컴포넌트, components-v7.css "장비 셋") — 장비착용 감지의 장비마다 미착용 인원.
+   *   items = [[이름, 미착용 인원, 그림('helmet'|'vest'|'boot', 없으면 고깔)], …]. 미착용 있는 칸만 켬
+   */
+  function equip(items, o) {
+    o = o || {};
+    return '<div class="' + cls('ds-equip', o.cls) + '" role="list"' + (o.label ? ' aria-label="' + o.label + '"' : '') + '>' + items.map(function (t) {
+      var n = +t[1] || 0;
+      return '<span class="ds-equip-item' + (n > 0 ? ' is-on' : '') + '" role="listitem"><i class="ds-equip-ic" aria-hidden="true"' + (t[2] ? ' style="--eq:var(--ic-' + t[2] + ')"' : '') + '></i><span class="ds-equip-name">' + t[0] + '</span><b class="ds-equip-n">' + n + '명</b></span>';
+    }).join('') + '</div>';
+  }
   function floor(text, o) {
     o = o || {};
     return '<span class="' + cls('ds-floor', o.cls) + '"' + sp(o.attrs) + '>' + text + '</span>';
@@ -234,7 +245,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   window.ds = {
     scrollThumb: scrollThumb,
     battery: battery, batteryCls: batteryCls, BAT_CRIT: BAT_CRIT, BAT_WARN: BAT_WARN,
-    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, detectIcon: detectIcon, zone: zone, floor: floor, chip: chip,
+    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, detectIcon: detectIcon, zone: zone, equip: equip, floor: floor, chip: chip,
     tabsLine: function (items, o) { return tabs('ds-tab-line', items, o); },
     tabsChip: function (items, o) { return tabs('ds-tab-chip', items, o); },
     seg: function (items, o) { return tabs('ds-seg', items, o); },

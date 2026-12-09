@@ -341,7 +341,12 @@
     const zd = k==='계기인식' ? ({MPa:2, bar:1}[numU && numU[2]] || 0) : (((STD[k] || '').match(/\d+\.(\d+)/) || [, ''])[1].length);   // 기준 숫자 자릿수 = 기준 글(8.60, 19.0, 0.60)
     const jtrk61 = V61 && isHit && k !== '안전감지' && zg && !isNaN(zv) && window.ds && ds.zone
       ? ds.zone(Object.assign({v:zv, st:st, fmt:q => q ? q.toFixed(zd) : "0", label:`${jwhat} ${jvalT}`}, zg)) : '';
-    const jtrk = V61 ? jtrk61 : isHit && cd && !isNaN(num) ? (() => { const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
+    // [12/09 디자이너] 안전감지는 구간 막대 자리에 장비 셋(ds.equip) — 데이터는 위반 항목 하나라 그 장비만 인원, 나머지 0명(시안). 셋에 없는 장비(안전벨트 등)는 셋째 칸을 대신함
+    const eqv = V61 && isHit && k==='안전감지' && window.ds && ds.equip ? (() => {
+      const it = [['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']], bad = (jwhat || '').replace(/\s*미착용.*$/, '').trim(), n = parseInt(jvalT, 10) || 1;
+      const hit = it.find(t => t[0]===bad); if(hit) hit[1] = n; else if(bad) it[2] = [bad, n, ''];
+      return ds.equip(it, {label:`장비별 미착용 인원, ${jwhat} ${jvalT}`}); })() : '';
+    const jtrk = V61 ? (jtrk61 || eqv) : isHit && cd && !isNaN(num) ? (() => { const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
       return `<div class="jtrk"><span class="f ${st}" style="width:${p(num)}%"></span><span class="jm w" style="left:${p(w2)}%"><span>주의 ${w2}${u}</span></span><span class="jm c" style="left:${p(c2)}%"><span>위험 ${c2}${u}</span></span></div>`; })() : '';
     // [11/02] 세부 묘사(누출 의심 1곳 등) — 판정 글에 값이 안 들어 있으면 결과 옆에 흐린 글로(디자이너 1번). 항목 + 값 규칙은 그대로
     const jdet = !V7 && isHit && x[1] && !x[1].includes(jvalT) && x[1] !== jwhat ? `<span class="jdt">${x[1]}</span>` : '';
