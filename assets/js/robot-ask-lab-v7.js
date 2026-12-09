@@ -252,7 +252,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
 
   /* [12/09 디자이너] 배터리 충전 대기 — 에이프로 원문(46% → 60%) 그대로 보이게. 질문 때 로봇 카드 배터리를 46%로 두고,
-   *   기다리기(관제사 선택이든 기본값이든)면 그 자리에서 충전 표시와 함께 1%씩 올라 60%가 되면 스스로 다시 이동(clear). 무시하기면 46% 그대로 이동 */
+   *   기다리기(관제사 선택이든 기본값이든)면 도크(충전 스테이션)로 갔다가(route-sim APRISM_RSIM.dockTrip) 도착하면 충전 표시와 함께 1%씩 올라
+   *   60%가 되면 멈췄던 지점으로 돌아가 순회를 이음(clear → dockBack). 무시하기면 46% 그대로 이동. 실험실(경로 시뮬레이션 없음)은 그 자리에서 충전 */
   var BAT_FROM = 46, BAT_STEP = 400, chargeTimer = null;   // 1% 오르는 데 0.4초(46 → 60 약 6초)
   function batEl() { return document.querySelector(".robot-strip .is-active .ds-battery, .robot-card .ds-battery, .ds-battery"); }   // kindNow 가 읽는 곳과 같음
   function setBat(v, chg) {
@@ -267,6 +268,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   function stopCharge() { if (chargeTimer) { clearInterval(chargeTimer); chargeTimer = null; } }
   function charge(q) {
     stopCharge();
+    var RS = window.APRISM_RSIM;
+    if (RS && RS.dockTrip && !q.docked) { q.docked = true; RS.dockTrip(function () { if (q.st === "wait") { charge(q); } }); return; }   // 먼저 도크로, 닿으면 여기로 다시
     var goal = (q.k && q.k.goal) || 60, bt = batEl();
     q.bat = bt ? parseInt(bt.textContent, 10) || BAT_FROM : BAT_FROM;
     setBat(q.bat, true);
@@ -299,8 +302,10 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     qs.filter(function (q) { return q.onMap && q.st === "wait"; }).forEach(function (q) {
       var goal = (q.k && q.k.goal) || 60;
       if (q.kind === "battery") { stopCharge(); setBat(goal, false); }   // [실험 판] 충전 60% 도달 단추도 같은 끝(배터리 목표값, 번개 끔)
-      record(q, "충전 " + goal + "% 도달, 다시 이동", false);
-      simMode("run"); simGo();
+      record(q, "충전 " + goal + "% 도달, " + (q.docked ? "멈췄던 지점으로 다시 이동" : "다시 이동"), false);
+      var RS = window.APRISM_RSIM;
+      if (q.docked && RS && RS.trip && RS.trip()) { RS.dockBack(); }   // 도크 왕복 — 상태 칩을 누르지 않음(누르면 왕복이 끝남)
+      else { simMode("run"); simGo(); }
       close(q);
     });
   }

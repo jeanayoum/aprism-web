@@ -92,6 +92,10 @@
   var api = null, range = box.querySelector("input"), pct = box.querySelector(".rsim-pct"), play = box.querySelector(".rsim-play");
   var mode = "run", playing = false, dwell = null, last = 0, modeAt = performance.now(), touched = false;
   var skipAt = null;   // [12/09] 로봇 질문 "다음 waypoint로 이동" — 이 지점은 측정 없이 지나감(APRISM_RSIM.skipNext)
+  // [12/09 디자이너] 도크 왕복(로봇 질문 배터리 충전 대기 "기다리기") — dock: 이동 상태 그대로 왔던 길을 되짚어 도크로, charge: 도크에서 멈춰 충전(일시정지),
+  //   back: 멈췄던 자리로 돌아감(지나온 지점은 다시 재지 않음), 닿으면 평소 순회. 그동안 지난 지점은 완료로 둠(APRISM_RR.keep). 자동복귀(미션 중단)와 다름
+  var trip = null;
+  function endTrip() { if (!trip) { return; } trip = null; if (api && api.keep) { api.keep(null); } if (api && api.back) { api.back(false); } badgeMode = null; lastProg = null; }   // 상태 칩, 막대를 손으로 바꾸면 왕복을 그만둠
   var SPEED_SEC = 70;   // 한 바퀴 시간
 
   function press(m) {
@@ -140,12 +144,14 @@
     var b = e.target.closest("[data-m]");
     if (!b || !api) { return; }
     stop();
+    endTrip();
     setMode(b.getAttribute("data-m"));
   });
   range.addEventListener("input", function () {
     if (!api) { return; }
     stop();
     if (mode === "done" || mode === "inspect") { press("run"); api.mode("run"); }
+    endTrip();
     touched = true;
     api.set(range.value / 1000 * api.total());
     show();
@@ -268,7 +274,7 @@
     if (mode === "lost" && document.body.classList.contains("ver-6")) { return; }   // [11/05 v6] 통신 끊김 — 진행 막대는 끊기기 직전 그대로(회색은 v6.css)
     var items = rail.querySelectorAll(".timeline-item[data-waypoint]"), done = rail.querySelectorAll(".timeline-item[data-waypoint].is-done").length;
     var run = rail.querySelector(".timeline-item[data-waypoint].is-running .step-title");
-    var key = done + "/" + items.length + "|" + (run ? run.textContent : "") + "|" + (mode === "inspect");
+    var key = done + "/" + items.length + "|" + (run ? run.textContent : "") + "|" + (mode === "inspect") + "|" + (trip ? trip.phase : "");
     if (key === lastProg) { return; }
     lastProg = key;
     var p = items.length ? done / items.length * 100 : 0;
@@ -281,6 +287,9 @@
     // [11/06 v6] 위험 감지 땐 아랫줄이 지금 행동 — 제목이 바뀐 뒤에 따라 적는다(먼저 적으면 지난 행동이 남는다)
     var lf = document.querySelector("[data-progress-left]");
     if (te && lf && mode === "alert" && document.body.classList.contains("ver-6")) { setTxt(lf, te.textContent); }
+    // [12/09] 도크 왕복 — 가는 길은 "다음 지점으로 이동 중"이 아니라 도크로, 돌아오는 길은 무엇을 마치고 오는지
+    if (trip && trip.phase === "dock") { if (te) { setTxt(te, "충전 스테이션으로 이동 중"); } if (lf) { setTxt(lf, "충전한 뒤 멈췄던 지점으로 돌아옴"); } }
+    else if (trip && trip.phase === "back" && lf) { setTxt(lf, "충전 마침, 멈췄던 지점으로 돌아가는 중"); }
   }
   /*
    * [11/06 v6] 진행 막대 제목 = 로봇이 지금 하는 일 하나(디자이너 "이동 중인데 판독 중이라 행동이 둘").
@@ -600,6 +609,7 @@
     simRobot = id;
     if (first) { return; }
     if (playing) { stop(); }
+    endTrip();
     if (touched) { press("run"); if (api.reset) { api.reset(); } else { api.mode("run"); } }
     // 앞 로봇 카드의 시뮬레이션 배지를 되돌린다 — 일시정지로 남으면 그 미션이 대기로 읽혀 탭이 미션 설정으로 간다
     Array.prototype.forEach.call(document.querySelectorAll('.robot-strip .robot-card:not([aria-pressed="true"]) .badge[data-rr-orig]'), function (b) {
@@ -677,14 +687,22 @@
       show();
       return;
     }
-    var total = api.total(), speed = total / SPEED_SEC, s0 = api.get(), back = mode === "return";
+    var total = api.total(), speed = total / SPEED_SEC, s0 = api.get(), back = mode === "return" || !!(trip && trip.phase === "dock");
     var s1 = s0 + (back ? -1 : 1) * speed * dt;
+    if (trip && trip.phase === "back" && s1 >= trip.at) { trip = null; if (api.keep) { api.keep(null); } badgeMode = null; lastProg = null; }   // 아랫줄을 평소 글로 다시 씀   // 멈췄던 자리에 닿음 — 여기부터 평소 순회
     if (!back) {
-      var hit = api.stops().filter(function (x) { return x > s0 + 1e-6 && x <= s1 && x !== skipAt; })[0];
+      var hit = api.stops().filter(function (x) { return x > s0 + 1e-6 && x <= s1 && x !== skipAt && !(trip && trip.phase === "back" && x <= trip.at + 1e-6); })[0];
       if (skipAt !== null && s1 > skipAt + 1e-6) { skipAt = null; }   // 건너뛸 지점을 지났으면 풀기(닿았는지 본 뒤에 — 먼저 풀면 넘는 그 순간 측정해 버림)
       if (hit !== undefined) { api.set(hit); press("inspect"); api.mode("inspect"); dwell = { at: hit, until: t + 3600 }; show(); return; }
       if (s1 >= total) { api.set(total); setMode("done"); stop(); return; }
-    } else if (s1 <= 0) { api.set(0); setMode("done"); stop(); return; }
+    } else if (s1 <= 0) {
+      if (trip && trip.phase === "dock") {   // 도크 도착 — 멈춰 충전(일시정지), 끝은 dockBack
+        api.set(0); stop(); if (api.back) { api.back(false); } trip.phase = "charge"; setMode("pause");
+        if (trip.onDock) { trip.onDock(); }
+        return;
+      }
+      api.set(0); setMode("done"); stop(); return;
+    }
     api.set(s1);
     show();
   }
@@ -702,6 +720,20 @@
       api.set(at); press("inspect"); api.mode("inspect");
       go(); dwell = { at: at, until: performance.now() + 3600 }; show();
     },
+    dockTrip: function (onDock) {
+      if (!api) { return; }
+      var at = api.get();
+      trip = { phase: "dock", at: at, onDock: onDock };
+      if (api.keep) { api.keep(at); }
+      if (api.back) { api.back(true); }
+      dwell = null; skipAt = null; press("run"); api.mode("run"); go(); show();
+    },
+    dockBack: function () {
+      if (!api || !trip) { return; }
+      trip.phase = "back";
+      dwell = null; press("run"); api.mode("run"); api.set(api.get() + api.total() * 0.0005); go(); show();
+    },
+    trip: function () { return trip ? trip.phase : null; },
     skipNext: function () {
       if (!api) { return; }
       var s = api.get();

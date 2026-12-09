@@ -4210,7 +4210,7 @@
    *   run 이동 중 · inspect 지점 측정 중 · alert 위험 감지 · pause 일시정지 · estop 긴급정지
    *   return 자동복귀 · lost 통신 끊김 · done 미션 완료
    */
-  var RRS = { mode: "run", s: null, lane: null, at: 0 };
+  var RRS = { mode: "run", s: null, lane: null, at: 0, keep: null, back: false };   // [12/09] keep = 이미 끝난 자리(도크 왕복 중 지난 지점을 완료로 둠), back = 이동 상태 그대로 뒤로 걸음(로봇 질문 배터리 → 도크)
   var rrMoved = [];   // 시뮬레이션이 옮긴 길
   function rrNeutral() { return isLight() ? 0x2b3445 : 0xe4e8ef; }   // 복귀 도로색(시안 --rt-return)
   var RR_GRAY = 0x9ea8bb, RR_NEUTRAL = 0xe4e8ef;
@@ -4496,7 +4496,7 @@
     } else { ahead = rrAt(ln, a2); }
     ln.here.copy(here); ln.ahead.copy(ahead);
     var done = ln.parts[0];
-    if (done && done.geometry && RRS.mode !== "return") { done.geometry.setPositions(rrFlat(rrBetween(ln, 0, Math.max(s, 1e-4)))); done.computeLineDistances(); }
+    if (done && done.geometry && RRS.mode !== "return") { done.geometry.setPositions(rrFlat(rrBetween(ln, 0, Math.max(s, RRS.keep || 0, 1e-4)))); done.computeLineDistances(); }
     rrSplit(ln, s);
     if (ln.fan) {
       ln.fan.position.copy(here);
@@ -4518,9 +4518,9 @@
     if (!rail || !wpSpots.length) { return; }
     var m = RRS.mode, eps = span * 0.004;
     var miles = wpMiles(ln), list = wpSpots.map(function (w, i) { return { id: w.id, mile: miles[i] }; });
-    var nextId = null, best = Infinity, atId = null;
+    var nextId = null, best = Infinity, atId = null, sk = RRS.keep != null ? Math.max(s, RRS.keep) : s;   // [12/09] 도크 왕복 중엔 멈췄던 자리까지 완료로
     list.forEach(function (w) {
-      if (w.mile > s + eps && w.mile < best) { best = w.mile; nextId = w.id; }
+      if (w.mile > sk + eps && w.mile < best) { best = w.mile; nextId = w.id; }
       if (Math.abs(w.mile - s) <= eps * 1.5) { atId = w.id; }
     });
     var lastDone = null, lastMile = -1, runItem = null, lastSpot = null;
@@ -4533,7 +4533,7 @@
       var st;
       if (m === "done") { st = "done"; }
       else if ((m === "inspect" && w.id === atId) || w.id === holdId) { st = "running"; }
-      else if (w.mile <= s + eps) { st = "done"; }
+      else if (w.mile <= sk + eps) { st = "done"; }
       else if (w.id === nextId && m !== "return" && m !== "lost" && !(m === "inspect" && atId) && !holdId) { st = "running"; }
       else { st = "pending"; }
       item.classList.remove("is-done", "is-running", "is-pending", "is-active");
@@ -4825,16 +4825,19 @@
       if (rrMoved.indexOf(ln) < 0) { rrMoved.push(ln); }
       RRS.lane = ln.id;
       RRS.s = Math.max(0, Math.min(ln.total, s));
-      rrPlace(ln, RRS.s, RRS.mode === "return" ? -1 : 1);
+      rrPlace(ln, RRS.s, RRS.mode === "return" || RRS.back ? -1 : 1);
       rrPlanSoon();   // [10/22] 로봇이 움직이면 가린 설비를 다시 잰다 — 로봇이 지나는 설비만 투명
       rrApply(ln);
       rrSyncRail(ln, RRS.s);
       frame();
     },
     mode: function (m) { if (m !== RRS.mode) { RRS.at = performance.now(); } RRS.mode = m; this.set(this.get()); },
+    // [12/09] 로봇 질문 배터리 충전 대기 → 도크 왕복(route-sim APRISM_RSIM.dockTrip). keep(자리) = 그 자리까지 지점 완료 유지, back(참) = 뒤로 걷는 방향
+    keep: function (v) { RRS.keep = v == null ? null : v; this.set(this.get()); },
+    back: function (on) { RRS.back = !!on; this.set(this.get()); },
     // [11/06] 미션을 바꾸면 시뮬레이션을 처음으로 — 상태 · 옮긴 자리를 버리고 그 미션의 데이터 자리로 돌아간다
     reset: function () {
-      RRS.mode = "run"; RRS.s = null; RRS.lane = null; RRS.at = performance.now();
+      RRS.mode = "run"; RRS.s = null; RRS.lane = null; RRS.at = performance.now(); RRS.keep = null; RRS.back = false;
       rrMoved.splice(0).forEach(function (ln) { ln.rr.s = ln.rrHome; rrPlace(ln, ln.rr.s, 1); });
       // 로봇 카드가 바뀐 직후라 지도가 아직 앞 미션일 수 있다 — 새 미션으로 넘어간 뒤 한 번 더 맞춘다
       function settle() {
