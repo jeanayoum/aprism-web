@@ -115,7 +115,7 @@
   const V7 = document.body.classList.contains('ver-7') && !V61;
   const D7 = V7 || V61;
   // [12/09 디자이너] v6.1 — 미션 이름 앞에 상단 탭과 같은 미션 번호(M1). 번호 표는 mission-tabs-v6.js 가 뒤에 읽혀 aprism:mission-no 때 다시 그린다
-  const MNO = n => { const no = V61 && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(n); return no ? no + ' ' : ''; };
+  const MNO = n => { const no = V61 && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(n); return no ? `<span class="ds-mno">${no}</span> ` : ''; };
   let histPer = '14D';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
   const WORD = {crit:'위험', warn:'주의', done:'요청됨', ok:D7 ? '정상' : '정상 범위', plan:'예정'};   // [11/23 v7] 판정 칩은 정상, 주의, 위험 셋(정상 범위 → 정상)
   const COLR = {crit:'var(--status-critical-icon)', warn:'var(--status-warning-icon)', done:'var(--text-tertiary)', ok:'var(--text-disabled)'};

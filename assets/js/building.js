@@ -748,7 +748,12 @@
     head.appendChild(el("span", "bld-rc2-name", rname(r)));
     // [12/09 디자이너] 미션 이름 앞에 상단 탭과 같은 미션 번호(M1) — 알림 목록 미션 줄과 같다
     var rno = r.mission && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(r.mission);
-    if (r.mission) { head.appendChild(el("span", "bld-rc2-mission t-caption", (rno ? rno + " " : "") + r.mission)); }
+    if (r.mission) {
+      var rm = el("span", "bld-rc2-mission t-caption");
+      if (rno) { rm.appendChild(el("span", "ds-mno", rno)); rm.appendChild(document.createTextNode(" ")); }
+      rm.appendChild(document.createTextNode(r.mission));
+      head.appendChild(rm);
+    }
     node.appendChild(head);
 
     // 상태 세 칸(10/21 디자이너) — 이름 아래 한 줄을 셋으로 나눠 미션 단계 · 배터리 · 신호. 미션 관제 로봇 패널의
