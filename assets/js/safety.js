@@ -360,8 +360,10 @@
     const histN = [pastV(0), pastV(1), pastV(2), String(jvalT)].map(parseFloat);
     const rising = isHit && histN.every(q => !isNaN(q)) && histN.slice(1).every((q, n) => q > histN[n]);
     const falling = isHit && histN.every(q => !isNaN(q)) && histN.slice(1).every((q, n) => q < histN[n]);
-    const why6 = `<span class="why1">기준 ${stdK}${rising ? ' · 최근 3회 계속 오름' : falling ? ' · 최근 3회 계속 내림' : ''}</span>`;
-    const jv = V6 && isHit
+    const why6 = V61 ? (rising || falling ? `<span class="why1">${rising ? '최근 3회 계속 오름' : '최근 3회 계속 내림'}</span>` : '')   // [12/09 v6.1] 기준은 맨 위 줄로 옮김
+      : `<span class="why1">기준 ${stdK}${rising ? ' · 최근 3회 계속 오름' : falling ? ' · 최근 3회 계속 내림' : ''}</span>`;
+    const jv = V61 ? `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}` : ''}</div>${jtrk}${isHit ? why6 : ''}`
+      : V6 && isHit
       ? `<div class="jmain"><h5>${jwhat}</h5><b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}</div>${jtrk}${!jtrk || rising || falling ? why6 : ''}`
       : `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b>${jdet}` : `<span class="why1">기준: ${stdK}</span>`}</div>${jtrk}${isHit && !jtrk ? `<span class="why1">기준: ${stdK}</span>` : ''}`;
     // [11/06 v6] 측정 이력 지난 3회에 숫자를 — "정상 범위 · 정상 범위" 로 말만 두 번 나와 오늘 값과 견줄 수 없었다
@@ -384,7 +386,7 @@
         const m = n === 0 && D7 && window.ds && /^WP-(\d+)\s*(.*)$/.exec(v);
         const h = m ? `<span class="sf-wpv">${window.ds.wp(parseInt(m[1], 10), { small: true, cls: 'sf-wp', attrs: `role="img" aria-label="WP-${m[1]}"` })}<span>${m[2]}</span></span>` : v;
         return `<div><span>${l}</span><b class="${c}" title="${v}">${h}</b></div>`; }).join('');
-    const judge = V6 ? `<div class="lvA s1 jx ${st}"><div class="jtop"><div class="jrow">${RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div><div class="jinfo">${jinfo}</div></div>`
+    const judge = V6 ? `<div class="lvA s1 jx ${st}"><div class="jtop"><div class="jrow">${V61 ? `<span class="jstd">기준 ${stdK}</span>` : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div><div class="jinfo">${jinfo}</div></div>`
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
