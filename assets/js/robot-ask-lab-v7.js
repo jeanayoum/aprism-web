@@ -105,6 +105,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     q.shown = window.APRISM_SHOW_NOW ? window.APRISM_SHOW_NOW() : new Date();   // [12/09] 알약 시각 = 화면 시각(상단 시계, 알림과 같은 시계)
     if (onMap) { var cur = document.querySelector('[data-timeline] .timeline-item[data-wp-state="current"]'); q.wpId = cur ? cur.getAttribute("data-waypoint") : null; }
     q.robot = onMap ? mapRobotName() : LABEL(ROBOT(robotId, "Robot 02"));
+    if (onMap && kind === "battery") { stopCharge(); setBat(BAT_FROM, false); }   // [12/09 디자이너] 원문 값 그대로 — 질문 순간 로봇 카드 배터리를 46%로(kindNow 가 이 값을 읽어 목표 60%)
     q.k = kindNow(kind, onMap);
     var el = document.createElement("section");
     el.className = "ask";
@@ -164,6 +165,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         var goal = b < 60 ? 60 : Math.min(100, Math.ceil((b + 10) / 10) * 10);   // 원문 60%. 이미 넘었으면 다음 10% 단위
         k.say = ["로봇이 현재 배터리 충전이 " + KEY(goal + "%") + "가 될때 까지 " + KEY("기다리는 중") + "입니다.", "현재 배터리는 " + KEY(b + "%") + "입니다."];
         k.res = { wait: "충전 " + goal + "%까지 기다리는 중", ignore: "충전 대기 건너뛰고 이동 재개" };
+        k.goal = goal;
       }
       // [12/09 디자이너] 위치 알약 = 지금 지점(오른쪽 목록의 "지금") — "현재 위치"는 어디인지 말해 주지 않음. 도크(경로 맨 앞)에 있으면 번호 없이 "충전 스테이션"
       var rr = window.APRISM_RR, atDock = false;
@@ -245,7 +247,35 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     q.el.setAttribute("data-st", "wait");
     q.el.classList.add("is-waiting");
     if (q.chased && window.APRISM_MAP_CHASE) { window.APRISM_MAP_CHASE(false); q.chased = false; }
+    if (q.onMap && q.kind === "battery") { charge(q); }
     labSync();
+  }
+
+  /* [12/09 디자이너] 배터리 충전 대기 — 에이프로 원문(46% → 60%) 그대로 보이게. 질문 때 로봇 카드 배터리를 46%로 두고,
+   *   기다리기(관제사 선택이든 기본값이든)면 그 자리에서 충전 표시와 함께 1%씩 올라 60%가 되면 스스로 다시 이동(clear). 무시하기면 46% 그대로 이동 */
+  var BAT_FROM = 46, BAT_STEP = 400, chargeTimer = null;   // 1% 오르는 데 0.4초(46 → 60 약 6초)
+  function batEl() { return document.querySelector(".robot-strip .is-active .ds-battery, .robot-card .ds-battery, .ds-battery"); }   // kindNow 가 읽는 곳과 같음
+  function setBat(v, chg) {
+    var bt = batEl(); if (!bt) { return; }
+    if (window.ds && window.ds.batteryCls) { bt.className = window.ds.batteryCls(v, chg); }
+    var f = bt.querySelector(".battery-fill"); if (f) { f.style.width = v + "%"; }
+    setTxt(bt.querySelector(".num"), v + "%");
+    var bolt = bt.querySelector(".battery-bolt");
+    if (chg && !bolt && f) { bolt = document.createElement("span"); bolt.className = "i battery-bolt"; bolt.style.setProperty("--i", "var(--ic-bolt)"); bolt.setAttribute("aria-hidden", "true"); f.parentNode.appendChild(bolt); }
+    if (!chg && bolt) { bolt.parentNode.removeChild(bolt); }
+  }
+  function stopCharge() { if (chargeTimer) { clearInterval(chargeTimer); chargeTimer = null; } }
+  function charge(q) {
+    stopCharge();
+    var goal = (q.k && q.k.goal) || 60, bt = batEl();
+    q.bat = bt ? parseInt(bt.textContent, 10) || BAT_FROM : BAT_FROM;
+    setBat(q.bat, true);
+    chargeTimer = setInterval(function () {
+      if (q.st !== "wait") { stopCharge(); return; }
+      q.bat = Math.min(goal, q.bat + 1);
+      setBat(q.bat, true);
+      if (q.bat >= goal) { stopCharge(); clear(); }
+    }, BAT_STEP);
   }
 
   /* 지금 로봇 상황 — 가는(재는) 지점, 지도 상태. 다른 선택을 닫는 기준 */
@@ -267,7 +297,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   /* 대기 중인 지도 로봇의 상황이 풀림(실험실 단추) — 스스로 다시 이동 */
   function clear() {
     qs.filter(function (q) { return q.onMap && q.st === "wait"; }).forEach(function (q) {
-      record(q, "충전 60% 도달, 다시 이동", false);
+      var goal = (q.k && q.k.goal) || 60;
+      if (q.kind === "battery") { stopCharge(); setBat(goal, false); }   // [실험 판] 충전 60% 도달 단추도 같은 끝(배터리 목표값, 번개 끔)
+      record(q, "충전 " + goal + "% 도달, 다시 이동", false);
       simMode("run"); simGo();
       close(q);
     });
@@ -644,6 +676,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     window.APRISM_ASK = { ask: ask, list: function () { return qs; }, log: log, KIND: KIND };
     // [12/09] 일시정지 아랫줄(route-sim.js "자동복귀까지") — 답을 기다리는 동안은 실제로 일어날 일: 응답 없으면 N초 뒤 기본값
     window.APRISM_PAUSE_NOTE = function () {
+      var cq = qs.filter(function (q) { return q.onMap && q.st === "wait" && q.kind === "battery" && q.bat != null; })[0];
+      if (cq) { return "배터리 " + cq.bat + "% 충전 중, " + ((cq.k && cq.k.goal) || 60) + "%가 되면 다시 이동"; }   // [12/09] 기다리는 동안 아랫줄 = 지금 충전량과 다음 일
       var mq = qs.filter(function (q) { return q.onMap && q.st === "ask"; })[0];
       if (!mq) { return null; }
       var left = Math.max(0, Math.ceil(SEC - (Date.now() - mq.t0) / 1000)), d = (mq.k || KIND[mq.kind]).def;
