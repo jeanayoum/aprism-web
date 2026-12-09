@@ -97,6 +97,7 @@
   var trip = null;
   function endTrip() { if (!trip) { return; } trip = null; if (api && api.keep) { api.keep(null); } if (api && api.back) { api.back(false); } badgeMode = null; lastProg = null; }   // 상태 칩, 막대를 손으로 바꾸면 왕복을 그만둠
   var SPEED_SEC = 70;   // 한 바퀴 시간
+  var TRIP_X = 3;   // [12/09] 도크 왕복(가는 길, 돌아오는 길)은 3배 빠르게 — 시연에서 1분 가까이 걸려 길었다
 
   function press(m) {
     if (m !== mode) { modeAt = performance.now(); }
@@ -289,6 +290,7 @@
     if (te && lf && mode === "alert" && document.body.classList.contains("ver-6")) { setTxt(lf, te.textContent); }
     // [12/09] 도크 왕복 — 가는 길은 "다음 지점으로 이동 중"이 아니라 도크로, 돌아오는 길은 무엇을 마치고 오는지
     if (trip && trip.phase === "dock") { if (te) { setTxt(te, "충전 스테이션으로 이동 중"); } if (lf) { setTxt(lf, "충전한 뒤 멈췄던 지점으로 돌아옴"); } }
+    else if (trip && trip.phase === "charge") { if (te) { setTxt(te, "충전 스테이션에서 충전 중"); } }   // 아랫줄은 robot-ask 가 충전 % 로 씀
     else if (trip && trip.phase === "back" && lf) { setTxt(lf, "충전 마침, 멈췄던 지점으로 돌아가는 중"); }
   }
   /*
@@ -687,7 +689,7 @@
       show();
       return;
     }
-    var total = api.total(), speed = total / SPEED_SEC, s0 = api.get(), back = mode === "return" || !!(trip && trip.phase === "dock");
+    var total = api.total(), speed = total / SPEED_SEC * (trip && (trip.phase === "dock" || trip.phase === "back") ? TRIP_X : 1), s0 = api.get(), back = mode === "return" || !!(trip && trip.phase === "dock");
     var s1 = s0 + (back ? -1 : 1) * speed * dt;
     if (trip && trip.phase === "back" && s1 >= trip.at) { trip = null; if (api.keep) { api.keep(null); } badgeMode = null; lastProg = null; }   // 아랫줄을 평소 글로 다시 씀   // 멈췄던 자리에 닿음 — 여기부터 평소 순회
     if (!back) {
