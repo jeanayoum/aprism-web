@@ -587,6 +587,8 @@ button.sb-overview:not(.is-on):hover { background-color: var(--bg-cell); color: 
 body.ver-6-1 .sf .cx .kd > .rw, body.ver-6-1 .sf .g6.cx .kd > .rw { margin-top: var(--space-8); }
 body.ver-6-1 .sf .cx .kd > .rw:not(:has(.verdict-chip)) + *, body.ver-6-1 .sf .g6.cx .kd > .rw:not(:has(.verdict-chip)) + * { margin-top: var(--space-8); }
 body.ver-6-1 .sf .cx .kd .trow .req::before { display: none; }   /* 시각이 알약으로 가서 요청 줄 앞 구분선은 뺌 */
+/* [12/09 디자이너] 사진은 카드 위, 왼쪽, 오른쪽 끝까지(카드 안쪽 12 를 사진만 바깥으로 뺌). 사진 테, 모서리는 없앰 — 카드 테와 모서리(overflow hidden)가 감쌈 */
+body.ver-6-1 .sf .cx .kd > .md { margin: calc(var(--space-12) * -1) calc(var(--space-12) * -1) var(--space-0); border: none; border-radius: var(--radius-none); }
 
 /* [12/09 디자이너] 안전진단 v6.1 감지 상세 — 측정 이력은 꺾은선 그래프(공통 .ds-history + APRISM_HIST). 판을 세로로 쌓고 그래프 칸이 남은 높이를 채움(옆 영상 확인 판과 같은 높이)
    머리 줄 보조 글(기간 뜻, "최근 14일 하루 최고값")은 12/18 text/tertiary */
