@@ -130,39 +130,25 @@
    *   번호 = 길 바깥쪽(경로 무게중심 반대 · 길에 수직)으로 짧은 지시선 + 번호 원(관제 지도 핀과 같은 말: 기본 회색 테 · 위험 · 주의 = 단계 색 테 · 지금 = 파랑)
    *   이름표 상자 = 출발 · 지금 지점(지시선 + 테 상자). o = svg() 와 같고 + names[](지점 이름) · nos[](지점 번호) · cur(지금 순번)
    */
-  function svgHQ(o) {
-    var P = PLAN2[o.floor] || PLAN2.B4, L = (o.mission && routeL(o.mission, o.floor, Math.max(1, o.n))) || tour2(o.floor in TOUR2 ? o.floor : "B4", Math.max(1, o.n));
-    // 경로 둘레로 확대 — 칸(o.w × o.h) 안에 경로 + 번호 자리(가장자리 44px)가 꽉 차게. 그림 크기(u)는 화면 px 기준으로 맞춘다
-    var W0 = o.w || 300, H0 = o.h || 480, M = 44;
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  /*
+   * [12/10] 관제 웨이포인트 [지도](svgHQ)와 안전진단 v6.1 왼쪽 지도(safety.js svg2)가 같이 쓰는 두 조각.
+   *   hqView: 경로 둘레로 확대(칸 W0 x H0 px 안에 경로 + 번호 자리 44 가 꽉 차게) → viewBox 와 화면 px 기준 u
+   *   hqTags: 번호 원(.ds-wp.is-map) + 이름표(.ds-badge.is-onmap) HTML 층. o = n, done, cur, marks[], names[], nos[], ws[](지점 data-w)
+   */
+  function hqView(L, W0, H0) {
+    var M = 44, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     L.pts.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
     var sc = Math.min((W0 - 2 * M) / Math.max(1, x1 - x0), (H0 - 2 * M) / Math.max(1, y1 - y0));
-    var vw = W0 / sc, vh = H0 / sc, vx = (x0 + x1) / 2 - vw / 2, vy = (y0 + y1) / 2 - vh / 2;
-    var px = 1 / sc, u = function (v) { return +(v * px).toFixed(1); };
-    var n = o.n, done = Math.max(0, Math.min(n, o.done));
-    var sCut = done <= 0 ? 0 : done >= n ? L.len : L.sAt[done - 1];
-    var sR = o.robot && done < n ? (done > 0 ? L.sAt[done - 1] + (L.sAt[done] - L.sAt[done - 1]) * 0.35 : L.sAt[0] * 0.5) : null;
-    if (sR !== null) { sCut = sR; }
+    var vw = W0 / sc, vh = H0 / sc, vx = (x0 + x1) / 2 - vw / 2, vy = (y0 + y1) / 2 - vh / 2, px = 1 / sc;
+    return { vx: vx, vy: vy, vw: vw, vh: vh, px: px, u: function (v) { return +(v * px).toFixed(1); } };
+  }
+  function hqTags(L, o, V) {
+    var vx = V.vx, vy = V.vy, vw = V.vw, vh = V.vh, u = V.u, n = o.n, done = Math.max(0, Math.min(n, o.done));
     var cx = 0, cy = 0;
     L.pts.forEach(function (q) { cx += q[0]; cy += q[1]; });
     cx /= L.pts.length; cy /= L.pts.length;
-    var all = cut2(L, 0, L.len);
     var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
-    var g = '<svg class="mini-plan mp-hq" viewBox="' + [vx, vy, vw, vh].map(function (v) { return v.toFixed(1); }).join(" ") + '" role="img" aria-label="' + esc(o.label || "") + '">' +
-      '<defs><filter id="mphq-gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + u(2.2) + '"/></filter>' +
-      '<filter id="mpbl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
-    g += road(L, u);   // [11/20] 바닥 C안: 경로 아래 넓은 길 띠(안전진단 지도와 같음)
-    P.equipment.forEach(function (r) {
-      if (r[2] < 12 || r[3] < 12) { return; }
-      var d = u(3.5);
-      g += eqRects(r, u);
-    });
-    P.wall.forEach(function (r) { g += wallRect(r); });
-    // [11/20] 경로 = 2D 지도 공통 네 구간(route). 예전 한 줄 파랑 + 빛(지나온 길만 진하게)은 안전진단 지도와 같은 규칙으로 바꿈
-    var sNext = sR !== null && done < n ? Math.max(sCut, L.sAt[done]) : sCut;
-    var labels = "", placed = [], dots = [], tags = [], boxes = [], wps = [];
-    for (var k0 = 0; k0 < n; k0 += 1) { var q0 = pos2(L, L.sAt[k0]); dots.push({ x: q0.x, y: q0.y }); }
-    g += route(L, sCut, sNext, u, dots);
+    var placed = [], tags = [], boxes = [], wps = [];
     var WV = wpVals();
     // 지금 지점 · 위험 · 주의를 먼저 앉힌다 — 좋은 자리는 중요한 번호가 갖는다
     var order = [];
@@ -201,7 +187,7 @@
       // [11/20] 번호 원 = 공통 WP 번호 원 .ds-wp 그대로(SVG 로 따로 그리지 않음). 지도 위 .is-map, 기본 .is-s(16), 지금 지점 20
       //   상태: 위험 .is-crit, 주의 .is-warn, 지금 .is-current, 지나온 곳 .is-done. 이름표 배지와 같은 HTML 층, 지점 자리를 % 로
       var wcls = "ds-wp is-map" + (cur ? "" : " is-s") + (tone === "c" ? " is-crit" : tone === "w" ? " is-warn" : tone === "now" ? " is-current" : tone === "past" ? " is-done" : "");
-      wps.push('<span class="' + wcls + '" style="left:' + ((lx - vx) / vw * 100).toFixed(2) + '%;top:' + ((ly - vy) / vh * 100).toFixed(2) + '%">' + ((o.nos && o.nos[j]) || j + 1) + '</span>');
+      wps.push('<span class="' + wcls + '"' + (o.ws ? ' data-w="' + esc(o.ws[j]) + '"' : "") + ' style="left:' + ((lx - vx) / vw * 100).toFixed(2) + '%;top:' + ((ly - vy) / vh * 100).toFixed(2) + '%">' + ((o.nos && o.nos[j]) || j + 1) + '</span>');
       var name = j === 0 && !cur ? "출발" : (cur && o.names ? o.names[j] : "");
       if (name) {
         // [11/20] 이름표(출발, 지금 지점 이름) = 공통 배지 "지도 위 배지"(.ds-badge.is-onmap, 지금 지점은 .is-strong). SVG 위 HTML 층에 놓음(tags)
@@ -219,6 +205,39 @@
         tags.push('<span class="ds-badge is-onmap ds-i-none' + (cur ? " is-strong" : "") + '" style="left:' + ((bcx - vx) / vw * 100).toFixed(2) + '%;top:' + ((by - vy) / vh * 100).toFixed(2) + '%;transform:translate(-50%,' + (up ? "-100%" : "0") + ')">' + esc(name) + '</span>');
       }
     }
+    return wps.join("") + tags.join("");
+  }
+
+  function svgHQ(o) {
+    var P = PLAN2[o.floor] || PLAN2.B4, L = (o.mission && routeL(o.mission, o.floor, Math.max(1, o.n))) || tour2(o.floor in TOUR2 ? o.floor : "B4", Math.max(1, o.n));
+    // 경로 둘레로 확대 — 칸(o.w × o.h) 안에 경로 + 번호 자리(가장자리 44px)가 꽉 차게. 그림 크기(u)는 화면 px 기준으로 맞춘다
+    var W0 = o.w || 300, H0 = o.h || 480, V = hqView(L, W0, H0);
+    var vx = V.vx, vy = V.vy, vw = V.vw, vh = V.vh, u = V.u;
+    var n = o.n, done = Math.max(0, Math.min(n, o.done));
+    var sCut = done <= 0 ? 0 : done >= n ? L.len : L.sAt[done - 1];
+    var sR = o.robot && done < n ? (done > 0 ? L.sAt[done - 1] + (L.sAt[done] - L.sAt[done - 1]) * 0.35 : L.sAt[0] * 0.5) : null;
+    if (sR !== null) { sCut = sR; }
+    var cx = 0, cy = 0;
+    L.pts.forEach(function (q) { cx += q[0]; cy += q[1]; });
+    cx /= L.pts.length; cy /= L.pts.length;
+    var all = cut2(L, 0, L.len);
+    var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+    var g = '<svg class="mini-plan mp-hq" viewBox="' + [vx, vy, vw, vh].map(function (v) { return v.toFixed(1); }).join(" ") + '" role="img" aria-label="' + esc(o.label || "") + '">' +
+      '<defs><filter id="mphq-gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + u(2.2) + '"/></filter>' +
+      '<filter id="mpbl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
+    g += road(L, u);   // [11/20] 바닥 C안: 경로 아래 넓은 길 띠(안전진단 지도와 같음)
+    P.equipment.forEach(function (r) {
+      if (r[2] < 12 || r[3] < 12) { return; }
+      var d = u(3.5);
+      g += eqRects(r, u);
+    });
+    P.wall.forEach(function (r) { g += wallRect(r); });
+    // [11/20] 경로 = 2D 지도 공통 네 구간(route). 예전 한 줄 파랑 + 빛(지나온 길만 진하게)은 안전진단 지도와 같은 규칙으로 바꿈
+    var sNext = sR !== null && done < n ? Math.max(sCut, L.sAt[done]) : sCut;
+    var dots = [];
+    for (var k0 = 0; k0 < n; k0 += 1) { var q0 = pos2(L, L.sAt[k0]); dots.push({ x: q0.x, y: q0.y }); }
+    g += route(L, sCut, sNext, u, dots);
+    var labels = "", wpsTags = hqTags(L, o, V);
     if (sR !== null) {
       var rq = pos2(L, sR), S = u(30), h = (S / 2).toFixed(1);
       g += '<g transform="translate(' + rq.x.toFixed(1) + "," + rq.y.toFixed(1) + ") rotate(" + (rq.ang * 180 / Math.PI).toFixed(1) + ')">' +
@@ -226,10 +245,10 @@
         '<image href="../assets/img/safety/robot-top-' + (o.kind || "spot") + '.png" x="-' + h + '" y="-' + h + '" width="' + S + '" height="' + S + '" transform="rotate(90)"/></g>';
     }
     // [11/20] SVG + 이름표 배지 층(HTML). 층은 SVG 와 같은 상자라 % 자리가 지도 좌표와 맞음
-    return '<div class="mp-hq-box">' + g + labels + '</svg><div class="mp-hq-tags">' + wps.join("") + tags.join("") + "</div></div>";
+    return '<div class="mp-hq-box">' + g + labels + '</svg><div class="mp-hq-tags">' + wpsTags + "</div></div>";
   }
 
 
   // [11/20] 안전진단(safety.js)도 평면 데이터와 선 셈을 여기서 빌려 씀(예전엔 두 벌). road, route = 2D 지도 공통 경로
-  window.APRISM_MINI = { svgHQ: svgHQ, svg: svg, PLAN2: PLAN2, tour2: tour2, pos2: pos2, cut2: cut2, routeL: routeL, road: road, route: route, eqRects: eqRects, wallRect: wallRect };
+  window.APRISM_MINI = { svgHQ: svgHQ, hqView: hqView, hqTags: hqTags, svg: svg, PLAN2: PLAN2, tour2: tour2, pos2: pos2, cut2: cut2, routeL: routeL, road: road, route: route, eqRects: eqRects, wallRect: wallRect };
 })();

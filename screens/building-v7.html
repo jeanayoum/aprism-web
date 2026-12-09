@@ -8,10 +8,10 @@
 <head>
   <meta charset="UTF-8" />
   <!-- v7(11/06~) — v6 화면 복제. 화면 사이 *-v6.html 주소를 v7 로 잇는다(v7.js). 영문판은 이 줄을 빼고 만든다 -->
-  <script src="../assets/js/demo-base-v7.js?v=67eefc2d"></script>
-  <script src="../assets/js/v7.js?v=5892fb62"></script>
+  <script src="../assets/js/demo-base-v7.js?v=cf8f7f31"></script>
+  <script src="../assets/js/v7.js?v=afedb602"></script>
   <!-- [11/10] 알림 데이터 한 곳 — 관제 · 안전진단 · 알림 센터 · 전체 미션이 같은 알림 12건을 읽는다(alert-data-v7.js) -->
-  <script src="../assets/js/alert-data-v7.js?v=c8b8e02c"></script>
+  <script src="../assets/js/alert-data-v7.js?v=499e3979"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>v7 전체 층 현황 — APRISM</title>
   <meta name="description" content="v2.2 — 건물 전체를 층으로 쌓아 본다. 층에 올리면 요약, 누르면 그 층 미션 모니터링으로 들어간다" />
@@ -28,24 +28,24 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=cb338e94" />
-  <link rel="stylesheet" href="../assets/css/app-shell.css?v=63273372" />
-  <link rel="stylesheet" href="../assets/css/map-overlays.css?v=e6c0320c" />
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=d79c1b24" />
+  <link rel="stylesheet" href="../assets/css/app-shell.css?v=38ece0f3" />
+  <link rel="stylesheet" href="../assets/css/map-overlays.css?v=e9449f9f" />
   <link rel="stylesheet" href="../assets/css/icons-outline.css?v=86d19675" />
   <link rel="stylesheet" href="../assets/css/text-parts.css?v=e38e19ea" />
-  <link rel="stylesheet" href="../assets/css/monitor.css?v=9ccdeeac" />
+  <link rel="stylesheet" href="../assets/css/monitor.css?v=bb835e54" />
   <link rel="stylesheet" href="../assets/css/palette-neutral.css?v=0c969aea" />
-  <link rel="stylesheet" href="../assets/css/delta-v3.css?v=bd94a134" />
+  <link rel="stylesheet" href="../assets/css/delta-v3.css?v=956fb290" />
   <link rel="stylesheet" href="../assets/css/building.css?v=34793c69" />
   <!-- v3 전용 규칙 — v2.2 는 10/21 부로 멈췄다. v3 에서 바꾸는 것은 여기(body.ver-3)에. -->
-  <link rel="stylesheet" href="../assets/css/v3.css?v=52e5612e" />
+  <link rel="stylesheet" href="../assets/css/v3.css?v=842e8b00" />
   <!-- v5 전용 규칙 — v4 는 10/29 부로 멈췄다. v5 에서 바꾸는 것은 여기(body.ver-5)에. -->
   <link rel="stylesheet" href="../assets/css/v5.css?v=aefc22b4" />
   <!-- v6 전용 규칙 — v5 는 10/30 부로 멈췄다. v6 에서 바꾸는 것은 여기(body.ver-6)에. -->
-  <link rel="stylesheet" href="../assets/css/v6.css?v=b13fdf0a" />
-  <link rel="stylesheet" href="../assets/css/v7.css?v=6212c2ee" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=0db131bc" />
-  <script src="../assets/js/ds-v7.js?v=46e1d40e"></script>
+  <link rel="stylesheet" href="../assets/css/v6.css?v=bd595cdd" />
+  <link rel="stylesheet" href="../assets/css/v7.css?v=6c591b06" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=2210f43a" />
+  <script src="../assets/js/ds-v7.js?v=e36b4331"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -409,26 +409,26 @@
 
 <!-- v3 Delta 꼴 — ?form=bar 가로형 /  위젯형. delta-resize.js 보다 먼저 -->
 <script src="../assets/js/delta-form.js?v=42bb62ab"></script>
-<script src="../assets/js/theme.js?v=b3fb5a3a"></script>
-<script src="../assets/js/prism-orb.js?v=043d1400"></script>
-<script src="../assets/js/screen.js?v=f853305c"></script>
+<script src="../assets/js/theme.js?v=f47a1618"></script>
+<script src="../assets/js/prism-orb.js?v=865c2de1"></script>
+<script src="../assets/js/screen.js?v=c0ca568d"></script>
 <script src="../assets/js/map-model.js?v=0f88c871"></script>
 <!-- [11/02] 통합 순회 연출(셰이더 윤곽선 · 스캔 · AO · 블룸 · 비네트 · 하늘 · 안개) — 실험(lab-bld-render-v6)에서 고른 값. building.js 앞에(APRISM_BLD_FX 고리) -->
-<script src="../assets/js/bld-fx-v6.js?v=8e2a95d6"></script>
+<script src="../assets/js/bld-fx-v6.js?v=c92f8c64"></script>
 <!-- [11/02] 층 펼침 아래 미션 카드의 경로 미니맵(안전진단과 같은 평면 · 경로) -->
-<script src="../assets/js/mini-routes.js?v=4c19e4ab"></script>
-<script src="../assets/js/mini-plan.js?v=2c6f4081"></script>
-<script src="../assets/js/ah-sort.js?v=9fc99130"></script>
-<script src="../assets/js/alert-text-v6.js?v=545b7a49"></script>
-<script src="../assets/js/building.js?v=3f76f8e7"></script>
+<script src="../assets/js/mini-routes.js?v=3d6c0f64"></script>
+<script src="../assets/js/mini-plan.js?v=63750dfe"></script>
+<script src="../assets/js/ah-sort.js?v=743a2d82"></script>
+<script src="../assets/js/alert-text-v6.js?v=b2300d6c"></script>
+<script src="../assets/js/building.js?v=280b0218"></script>
 <!-- [10/30 v6] 상단 미션 탭(윈도우 탐색기 꼴) — 미션 메뉴를 읽어 탭으로 늘어놓는다. 메뉴를 만드는 스크립트 다음에 -->
-<script src="../assets/js/mission-tabs-v6.js?v=458dd53d"></script>
+<script src="../assets/js/mission-tabs-v6.js?v=b0fa298e"></script>
 <script src="../assets/js/delta-pulse.js?v=2d0afced"></script>
-<script src="../assets/js/delta-answer-v6.js?v=135dd212"></script>
-<script src="../assets/js/delta-chat.js?v=4579e7e4"></script>
+<script src="../assets/js/delta-answer-v6.js?v=4cdbf919"></script>
+<script src="../assets/js/delta-chat.js?v=90e80827"></script>
 <script src="../assets/js/delta-v3.js?v=403861c7"></script>
 <script src="../assets/js/delta-resize.js?v=b83bd18b"></script>
 <script src="../assets/js/grid-overlay.js?v=164e4f2a"></script>
-<script src="../assets/js/v3-panel.js?v=70c3cd5d"></script>
+<script src="../assets/js/v3-panel.js?v=e9f23089"></script>
 </body>
 </html>

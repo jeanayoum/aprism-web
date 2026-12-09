@@ -567,7 +567,9 @@
     const list = sp.filter(p => flOf(m, p[0])===ab); if(m.fls) list.sort((p, q) => p[0] < q[0] ? -1 : 1);
     // [11/02] 미션별 실제 길(관제 지도와 같은 길 — mini-plan.js routeL · mini-routes.js). 없으면 층 공통 시안 선
     const L = (V6 && window.APRISM_MINI && window.APRISM_MINI.routeL(m.mis, pf, list.length)) || tour2(pf, list.length);
-    const px = big ? 888 / 560 : 888 / (w || 220), u = v => (v * px).toFixed(1);
+    // [12/10 v6.1] 큰 지도는 관제 v7.1 웨이포인트 [지도]와 같은 그림 — 경로 둘레로 확대(mini-plan.js hqView), 번호 원과 이름표(hqTags)
+    const HQ = V61 && !big && (w || 220) >= 200, HV = HQ ? window.APRISM_MINI.hqView(L, w, Math.round(w * 1418 / 888)) : null;
+    const px = HQ ? HV.px : big ? 888 / 560 : 888 / (w || 220), u = v => (v * px).toFixed(1);
     const stOf = w => rows.reduce((a, r) => { const c = r.c[w]; return c && RANK[c[0]] !== undefined && RANK[c[0]] > RANK[a] ? c[0] : a; }, 'ok');
     const ksOf = w => rows.filter(r => r.c[w] && r.c[w][0] !== 'plan').map(r => r.n).join(',');
     const now = nowOf(i), nowF = now ? flOf(m, now) : '';
@@ -576,7 +578,7 @@
     let sR = null; if(ab===nowF && idx >= 0) sR = idx < list.length - 1 ? L.sAt[idx] + (L.sAt[idx + 1] - L.sAt[idx]) * .35 : L.sAt[idx];
     const allDone = list.length && list.every(p => !p[3]), noneDone = list.every(p => p[3]);
     const sCut = sR !== null ? sR : allDone ? L.len : noneDone ? 0 : L.sAt[list.filter(p => !p[3]).length - 1];
-    let g = `<svg class="m2v" viewBox="-24 -24 888 1418" role="img" aria-label="${m.mis} ${ab} 평면, 지점 ${list.length}곳">`;
+    let g = `<svg class="m2v${HQ ? ' mp-hq' : ''}" viewBox="${HQ ? [HV.vx, HV.vy, HV.vw, HV.vh].map(v => v.toFixed(1)).join(' ') : '-24 -24 888 1418'}" role="img" aria-label="${m.mis} ${ab} 평면, 지점 ${list.length}곳">`;
     g += '<rect class="bg" x="-24" y="-24" width="888" height="1418"/>';
     /*
      * [11/02 v6] 왼쪽 패널 큰 지도(rich)를 "완성된 지도"로 — 디자이너 레퍼런스(차량 호출 앱 지도)에서 가져온 넷.
@@ -589,14 +591,14 @@
     const rich = V6 && !big && (w || 220) >= 200;
     if(rich){
       g += '<defs><filter id="m2sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter><filter id="m2bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
-      g += V7 ? window.APRISM_MINI.road(L, u) : `<polyline class="road" points="${cut2(L, 0, L.len)}" stroke-width="${u(13)}"/>`;   // [11/20 v7] 2D 지도 공통(mini-plan.js road, 공통 CSS .ds-map-road)
+      g += (V7 || HQ) ? window.APRISM_MINI.road(L, u) : `<polyline class="road" points="${cut2(L, 0, L.len)}" stroke-width="${u(13)}"/>`;   // [11/20 v7] 2D 지도 공통(mini-plan.js road, 공통 CSS .ds-map-road)
     }
     // [11/20 v7] 바닥 C안: 설비, 벽은 관제 오른쪽 [지도]와 같은 그림(mini-plan.js eqRects, wallRect). hover 용 .eqr, data-e 는 그대로 붙임
-    if(rich && V7){ P.equipment.forEach((r, ei) => { if(r[2] >= 12 && r[3] >= 12) g += window.APRISM_MINI.eqRects(r, u, {cls:'eqr', data:` data-e="${ei}"`}); });
+    if(rich && (V7 || HQ)){ P.equipment.forEach((r, ei) => { if(r[2] >= 12 && r[3] >= 12) g += window.APRISM_MINI.eqRects(r, u, {cls:'eqr', data:` data-e="${ei}"`}); });
       P.wall.forEach(r => { g += window.APRISM_MINI.wallRect(r); }); }
     else P.equipment.forEach((r, ei) => { if(rich && (r[2] < 12 || r[3] < 12)) return;   // 3px 띠 같은 조각은 덩이가 아니다
       g += `<rect class="${big ? 'eqb' : 'eq'}${rich ? ' eqr' : ''}"${rich ? ` data-e="${ei}"` : ''} x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"${rich ? ' rx="4"' : ''}/>`; });
-    if(rich && !V7) P.wall.forEach(r => { g += `<rect class="wlr" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`; });
+    if(rich && !V7 && !HQ) P.wall.forEach(r => { g += `<rect class="wlr" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`; });
     if(big){ P.stairs.forEach(r => { g += `<rect class="stz" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" stroke-width=".6"/>`; });
       P.wall.forEach(r => { g += `<rect class="wl" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`; }); }
     const sw = big ? 1 : 1.15;
@@ -607,7 +609,7 @@
      * 목록의 작은 지도(썸네일)는 예전 그대로(지나온 실선 · 앞길 점선) — 작아서 점이 안 읽힌다.
      */
     // [11/20 v7] 네 구간 경로는 관제 오른쪽 [지도]와 같은 함수(mini-plan.js route), 굵기와 색은 공통 CSS --ds-map-*, .ds-map-*
-    if(rich && V7){ const ni = next ? list.indexOf(next) : -1, sNext = sR !== null && ni >= 0 ? Math.max(sCut, L.sAt[ni]) : sCut;
+    if(rich && (V7 || HQ)){ const ni = next ? list.indexOf(next) : -1, sNext = sR !== null && ni >= 0 ? Math.max(sCut, L.sAt[ni]) : sCut;
       g += window.APRISM_MINI.route(L, sCut, sNext, u, list.map((p, j) => pos2(L, L.sAt[j])));
     } else if(rich){ const ni = next ? list.indexOf(next) : -1, sNext = sR !== null && ni >= 0 ? Math.max(sCut, L.sAt[ni]) : sCut;
       g += `<polyline class="ra6c" points="${cut2(L, sNext, L.len)}" stroke-width="${u(3.4 + 1.6)}"/><polyline class="ra6" points="${cut2(L, sNext, L.len)}" stroke-width="${u(3.4)}"/>`;
@@ -626,14 +628,15 @@
       if(q0) lk.forEach(w2 => { const q1 = at2(w2); if(q1 && w2 !== sel) g += `<line x1="${q1.x.toFixed(1)}" y1="${q1.y.toFixed(1)}" x2="${q0.x.toFixed(1)}" y2="${q0.y.toFixed(1)}" class="lkl" stroke-width="${u(1.6)}" stroke-dasharray="${u(3)} ${u(2.5)}"/><circle class="lkc" cx="${q1.x.toFixed(1)}" cy="${q1.y.toFixed(1)}" r="${u(6)}" fill="none" stroke-width="${u(1.2)}"/>`; }); }
     list.forEach((p, j) => { const w = p[0], q = pos2(L, L.sAt[j]), s2 = p[3] ? 'plan' : stOf(w), isNext = next && next[0]===w && ab===nowF;
       let mk;
-      if(s2==='plan') mk = `<circle r="${u(isNext ? 3.4 : 2.6)}" class="mk-p ${isNext ? 'nx' : ''}" stroke-width="${u(isNext ? 1.6 : 1)}"/>`;
+      if(HQ) mk = '';   // [12/10 v6.1] 세모, 점 대신 번호 원(아래 hqTags)
+      else if(s2==='plan') mk = `<circle r="${u(isNext ? 3.4 : 2.6)}" class="mk-p ${isNext ? 'nx' : ''}" stroke-width="${u(isNext ? 1.6 : 1)}"/>`;
       // [11/02 v6] 큰 지도(rich)는 위험 · 주의 = 세모 — 관제 지도 · 타임라인 · 범례와 같은 기호(점은 정상 · 상태 몫). 점과 같은 무게로 작게(약 8×7). 목록 썸네일은 작아 점 그대로
       else if(s2==='crit' || s2==='warn') mk = rich
         ? `<path d="M0 ${u(-4.4)} ${u(4.2)} ${u(2.8)} ${u(-4.2)} ${u(2.8)}Z" class="mk-${s2==='crit' ? 'c' : 'w'} mk-tri" stroke-width="${u(.9)}" stroke-linejoin="round"/>`
         : `<circle r="${u(3.6)}" class="mk-${s2==='crit' ? 'c' : 'w'}" stroke-width="${u(.8)}"/>`;
       else if(s2==='done') mk = `<circle r="${u(3)}" class="mk-d" fill="none" stroke-width="${u(1.4)}"/>`;
       else mk = `<circle r="${u(2.4)}" class="mk-o"/>`;
-      const nm = sel===w ? `<circle class="mk-sel" r="${u(6.5)}" fill="none" stroke-width="${u(1.4)}"/><text class="wpn" x="${q.x > 420 ? -u(9) : u(9)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(-7)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : big ? `<text class="wpn" x="${u(7)}" y="${u(-6)}" font-size="${u(11)}" stroke-width="${u(3)}">${w}</text>` : '';
+      const nm = HQ ? '' : sel===w ? `<circle class="mk-sel" r="${u(6.5)}" fill="none" stroke-width="${u(1.4)}"/><text class="wpn" x="${q.x > 420 ? -u(9) : u(9)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(-7)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : big ? `<text class="wpn" x="${u(7)}" y="${u(-6)}" font-size="${u(11)}" stroke-width="${u(3)}">${w}</text>` : '';
       g += `<g class="wpm" data-w="${w}" data-ks="${ksOf(w)}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${w}, ${s2==='plan' ? '예정' : WORD[s2]}</title><circle r="${u(9)}" fill="transparent"/><circle class="hlr" r="${u(8)}" fill="none" stroke-width="${u(2.4)}"/>${sel && sel !== w ? `<text class="wpn hlr" x="${q.x > 420 ? -u(10) : u(10)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(4)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : ''}${mk}${nm}</g>`; });
     if(sR !== null){ const q = pos2(L, sR);
       g += rich
@@ -666,6 +669,12 @@
         const above = r[1] > 60, ty = above ? r[1] - +u(5) : r[1] + r[3] + +u(13);
         g += `<text class="eql" data-e="${ei}" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${u(11)}" stroke-width="${u(3.2)}">${name}</text>`; }); }
     g += '</svg>';
+    if(HQ){ const place = w2 => { let t = ''; K.some(k => itemsOf(i, k).some(x => { if(x && x[2] && x[2].split(' ')[0]===w2){ t = x[2].split(' ').slice(1).join(' '); } return !!t; })); return t || w2; };
+      const cj = sel ? list.findIndex(p => p[0]===sel) : ab===nowF ? idx : -1;
+      const tags = window.APRISM_MINI.hqTags(L, { n:list.length, done:list.filter(p => !p[3]).length, cur:cj,
+        marks:list.map(p => { const s2 = p[3] ? 'plan' : stOf(p[0]); return s2==='crit' || s2==='warn' ? s2 : ''; }),
+        names:list.map(p => place(p[0])), nos:list.map(p => parseInt(p[0].replace(/\D/g, ''), 10) || ''), ws:list.map(p => p[0]) }, HV);
+      return `<div class="mp-hq-box">${g}<div class="mp-hq-tags">${tags}</div></div>`; }
     return g;
   }
   function viewF(i){ const m = M[i], fls = m.fls ? m.fls.map(f => f[0]) : [m.ab], ed = eData(i), meas = ed.sp.filter(p => !p[3]).map(p => p[0]);
