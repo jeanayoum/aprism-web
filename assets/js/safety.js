@@ -114,6 +114,8 @@
   const V61 = document.body.classList.contains('ver-6-1');
   const V7 = document.body.classList.contains('ver-7') && !V61;
   const D7 = V7 || V61;
+  // [12/09 디자이너] v6.1 — 미션 이름 앞에 상단 탭과 같은 미션 번호(M1). 번호 표는 mission-tabs-v6.js 가 뒤에 읽혀 aprism:mission-no 때 다시 그린다
+  const MNO = n => { const no = V61 && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(n); return no ? no + ' ' : ''; };
   let histPer = '14D';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
   const WORD = {crit:'위험', warn:'주의', done:'요청됨', ok:D7 ? '정상' : '정상 범위', plan:'예정'};   // [11/23 v7] 판정 칩은 정상, 주의, 위험 셋(정상 범위 → 정상)
   const COLR = {crit:'var(--status-critical-icon)', warn:'var(--status-warning-icon)', done:'var(--text-tertiary)', ok:'var(--text-disabled)'};
@@ -235,6 +237,7 @@
   }
   // 다른 화면(관제 · 알림 센터 · 다른 탭)에서 요청하거나 되돌리면 다시 얹고 다시 그린다
   document.addEventListener('aprism:requested', () => { if(!M) return; hLoad(); render(); });
+  if(V61) document.addEventListener('aprism:mission-no', () => { if(M) render(); });
   const COND = {'안전감지':null,'누출감지':[0,100,55,70,'%'],'온도감지':[18,90,40,55,' ℃'],'계기인식':null,'이상음향':[0,30,19,22.8,''],'부분방전':[0,10,8.6,9.23,'']};
   // [11/02 v6] 판정 막대에 위험 기준까지 세우니 v6 값(관제 알림 기준 주의 — 발전기 베어링 68.4 ℃ · 수배전반 9.41)이 위험 기준(55 ℃ · 9.23)을 넘어 판정과 어긋났다.
   //   시안 값이라 판정(관제 알림)을 그대로 두고 위험 기준을 올린다 — 온도 70 ℃(변압기 71.2 ℃ 위험은 그대로 위험), 부분방전 9.60.
@@ -656,7 +659,7 @@
     // [10/30] 줄 꼴 — 제목 줄이 맨 위(썸네일 위까지 한 줄), 그 아래 썸네일 | 키-값. 고른 미션(제목 줄 + 테 안 정보 · 지도)과 제목 자리가 같아 깊이가 바뀌어도 줄이 흔들리지 않는다
     const top = `<button type="button" class="sf-mrow sf-all ${scope==='all' ? 'on' : ''}" data-sc="all" aria-current="${scope==='all'}"><span class="sf-mt1"><b>${V6 ? '전체 미션' : '미션 전체'}</b></span><span class="sf-mbody"><span class="sf-mmap sf-allsum" aria-hidden="true">${cnt('crit', nc, '위험')}${cnt('warn', nw0, '주의')}${cnt('ok', M.length - nc - nw0, '정상')}</span><span class="sf-meta">${kv('미션', M.length + '개')}${kv('측정', sumD + '/' + sumT + '곳')}${kv('요청 전', allN + '건')}</span></span></button>`;
     const rows = M.map((m, i) => { const w = worst(i), h = hits(i), nw = i===1 && !newSeen, on = scope===i;
-      const t1 = `<span class="sf-mt1"><i class="ixd ${w} ${nw ? 'blink' : ''}"></i><b>${m.mis}</b>${nw ? '<em class="nwm">새로</em>' : ''}</span>`;
+      const t1 = `<span class="sf-mt1"><i class="ixd ${w} ${nw ? 'blink' : ''}"></i><b>${MNO(m.mis)}${m.mis}</b>${nw ? '<em class="nwm">새로</em>' : ''}</span>`;
       const meta = `<span class="sf-meta">${kv('층', flN(m))}${kv('측정', `${m.done}/${m.total}곳${m.done===m.total ? ', 순회 끝' : ''}`)}${kv('로봇', m.robot)}${kv('요청 전', h + '건')}</span>`;
       if(!on && V6) return '';   // [10/30 v6] 다른 미션 줄은 상단 탭이 맡는다 — 패널은 고른 미션 하나(또는 전체 미션 요약)만
       if(!on) return `<button type="button" class="sf-mrow ${w}" data-sc="${i}">${t1}<span class="sf-mbody"><span class="sf-mmap">${svg2(i, viewF(i).robotF, false, 96)}</span>${meta}</span></button>`;
@@ -690,7 +693,7 @@
       const fl = (m.fls && m.fls.length > 1) || V7 ? floorBar(i) : `<span class="sfx-fl${D7 ? ' ds-floor' : ''}">${m.ab}</span>`;   // [11/20 v7] 한 층 미션도 층 구간 전환 꼴
       // [10/30] 층 · [관제에서 보기]는 지도 판 안 위로, 로봇 · 측정 · 요청 전은 판 안 아래 3칸 한 줄로(디자이너)
       const kv3 = (k, v) => `<span class="sfx-kv"><span class="k">${k}</span><span class="v">${v}</span></span>`;
-      return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">${m.mis}</b></div>
+      return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">${MNO(m.mis)}${m.mis}</b></div>
         <div class="sfx-map ds-map-panel"><div class="sfx-f">${fl}<a class="sfx-go" href="${mainUrl(i, cur)}" title="관제 3D 지도에서 이 미션과 층을 연다">관제에서 보기<span class="i i-14" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></a></div>
         <div class="sfx-plan">${svg2(i, cur, false, 316, sel, lk)}</div>
         <div class="sfx-info">${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}</div></div>${LEG6(m)}</div>`;
@@ -814,7 +817,7 @@
       // [10/30 GUI · Figma 1467:8854] 카드 — 배지 왼쪽 · 건수 오른쪽, 위치(핀) · 시각(시계) 두 줄, 아래 사진은 카드 안 4 만 띄워 꽉 채운다
       // [10/30] 묶음 제목 앞 단계 기호는 뺐다 — 바로 아래 카드 배지와 왼쪽 목록이 같은 말을 한다(한 화면에 세 번)
       // [10/30] 제목 옆 층 · 로봇 · 측정(왼쪽 목록과 같다)과 오른쪽 정상 범위 n종(카드가 보여 준다)도 뺐다 — 제목은 미션 이름만
-      return `<section class="msec ${w}" data-mi="${i}"><div class="msh2">${V6 ? `<button type="button" class="msh-go${V61 ? ' ds-bleed' : ''}" data-sc="${i}" aria-label="${m.mis} 미션 보기"><b>${m.mis}</b><span class="i i-16" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></button>` : `<b>${m.mis}</b>`}${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div>
+      return `<section class="msec ${w}" data-mi="${i}"><div class="msh2">${V6 ? `<button type="button" class="msh-go${V61 ? ' ds-bleed' : ''}" data-sc="${i}" aria-label="${m.mis} 미션 보기"><b>${MNO(m.mis)}${m.mis}</b><span class="i i-16" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></button>` : `<b>${m.mis}</b>`}${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div>
         <div class="mrow cx vC">${fl.map(k => cardX(cardM(i, k), k, false)).join('')}</div></section>`; }).join('') + '</div>';
   }
   function cardsAll(){
