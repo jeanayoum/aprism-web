@@ -593,10 +593,14 @@ body.ver-6-1 .sf .cx .kd > .md { margin: calc(var(--space-12) * -1) calc(var(--s
 /* [12/09 디자이너] 안전진단 v6.1 감지 상세 — 측정 이력은 꺾은선 그래프(공통 .ds-history + APRISM_HIST). 판을 세로로 쌓고 그래프 칸이 남은 높이를 채움(옆 영상 확인 판과 같은 높이)
    머리 줄 보조 글(기간 뜻, "최근 14일 하루 최고값")은 12/18 text/tertiary */
 body.ver-6-1 .sf .lvB { display: flex; flex-direction: column; }
-body.ver-6-1 .sf .lvB > .ds-history { flex: 1; min-height: 240px; }
-body.ver-6-1 .sf .lvB .ds-history-graph { min-height: 200px; }
+body.ver-6-1 .sf .lvB > .ds-history { flex: 1; min-height: 0; }
+body.ver-6-1 .sf .lvB .ds-history-graph { min-height: 140px; }   /* [12/09] 연관 감지 판이 같은 칸에 있으면 그 높이를 빼고 남은 만큼(예전 최소 240 이 연관 감지를 눌렀음) */
+body.ver-6-1 .sf .dBc > .lvB:has(> .ds-history) { flex: 1; min-height: 0; }
 body.ver-6-1 .sf .lvB .ds-history-range { align-self: stretch; }   /* 좁은 판 — 기간 칸이 폭을 나눠 가짐 */
 body.ver-6-1 .sf .lvB .ds-history-range > .ds-tab { flex: 1 1 0; min-width: 0; }
+/* [12/09] 연관 감지 판은 제 높이(측정 이력 판이 남은 높이를 다 가져가 연관 감지가 78 로 눌려 글이 판 밖으로 넘쳤음). 좁은 판이라 줄 머리는 두 줄로 접힘(감지 + 지점 값 / 영향 후보 + 가능성) */
+body.ver-6-1 .sf .dBc > .lvB.ref, body.ver-6-1 .sf .dBr2:not(.is-big) > .dBc > .lvB.ref:last-child { flex: none; }
+body.ver-6-1 .sf .lvB.ref .rlx .rlt { flex-wrap: wrap; row-gap: var(--space-4); }
 body.ver-6-1 .sf .sth .hsub { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
 body.ver-6-1 .sf .sth .hfl { margin-left: auto; }
 /* [12/09 디자이너] v6.1 감지 카드 큰 제목 — 관제 알림 팝업처럼 값만 단계 색(.ds-val), 이름은 기본 글자색(예전 위험 카드는 제목 전체가 빨강) */
