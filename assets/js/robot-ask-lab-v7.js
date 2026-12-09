@@ -63,6 +63,14 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   function playBtn() { return document.querySelector(".rsim-play"); }
   function simStop() { var p = playBtn(); if (p && p.textContent === "멈춤") { p.click(); } }
   function simGo() { var p = playBtn(); if (p && p.textContent === "재생") { p.click(); } }
+  function atPoint(fn) {   // 로봇이 다음 지점에 닿아 측정을 시작하면 fn(최대 30초)
+    var t0 = Date.now();
+    (function wait() {
+      var on = document.querySelector('.rsim-chips [data-m="inspect"][aria-pressed="true"]');
+      if (on || Date.now() - t0 > 30000) { setTimeout(fn, on ? 600 : 0); return; }
+      setTimeout(wait, 150);
+    })();
+  }
   function simMode(m) { var b = document.querySelector('.rsim-chips [data-m="' + m + '"]'); if (b && b.getAttribute("aria-pressed") !== "true") { b.click(); } }
 
   /* ---------- 소리 — 두 음 짧게(경보 피로를 피해 질문이 생길 때 한 번) ---------- */
@@ -196,7 +204,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     if (a === "close") { q.closed = true; place(); return; }
     if (a === "change") { q.st = "change"; q.cAt = Date.now(); q.cCtx = sitNow(); q.el.setAttribute("data-st", "change"); return; }
     var after = q.st === "change" ? q.auto : null;
-    act(q, a);
+    act(q, a, 4);
     record(q, after ? "기본값(" + oname(q.kind, after) + ") 뒤 관제사 변경: " + oname(q.kind, a) : "관제사 선택: " + oname(q.kind, a), false);
     if (a === "wait") { toWait(q); return; }
     q.reply = rtext(q, a); q.sub = after ? "기본값 뒤 관제사 변경" : "관제사 선택";
@@ -204,13 +212,13 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
 
   /* 로봇이 하는 일 — 실험실은 지도 시뮬레이션 단추로 대신 */
-  function act(q, a) {
+  function act(q, a, sec) {   // sec = 답 글("다시 촬영 중")이 카드에 남는 시간
     if (!q.onMap) { return; }
     // [12/08] 기본값이든 관제사 선택이든, 그 지점을 측정 없이 지나가면 지점 목록에 남김(알림으로 부르지 않는 대신 결과는 그 자리에)
     if (q.wpId && ((q.kind === "shot" && a === "ignore") || (q.kind === "reach" && a === "next"))) { skips[q.wpId] = q.kind === "shot" ? "측정 못 함" : "건너뜀"; skipDraw(); }
     var RS = window.APRISM_RSIM;
     // [12/09] 답과 같은 행동 — 촬영 실패 "다시 시도"는 그 지점에서 다시 측정, 도달 실패 "다음 waypoint로"는 그 지점을 측정 없이 지나 다음 지점으로, "정지"는 일시정지 상태로(예전엔 멈추기만 해 상태가 "이동 중"으로 남음)
-    if (q.kind === "shot" && a === "retry" && RS) { RS.retake(); return; }
+    if (q.kind === "shot" && a === "retry" && RS) { RS.retake(sec); return; }   // [12/09] 답 글이 남는 동안은 그 지점에 서서 촬영(예전엔 3.6초 뒤 떠나 "다시 촬영 중"인데 움직였음)
     if (q.kind === "reach" && a === "next" && RS) { RS.skipNext(); return; }
     if (q.kind === "shot" && a === "ignore" && RS) { RS.skipNext(); return; }   // 질문 때 지점 바로 앞에 세워 두므로 그 지점을 측정 없이 지나 다음 지점으로
     if (a === "stop") { simStop(); simMode("pause"); return; }
@@ -325,7 +333,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         if (left <= 0) {
           var d = (q.k || KIND[q.kind]).def;
           q.auto = d;
-          act(q, d);
+          act(q, d, UNDO);
           record(q, "응답 없음, 기본값(" + oname(q.kind, d) + ") 진행", true);
           if (d === "wait") { toWait(q); }
           else { q.reply = rtext(q, d); q.sub = "응답 없음, 기본값 적용"; done(q, resHTML(q), UNDO, true); }
@@ -665,6 +673,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var others = ["r02", "r07", "r09"], oi = 0, kinds = ["shot", "reach", "battery"];
     lab.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) { return; }
+      if (b.dataset.kind === "shot") { simGo(); atPoint(function () { ask("shot", null, true); }); return; }   // [12/09] 촬영 실패는 지점에 닿아 찍다가 남 — 길 위에서 묻고 지점까지 걸어가며 "다시 촬영 중"이던 것
       if (b.dataset.kind) { simGo(); setTimeout(function () { ask(b.dataset.kind, null, true); }, 600); return; }
       if (b.dataset.at) { setAt(b.dataset.at); lab.querySelectorAll("[data-at]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
       var l = b.dataset.lab;

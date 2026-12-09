@@ -710,17 +710,17 @@
   }
 
   /* [12/09] 로봇 질문 답에 맞춘 동작(robot-ask-lab-v7.js) — 예전엔 "다시 촬영"도 이동 재개만 해 그 지점을 떠났고, "다음 waypoint로"도 원래 지점에 가서 측정했음
-   *   retake()   지금 지점(서 있거나 바로 앞 지점)에 다시 세워 측정(평소 측정 시간 3.6초) 뒤 이어서 이동
+   *   retake()   지금 지점(서 있거나 바로 앞 지점)에 다시 세워 측정(평소 측정 시간 3.6초, sec 를 주면 그만큼) 뒤 이어서 이동
    *   skipNext() 앞에 있는 지점 하나를 측정 없이 지나 그다음 지점으로 이동 */
   function go() { playing = true; last = 0; play.textContent = "멈춤"; }
   window.APRISM_RSIM = {
-    retake: function () {
+    retake: function (sec) {
       if (!api) { return; }
       var s = api.get(), st = api.stops(); if (!st.length) { return; }
       var at = st.filter(function (x) { return x >= s - api.total() * 0.001; })[0];   // 지금 지점 = 서 있는 지점이나 바로 앞 지점(오른쪽 목록의 "지금")
       if (at === undefined) { at = st[st.length - 1]; }
       api.set(at); press("inspect"); api.mode("inspect");
-      go(); dwell = { at: at, until: performance.now() + 3600 }; show();
+      go(); dwell = { at: at, until: performance.now() + Math.max(3600, (sec || 0) * 1000) }; show();
     },
     dockTrip: function (onDock) {
       if (!api) { return; }
