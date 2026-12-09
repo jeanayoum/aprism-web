@@ -241,6 +241,11 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   --ds-progress-arrow: 17px;                      /* 유리 안 화살표 아이콘 17 (Figma 그대로) */
   --ds-progress-edge: 12px;                       /* 카드형 커서 가운데가 막대 양 끝에서 들어오는 거리(0%, 100% 에서 잘리지 않게) */
 
+  /* 구간 막대 (12/09, .ds-zone): v8 스터디 이상음향 막대 꼴. 칸 높이 32, 칸 사이 2, 칸 안 좌우 8, 모서리 2. 색은 아래 "구간 막대" 절 */
+  --ds-zone-h: 32px;
+  --ds-zone-gap: 2px;
+  --ds-zone-dot-step: 8px;                       /* 칸 속 점 눈금 간격 */
+
   /* 리스트 (11/20, SEED List 참고) */
   --ds-list-pad-x: var(--space-12);              /* 좌우: 패널 머리와 같은 선 */
   --ds-list-pad-x-wide: var(--space-16);         /* 보고서 목록만 16 (11/20 정함) */
@@ -1296,6 +1301,29 @@ body.ver-7 .ds-sec-head.is-s { align-items: center; min-width: 0; white-space: n
 body.ver-7 .ds-sec-head.is-s > b { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; font-weight: var(--font-weight-bold); color: var(--text-primary); }
 body.ver-7 .ds-sec-head.is-s > b .ds-detect-ic { flex: none; color: currentColor; }
 body.ver-7 .ds-sec-head.is-s > :is(small, span) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-regular); color: var(--text-tertiary); }
+
+/* ---------- 구간 막대 (12/09, .ds-zone, 컴포넌트): 측정값이 정상, 주의, 위험 어느 구간에 들었는지 — v8 스터디 이상음향 막대 꼴 ----------
+ *   마크업은 ds.zone()(ds-v7.js) 한 곳: 칸 .ds-zone-seg.is-{ok|warn|crit}(+ .is-on 값이 든 칸) > 칸 시작 글 .ds-zone-lab(Mono) + 점 눈금 .ds-zone-dots, 바늘 .ds-zone-ndl(세모 + 줄)
+ *   한쪽 기준 세 칸, 양쪽 기준(계기) 다섯 칸. 켜진 칸: 정상은 파랑 명도 그라디언트, 주의, 위험은 단계 아이콘 색 한 색(여러 색 그라디언트는 DELTA 몫이라 스터디의 연두 → 노랑을 버림). 빛 없음
+ *   쓰는 곳: 안전진단 v6.1 감지 상세(안전감지 빼고 다섯 종)
+ */
+body.ver-7 .ds-zone { --ds-zone-off: var(--color-alpha-gray-900-50); --ds-zone-dot: color-mix(in srgb, var(--color-gray-50) 32%, transparent); --ds-zone-dot-on: color-mix(in srgb, var(--color-gray-900) 38%, transparent); --ds-zone-ink-on: var(--color-gray-700); --ds-zone-ndl: var(--color-gray-50);
+  position: relative; display: flex; gap: var(--ds-zone-gap); height: var(--ds-zone-h); }
+:root[data-theme="light"] body.ver-7 .ds-zone { --ds-zone-off: var(--color-gray-200); --ds-zone-dot: color-mix(in srgb, var(--color-gray-900) 22%, transparent); --ds-zone-ndl: var(--color-gray-900); }
+body.ver-7 .ds-zone-seg { position: relative; display: flex; align-items: center; gap: var(--space-4); min-width: 0; padding: var(--space-0) var(--space-8); border-radius: var(--radius-2); overflow: hidden; background: var(--ds-zone-off); }
+body.ver-7 .ds-zone-seg.is-on.is-ok { background: linear-gradient(90deg, var(--color-blue-400), var(--color-blue-200)); }
+body.ver-7 .ds-zone-seg.is-on.is-warn { background: var(--status-warning-icon); }
+body.ver-7 .ds-zone-seg.is-on.is-crit { background: var(--status-critical-icon); }
+body.ver-7 .ds-zone-lab { flex: none; font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+body.ver-7 .ds-zone-seg.is-ok .ds-zone-lab { color: var(--text-tertiary); }
+body.ver-7 .ds-zone-seg.is-warn .ds-zone-lab { color: var(--status-warning-text); }
+body.ver-7 .ds-zone-seg.is-crit .ds-zone-lab { color: var(--status-critical-text); }
+body.ver-7 .ds-zone-seg.is-on .ds-zone-lab { color: var(--ds-zone-ink-on); }
+body.ver-7 .ds-zone-dots { flex: 1; align-self: stretch; min-width: 0; background: radial-gradient(circle, var(--ds-zone-dot) 0.9px, transparent 1.3px) left center / var(--ds-zone-dot-step) 100% repeat-x; }
+body.ver-7 .ds-zone-seg.is-on .ds-zone-dots { --ds-zone-dot: var(--ds-zone-dot-on); }
+body.ver-7 .ds-zone-ndl { position: absolute; top: calc(var(--space-4) * -1); bottom: var(--space-0); width: var(--space-8); margin-left: calc(var(--space-4) * -1); pointer-events: none; z-index: 1; filter: drop-shadow(0 0 1px var(--color-alpha-gray-950-55)); }
+body.ver-7 .ds-zone-ndl::before { content: ""; position: absolute; left: 0; top: 0; border-top: 7px solid var(--ds-zone-ndl); border-left: 4px solid transparent; border-right: 4px solid transparent; }
+body.ver-7 .ds-zone-ndl::after { content: ""; position: absolute; left: calc(50% - 0.5px); width: 1px; top: 6px; bottom: 0; background: var(--ds-zone-ndl); }
 
 /* ---------- 기준 비교 (11/24, .ds-limit): 측정값 하나를 주의, 위험 기준과 나란히 보는 막대 ----------
  *   마크업: .ds-sec > .ds-sec-head("기준 비교" + 기준 값) + .ds-limit > .ds-limit-bar + .ds-limit-axis

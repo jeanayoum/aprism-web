@@ -117,6 +117,39 @@ window.APRISM_ROBOT_LABEL = function (x) {
     var hit = DETECT_IC.filter(function (x) { return x[0].test(String(name || '')); })[0];
     return hit ? '<span class="i i-' + (size || 16) + ' ds-detect-ic" style="--i:var(--ic-' + hit[1] + ')" aria-hidden="true"></span>' : '';
   }
+  /*
+   * [12/09 디자이너] 구간 막대 .ds-zone(컴포넌트, components-v7.css "구간 막대") — v8 스터디 이상음향 막대 꼴.
+   *   한쪽 기준 {v, w, c}: 정상 55%, 주의 30%, 위험 15% 세 칸(칸 시작 글 0, w, c)
+   *   양쪽 기준 {v, lo, hi[, cl, ch]}: 위험 12%, 주의 18%, 정상 40%, 주의 18%, 위험 12% 다섯 칸(cl, ch 없으면 정상 폭의 1/4 바깥). 글은 정상 범위 둘만
+   *   st(판정)를 주면 그 단계 칸을 켬(데이터 판정과 막대가 어긋나지 않게)
+   *   칸 너비는 숫자 비율이 아니라 구간 고정, 값은 그 구간 안에서 비례. 값이 든 칸만 켜고 바늘(세모 + 줄) = 값 자리. fmt(숫자) = 칸 글
+   */
+  function zone(o) {
+    var f = o.fmt || function (n) { return String(n); }, Z;
+    // 칸: [단계, 너비, 시작, 끝, 칸 시작 글]. 기준이 실제로 있는 경계에만 글(양쪽 기준은 정상 범위 둘, 한쪽 기준은 0, 주의, 위험 — 주의가 없으면 그 글은 비움)
+    if (o.lo != null) {
+      var d = (o.hi - o.lo) * .25 || 1, cl = o.cl != null ? o.cl : o.lo - d, ch = o.ch != null ? o.ch : o.hi + d;
+      Z = [['crit', .12, cl - d * 2, cl, ''], ['warn', .18, cl, o.lo, ''], ['ok', .40, o.lo, o.hi, f(o.lo)], ['warn', .18, o.hi, ch, f(o.hi)], ['crit', .12, ch, ch + d * 2, '']];
+    } else {
+      var w = o.w != null ? o.w : o.c * .9;
+      Z = [['ok', .55, 0, w, f(0)], ['warn', .30, w, o.c, o.w != null ? f(o.w) : ''], ['crit', .15, o.c, o.c * 1.5, f(o.c)]];
+    }
+    var v = +o.v, on = -1;
+    Z.forEach(function (z, i) { if (on < 0 && (i === 0 ? v < z[3] : i === Z.length - 1 ? v >= z[2] : v >= z[2] && v < z[3])) { on = i; } });
+    // 판정(o.st)이 따로 있으면 그 단계 칸을 켬 — 값과 같은 쪽(양쪽 기준). 바늘은 그 칸 안으로
+    if (o.st && Z[on] && Z[on][0] !== o.st) {
+      var side = o.lo != null && v < (o.lo + o.hi) / 2 ? [0, 1, 2] : [2, 3, 4];
+      var pick = (o.lo != null ? side : [0, 1, 2]).filter(function (i) { return Z[i][0] === o.st; })[0];
+      if (pick != null) { on = pick; }
+    }
+    var at = 0, x = 0;
+    Z.forEach(function (z, i) { if (i === on) { x = at + z[1] * Math.max(.1, Math.min(.9, (v - z[2]) / ((z[3] - z[2]) || 1))); } at += z[1]; });
+    var seg = Z.map(function (z, i) {
+      return '<span class="ds-zone-seg is-' + z[0] + (i === on ? ' is-on' : '') + '" style="flex:' + z[1] + '">' + (z[4] ? '<span class="ds-zone-lab">' + z[4] + '</span>' : '') + '<i class="ds-zone-dots"></i></span>';
+    }).join('');
+    return '<div class="' + cls('ds-zone', o.cls) + '"' + (o.label ? ' role="img" aria-label="' + o.label + '"' : ' aria-hidden="true"') + '>' + seg +
+      '<span class="ds-zone-ndl" style="left:calc((100% - ' + (Z.length - 1) + ' * var(--ds-zone-gap)) * ' + x.toFixed(4) + ' + ' + Math.max(0, on) + ' * var(--ds-zone-gap))"></span></div>';   // 칸 사이 틈만큼 바로잡음
+  }
   function floor(text, o) {
     o = o || {};
     return '<span class="' + cls('ds-floor', o.cls) + '"' + sp(o.attrs) + '>' + text + '</span>';
@@ -201,7 +234,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   window.ds = {
     scrollThumb: scrollThumb,
     battery: battery, batteryCls: batteryCls, BAT_CRIT: BAT_CRIT, BAT_WARN: BAT_WARN,
-    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, detectIcon: detectIcon, floor: floor, chip: chip,
+    badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, detectIcon: detectIcon, zone: zone, floor: floor, chip: chip,
     tabsLine: function (items, o) { return tabs('ds-tab-line', items, o); },
     tabsChip: function (items, o) { return tabs('ds-tab-chip', items, o); },
     seg: function (items, o) { return tabs('ds-seg', items, o); },

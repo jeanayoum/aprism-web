@@ -331,7 +331,17 @@
       : (LAB7[k] || MLAB[k]) ? (LAB7[k] || MLAB[k])   // [11/10 v7] 항목 이름은 알림 데이터 한 곳(관제 메인과 같은 말)
       : k==='계기인식' ? ((x[1] || '').split(/\s*-?\d/)[0].trim() || '측정값')
       : (x[1] || '').replace(jvalT, '').trim() || '미착용 인원';
-    const jtrk = isHit && cd && !isNaN(num) ? (() => { const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
+    /*
+     * [12/09 디자이너] v6.1 — 기준 막대를 공통 구간 막대(ds.zone, v8 스터디 이상음향 꼴)로. 안전감지 빼고 다섯 종.
+     *   계기는 계기마다 범위(verdict-v6.js gaugeRange — 기준 줄과 같은 범위). 켜지는 칸은 데이터 판정(st)
+     */
+    const zv = k==='계기인식' && numU ? parseFloat(numU[1]) : num;
+    const gr = k==='계기인식' && window.APRISM_VERDICT && APRISM_VERDICT.gaugeRange ? APRISM_VERDICT.gaugeRange(jvalT) : null;
+    const zg = k==='계기인식' ? (gr && (gr[0]===null ? {c:gr[1]} : {lo:gr[0], hi:gr[1]})) : cd && {w:cd[2], c:cd[3]};
+    const zd = k==='계기인식' ? ({MPa:2, bar:1}[numU && numU[2]] || 0) : (((STD[k] || '').match(/\d+\.(\d+)/) || [, ''])[1].length);   // 기준 숫자 자릿수 = 기준 글(8.60, 19.0, 0.60)
+    const jtrk61 = V61 && isHit && k !== '안전감지' && zg && !isNaN(zv) && window.ds && ds.zone
+      ? ds.zone(Object.assign({v:zv, st:st, fmt:q => q ? q.toFixed(zd) : "0", label:`${jwhat} ${jvalT}`}, zg)) : '';
+    const jtrk = V61 ? jtrk61 : isHit && cd && !isNaN(num) ? (() => { const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
       return `<div class="jtrk"><span class="f ${st}" style="width:${p(num)}%"></span><span class="jm w" style="left:${p(w2)}%"><span>주의 ${w2}${u}</span></span><span class="jm c" style="left:${p(c2)}%"><span>위험 ${c2}${u}</span></span></div>`; })() : '';
     // [11/02] 세부 묘사(누출 의심 1곳 등) — 판정 글에 값이 안 들어 있으면 결과 옆에 흐린 글로(디자이너 1번). 항목 + 값 규칙은 그대로
     const jdet = !V7 && isHit && x[1] && !x[1].includes(jvalT) && x[1] !== jwhat ? `<span class="jdt">${x[1]}</span>` : '';

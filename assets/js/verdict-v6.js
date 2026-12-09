@@ -33,4 +33,9 @@
     var f = function (x) { return m[2] === "MPa" ? x.toFixed(2) : String(x); };
     return g[0] === null ? f(g[1]) + " " + m[2] + " 미만" : f(g[0]) + " ~ " + f(g[1]) + " " + m[2];
   };
+  // [12/09] 계기 기준 범위 [아래, 위](아래 없으면 null) — 안전진단 v6.1 구간 막대(ds.zone)가 같은 범위를 그리게
+  verdict.gaugeRange = function (value) {
+    var m = String(value || "").match(/(-?\d+(?:\.\d+)?)\s*(MPa|Pa|bar)/); if (!m) { return null; }
+    return gaugeOf("", String(value).trim(), m[2]) || null;
+  };
 })();
