@@ -799,7 +799,7 @@
       .replace(/<span class="mt tm">([^<]*)<\/span>(<span class="req">[^<]*<\/span>)?/, (q, t, r) => `<span class="mt trow"><span class="tm">${V7 ? '<span class="tm-k">발생 시간</span>' : ''}${t}</span>${r || ''}</span>`);
   }
   function secsAll(){
-    const mh = `<div class="mhead" aria-hidden="true">${K.map(k => `<span><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</span>`).join('')}</div>`;   // 감지 이름은 머리 줄이 말한다(스크롤해도 붙어 있다)
+    const mh = `<div class="mhead" aria-hidden="true">${K.map(k => `<span${V61 ? ' class="ds-sec-head is-s"' : ''}><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</span>`).join('')}</div>`;   // 감지 이름은 머리 줄이 말한다(스크롤해도 붙어 있다)
     return '<div class="msecs">' + mh + M.map((m, i) => { const fl = K;   // [10/29] 열 고정 — 표 · 미션 하나(3×2) · 감지 탭과 같은 순서. 급한 것은 ⓧ/△ 기호와 위험 글자색이 알린다
       const w = worst(i);
       // [10/30 GUI · Figma 1467:8854] 카드 — 배지 왼쪽 · 건수 오른쪽, 위치(핀) · 시각(시계) 두 줄, 아래 사진은 카드 안 4 만 띄워 꽉 채운다
@@ -820,7 +820,7 @@
       return head(((window.APRISM_MISSION ? APRISM_MISSION('m9') : '통합 순회') + ' 현황'), done, total, n) + (lay==='table' ? tableAll() : secsAll()); }
     const m = M[scope];
     // [10/30 Figma 1468:8819] 미션 하나 — 칸마다 위에 감지 이름 · 기준, 아래 카드
-    return head(m.mis, m.done, m.total, hits(scope)) + (lay==='table' ? tableOne(scope) : `<div class="g6 cx vC mmg">${K.map(k => `<div class="mcell"><div class="mch"><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</div>${cardX(cardM(M.indexOf(m), k), k, false)}</div>`).join('')}</div>`);
+    return head(m.mis, m.done, m.total, hits(scope)) + (lay==='table' ? tableOne(scope) : `<div class="g6 cx vC mmg">${K.map(k => `<div class="mcell"><div class="mch${V61 ? ' ds-sec-head is-s' : ''}"><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</div>${cardX(cardM(M.indexOf(m), k), k, false)}</div>`).join('')}</div>`);
   }
   function spec3(cv){ const W = cv.clientWidth || 400, H = cv.clientHeight || 160; cv.width = W; cv.height = H; let seed = 7; const R = () => { seed = seed + 0x6D2B79F5 | 0; let q = Math.imul(seed ^ seed >>> 15, 1 | seed); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; const c = cv.getContext('2d'); for(let x = 0; x < 40; x++) for(let y = 0; y < 18; y++){ const vv = .25 + (y / 18) * .35 + R() * .3, h = x / 40 > .6 && x / 40 < .78 && y / 18 > .5 && y / 18 < .85; c.fillStyle = h ? `rgb(250,${190 + R() * 50 | 0},60)` : `rgb(${30 + 50 * vv | 0},${70 + 110 * vv | 0},${150 + 90 * vv | 0})`; c.fillRect(x * W / 40, y * H / 18, W / 40 + .6, H / 18 + .6); } }
   const pv = document.createElement('div'); pv.className = 'pvx'; pv.hidden = true; sf.appendChild(pv);
