@@ -3452,8 +3452,10 @@
     var gap = pr ? Math.max(0, box.bottom - pr.bottom) : 16;   // 우측 패널은 지도 칸 아래 끝에 붙어 있다(여백 0) — 최소 8 을 두면 카드만 8 떠 보였다
     var floor = H - gap;
     // 시안 리모콘(.rsim)이 펼쳐져 있을 때만 그 위에 선다 — 접히면 오른쪽 아래 작은 단추라 카드 줄(우측 패널 아래 끝)을 지킨다
-    if (sr && !simEl.classList.contains("is-folded")) { floor = Math.min(floor, sr.top - box.top - 8); }
     var edge = chat7 && pr ? Math.max(8, Math.round(pr.top - box.top)) : 16;   // 챗봇형 — 위 · 왼쪽 여백 = 우측 패널 위 여백
+    // [12/09 디자이너] 리모콘이 팝오버 세로 줄(왼쪽 끝 ~ 팝오버 폭)과 가로로 겹칠 때만 — 오른쪽 아래에 떨어져 있으면 팝오버는 왼쪽 아래 끝을 지킨다(예전엔 높이만 끌려 올라가 가운데에 떴다)
+    var colL = dr ? Math.max(8, dr.left - box.left) : edge, colR = colL + ((alertBox && alertBox.offsetWidth) || 320);
+    if (sr && !simEl.classList.contains("is-folded") && sr.left - box.left < colR + 8 && sr.right - box.left > colL) { floor = Math.min(floor, sr.top - box.top - 8); }
     return {
       center: right / 2,
       top: dr ? Math.max(8, dr.top - box.top) : edge,
