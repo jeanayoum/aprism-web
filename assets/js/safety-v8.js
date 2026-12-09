@@ -137,53 +137,7 @@
    */
   let hv = 'graph', hp = '14D';
   const HP = {'5D':['최근 5일 하루 최고값', 5], '14D':['최근 14일 하루 최고값', 14], '1M':['최근 30일 하루 최고값', 30], '6M':['최근 6개월 주 최고값', 26]};
-  function histSeries(x, per){
-    const num = s => { const m = String(s).match(/-?[\d.]+/); return m ? +m[0] : 0; };
-    const cnt = x.g === 'count', rg = x.range, d = rg ? 2 : cnt ? 0 : (String(x.v).split('.')[1] || '').length;
-    const today = cnt ? (x.st === 'ok' ? 0 : 1) : x.v, hs = x.hist.map(h => num(h[1]));
-    const mid = rg ? (rg[0] + rg[1]) / 2 : 0, worse = (a, b) => rg ? (Math.abs(a - mid) >= Math.abs(b - mid) ? a : b) : Math.max(a, b);
-    const okH = x.hist.filter(h => h[2] === 'ok').map(h => num(h[1])), base = okH.length ? okH.reduce((a, b) => a + b, 0) / okH.length : today * .8;
-    const md = dt => (dt.getMonth() + 1) + '/' + String(dt.getDate()).padStart(2, '0');
-    /*
-     * 2026-11-19 지난 기준 초과와 그때 조치 샘플(감지 6종, 대표 지점만, 시안용). 값 q = 'w' 주의 구간 가운데, 'c' 위험 기준 조금 위
-     *   조치 끝맺음은 로봇 재측정이나 관제사 통화 기록 두 길만(현장 완료 신호 없음)
-     */
-    const rep = D.some(q => q.k === x.k && q.wp === x.wp);
-    const PAST = !rep ? {} : ({
-      '장비착용':{'10/27':['c', '10:18', '10:20 작업자 무전 착용 안내 → 10:26 관제사 통화로 착용 확인']},
-      '계기인식':{'10/24':['w', '11:02', '11:05 설비팀 압력 점검 요청 → 14:00 재측정 0.74 MPa 정상'], '10/29':['c', '09:38', '09:40 로봇 정지, 현장 점검 요청 → 밸브 조정 뒤 재측정 0.76 MPa']},
-      '누출감지':{'10/26':['w', '13:08', '13:10 구역 출입 통제 → 15:00 재측정 21% 정상']},
-      '온도감지':{'10/23':['w', '10:12', '10:15 부하 감소 요청 → 14:00 재측정 37.2 ℃ 정상'], '11/01':['h', '09:00', '09:20 설비 점검 요청 → 관제사 통화로 냉각수 보충 확인']},
-      '이상음향':{'10/25':['w', '10:13', '10:20 진동 정밀 측정 요청 → 베어링 그리스 보충, 재측정 15.2']},
-      '부분방전':{'10/28':['w', '10:15', '10:18 절연 진단 요청 → 전기팀 통화로 감시 강화 결정']}
-    })[x.k] || {};
-    const pastV = q => cnt ? 1 : rg ? (q === 'c' ? x.c + .02 : (rg[1] + x.c) / 2) : q === 'c' ? x.c * 1.04 : (x.w + x.c) / 2;
-    const dayVal = dt => { const lb = md(dt);
-      if(PAST[lb] && PAST[lb][0] !== 'h' && dt.getFullYear() === 2026) return +pastV(PAST[lb][0]).toFixed(d);
-      if(lb === '10/31' && dt.getFullYear() === 2026) return worse(hs[0], hs[1]);
-      if(lb === '11/01' && dt.getFullYear() === 2026) return hs[2];
-      if(lb === '11/02' && dt.getFullYear() === 2026) return today;
-      if(cnt) return 0;
-      let sd = 0; for(const ch of x.k + x.wp + dt.toDateString()) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
-      for(let i = 0; i < 3; i++) sd = (sd * 1664525 + 1013904223) >>> 0;
-      const r = sd / 4294967296;
-      if(rg) return +Math.max(rg[0] + .01, Math.min(rg[1] - .01, base + (r - .5) * (rg[1] - rg[0]) * .5)).toFixed(d);
-      return +Math.min(x.w * .97, base * (.86 + .16 * r)).toFixed(d); };
-    // 조치 기록: 지난 순회 중 주의 · 위험이었던 회차(표에 있던 '조치' 칸)와 오늘. 날짜(월/일)로 찾는다
-    const ACT = {};
-    x.hist.forEach(hh => { if(hh[2] !== 'ok'){ const dl = hh[0].split(' ')[0]; ACT[dl] = {t:hh[0], a:hh[3] || '조치 없음'}; } });
-    Object.entries(PAST).forEach(([dl, [, tm, a]]) => { ACT[dl] = {t:dl + ' ' + tm, a}; });
-    if(x.st !== 'ok') ACT['11/02'] = {t:'오늘 ' + x.t, a:RQ[x.k] ? RQW[RQ[x.k]] : '요청 전', today:1};
-    const end = new Date(2026, 10, 2), pts = [], [, N] = HP[per];
-    if(per === '6M'){
-      for(let k = N - 1; k >= 0; k--){ let v = null, ac = null; const e = new Date(end); e.setDate(e.getDate() - 7 * k); const s = new Date(e); s.setDate(s.getDate() - 6);
-        for(let j = 0; j < 7; j++){ const dt = new Date(s); dt.setDate(s.getDate() + j); const q = dayVal(dt); v = v === null ? q : worse(v, q); if(ACT[md(dt)]) ac = ACT[md(dt)]; }
-        pts.push([md(e), v, md(s) + '~' + md(e), ac]); }
-    } else {
-      for(let k = N - 1; k >= 0; k--){ const dt = new Date(end); dt.setDate(dt.getDate() - k); pts.push([md(dt), dayVal(dt), md(dt), ACT[md(dt)] || null]); }
-    }
-    return {pts, k:x.k, at:x.at, cnt, range:rg || null, w:x.w, c:cnt ? 1 : x.c, d, u:cnt ? '명' : rg ? ' MPa' : (x.u || '')};
-  }
+  const histSeries = (x, per) => APRISM_HIST.series(Object.assign({todayAct: RQ[x.k] ? RQW[RQ[x.k]] : '요청 전'}, x), per);   // [12/09] 공통(ds-v7.js APRISM_HIST)으로 옮김
   function hist(x){
     const h = hist0(x);   // 표 / 그래프 전환 없음(그래프 하나)
     if(hv === 'table') return h;
@@ -193,62 +147,7 @@
       .replace(/<div class="ds-history">[^]*$/, `<div class="ds-history">${bar}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div></div>`);
   }
   const MW = document.createElement('canvas').getContext('2d'), mw = (t, font) => { MW.font = font; return MW.measureText(t).width; };
-  function drawHG(){
-    st.querySelectorAll('.ds-history-graph[data-hg]').forEach(el => {
-      const o = JSON.parse(decodeURIComponent(el.dataset.hg)), W = el.clientWidth, H = el.clientHeight; if(!W || !H) return;
-      const L = 44, R = 64, T = 30, B = 24, n = o.pts.length, LINE = tok('--comp-chart-series-1');
-      const lims = o.cnt ? [1] : o.range ? [o.range[0], o.range[1], o.c] : [o.w, o.c];
-      const vs = o.pts.map(p => p[1]).concat(lims), mn = Math.min(...vs), mx = Math.max(...vs), pd = (mx - mn) * .15 || 1;
-      const lo = o.cnt ? 0 : Math.max(0, mn - pd), hi = o.cnt ? 2 : mx + pd;
-      const X = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-      const f = v => o.cnt ? v + '명' : v.toFixed(o.d) + o.u;
-      const stOf = v => o.cnt ? (v >= 1 ? 'crit' : 'ok') : o.range ? (v > o.c || v < o.range[0] - .05 ? 'crit' : v > o.range[1] || v < o.range[0] ? 'warn' : 'ok') : v >= o.c ? 'crit' : v >= o.w ? 'warn' : 'ok';
-      // 축(그대로): 세로 눈금 숫자, 옅은 가로줄, 주의 · 위험 점선, 허용 범위 띠, 아래 날짜
-      const raw = (hi - lo) / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p10, sp = o.cnt ? 1 : (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p10;
-      const tk = []; for(let t = Math.ceil(lo / sp - 1e-9) * sp; t <= hi + 1e-9; t += sp) tk.push(+t.toFixed(6));
-      const ft = t => sp < .1 ? t.toFixed(2) : sp < 1 ? t.toFixed(1) : String(Math.round(t));
-      let s = tk.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="rgb(238 240 243 / 8%)"/>` + tx(L - 8, Y(t) + 4, 12, COL.t3, ft(t), {a:'end'})).join('');
-      const dash = (v, col, lb) => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${col}" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 4"/>` + tx(W - R + 8, Y(v) + 4, 12, COL.t3, lb);
-      if(o.range) s += `<rect x="${L}" y="${Y(o.range[1]).toFixed(1)}" width="${W - L - R}" height="${(Y(o.range[0]) - Y(o.range[1])).toFixed(1)}" fill="rgb(255 255 255 / 6%)"/>` + tx(W - R + 8, (Y(o.range[0]) + Y(o.range[1])) / 2 + 4, 12, COL.t3, '허용 범위');
-      if(!o.cnt && !o.range) s += dash(o.w, COL.warn, '주의 ' + o.w);
-      s += dash(o.c, COL.crit, '위험 ' + (o.cnt ? '1명' : o.c));
-      const every = n <= 7 ? 1 : n <= 14 ? 2 : n <= 26 ? 4 : 5;
-      o.pts.forEach((q, i) => { const last = i === n - 1; if(last || (n - 1 - i) % every === 0) s += tx(X(i), H - 6, 12, last ? COL.t1 : COL.t3, q[0], {a:'middle', w:last ? 700 : 0}); });
-      // 선: 단조 보간(Fritsch-Carlson) — 점 사이에서 값이 넘치거나 없는 봉우리가 생기지 않는다
-      const P = o.pts.map((q, i) => [X(i), Y(q[1])]);
-      let path = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
-      if(n > 1){ const dx = [], sl = [], tg = [];
-        for(let i = 0; i < n - 1; i++){ dx[i] = P[i + 1][0] - P[i][0]; sl[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
-        tg[0] = sl[0]; tg[n - 1] = sl[n - 2];
-        for(let i = 1; i < n - 1; i++) tg[i] = sl[i - 1] * sl[i] <= 0 ? 0 : (sl[i - 1] + sl[i]) / 2;
-        for(let i = 0; i < n - 1; i++){ if(sl[i] === 0){ tg[i] = 0; tg[i + 1] = 0; continue; } const a = tg[i] / sl[i], b = tg[i + 1] / sl[i], h2 = a * a + b * b; if(h2 > 9){ const t3 = 3 / Math.sqrt(h2); tg[i] = t3 * a * sl[i]; tg[i + 1] = t3 * b * sl[i]; } }
-        for(let i = 0; i < n - 1; i++){ const h3 = dx[i] / 3; path += ` C${(P[i][0] + h3).toFixed(1)} ${(P[i][1] + tg[i] * h3).toFixed(1)} ${(P[i + 1][0] - h3).toFixed(1)} ${(P[i + 1][1] - tg[i + 1] * h3).toFixed(1)} ${P[i + 1][0].toFixed(1)} ${P[i + 1][1].toFixed(1)}`; } }
-      s += `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-      o.pts.forEach((q, i) => { const k = stOf(q[1]); if(k !== 'ok') s += `<circle cx="${P[i][0].toFixed(1)}" cy="${P[i][1].toFixed(1)}" r="3.5" fill="${COL[k]}" stroke="#2c3443" stroke-width="1.5"/>`; });
-      s += `<rect class="hit" x="${L - 8}" y="0" width="${W - L - R + 16}" height="${H}" fill="transparent"/><g class="ov"></g>`;
-      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="측정값 ${o.pts.map(q => q[2] + ' ' + f(q[1])).join(', ')}">${s}</svg>`;
-      const svg = el.firstChild, ov = svg.querySelector('.ov');
-      const pick = i => { i = Math.max(0, Math.min(n - 1, i)); el.dataset.sel = i; const [px, py] = P[i], q = o.pts[i], k = stOf(q[1]);
-        // 말풍선 폭은 글자 폭을 재서 맞춘다. 1줄 = 날짜와 값, 판정 점과 판정 / 2줄(조치 기록이 있을 때) = 그때 조치, 지난 기록은 '눌러서 그때 영상'
-        const ac = q[3], lab = q[2] + '  ' + f(q[1]), jl = k === 'ok' ? '정상' : WORD[k], tw = mw(lab, '600 14px "SUIT Variable", SUIT, sans-serif'), jw = mw(jl, '500 13px "SUIT Variable", SUIT, sans-serif');
-        // 조치 기록이 있으면 2줄 = 그때 조치, 지난 기록이면 3줄 = '눌러서 그때 영상'(글자 폭 재기가 글꼴에 따라 어긋나 같은 줄에 두지 않음)
-        /* 2026-11-19 '눌러서 그때 영상' 글자 삭제(사용자 지시), 누르면 그때 영상은 그대로 */ const l2 = ac ? ac.a : '', l3 = '', w2 = ac ? mw(l2, '500 13px "SUIT Variable", SUIT, sans-serif') + 16 : 0;
-        const w = Math.ceil(Math.max(12 + tw + 12 + 8 + 4 + jw + 12, 12 + w2 + 12)), bh = ac ? (l3 ? 66 : 48) : 28, bx = Math.max(L - 8, Math.min(W - R + 8 - w, px - w / 2)), by = Math.max(2, py - bh - 16), dx0 = bx + 12 + tw + 12;
-        ov.innerHTML = `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w}" height="${bh}" rx="4" fill="#F7F8FA"/>` + tx(bx + 12, by + 19, 14, '#3A4150', lab, {w:600})
-          + `<circle cx="${(dx0 + 4).toFixed(1)}" cy="${(by + 14).toFixed(1)}" r="4" fill="${k === 'ok' ? '#8F97A5' : COL[k]}"/>` + tx(dx0 + 12, by + 19, 13, '#3A4150', jl, {w:500})
-          + (ac ? tx(bx + 12, by + 39, 13, '#5A6376', l2, {w:500}) + (l3 ? tx(bx + 12, by + 57, 13, '#2F6FD0', l3, {w:600}) : '') : '')
-          + `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${LINE}" stroke="#F7F8FA" stroke-width="2.5"/>`;
-        svg.style.cursor = 'default'; };
-      const near = e => { const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width; let b = 0; P.forEach((p, i) => { if(Math.abs(p[0] - sx) < Math.abs(P[b][0] - sx)) b = i; }); return b; };
-      svg.addEventListener('pointermove', e => pick(near(e)));
-      // 2026-11-19 사용자: 그래프는 호버만, 클릭(그때 영상 창)과 포커스(흰 테) 없음. past()는 쓰지 않음
-      svg.addEventListener('click', e => e.stopPropagation());
-      // 2026-11-19 사용자: 처음엔 말풍선 없이 오늘 점만 조금 크게, 호버 때만 말풍선, 그래프 밖으로 나가면 처음 모습
-      const rest = () => { delete el.dataset.sel; const [px, py] = P[n - 1]; ov.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${LINE}" stroke="#F7F8FA" stroke-width="2"/>`; };
-      svg.addEventListener('pointerleave', rest);
-      rest();
-    });
-  }
+  function drawHG(){ APRISM_HIST.draw(st); }   // [12/09] 공통(ds-v7.js APRISM_HIST)으로 옮김
   function hist0(x){ const r = RQ[x.k], rep = x.hist.some(h => h[2] !== 'ok');
     return `<div class="ds-sec"><div class="ds-sec-head">측정 이력<span></span><span class="sp"></span></div><div class="ds-history">${x.hist.concat([['오늘 ' + x.t, x.head.replace(/^[^\d]+/, ''), x.st, r ? RQW[r] : '요청 전']]).map((h, i) => `<div class="hr ${i === 3 ? 'now' : ''}"><span class="t">${h[0]}</span><span class="v">${h[1]}</span>${chip(h[2])}<span class="a">${h[3] || (h[2] === 'ok' ? '' : '조치 없음')}</span></div>`).join('')}</div></div>`; }
   // [v8] 대표 지점(넘은 곳)의 근거 사진 — 계기인식, 누출감지, 온도감지, 이상음향은 새 사진(영상 대신, 11/24 사용자 지정), 나머지는 판정에 맞는 사진

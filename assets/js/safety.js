@@ -114,6 +114,7 @@
   const V61 = document.body.classList.contains('ver-6-1');
   const V7 = document.body.classList.contains('ver-7') && !V61;
   const D7 = V7 || V61;
+  let histPer = '14D';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
   const WORD = {crit:'위험', warn:'주의', done:'요청됨', ok:D7 ? '정상' : '정상 범위', plan:'예정'};   // [11/23 v7] 판정 칩은 정상, 주의, 위험 셋(정상 범위 → 정상)
   const COLR = {crit:'var(--status-critical-icon)', warn:'var(--status-warning-icon)', done:'var(--text-tertiary)', ok:'var(--text-disabled)'};
   let M, scope, menu, fired, toasts, drawer, newSeen, lay = 'card', dt = null, bigD = false;
@@ -383,7 +384,15 @@
     const judge = V6 ? `<div class="lvA s1 jx ${st}"><div class="jtop"><div class="jrow">${RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div><div class="jinfo">${jinfo}</div></div>`
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
-    const histV6 = `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
+    // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
+    const H8 = V61 && window.APRISM_HIST ? (() => { const cd = COND[k], numOf = q => { const mm = String(q || '').match(/-?\d+(?:\.\d+)?/); return mm ? +mm[0] : NaN; };
+      const o = {k, wp, st: st === 'done' ? 'crit' : st, t: x[3] || '', hist: hist.slice(0, 3), todayAct: RQ ? rqLine(RQ) : st === 'done' ? RQ_DONE : '요청 전'};
+      if(k === '안전감지') Object.assign(o, {g:'count', v: st === 'ok' || st === 'plan' ? 0 : 1});
+      else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
+      else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
+      else return '';
+      return `<div class="sth"><b>측정 이력</b><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span><span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span></div>${APRISM_HIST.html(o, histPer, {compact: true})}`; })() : '';
+    const histV6 = H8 || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
     return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>돌아가기</button><div class="tbs${D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
       <div class="dB">
         <div class="dBm">
@@ -866,6 +875,7 @@
   function render(){
     pv.hidden = true;
     v.innerHTML = view();   // 자세히 보기가 dt.wp · dt.lk 를 정하므로 본문을 먼저 그린다
+    if(V61 && dt && window.APRISM_HIST) requestAnimationFrame(() => APRISM_HIST.draw(v));   // [12/09] 측정 이력 그래프(자리가 잡힌 뒤 그림)
     // [10/30] 스크롤은 머리 아래만 — 머리(.hd)와 감지 머리 줄(.mhead)은 .sftop 에 남기고 나머지를 .sfsc 로 감싼다
     const top = document.createElement('div'), sc = document.createElement('div'), hd = v.querySelector(':scope > .hd'), mh = v.querySelector('.mhead');
     top.className = 'sftop'; sc.className = 'sfsc';
@@ -939,6 +949,7 @@
     if(r){ r.classList.add('on'); const t = svg.querySelector(`.eql[data-e="${r.dataset.e}"]`); if(t) t.classList.add('on'); } });
   scr.addEventListener('pointerout', e => { const svg = e.target.closest && e.target.closest('.sfx-plan .m2v'); if(svg && !svg.contains(e.relatedTarget)) svg.querySelectorAll('.eql.on, .eqr.on').forEach(n => n.classList.remove('on')); });
   scr.addEventListener('click', e => {
+    const hpb = e.target.closest('[data-hpp]'); if(hpb && V61){ histPer = hpb.dataset.hpp; return render(); }   // [12/09] 측정 이력 기간
     const mfb = e.target.closest('[data-mf]'); if(mfb){ return pickF(+mfb.dataset.mi, mfb.dataset.mf); }
     // [11/02 v6] 지도 사진 말풍선 → 영상 확인 카드로(잠깐 테두리)
     if(e.target.closest('[data-thumb]')){ const c = v.querySelector('.lvA.s2'); if(c){ c.scrollIntoView({block:'nearest', behavior:'smooth'}); c.classList.add('ring'); setTimeout(() => c.classList.remove('ring'), 1200); } return; }
