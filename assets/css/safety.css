@@ -609,3 +609,27 @@ body.ver-6-1 .sf .kd.crit .big { color: var(--text-primary); }
 body.ver-6-1 .sf .jx .jstd { font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
 body.ver-6-1 .sf .jx .jtop > :is(.ds-zone, .ds-equip) { align-self: stretch; }   /* [12/09] 구간 막대는 판 폭 끝까지(머리는 왼쪽 맞춤 세로 묶음) */
 
+/* [12/09 디자이너] 안전진단 v6.1 미션 표(.mx2, safety.js tableOne61) — 행 = 지점, 열 = 감지 6종(폭 고정, 가로 스크롤 없음). 줄 높이 40, 머리 줄 붙어 있음, 맨 아래 DELTA 메모 줄 */
+body.ver-6-1 .sf .ewrap.is-t61 { overflow: visible; }
+body.ver-6-1 .sf .mx2 { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+body.ver-6-1 .sf .mx2 th, body.ver-6-1 .sf .mx2 td { padding: var(--space-0) var(--space-8); border-bottom: var(--border-width-thin) solid color-mix(in srgb, var(--border-divider) 45%, transparent); text-align: left; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ver-6-1 .sf .mx2 tr > :first-child { padding-left: var(--space-20); }
+body.ver-6-1 .sf .mx2 tr > :last-child { padding-right: var(--space-20); }
+body.ver-6-1 .sf .mx2 th { position: sticky; top: 0; z-index: 2; padding-top: var(--space-8); padding-bottom: var(--space-8); background-color: var(--bg-page); border-bottom-color: var(--border-default); font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium); color: var(--text-tertiary); vertical-align: bottom; }
+body.ver-6-1 .sf .mx2 th.c-wp { width: 200px; }
+body.ver-6-1 .sf .mx2 th.c-t { width: 88px; }
+body.ver-6-1 .sf .mx2 th.c-k .kh { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+body.ver-6-1 .sf .mx2 th.c-k b { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; font-size: var(--font-size-13); line-height: var(--font-line-height-20); font-weight: var(--font-weight-bold); color: var(--text-primary); }
+body.ver-6-1 .sf .mx2 th.c-k small { display: block; margin-top: var(--space-2); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf .mx2 td { height: 40px; font-size: var(--font-size-13); line-height: var(--font-line-height-20); color: var(--text-secondary); }
+body.ver-6-1 .sf .mx2 td.c-wp b { font-weight: var(--font-weight-bold); color: var(--text-primary); }
+body.ver-6-1 .sf .mx2 td.c-wp span { margin-left: var(--space-8); color: var(--text-secondary); }
+body.ver-6-1 .sf .mx2 td.c-t { font-family: var(--font-family-mono); color: var(--text-tertiary); }
+body.ver-6-1 .sf .mx2 tr.now > td { background-color: color-mix(in srgb, var(--status-info-icon) 12%, transparent); }
+body.ver-6-1 .sf .mx2 tr.now td.c-wp b { color: var(--status-info-text); }
+body.ver-6-1 .sf .mx2 tr.plan td.c-wp b { color: var(--text-tertiary); }
+body.ver-6-1 .sf .mx2 td.na { background-color: color-mix(in srgb, var(--bg-cell) 40%, transparent); }
+body.ver-6-1 .sf .mx2 .cv { cursor: pointer; }
+body.ver-6-1 .sf .mx2 tr.memo td { height: auto; padding-top: var(--space-12); padding-bottom: var(--space-12); white-space: normal; vertical-align: top; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); border-bottom: 0; background-color: color-mix(in srgb, var(--status-info-icon) 8%, var(--bg-page)); }
+body.ver-6-1 .sf .mx2 tr.memo td.c-m0 { display: table-cell; font-weight: var(--font-weight-bold); color: var(--status-info-text); }
+body.ver-6-1 .sf .mx2 tr.memo .dlogo { margin-right: var(--space-4); vertical-align: middle; }

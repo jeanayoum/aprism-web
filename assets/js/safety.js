@@ -492,7 +492,26 @@
       return {n:k, src:SRC[k], s:x[0], std:STD[k], memo:x[0]==='ok' ? '모두 정상 범위' : (MEMO[i + '|' + k] || ''), c}; }).filter(Boolean);
     return {sp, now, rows};
   }
+  /*
+   * [12/09 디자이너] v6.1 미션 표 — 행과 열을 바꿈: 행 = 지점(로봇이 지나는 순서, 예정은 아래), 열 = 감지 6종(폭 고정이라 가로 스크롤 없음).
+   *   열 머리는 카드 보기 머리 줄과 같음(감지 아이콘 + 이름 + 기준) + 그 감지의 판정 배지. 줄 높이 40. DELTA 메모는 표 맨 아래 줄(감지 열마다)
+   *   지점 이름은 넘은 곳 데이터에만 있어 그 지점만 이름을 붙임
+   */
+  function tableOne61(i){
+    const {sp, now, rows} = eData(i), nm = {};
+    K.forEach(k => itemsOf(i, k).forEach(y => { if(y && y[2]){ const w = y[2].split(' ')[0]; if(/^WP-?\d/.test(w)) nm[w] = y[2].slice(w.length).trim(); } }));
+    const ic = k => window.ds && ds.detectIcon ? ds.detectIcon(k) : '';
+    const head = `<tr><th class="c-wp">지점</th><th class="c-t">측정 시각</th>${rows.map(r => `<th class="c-k r-${r.s}"><span class="kh"><b>${ic(r.n)}${r.n}</b><span class="verdict-chip ds-badge is-${r.s}">${r.s==='na' ? NAW[r.na] : WORD[r.s]}</span></span><small>${r.std}</small></th>`).join('')}</tr>`;
+    const body = sp.map(([w, t, , pl]) => `<tr class="${w===now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp"><b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => { const v = r.c[w];
+        if(r.s==='na') return '<td class="c-k na"></td>';
+        if(!v) return '<td class="c-k"><i class="nil"></i></td>';
+        if(v[0]==='plan') return '<td class="c-k"><span class="cv plan ds-badge is-plan">예정</span></td>';
+        return `<td class="c-k"><span class="cv ${v[0]} ds-badge is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}">${v[1]}</span></td>`; }).join('')}</tr>`).join('');
+    const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k">${r.memo}</td>`).join('')}</tr>`;
+    return `<div class="ewrap is-t61"><table class="mx2">${head}${body}${memo}</table></div>`;
+  }
   function tableOne(i){
+    if(V61) return tableOne61(i);
     const {sp, now, rows} = eData(i);
     const head = `<tr><th class="c-n">감지</th><th>판정</th><th>기준</th>${sp.map(([w, t, r, p]) => `<th class="c-wp ${w===now ? 'now' : ''} ${p ? 'plan' : ''}" data-col="${w}"><b>${w}</b><span>${p ? '예정 ' : ''}${t}</span><span class="rb">${r}</span></th>`).join('')}<th class="c-m dmh"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</th></tr>`;
     const body = rows.map(r => `<tr class="r-${r.s}"><td class="c-n"><span class="bar"></span><b>${r.n}</b><span class="src">${r.src}</span></td>
