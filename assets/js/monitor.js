@@ -1080,11 +1080,12 @@
   document.addEventListener("aprism:estop", function () {
     var chosen = $(".robot-strip .robot-card[aria-pressed='true'] .robot-id");
     var name = chosen ? chosen.textContent : "로봇";
-    var a = { sev: "critical", where: name + " · 현재 위치", time: clock(),
-      title: "비상정지 발동 · 로봇 구동 차단",
+    var sp = document.body.classList.contains("ver-7-1") ? ", " : " · ";   // [12/10 v7.1] 새 문구 가운뎃점 대신 쉼표
+    var a = { sev: "critical", where: name + sp + "현재 위치", time: clock(),
+      title: "비상정지 발동" + sp + "로봇 구동 차단",
       robot: activeRobot(), wp: currentWp(),
       sum: "모터 전원이 차단되었습니다. 현장 안전을 확인한 뒤 해제 절차를 진행하세요.",
-      acts: ["현장 무전 연락 · 안전 확인", "해제 절차 진행", "로봇 회수 요청"],
+      acts: ["현장 무전 연락" + sp + "안전 확인", "해제 절차 진행", "로봇 회수 요청"],
       brief: [name + josa(name) + " 멈췄어요.", "현장 안전부터 확인하세요."], estop: true };
     extra.unshift(a);
     render();

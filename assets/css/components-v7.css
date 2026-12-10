@@ -2360,3 +2360,5 @@ body.ver-7 .ds-seg.is-l > .ds-tab { min-width: 80px !important; }
 
 /* [12/08 디자이너] 라이트 테마 유리 표식(로봇 질문 표식) = 색 반전 — 면 검정 8%, 속 세모 회색 900, 빛 테 검정 */
 :root[data-theme="light"] body.ver-7 { --ds-glass-mark-face: rgb(0 0 0 / 8%); --ds-glass-mark-ink: var(--color-gray-900); --ds-glass-mark-edge: #000; }
+/* [12/10 최신판] 열화상 사진(detect-v7/temp.webp, alert/wp02-temp-684-ir.png)의 왼쪽 눈금 띠(26.7 ~ 48.0 C)가 알림 값(48.6, 68.4 ℃)과 어긋나 최신판에서만 띠를 잘라 보임. 그림 파일은 그대로 */
+body:is(.ver-7-1, .ver-6-1) img:is([src*="detect-v7/temp.webp"], [src*="alert/wp02-temp-684-ir.png"]) { object-view-box: inset(0 0 0 19%); }
