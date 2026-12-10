@@ -1602,6 +1602,7 @@ body.ver-7 .toast:not(:has(.toast-undo:not([hidden]))) { padding-right: var(--ds
  *   자리는 작업 영역(오른쪽 판) 아래 가운데, 판 아래 끝에서 20 위 한 곳(위쪽은 경보 자리라 확인 글은 아래로). 시간 알리기 3초, 되돌리기, 열기 5초. 나갈 때 --ds-motion-exit 로 흐려지며 내려감 */
 body.ver-7 .toast.ds-toast { height: var(--ds-toast-fixed-h) !important; min-height: 0 !important; }
 body.ver-7 .toast.ds-toast.is-placed { position: fixed !important; top: auto !important; z-index: 1000 !important; }
+body.ver-7 [data-report] .toast.ds-toast { border: var(--border-width-thin) solid var(--border-default) !important; }   /* [12/10] 보고서는 흰 종이 위에 뜨면 반전 면(다크에선 흰)이 묻혀 테 1 */
 body.ver-7 .toast.ds-toast.is-out { animation: ds-toast-out var(--ds-motion-exit) var(--ds-ease-exit) both !important; }
 @keyframes ds-toast-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 var(--ds-motion-rise, 8px); } }
 /* [12/10] 로그인 쪽(body.ds-auth) 토스트(.auth-toast, auth.js)도 같은 꼴: 반전 알약 높이 34, 안쪽 좌우 16, 13/20/500, 화면 아래 가운데 20 위. 예전 어두운 네모 상자(위 32)는 v2 밖 화면만 */
