@@ -386,7 +386,7 @@
     const tabs = K.map(k2 => { const y = m.r[k2]; if(!y) return `<span class="tb na">${k2}</span>`; const s2 = y[0]==='ok' || allDone(k2) ? '' : y[0];
       // [12/10 v6.1 Figma 3387:2474] 연락 중, 현장 조치 중인 감지는 탭에 진행 표식(단계 세모 대신)
       const R2 = V61 && Object.keys(REQ).filter(q => q.startsWith(mi + '|' + k2 + '|')).map(q => REQ[q]).find(r => r.st === 'wait' || r.st === 'work');
-      if(R2) return `<button type="button" class="tb ds-tab ${k2===k ? 'on' : ''}" data-dk="${k2}" aria-label="${k2}, ${RQ_WORD[R2.st]}">${k2}<span class="rq61-tic i i-12 is-${R2.st}" style="--i:var(${R2.st === 'work' ? '--ic-spinner' : '--ic-clock'})" aria-hidden="true"></span></button>`;
+      if(R2) return `<button type="button" class="tb ds-tab ${k2===k ? 'on' : ''}" data-dk="${k2}" aria-label="${k2}, ${RQ_WORD[R2.st]}">${k2}<span class="rq61-tic i i-16 is-${R2.st}" style="--i:var(${R2.st === 'done' ? '--ic-check' : '--ic-spinner'})" aria-hidden="true"></span></button>`;
       // [12/10 Figma DS 2367:2940 v7/Seg 가로] v6.1 감지 탭 = 구간 전환 꼴, 단계 아이콘 16(위험 error, 주의 warning)
       if(V61) return `<button type="button" class="tb ds-tab ${k2===k ? 'on' : ''}" data-dk="${k2}" aria-pressed="${k2===k}">${k2}${s2 === 'crit' || s2 === 'warn' ? `<span class="dtab-ic i i-16 is-${s2}" style="--i:var(${s2 === 'crit' ? '--ic-error' : '--ic-warning'})" role="img" aria-label="${WORD[s2]}"></span>` : ''}</button>`;
       return `<button type="button" class="tb${D7 ? ' ds-tab' : ''} ${k2===k ? 'on' : ''}" data-dk="${k2}">${k2}<i class="d ${s2}"></i></button>`; }).join('');
