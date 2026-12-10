@@ -116,7 +116,7 @@
   const D7 = V7 || V61;
   // [12/09 디자이너] v6.1 — 미션 이름 앞에 상단 탭과 같은 미션 번호(M1). 번호 표는 mission-tabs-v6.js 가 뒤에 읽혀 aprism:mission-no 때 다시 그린다
   const MNO = n => { const no = V61 && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(n); return no ? `<span class="ds-mno">${no}</span> ` : ''; };
-  let histPer = '14D';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
+  let histPer = '14D', histMode = 'graph';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
   const WORD = {crit:'위험', warn:'주의', done:'요청됨', ok:D7 ? '정상' : '정상 범위', plan:'예정'};   // [11/23 v7] 판정 칩은 정상, 주의, 위험 셋(정상 범위 → 정상)
   const COLR = {crit:'var(--status-critical-icon)', warn:'var(--status-warning-icon)', done:'var(--text-tertiary)', ok:'var(--text-disabled)'};
   let M, scope, menu, fired, toasts, drawer, newSeen, lay = 'card', dt = null, bigD = false;
@@ -128,7 +128,8 @@
    *   요청 · 단계가 바뀔 때마다 DS 토스트(app-shell .toast, 관제 조치 요청과 같은 부품) — 요청 직후에만 [되돌리기].
    */
     let REQ = {}, reqT = {};
-  const RQ_WORD = {wait:'현장 응답 대기', work:'현장 조치 중', done:'조치 완료'};
+  // [12/10 v6.1 Figma 3332:2601] 첫 단계는 관제사가 직접 연락하는 동안 — "연락 중"(현장 단말이 없어 응답을 기다리는 단계가 아님)
+  const RQ_WORD = {wait: V61 ? '연락 중' : '현장 응답 대기', work:'현장 조치 중', done:'조치 완료'};
   const RQ_BADGE = {wait:'', work:'badge-info', done:'badge-normal'};   // Figma Badge-미션 566:19149 — 대기 · 진행 · 완료
   // [11/10 v7] 요청한 감지는 판정 칩 대신 진행 배지(판정 카드 · 목록 카드 · 측정 이력 오늘 줄 같은 꼴), 처리 줄은 그 단계의 시각 + 이름
   const rqBadge = R => `<span class="badge badge-mode ${RQ_BADGE[R.st]} jrq${D7 && window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
@@ -151,30 +152,86 @@
         ${R.st === 'work' ? '<button type="button" class="btn btn-secondary rqd" data-reqdone="1">조치 완료 확인</button>' : ''}</section>`;
   }
   /*
-   * [12/10 v6.1] 요청 뒤 오른쪽 칸 — 관제(지금 단계 하나)와 달리 상세는 처리 흐름 전체: 단계마다 시각, 사람, 넘어가는 조건.
-   *   위: DELTA 판은 보낸 조치(결과 꼴, 누를 수 없음) + 메모 / 아래: 조치 진행(공통 처리 단계 .mwp-steps 의 전체 꼴 .is-full) + 진행 중이면 [조치 완료 확인]
-   *   단계 넷: 조치 요청(요청한 사람 → 받는 곳) → 현장 응답 대기 → 현장 조치 중 → 조치 완료. 아직 안 온 단계는 조건만 흐리게
+   * [12/10 v6.1 Figma 3332:2601 "조치 시작 → 직접 연락 → 재측정으로 자동 완료"] 요청 뒤 오른쪽 칸 = DELTA 조치 진행.
+   *   현장 단말이 없어 관제사가 고른 조치를 직접 연락(무전, 내선, 메신저)하고 줄마다 [전달함] 또는 [못 함]을 남긴다.
+   *   연락할 줄이 다 끝나고 전달함이 하나 이상이면 현장 조치 중. 조치 완료는 다음 재측정이 정상일 때만(관제사 [조치 완료 확인] 없음)
+   *   한 줄 = {l 조치, to "받는 곳, 수단", mode radio|phone|msg, st todo|call|pick|done|fail, t, by 받은 사람}. 기록 log = [[시각, 글]]
    */
-  function reqSide61(sug, R, nextM, k){
-    const me = window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동', to = S7 && S7.req.to ? S7.req.to({detect: k}).text : (R.who || '현장 작업자');   // 받는 곳은 관제와 같은 표(alert-data-v7.js TO)
-    const ord = ['wait', 'work', 'done'], cur = ord.indexOf(R.st), esc = q => String(q || '').replace(/[<>&]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;'})[c]);
-    const row = (cls, name, t, sub) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span><span class="ms-s">${sub}</span></div><time class="ms-t">${t || ''}</time></li>`;
-    const cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
-    const steps = row('is-past', '조치 요청', R.t, `${esc(me)} → ${esc(to)}`)
-      + row(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', cur > 0 ? `${esc(to)} 수신 확인` : '현장이 요청을 확인하면 다음 단계')
-      + row(cl(1), RQ_WORD.work, cur > 1 ? R.t3 : '', cur > 1 ? `${esc(me)} 통화로 결과 확인` : cur === 1 ? '결과는 관제사가 통화로 확인' : '현장 확인 뒤 시작')
-      + row(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? `재측정 ${nextM}, 다시 넘으면 알림 다시 표시` : `관제사 [조치 완료 확인] 또는 재측정 ${nextM}`);
-    const acts = window.ds ? sug[1].filter(([l]) => R.acts.includes(l)).map(([l, a2]) => window.ds.act(l, { result: true, ai: a2 })).join('') : '';
-    return `<div class="dl ds-delta-card is-light-scope is-dark-scope is-sent61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span><span class="rq61-t">${R.t} 요청됨</span></div><div class="ti ds-delta-lead">${sug[0]}</div>
-        <div class="cks ds-acts" role="list">${acts}</div>
-        ${R.memo ? `<p class="ds-memo rq61-memo">${esc(R.memo)}</p>` : ''}</div>
-      <section class="lvA rq61" aria-label="조치 진행"><div class="sth"><b>조치 진행</b><span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span></div>
-        <div class="rq61-b"><ol class="mwp-steps is-full is-${R.st}">${steps}</ol>
-        ${R.st === 'work' ? '<button type="button" class="btn btn-secondary rqd" data-reqdone="1">조치 완료 확인</button>' : ''}</div></section>`;
+  const CT_IC = {radio:'--ic-radio', phone:'--ic-phone', msg:'--ic-message'};
+  const ctMode = to => /무전/.test(to) ? 'radio' : /내선|전화/.test(to) ? 'phone' : 'msg';
+  // 받은 사람 고르기 후보 — 받는 곳(역할) → 기준 목록 번호(첫째가 최근에 자주 받은 사람)
+  const CT_WHO = {'작업 감독자':['sv1','sv2'], '운전원':['wk1','wk2'], '계측팀':['ms1','ms2'], '설비팀':['fe1','fe2'], '전기팀':['el1','el2'], '안전관리팀':['sa1']};
+  const NM = id => window.APRISM_NAME ? APRISM_NAME(id) : id;
+  const esc61 = q => String(q == null ? '' : q).replace(/[<>&"]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;'})[c]);
+  // 시안 시계: 일이 하나 생길 때마다 앞 기록 + 2분
+  const tAdd = (t, d) => { const mm = /(\d+):(\d+)/.exec(t || '10:17'), n = (mm ? +mm[1] * 60 + +mm[2] : 617) + d; return String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+  const tNext = R => tAdd((R.log && R.log.length ? R.log[R.log.length - 1][0] : R.t), 2);
+  let logEdit = null, ctType = null;   // 기록 추가 입력 중인 요청 열쇠, 받은 사람 직접 입력 중인 줄 번호
+  function ctRow(c, i, first){
+    const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
+    const btn = (ca, l, cls) => `<button type="button" class="btn ${cls || 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
+    let st = '', act = '';
+    if(c.st === 'done') st = `<span class="rq61-cs is-done"><span class="i i-12" style="--i:var(--ic-check)" aria-hidden="true"></span><time>${c.t}</time> 전달함${c.by ? `, ${esc61(c.by)}` : ''}</span>`;
+    else if(c.st === 'fail'){ st = `<span class="rq61-cs is-fail"><time>${c.t}</time> 못 함</span>`; act = btn('retry', '다시 연락'); }
+    else if(c.st === 'call'){ st = `<span class="rq61-cs is-call">${esc61(how)} 거는 중</span>`; act = btn('ok', '전달함') + btn('fail', '못 함'); }
+    else if(c.st === 'pick'){
+      const ids = CT_WHO[role] || [];
+      st = '<span class="rq61-cs">받은 사람</span>';
+      act = `<div class="rq61-pick ds-chips">${ids.map((id, n) => `<button type="button" class="ds-chip" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
+        + (ctType === i ? `<input class="field-box rq61-in" data-ctin="${i}" placeholder="이름 입력 후 Enter" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
+        + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
+    }
+    else { st = '<span class="rq61-cs is-todo">연락 전</span>'; act = c.mode === 'phone' ? btn('call', '전화 걸기') + btn('fail', '못 함') : btn('ok', '전달함') + btn('fail', '못 함'); }
+    const open = c.st === 'todo' || c.st === 'call' || c.st === 'pick';
+    return `<li class="rq61-ct is-${c.st}${open && first ? ' is-first' : ''}"><span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>
+      <div class="rq61-cb"><div class="rq61-cl"><b>${esc61(c.l)}</b><span class="rq61-to">${esc61(c.to)}</span></div>${st}${act ? `<div class="rq61-ca">${act}</div>` : ''}</div></li>`;
   }
+  function reqSide61(sug, R, nextM, k, key){
+    const me = NM('op1') || '홍길동', cts = R.contacts || [], nD = cts.filter(c => c.st === 'done').length;
+    const firstOpen = cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick');
+    const rest = sug[1].filter(([l]) => !cts.some(c => c.l === l));
+    const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
+    const rows = cts.map((c, i) => ctRow(c, i, i === firstOpen)).join('');
+    const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
+    const nx = String(nextM).replace(/^오늘\s*/, ''), mi = +key.split('|')[0];
+    const others = R.st !== 'wait' ? preList(mi, key) : [];
+    const help = R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음'
+      : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
+    return `<div class="dl ds-delta-card is-light-scope is-dark-scope is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
+        <div class="ti ds-delta-lead">${sug[0]}</div>
+        <div class="rq61-meta"><span>시작 <time>${R.t}</time>, ${esc61(me)}</span>${R.st === 'done' ? `<span>닫힘 <time>${R.t3 || ''}</time></span>` : `<span class="rq61-el">경과 <time data-el0="${R.t0 || Date.now()}">${elT(R.t0)}</time></span>`}</div>
+        ${R.memo ? `<p class="ds-memo rq61-memo"><span>전할 말</span>${esc61(R.memo)}</p>` : ''}
+        <section class="rq61-sec" aria-label="직접 연락"><div class="rq61-sh"><b>직접 연락</b><span class="rq61-n">${nD}/${cts.length}</span></div>
+          <ol class="rq61-cts">${rows}</ol>
+          ${rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : ''}</section>
+        <section class="rq61-sec" aria-label="기록"><div class="rq61-sh"><b>기록</b></div>
+          <ol class="rq61-log">${log}</ol>
+          ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용 입력 후 Enter" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</section></div>
+      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다른 조치하기</button>' : ''}<a class="btn btn-accent is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div>`;
+  }
+  // 같은 미션의 조치 전 감지(위험 먼저, 감지 순서) — [다른 조치하기], 도움말 "조치 전 N건"
+  function preList(mi, skip){
+    const out = [];
+    K.forEach(k2 => { if(!M[mi].r[k2]) return; itemsOf(mi, k2).forEach(it => { const w2 = wpOf(it), key = mi + '|' + k2 + '|' + w2;
+      if((it[0] === 'crit' || it[0] === 'warn') && !it[4] && !REQ[key] && key !== skip) out.push({k:k2, w:w2, s:it[0]}); }); });
+    return out.sort((a, b) => (a.s === 'crit' ? 0 : 1) - (b.s === 'crit' ? 0 : 1));
+  }
+  // 관제로 — GNB [관제]와 같은 주소(v6-1.js aprismHref 가 관제 v7.1 로 바꿈)
+  function ctlUrl(mi){ const vf = viewF(mi); return (window.aprismHref || String)('./control-v6.html?mission=' + encodeURIComponent(M[mi].mis) + '&floor=' + (PLANOF[vf.cur] || vf.cur)); }
+  // 연락 줄이 다 끝나면(전달함 하나 이상) 현장 조치 중
+  function ctSettle(key){
+    const R = REQ[key]; if(!R || R.st !== 'wait') return;
+    const cts = R.contacts || [];
+    if(cts.some(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') || !cts.some(c => c.st === 'done')) return;
+    R.st = 'work'; R.t2 = tNext(R); R.log.push([R.t2, '연락 끝, 현장 조치 중']);
+    toast(`${reqName(key)} 현장 조치 중`);
+  }
+  // 경과 시간 — 1초마다 글만 바꿈(다시 그리지 않음)
+  function elT(t0){ const s = Math.max(0, Math.floor((Date.now() - (+t0 || Date.now())) / 1000)), h = Math.floor(s / 3600), mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0'); return h ? h + ':' + mm + ':' + ss : mm + ':' + ss; }
+  if(V61) setInterval(() => { document.querySelectorAll('[data-el0]').forEach(n => { const q = elT(n.dataset.el0); if(n.textContent !== q) n.textContent = q; }); }, 1000);
   // DS 토스트 하나를 페이지에 둔다 — 감지 결과 칸(#sfv) 아래 가운데
   let tst = null, tstTimer = null, tstUndo = null;
-  function toast(msg, undo){
+  function toast(msg, undo, label){   // [12/10] label = 버튼 글(기본 되돌리기, v6.1 [안전감지 보기] 등 열기)
     if(!tst){ tst = document.createElement('div'); tst.className = 'toast sf-toast'; tst.hidden = true; tst.setAttribute('role', 'status'); tst.setAttribute('aria-live', 'polite');
       tst.innerHTML = '<span class="toast-msg t-label-2"></span><button type="button" class="btn btn-ghost is-xs toast-undo">되돌리기</button>';
       tst.querySelector('.toast-undo').addEventListener('click', () => { const f = tstUndo; hideToast(); if(f) f(); });
@@ -183,7 +240,7 @@
     if(V61 && window.ds && ds.toastPlace){ tst.classList.remove('is-out'); ds.toastPlace(tst, box); }   // [12/10] 최신판 토스트 하나로(작업 영역 아래 20, 높이 34)
     else if(r) tst.style.left = (r.left + r.width / 2) + 'px';
     tst.querySelector('.toast-msg').textContent = msg;
-    tstUndo = undo || null; tst.querySelector('.toast-undo').hidden = !undo;
+    tstUndo = undo || null; tst.querySelector('.toast-undo').hidden = !undo; tst.querySelector('.toast-undo').textContent = label || '되돌리기';
     tst.hidden = false; clearTimeout(tstTimer); tstTimer = setTimeout(hideToast, V61 && window.ds && ds.TOAST_MS ? (undo ? ds.TOAST_ACT_MS : ds.TOAST_MS) : undo ? 5000 : 4000);
   }
   function hideToast(){ clearTimeout(tstTimer); tstUndo = null; if(tst){ if(V61 && window.ds && ds.toastHide) ds.toastHide(tst); else tst.hidden = true; } }
@@ -206,7 +263,7 @@
   const key7 = id => { const a = S7 && S7.list.find(x => x.id === id); if(!a) return null; const mi = M.findIndex(m => m.mis === a.mission); return mi >= 0 && M[mi].r[a.detect] ? mi + '|' + a.detect + '|' + a.wp : null; };
   function hPut(key){ if(!D7) return; const R = REQ[key], [mi, k, w] = key.split('|');
     if(S7){ const id = S7.req.find(M[+mi].mis, k, w); if(!id) return;
-      if(R) S7.req.set(id, {t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}); else S7.req.clear(id);
+      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, next:R.next} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
       return; }
     const l = hRead().filter(e => !hSame(e, key));
     if(R) l.push({mis:M[+mi].mis, k, wp:w, t:R.t, t2:R.t2, t3:R.t3, acts:R.acts, memo:R.memo, who:R.who, st:R.st, src:R.src || 'sf'}); hWrite(l); }
@@ -220,7 +277,9 @@
         if(!itemsOf(mi, k).find(y => wpOf(y)===w && y[0] !== 'ok')) return;
         const t = (e.t || '').slice(0, 5); seen[key] = 1; setT(mi, k, w, t);
         REQ[key] = {st:e.st || 'wait', t, t2:e.t2, t3:e.t3, acts:e.how || [], memo:e.memo || '', who:e.to || '현장 작업자', src:e.src};
-        if(REQ[key].st === 'wait'){ if(!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000); }
+        if(V61){ const R = REQ[key];   // [12/10 v6.1] 연락 줄이 없는 기록(관제에서 요청)은 고른 조치에서 만든다. 5초 자동 넘김 없음(직접 연락)
+          R.contacts = e.contacts || ctFrom(mi, k, R.acts, R.st); R.log = e.log || [[t, `조치 시작, 연락 ${R.contacts.length}곳`]]; R.t0 = e.t0 || Date.now(); R.next = e.next; }
+        else if(REQ[key].st === 'wait'){ if(!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000); }
         else if(reqT[key]){ clearTimeout(reqT[key]); delete reqT[key]; } });
       Object.keys(REQ).forEach(key => { if(seen[key]) return; const [mi0, k, w] = key.split('|'); clearTimeout(reqT[key]); delete reqT[key]; delete REQ[key]; setT(+mi0, k, w, undefined); });
       return;
@@ -234,9 +293,16 @@
       if(REQ[key].st === 'wait') reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000);
     }));
   }
+  // [12/10 v6.1] 고른 조치 → 연락 줄(받는 곳, 수단은 조치 제안 표 셋째 칸)
+  function ctFrom(mi, k, acts, st){
+    const SG = (window.APRISM_ALERTS7 && APRISM_ALERTS7.sug && APRISM_ALERTS7.sug(M[mi].mis, k)) || SUG[k] || ['', []];
+    return (acts || []).map(l => { const r = SG[1].find(([l2]) => l2 === l) || [l, 0, '현장 작업자, 무전 2채널']; return {l, to:r[2], mode:ctMode(r[2]), st: st && st !== 'wait' ? 'done' : 'todo'}; });
+  }
   function reqSend(mi, k, w, info){
     const key = mi + '|' + k + '|' + w;
     REQ[key] = Object.assign({st:'wait', t:'10:17'}, info);
+    if(V61){ const R = REQ[key]; R.t0 = Date.now(); R.contacts = ctFrom(mi, k, R.acts, 'wait'); R.log = [[R.t, `조치 시작, 연락 ${R.contacts.length}곳`]];
+      hPut(key); toast(`${reqName(key)} 조치 시작됨, 연락 ${R.contacts.length}곳`, () => reqUndo(key)); return; }
     hPut(key);
     toast(`${reqName(key)} ${S7 ? '조치 요청됨' : '현장 조치 요청 전송됨'}`, () => reqUndo(key));
     clearTimeout(reqT[key]); reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000);   // 시안: 현장 수신 확인
@@ -249,6 +315,29 @@
     hPut(key);
     if(!dt || (dt.mi + '|' + dt.k + '|' + dt.wp) === key) render();   // 목록이거나 그 상세를 보고 있을 때만 다시 그린다
   }
+  // [12/10 v6.1] 연락 줄 하나의 동작 — call 전화 걸기, ok 전달함, fail 못 함, retry 다시 연락, who 받은 사람, type 직접 입력, skip 건너뛰기
+  function ctAct(key, i, ca, who){
+    const R = REQ[key], c = R && R.contacts[i]; if(!c) return;
+    const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
+    if(ca === 'type'){ ctType = i; render(); const q = v.querySelector('[data-ctin]'); if(q) q.focus(); return; }
+    ctType = null;
+    if(ca === 'call'){ c.st = 'call'; R.log.push([tNext(R), `${role}에 전화, ${how}`]); }
+    else if(ca === 'ok' && c.mode === 'phone'){ c.st = 'pick'; c.t = tNext(R); }
+    else if(ca === 'ok'){ c.st = 'done'; c.t = tNext(R); c.by = ''; R.log.push([c.t, `${c.l} 전달함, ${how}`]); }
+    else if(ca === 'who' || ca === 'name' || ca === 'skip'){ c.st = 'done'; c.by = ca === 'skip' ? role : `${ca === 'who' ? NM(who) : who} ${role}`; R.log.push([c.t || tNext(R), `${c.l} 전달함, ${c.by}`]); }
+    else if(ca === 'fail'){ c.st = 'fail'; c.t = tNext(R); R.log.push([c.t, `${c.l} 연락 못 함, ${how}`]); }
+    else if(ca === 'retry'){ c.st = 'todo'; delete c.t; }
+    ctSettle(key); hPut(key);
+  }
+  // 기록 추가, 받은 사람 직접 입력 — Enter 로 넣고 Esc 로 닫음
+  document.addEventListener('keydown', e => { if(!V61 || !dt) return;
+    const lin = e.target.closest && e.target.closest('[data-login], [data-ctin]'); if(!lin) return;
+    const key = dt.mi + '|' + dt.k + '|' + dt.wp, R = REQ[key]; if(!R) return;
+    if(e.key === 'Escape'){ logEdit = ctType = null; render(); return; }
+    if(e.key !== 'Enter' || e.isComposing) return;
+    const q = lin.value.trim(); e.preventDefault();
+    if(lin.dataset.login){ logEdit = null; if(q){ R.log.push([tNext(R), q]); hPut(key); } else render(); return; }
+    if(q) ctAct(key, +lin.dataset.ctin, 'name', q); else { ctType = null; render(); } });
   // 되돌리기 — 요청 시각(x[4])까지 지워 '요청 전'으로
   function reqUndo(key){
     const [mi0, k, w] = key.split('|'), mi = +mi0, m = M[mi];
@@ -286,8 +375,11 @@
     const x = isHit ? hx : [here && here[0]==='plan' ? 'plan' : 'ok', here && here[1] ? here[1] : '정상 범위', wp, spi[1]];
     const st = x[0];
     // [11/10 v7] 넘은 지점이 모두 조치 완료면 탭의 단계 표식(삼각형)을 뺀다
-    const allDone = k2 => V7 && (() => { const hs = itemsOf(mi, k2).filter(it => it[0]==='crit' || it[0]==='warn'); return hs.length > 0 && hs.every(it => (REQ[mi + '|' + k2 + '|' + wpOf(it)] || {}).st === 'done'); })();
+    const allDone = k2 => (V7 || V61) && (() => { const hs = itemsOf(mi, k2).filter(it => it[0]==='crit' || it[0]==='warn'); return hs.length > 0 && hs.every(it => (REQ[mi + '|' + k2 + '|' + wpOf(it)] || {}).st === 'done'); })();
     const tabs = K.map(k2 => { const y = m.r[k2]; if(!y) return `<span class="tb na">${k2}</span>`; const s2 = y[0]==='ok' || allDone(k2) ? '' : y[0];
+      // [12/10 v6.1 Figma 3387:2474] 연락 중, 현장 조치 중인 감지는 탭에 진행 표식(단계 세모 대신)
+      const R2 = V61 && Object.keys(REQ).filter(q => q.startsWith(mi + '|' + k2 + '|')).map(q => REQ[q]).find(r => r.st === 'wait' || r.st === 'work');
+      if(R2) return `<button type="button" class="tb ds-tab ${k2===k ? 'on' : ''}" data-dk="${k2}" aria-label="${k2}, ${RQ_WORD[R2.st]}">${k2}<span class="rq61-tic i i-12 is-${R2.st}" style="--i:var(${R2.st === 'work' ? '--ic-spinner' : '--ic-clock'})" aria-hidden="true"></span></button>`;
       return `<button type="button" class="tb${D7 ? ' ds-tab' : ''} ${k2===k ? 'on' : ''}" data-dk="${k2}">${k2}<i class="d ${s2}"></i></button>`; }).join('');
     // [10/30] 안전감지(안전모 · 안전벨트 착용)는 히트맵 칸이 없다 — 원본만 크게
     const md = MD(k, st, mi), canBig = !md[1].includes('canvas'), heat = k !== '안전감지';
@@ -322,7 +414,8 @@
     const side = !isHit ? `<div class="donec"><b>${st==='plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st==='plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st==='done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>`
       : `<div class="dl${V6 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>
         <div class="cks${D7 ? ' ds-acts' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? (V6 ? (D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>') : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>') : ''}</label>`).join('')}</div>
-        <label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`;
+        ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="연락할 때 전할 말, 기록에 남음"></textarea></div><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">이대로 조치 시작</button><p class="rq61-help">누르면 고른 조치가 연락 목록이 됨, 내선은 화면에서 바로 전화 가능</p></div>'
+          : `<label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`}`;
     const step = q => `<div class="sth"><b>${q}</b></div>`;   // [v5 점검] 번호 원을 뺐다 — 배치가 동시에 보는 격자라 순서를 강요하지 않는다(위계는 판 밝기가 말한다)
     const lks = (LINKS[dt.mi] || []).filter(l => l[0]===k || l[1]===k).map(l => { const k2 = l[0]===k ? l[1] : l[0], y = m.r[k2]; return y && (y[0]==='crit' || y[0]==='warn') ? {k2, y, w2:y[2].split(' ')[0], role:l[0]===k ? '영향 후보' : '원인 후보', why:l[2], p:l[3]} : null; }).filter(Boolean);
     const rest = rel.filter(k2 => !lks.some(l => l.k2===k2));
@@ -415,11 +508,12 @@
      */
     const tm = (x[3] || '').match(/(\d+):(\d+)/), mins = tm ? +tm[1] * 60 + +tm[2] : null;
     const nextM = st==='plan' ? '이번 순회 중' : mins === null ? '—' : mins < 14 * 60 ? '오늘 14:00' : '내일 09:00';
+    if(V61) dt.next = nextM;   // [12/10] 조치 시작 때 요청에 남김(관제 돌아간 뒤 "14:00 재측정" 글)
     const RQ = (V7 || V61) && isHit && st !== 'done' ? REQ[dt.mi + '|' + k + '|' + wp] : null;   // [12/10] v6.1 도 요청 뒤 칸(reqSide61)
     // [11/10 v7] 넘은 지점이 둘 이상이면(목록 카드 '위험 1 외 1곳') 판정 카드 머리 오른쪽에 지점 고르기 — 상세가 한 곳만 보여 나머지를 찾을 수 없었다
     const spots = V7 && its.length > 1 ? `<div class="jsp" role="group" aria-label="기준을 넘은 지점 ${its.length}곳">${its.map(it => { const w2 = wpOf(it), on = w2===wp, R2 = REQ[dt.mi + '|' + k + '|' + w2];
       return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}<b>${w2}</b><span>${it[2].split(' ').slice(1).join(' ')}</span></button>`; }).join('')}</div>` : '';
-    const actS = RQ ? RQ_WORD[RQ.st] : !isHit ? (st==='plan' ? '—' : '필요 없음') : st==='done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';   // 요청 시각은 x[4](data-req 가 적는다)
+    const actS = RQ ? (V61 ? rqLine(RQ) : RQ_WORD[RQ.st]) : !isHit ? (st==='plan' ? '—' : '필요 없음') : st==='done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';   // 요청 시각은 x[4](data-req 가 적는다)
     const jinfo = [['발생위치', `${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}`, ''], [isHit ? '발생시간' : '측정 시간', x[3] || '—', ''], ['조치 상태', actS, ''], ['다음 측정', nextM, '']]
       .map(([l, v, c], n) => {
         // [11/23 디자이너] v7 발생위치는 WP-nn 대신 웨이포인트 번호 원(알림 센터 · 관제 알림 목록과 같은 .ds-wp.is-s)
@@ -430,15 +524,17 @@
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
-    const H8 = V61 && window.APRISM_HIST ? (() => { const cd = COND[k], numOf = q => { const mm = String(q || '').match(/-?\d+(?:\.\d+)?/); return mm ? +mm[0] : NaN; };
+    // [12/10 디자이너] v6.1 측정 이력 보기 둘 — 목록(v6 표), 그래프(꺾은선, 기본)
+    const hSeg = V61 ? `<div class="ds-seg rq61-hseg" role="group" aria-label="측정 이력 보기">${[['list', '목록'], ['graph', '그래프']].map(([q, l]) => `<button type="button" class="ds-tab${histMode === q ? ' on' : ''}" data-hmode="${q}" aria-pressed="${histMode === q}">${l}</button>`).join('')}</div>` : '';
+    const H8 = V61 && histMode === 'graph' && window.APRISM_HIST ? (() => { const cd = COND[k], numOf = q => { const mm = String(q || '').match(/-?\d+(?:\.\d+)?/); return mm ? +mm[0] : NaN; };
       const o = {k, wp, st: st === 'done' ? 'crit' : st, t: x[3] || '', hist: hist.slice(0, 3), todayAct: RQ ? rqLine(RQ) : st === 'done' ? RQ_DONE : '요청 전'};
       if(k === '안전감지') Object.assign(o, {g:'count', v: st === 'ok' || st === 'plan' ? 0 : 1});
       else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
       else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
       else return '';
-      if(RQ) o.req = {t: RQ.t, next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10] 그래프에 요청 시각과 다음 측정 자리
-      return `<div class="sth"><b>측정 이력</b><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span><span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span></div>${APRISM_HIST.html(o, histPer, {compact: true})}`; })() : '';
-    const histV6 = H8 || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
+      if(RQ) o.req = {t: RQ.t, lab: '시작', next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10] 그래프에 요청 시각과 다음 측정 자리
+      return `<div class="sth"><b>측정 이력</b><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span><span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>${hSeg}</div>${APRISM_HIST.html(o, histPer, {compact: true})}`; })() : '';
+    const histV6 = H8 || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}${hSeg}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
     const backTo = V61 ? (scope==='all' ? '전체 미션' : ((window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis)) || M[scope].mis)) : '';
     return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
@@ -451,7 +547,7 @@
               ${V7 || (V6 && !lks.length) ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>
           </div>
         </div>
-        <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k) : reqSide(sug, RQ, nextM)) : side}</div>
+        <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k, dt.mi + '|' + k + '|' + wp) : reqSide(sug, RQ, nextM)) : side}</div>
       </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}`;
   }
   const STD = {'안전감지':'미착용 0명','누출감지':'55% 미만','온도감지':'40 ℃ 미만','계기인식':'0.60 ~ 0.80 MPa','이상음향':'19.0 미만','부분방전':'8.60 미만'};
@@ -1060,10 +1156,26 @@
         const acts = [...v.querySelectorAll('.lvD .c1x')].filter(l => l.querySelector('input:checked')).map(l => l.querySelector('b').textContent);
         const c0 = v.querySelector('.lvD .c1x input:checked'), to0 = c0 ? c0.closest('.c1x').querySelector('small').textContent : '현장 작업자';
         const memo = (v.querySelector('#sfMemo') || {}).value || '';
+        if(V61 && !acts.length){ toast('고른 조치 없음, 하나 이상 고름'); return; }
         if(m.rs && m.rs[dt.k]){ const w = dt.w || wpOf(m.r[dt.k]), it = m.rs[dt.k].find(y => wpOf(y)===w); if(it){ it[4] = '10:17'; } sync(m, dt.mi); dt.w = w; }
         else { m.r[dt.k][4] = '10:17'; }
-        if(D7) reqSend(dt.mi, dt.k, dt.wp, {acts, memo:memo.trim(), who:to0.split(',')[0].trim()});
+        if(D7) reqSend(dt.mi, dt.k, dt.wp, Object.assign({acts, memo:memo.trim(), who:to0.split(',')[0].trim()}, V61 ? {next:dt.next} : {}));
         return render(); }
+      // [12/10 v6.1] 직접 연락 줄, 조치 추가, 기록 추가, 다른 조치하기, 관제로 돌아가기
+      const dkey = dt.mi + '|' + dt.k + '|' + dt.wp, R61 = V61 && REQ[dkey];
+      const ctb = R61 && e.target.closest('[data-ca]'); if(ctb){ return ctAct(dkey, +ctb.dataset.ct, ctb.dataset.ca, ctb.dataset.who); }
+      const cta = R61 && e.target.closest('[data-ctadd]'); if(cta){ const l = cta.dataset.ctadd, c = ctFrom(dt.mi, dt.k, [l], 'wait')[0];
+        R61.contacts.push(c); if(!R61.acts.includes(l)) R61.acts.push(l); if(R61.st === 'work'){ R61.st = 'wait'; }   // 연락할 줄이 다시 생기면 연락 중으로
+        R61.log.push([tNext(R61), `조치 추가: ${l}`]); hPut(dkey); return; }
+      if(R61 && e.target.closest('[data-logadd]')){ logEdit = dkey; render(); const q = v.querySelector('[data-login]'); if(q) q.focus(); return; }
+      if(R61 && e.target.closest('[data-other]')){ const nx = preList(dt.mi, dkey)[0]; if(!nx) return;
+        const from = {mi:dt.mi, k:dt.k, w:dt.wp};
+        dt = {mi:dt.mi, k:nx.k, w:nx.w}; render();
+        toast(`${from.k} ${RQ_WORD[R61.st]}, 다음 조치 전: ${nx.k}(${WORD[nx.s]})`, () => { dt = from; render(); }, `${from.k} 보기`); return; }
+      if(R61 && e.target.closest('[data-toctl]')){   // 관제가 돌아온 뒤 토스트로 이 건을 알림(main-v7-1 monitor.js)
+        try { sessionStorage.setItem('aprism-sf-back', JSON.stringify({wp:dt.wp, k:dt.k, st:R61.st, next:String(R61.next || '').replace(/^오늘\s*/, ''), url:location.pathname + '?mission=' + encodeURIComponent(M[dt.mi].mis) + '&detect=' + encodeURIComponent(dt.k)})); } catch(x){ /* 저장 막힘 */ }
+        return; }
+      if(e.target.closest('[data-hmode]')){ histMode = e.target.closest('[data-hmode]').dataset.hmode; return render(); }
       if(e.target.closest('[data-reqdone]')){ reqStep(dt.mi + '|' + dt.k + '|' + dt.wp, 'done'); return; }
       if(e.target.closest('[data-dret]')){ dt = {mi:dt.mi, k:dt.from.k, w:dt.from.w}; return render(); }
       if(e.target.closest('[data-dretx]')){ delete dt.from; return render(); }
@@ -1080,7 +1192,10 @@
   });
   // 시연 — 다른 미션에 새 위험이 들어온 상태(레일 점 깜빡임 · 새로 표시). 화면에는 단추를 두지 않고 콘솔에서 부른다(APRISM_SAFETY.fire · reset)
   //   [11/10 v7] v7 에서는 뺐다 — 관제에 없는 알림(WP-104 변압기)이라 네 화면이 같은 알림을 본다는 규칙과 어긋난다(디자이너). v6 · v5 는 그대로
-  window.APRISM_SAFETY = S7 ? { reset(){ mapF = {}; init(); dt = null; render(); } } : {
+  // [12/10 v6.1 Figma 3332:2601 7] 재측정 정상 → 조치 완료(시연: 콘솔 APRISM_SAFETY.remeasure() 또는 주소 ?remeasure=1). 현장 조치 중인 건만
+  function remeasure(){ Object.keys(REQ).forEach(key => { const R = REQ[key]; if(!R || R.st !== 'work') return;
+    R.st = 'done'; R.t3 = String(R.next || '오늘 14:00').replace(/^오늘\s*/, ''); (R.log = R.log || []).push([R.t3, '재측정 정상, 조치 완료']); hPut(key); toast(`${reqName(key)} 재측정 정상, 조치 완료`); }); }
+  window.APRISM_SAFETY = S7 ? { reset(){ mapF = {}; init(); dt = null; render(); }, remeasure } : {
     fire(){ if(fired) return; fired = true; newSeen = false; if(scope===1) scope = 0; M[NEWR[0]].r[NEWR[1]] = NEWR[2].slice(); toasts.unshift({mi:NEWR[0], k:NEWR[1]}); render(); },
     reset(){ mapF = {}; init(); dt = null; render(); }
   };
@@ -1097,6 +1212,7 @@
   //   관제 미션(screen.js)과 이 화면 미션은 아직 임시 값이라 이름이 어긋날 수 있다 — 같은 이름, 이름 포함 순으로 찾고 못 찾으면 미션 전체.
   //   감지 종류가 이 화면 여섯에 없거나(진동감지) 그 미션이 판정하지 않으면 미션 카드 화면까지만 간다.
   const qs = new URLSearchParams(location.search), qm = qs.get('mission'), qk = qs.get('detect');
+  if(V61 && qs.get('remeasure') === '1') setTimeout(remeasure, 800);
   if(qm || qk){
     let mi = qm ? M.findIndex(m => m.mis===qm) : -1;
     if(mi < 0 && qm) mi = M.findIndex(m => qm.includes(m.mis) || m.mis.includes(qm));

@@ -164,7 +164,7 @@
     DONE[0].time = "10:19:10";
   }
   // [11/23 디자이너] v7 — 조치 요청된 알림을 미션 관제(monitor.js V7Q)와 같은 꼴로: 기본 기록도 같은 두 건, 줄 아래 진행 단계 + 받는 사람
-  var DONE_ST = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
+  var DONE_ST = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
   if (V7B) {
     // [11/26] 기본 기록 두 건은 알림 데이터 한 곳(alert-data-v7.js doneBase). 전체 미션은 요청한 사람 칸을 쓰지 않음
     DONE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function (d) { delete d.who; return d; }) : [];

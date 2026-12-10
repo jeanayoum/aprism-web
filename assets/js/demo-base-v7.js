@@ -22,7 +22,15 @@
       fe1: { name: "김현우", team: "설비팀" },
       fe2: { name: "박지훈", team: "설비팀" },
       el1: { name: "이도윤", team: "전기팀" },
-      sa1: { name: "최서연", team: "안전관리팀" }
+      sa1: { name: "최서연", team: "안전관리팀" },
+      // [12/10] 직접 연락에서 받은 사람 고르기(안전진단 v6.1): 작업 감독자, 운전원, 계측팀, 전기팀 둘째
+      sv1: { name: "정민호", team: "작업 감독자" },
+      sv2: { name: "한지수", team: "작업 감독자" },
+      wk1: { name: "오승현", team: "운전원" },
+      wk2: { name: "강유진", team: "운전원" },
+      ms1: { name: "윤태호", team: "계측팀" },
+      ms2: { name: "서하늘", team: "계측팀" },
+      el2: { name: "문가영", team: "전기팀" }
     },
     // 로봇: 번호 → 이름
     robots: { r00: "Robot 00", r01: "Robot 01", r02: "Robot 02", r03: "Robot 03", r04: "Robot 04", r05: "Robot 05", r06: "Robot 06", r07: "Robot 07", r08: "Robot 08", r09: "Robot 09", r10: "Robot 10", r11: "Robot 11", r12: "Robot 12" },

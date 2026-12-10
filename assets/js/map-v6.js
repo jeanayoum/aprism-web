@@ -3502,7 +3502,7 @@
    *   2단계(지금 고리 = 로딩): 지금 단계 + 시각 — 응답 대기 · 현장 조치 중(고리가 돈다) · 조치 완료(체크, 멈춤). 말은 안전진단과 같다
    *   기록은 조치 요청 한 곳(alert-data-v7.js S7.req) — 이 로봇 · 이 지점의 알림 중 요청된 것. 없으면 예전 칸 그대로
    */
-  var WP_ST = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
+  var WP_ST = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
   function wpProgress(info, dl) {
     var box = wpBox.querySelector(".mwp-prog");
     var S7 = window.APRISM_ALERTS7, all = S7 ? S7.req.all() : {}, rb = +activeRobot();

@@ -636,13 +636,58 @@ body.ver-6-1 .sf .mx2 tr.memo .dlogo { margin-right: var(--space-4); vertical-al
 /* [12/10 v6.1] 표 보기 첫 칸 글자를 위 "라이브" 점과 같은 선에(예전 36 → 24, 판 왼쪽 20 + 라이브 배지 안쪽 4). 미션 표, 전체 미션 표 */
 body.ver-6.ver-6-1 .sf .ewrap .mx tr > :first-child, body.ver-6.ver-6-1 .sf .mtbw .mtb tr > :first-child { padding-left: var(--space-24); }
 body.ver-6.ver-6-1 .sf .lvh.is-plain { margin-left: calc(var(--space-4) * -1); }   /* 면 없는 라이브 배지는 안쪽 4 만큼 바깥으로(bleed) — 점이 카드, 표 첫 칸 글자와 같은 선 */
-/* [12/10 디자이너] 안전진단 v6.1 감지 상세 — 조치 요청 뒤 오른쪽 칸(safety.js reqSide61): DELTA 판은 보낸 조치(결과 꼴) + 메모, 머리 오른쪽 "10:17 요청됨".
-   아래 "조치 진행" 판(상세 다른 판과 같은 .lvA 면, 머리 .sth + 진행 배지)에 처리 흐름 전체(공통 처리 단계 .mwp-steps.is-full). 진행 중이면 [조치 완료 확인] 판 폭 */
-body.ver-6-1 .sf .lvD > .rq61 { margin-top: var(--space-8); }
-body.ver-6-1 .sf .rq61 .sth { display: flex; align-items: center; gap: var(--space-8); }
-body.ver-6-1 .sf .rq61 .sth .rqp-b { margin-left: auto; }
-body.ver-6-1 .sf .rq61-b { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-4) var(--space-8) var(--space-8); }
-body.ver-6-1 .sf .rq61 .rqd { width: 100%; }
-body.ver-6-1 .sf .dl.is-sent61 .hh { display: flex; align-items: center; }
-body.ver-6-1 .sf .dl.is-sent61 .rq61-t { margin-left: auto; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
-body.ver-6-1 .sf .dl.is-sent61 .rq61-memo { margin: var(--space-0); white-space: pre-wrap; word-break: keep-all; }
+/* [12/10 디자이너, Figma 3332:2601] 안전진단 v6.1 감지 상세 오른쪽 칸 — 조치 시작 → 직접 연락 → 재측정으로 자동 완료(safety.js reqSide61).
+   칸은 상세 높이를 다 채우고 아래 버튼 줄(.rq61-foot: [이대로 조치 시작] 또는 [다른 조치하기] [관제로 돌아가기] + 도움말)은 칸 아래 끝에 붙음 */
+body.ver-6-1 .sf .sfsc > .dB { flex: 1 0 auto; }
+body.ver-6-1 .sf .dB > .lvD { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); min-height: 0; }
+body.ver-6-1 .sf .lvD > .rq61-foot { margin-top: auto; }
+body.ver-6-1 .sf .rq61-foot .rqx { margin-top: var(--space-0); }
+body.ver-6-1 .sf .rq61-btns { display: flex; gap: var(--space-8); }
+body.ver-6-1 .sf .rq61-btns > .btn { flex: 1 1 0; justify-content: center; text-decoration: none; }
+body.ver-6-1 .sf .rq61-help { margin: var(--space-8) var(--space-0) var(--space-0); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); text-align: center; word-break: keep-all; }
+/* DELTA 조치 진행 판: 머리(워드마크 + 진행 배지) → 제안 한 줄 → 시작, 경과 → 전할 말 → 직접 연락 → 기록 */
+body.ver-6-1 .sf .dl.rq61 { display: flex; flex-direction: column; gap: var(--space-12); }
+body.ver-6-1 .sf .dl.rq61 .hh { display: flex; align-items: center; }
+body.ver-6-1 .sf .dl.rq61 .hh .rqp-b { margin-left: auto; }
+body.ver-6-1 .sf .rq61-meta { display: flex; justify-content: space-between; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61 time { font-family: var(--font-family-mono); }
+body.ver-6-1 .sf .rq61-el time { color: var(--text-primary); }
+body.ver-6-1 .sf .rq61-memo { margin: var(--space-0); white-space: pre-wrap; word-break: keep-all; }
+body.ver-6-1 .sf .rq61-memo > span { display: block; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-sec { display: flex; flex-direction: column; gap: var(--space-8); }
+body.ver-6-1 .sf .rq61-sh { display: flex; align-items: baseline; gap: var(--space-8); font-size: var(--font-size-13); line-height: var(--font-line-height-20); color: var(--text-primary); }
+body.ver-6-1 .sf .rq61-n { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+body.ver-6-1 .sf .rq61-cts, body.ver-6-1 .sf .rq61-log { list-style: none; margin: var(--space-0); padding: var(--space-0); display: flex; flex-direction: column; }
+body.ver-6-1 .sf .rq61-cts { gap: var(--space-4); }
+/* 연락 줄: 수단 아이콘 16 + 조치 이름 14/20, 받는 곳 12/18, 상태 12/18, 버튼(Small 26). 연락 전 줄은 왼쪽 주의 띠 2 + 점, 첫 줄 점만 경보 박자로 */
+body.ver-6-1 .sf .rq61-ct { position: relative; display: grid; grid-template-columns: var(--ds-icon-16) minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border-radius: var(--radius-4); background-color: var(--bg-cell); }
+body.ver-6-1 .sf .rq61-ct.is-todo, body.ver-6-1 .sf .rq61-ct.is-call, body.ver-6-1 .sf .rq61-ct.is-pick { box-shadow: inset 2px 0 0 var(--status-warning-icon); }
+body.ver-6-1 .sf .rq61-ct.is-done .rq61-cl b { color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61-ic { margin-top: var(--space-2); color: var(--text-secondary); background-color: currentColor; }
+body.ver-6-1 .sf .rq61-cb { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+body.ver-6-1 .sf .rq61-cl { display: flex; flex-direction: column; }
+body.ver-6-1 .sf .rq61-cl b { font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-primary); }
+body.ver-6-1 .sf .rq61-to, body.ver-6-1 .sf .rq61-cs { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-cs { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61-cs.is-todo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background-color: var(--status-warning-icon); }
+body.ver-6-1 .sf .rq61-ct.is-first .rq61-cs.is-todo::before { animation: rq61-beat var(--ds-alert-beat, 2s) ease-in-out infinite; }
+@keyframes rq61-beat { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { body.ver-6-1 .sf .rq61-ct.is-first .rq61-cs.is-todo::before { animation: none; } }
+body.ver-6-1 .sf .rq61-cs.is-call { color: var(--status-info-text); }
+body.ver-6-1 .sf .rq61-cs.is-fail { color: var(--status-warning-text); }
+body.ver-6-1 .sf .rq61-cs .i { color: var(--text-tertiary); background-color: currentColor; }
+body.ver-6-1 .sf .rq61-ca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-4); }
+body.ver-6-1 .sf .rq61-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+body.ver-6-1 .sf .rq61-rc { margin-left: var(--space-4); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-in { width: 100%; height: var(--size-control-sm); padding: var(--space-0) var(--space-12); font-size: var(--font-size-14); color: var(--text-primary); }
+body.ver-6-1 .sf .rq61-add { display: flex; flex-direction: column; gap: var(--space-4); }
+body.ver-6-1 .sf .rq61-al { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+/* 기록: 시각(Mono 12) + 글 12/18 */
+body.ver-6-1 .sf .rq61-log { gap: var(--space-4); }
+body.ver-6-1 .sf .rq61-log li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61-log time { color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-la { align-self: flex-start; }
+/* 감지 탭의 진행 표식(연락 중 시계 회색, 현장 조치 중 진행 원 파랑) + 측정 이력 보기 전환 */
+body.ver-6-1 .sf .tb .rq61-tic { margin-left: var(--space-4); background-color: currentColor; color: var(--text-tertiary); }
+body.ver-6-1 .sf .tb .rq61-tic.is-work { color: var(--status-info-icon); }
+body.ver-6-1 .sf .rq61-hseg { margin-left: var(--space-8); }

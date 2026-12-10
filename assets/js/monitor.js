@@ -482,6 +482,7 @@
    */
   var V7Q = body.classList.contains("ver-7") && document.documentElement.lang !== "en";
   var DONE_ST = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
+  if (body.classList.contains("ver-7-1")) { DONE_ST.wait = "연락 중"; }   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
   if (V7Q) {
     // [11/26] 기본 기록 두 건은 알림 데이터 한 곳(alert-data-v7.js doneBase). 관제는 미션 이름 칸을 쓰지 않음
     DONE_BASE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function (d) { delete d.mission; return d; }) : [];
@@ -741,7 +742,8 @@
       var line = el("span", "done-how done-stage t-caption is-" + st);
       // [11/23 디자이너] 조치 완료면 결과를 쉼표로 이어 붙인다(조치 완료, 정상) — 결과는 조치 완료 기록(res)에서, 없으면 단계만
       var res = st === "done" ? ((rq && rq.res) || d.res || "") : "";
-      var stw = el("span", "done-st"); stw.appendChild(el("span", "done-st-t", DONE_ST[st] + (res ? ", " + res : ""))); line.appendChild(stw);
+      var nxt = st === "work" && rq && rq.next && body.classList.contains("ver-7-1") ? String(rq.next).replace(/^오늘\s*/, "") + " 재측정으로 확인" : "";   // [12/10] 완료는 재측정으로만
+      var stw = el("span", "done-st"); stw.appendChild(el("span", "done-st-t", DONE_ST[st] + (res ? ", " + res : "") + (nxt ? ", " + nxt : ""))); line.appendChild(stw);
       line.appendChild(el("span", null, (rq && rq.to) || d.to || "현장 작업자"));
       // [11/23 디자이너] 요청한 조치 — 마우스를 올리거나 고를 때만 셋째 줄(v6 처럼 평소엔 짧게). 여러 개면 첫 조치 외 n건
       var acts = rq && rq.how && rq.how.length ? rq.how : String(d.how || "").split(/\s*·\s*/).filter(Boolean);
@@ -1569,6 +1571,7 @@
     var toastMsg = $("[data-ma-toast-msg]");
     var undoBtn = $("[data-ma-undo]");
     var toastTimer = null;
+    var toastGo = null;   // [12/10] 열기 토스트([다시 보기])가 갈 주소
     var lastDone = null;   // 되돌릴 거리 — 토스트가 떠 있는 동안만 들고 있다
     var busy = false;
 
@@ -1584,6 +1587,7 @@
 
     function hideToast() {
       clearTimeout(toastTimer);
+      if (toastGo) { toastGo = null; if (undoBtn) { setTimeout(function () { undoBtn.textContent = "되돌리기"; }, 400); } }   // [12/10] 열기 토스트가 끝나면 단추 글 되돌림
       if (toast) { if (toast.classList.contains("ds-toast") && window.ds && ds.toastHide) { ds.toastHide(toast); } else { toast.hidden = true; } }
       lastDone = null;
     }
@@ -1910,7 +1914,26 @@
         hideToast();
         render();
     }
-    if (undoBtn) { undoBtn.addEventListener("click", undoLast); }
+    if (undoBtn) { undoBtn.addEventListener("click", function () { if (toastGo) { var u = toastGo; hideToast(); (window.top || window).location.href = u; return; } undoLast(); }); }
+    /*
+     * [12/10 v7.1, 안전진단 v6.1 Figma 3332:2601 6~7] 안전진단 상세 [관제로 돌아가기]로 오면 그 건을 토스트로 한 번 알림 + [다시 보기](상세로).
+     *   안전진단이 sessionStorage 'aprism-sf-back' {wp, k, st, next, url} 을 남김. 읽으면 지움
+     */
+    if (body.classList.contains("ver-7-1") && toast) {
+      var sfBack = null;
+      try { sfBack = JSON.parse(sessionStorage.getItem("aprism-sf-back") || "null"); sessionStorage.removeItem("aprism-sf-back"); } catch (e) { sfBack = null; }
+      if (sfBack && sfBack.wp) {
+        setTimeout(function () {
+          toastMsg.textContent = sfBack.wp + " " + sfBack.k + (sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중");
+          if (undoBtn) { undoBtn.textContent = "다시 보기"; }
+          toastGo = sfBack.url;
+          if (window.ds && ds.toastPlace) { toast.classList.remove("is-out"); ds.toastPlace(toast); }
+          toast.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(hideToast, window.ds && ds.TOAST_ACT_MS ? ds.TOAST_ACT_MS : 5000);
+        }, 600);
+      }
+    }
 
     // 단계를 바꾸면(주소 #…) 들고 있던 되돌리기도 버린다.
     document.addEventListener("aprism:monitor-reset", hideToast);

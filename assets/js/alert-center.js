@@ -363,7 +363,7 @@
    *   관제 조치 요청된 알림과 같은 단계(현장 응답 대기 · 현장 조치 중 · 조치 완료)와 받는 사람을 보인다.
    *   단계는 요청 기록(S7.req)이 먼저, 없으면 시안 값(오늘 5건은 관제 기록과 같게), 지난 날은 조치 완료
    */
-  var STAGE_W = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
+  var STAGE_W = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
   var STAGE7 = { "C-1": "done", "C-2": "wait", "C-3": "work", "C-4": "done", "C-5": "done" };
   function stageOf(a) {
     var S = window.APRISM_ALERTS7, d = a.done || {}, rq = S && d.reqId ? S.req.all()[d.reqId] : null;
