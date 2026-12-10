@@ -214,9 +214,9 @@
         <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건</summary>
           <ol class="rq61-log">${log}</ol>
           ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용 입력 후 Enter" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</details></div>
-      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다른 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div>`;
+      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다음 알림 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div>`;
   }
-  // 같은 미션의 조치 전 감지(위험 먼저, 감지 순서) — [다른 조치하기], 도움말 "조치 전 N건"
+  // 같은 미션의 조치 전 감지(위험 먼저, 감지 순서) — [다음 알림 조치하기], 도움말 "조치 전 N건"
   function preList(mi, skip){
     const out = [];
     K.forEach(k2 => { if(!M[mi].r[k2]) return; itemsOf(mi, k2).forEach(it => { const w2 = wpOf(it), key = mi + '|' + k2 + '|' + w2;
@@ -1192,7 +1192,7 @@
         else { m.r[dt.k][4] = '10:17'; }
         if(D7) reqSend(dt.mi, dt.k, dt.wp, Object.assign({acts, memo:memo.trim(), who:to0.split(',')[0].trim()}, V61 ? {next:dt.next} : {}));
         return render(); }
-      // [12/10 v6.1] 직접 연락 줄, 조치 추가, 기록 추가, 다른 조치하기, 관제로 돌아가기
+      // [12/10 v6.1] 직접 연락 줄, 조치 추가, 기록 추가, 다음 알림 조치하기, 관제로 돌아가기
       const dkey = dt.mi + '|' + dt.k + '|' + dt.wp, R61 = V61 && REQ[dkey];
       const ctb = R61 && e.target.closest('[data-ca]'); if(ctb){ return ctAct(dkey, +ctb.dataset.ct, ctb.dataset.ca, ctb.dataset.who); }
       const cta = R61 && e.target.closest('[data-ctadd]'); if(cta){ const l = cta.dataset.ctadd, c = ctFrom(dt.mi, dt.k, [l], 'wait')[0];
