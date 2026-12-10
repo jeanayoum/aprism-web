@@ -42,7 +42,7 @@
   function C() { return ctx && ctx.isLight() ? Object.assign({}, S, SL) : S; }
   var LAB = document.documentElement.hasAttribute("data-fx-lab");
   if (/[?&]fx=off/.test(window.location.search)) { S.on = false; }
-  if (/[?&]lite=1/.test(window.location.search)) { S.on = false; }   // [12/02] ?lite=1 가벼운 버전도 연출 끔(배율 1, 초당 30번은 building.js)
+  if (/[?&]lite=1/.test(window.location.search) || window.APRISM_LITE === true) { S.on = false; }   // [12/02] ?lite=1 가벼운 버전도 연출 끔(배율 1, 초당 30번은 building.js)
 
   var ctx = null, T = null, composer = null, P = {}, ready = false;
   var nrt = null, nMat = null, skyTex = null, skyTexL = null, fog = null, pool = null, ray = null, ndc = null;

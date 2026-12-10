@@ -375,6 +375,34 @@ window.APRISM_ROBOT_LABEL = function (x) {
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", offMenus); } else { offMenus(); }
 })();
 
+/* [12/10] 가벼운 모드 — v7.1 관제, 안전진단 v6.1, 보고서 v7 은 느린 PC 에서만 저절로 켜짐. 예전 판은 주소 ?lite=1 일 때만(그대로)
+ *   지도(map-v6.js), 건물(building.js)이 처음 몇 초 그리는 간격을 재서 초당 50번을 못 그리면 APRISM_LITE_ON() → 그 자리에서 효과를 끄고
+ *   이 기기에 기록(localStorage aprism-lite-auto) → 다음 화면부터는 처음부터 가벼운 모드
+ *   ?lite=1 강제로 켬, ?lite=0 강제로 끔(이 기기 기록도 지움). 둘 다 이 탭을 닫을 때까지 다른 화면에도 그대로(sessionStorage)
+ *   켜지면 html[data-lite]. 화면 쪽은 window.APRISM_LITE 를 읽고, 도중에 켜질 때는 "aprism:lite" 사건을 받음
+ *   map-v6.js, building.js 보다 먼저 읽혀야 함(머리의 ds-v7.js) */
+(function () {
+  "use strict";
+  if (!/(-v7-1[^\/]*|\/safety-v6-1|\/report-v7)\.html$/.test(location.pathname)) { return; }
+  var LQ = /[?&]lite=([01])(?![\w-])/.exec(location.search), force = null, auto = false;
+  try {
+    if (LQ) { sessionStorage.setItem("aprism-lite-force", LQ[1]); if (LQ[1] === "0") { localStorage.removeItem("aprism-lite-auto"); } }
+    force = sessionStorage.getItem("aprism-lite-force");
+    auto = localStorage.getItem("aprism-lite-auto") === "1";
+  } catch (e) { force = LQ ? LQ[1] : null; }
+  window.APRISM_LITE = force === "1" || (force !== "0" && auto);
+  window.APRISM_LITE_AUTO = force == null;   // 강제 값이 없을 때만 저절로 켬
+  if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
+  window.APRISM_LITE_ON = function () {
+    if (window.APRISM_LITE || !window.APRISM_LITE_AUTO) { return false; }
+    window.APRISM_LITE = true;
+    try { localStorage.setItem("aprism-lite-auto", "1"); } catch (e) { /* 기록 못 해도 이 화면은 켬 */ }
+    document.documentElement.setAttribute("data-lite", "1");
+    window.dispatchEvent(new Event("aprism:lite"));
+    return true;
+  };
+})();
+
 /* [12/08] 발열 진단 스위치 ?off=blur,glow,anim,map,orb — 주소에 붙였을 때만 켜짐(평소 화면과 상관없음). 맥북에서 하나씩 꺼 보며 활성 상태 보기의 GPU % 를 견줌.
  *   blur 판 흐림(backdrop-filter) · glow = edge + surge + filter · edge 테두리 경보 빛 · surge 지도 틀 파동 층 · filter 모든 filter · r2 걷는 로봇 그림 · shimmer 문구 반짝임, 경로 흐름 · pins 지도 위 HTML 표식 층 · ring 지도 틀 테두리 링 · blurpanel 로봇 패널 흐림만 · blursmall 지도 도구, Delta 흐림만 · blurtools · blurdelta · blurbtn 은 그 셋을 하나씩
  *   anim CSS 애니메이션, 바뀜 멈춤 · map 3D 지도 그리기 멈춤(map-v6.js) · orb Delta 오브 멈춤(prism-orb.js) · all 전부 */
@@ -500,7 +528,7 @@ window.APRISM_GLASS = (function () {
     tg.putImageData(img, 0, 0);
   }
   function tick(src, view, renderer) {
-    if (OFF || !src || !renderer || !document.body || !document.body.classList.contains("ver-7")) { return; }
+    if (OFF || window.APRISM_LITE || !src || !renderer || !document.body || !document.body.classList.contains("ver-7")) { return; }
     var now = performance.now();
     if (now - last < STEP - 4) { lastDraw = now; return; }   // 지도는 그리고 있음 — 진짜 흐림으로 돌아가지 않게만
     last = now;

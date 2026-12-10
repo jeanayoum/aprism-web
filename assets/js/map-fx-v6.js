@@ -48,7 +48,7 @@
   var LAB = document.documentElement.hasAttribute("data-fx-lab");
   var FPS = LAB || /[?&]fps/.test(window.location.search);   // ?fps — 운영 화면에서도 지도 fps 를 띄운다(버벅임 확인용)
   if (/[?&]fx=off/.test(window.location.search)) { S.on = false; }   // ?fx=off — 효과 없이 연다(전후 비교 · 느린 PC)
-  if (/[?&]lite=1/.test(window.location.search)) { S.on = false; }   // [12/02] ?lite=1 가벼운 버전도 효과 끔(배율 1 은 map-v6.js)
+  if (/[?&]lite=1/.test(window.location.search) || window.APRISM_LITE === true) { S.on = false; }   // [12/02] ?lite=1 가벼운 버전도 효과 끔(배율 1 은 map-v6.js)
   // ?fxset=tone:ACES,envAmt:0.2 — 값을 주소로 넘긴다. 마음에 드는 조합을 링크 하나로 나눌 수 있다.
   ((window.location.search.match(/[?&]fxset=([^&]+)/) || [])[1] || "").split(",").forEach(function (kv) {
     var p = decodeURIComponent(kv).split(":");
@@ -64,7 +64,9 @@
   var fps = { n: 0, t0: 0, v: 0 };
   var pr0 = 0, shSig = "";   // 효과 없던 때의 캔버스 배율 · 그림자를 마지막으로 구운 때의 덩이 상태
 
-  window.APRISM_MAP_FX = { init: init, render: render, S: S, tier: tier, stats: stats };
+  window.APRISM_MAP_FX = { init: init, render: render, S: S, tier: tier, stats: stats, lite: lite };
+  // [12/10] 가벼운 모드가 도중에 켜지면(map-v6.js) 효과를 끄고 운영 화면 값으로 되돌림. 배율은 1(테마 바뀔 때 sync 가 다시 2 로 올리지 않게)
+  function lite() { S.on = false; pr0 = 1; sync(); }
 
   /*
    * [12/01 성능 실험실] 품질 단계 — 느린 기기에서 덜 보이는 것부터 줄인다(레이싱 게임 Project Endurance 의 단계 방식 참고).

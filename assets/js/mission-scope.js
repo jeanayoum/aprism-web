@@ -44,7 +44,7 @@
   var askedFloor = (/[?&]floor=(B\d+)/.exec(location.search) || [])[1] || null;
 
   // 전체 건물로 나가는 링크 — 테마 같은 보기 설정은 들고 간다.
-  var keep = (location.search.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || [])
+  var keep = (location.search.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || [])
     .map(function (q) { return q.slice(1); }).join("&");
   if (keep) {
     Array.prototype.forEach.call(document.querySelectorAll("[data-building-link]"), function (a) {

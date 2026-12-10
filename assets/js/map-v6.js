@@ -438,7 +438,7 @@
    * [12/02] 가벼운 버전 ?lite=1 — 느린 PC 용. 지도 효과(후처리) 끔, 실시간 그림자 끔, 지도 배율 1(평소 2배로 그려 줄임), 다시 그리기 초당 30번.
    *   주소에 없으면 지금과 같다. map-fx-v6.js 도 같은 주소를 읽어 효과를 끈다
    */
-  window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
+  if (typeof window.APRISM_LITE !== "boolean") { window.APRISM_LITE = /[?&]lite=1/.test(window.location.search); }   // [12/10] v7.1 은 ds-v7.js 가 먼저 정함(느린 PC 기록, ?lite=0)
   if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
   (function () {
     var m = /[?&]fpscap=(\d+)/.exec(window.location.search);
@@ -447,6 +447,7 @@
   })();
   function govWatch(t) {
     if (!GOV.auto) { return; }
+    if (bgHidden() || document.hidden) { GOV.prev = 0; return; }   // [12/10] 숨은 탭은 재지 않음(가벼운 모드 판단이 틀리지 않게)
     if (!GOV.t0) { GOV.t0 = t; }
     var d = GOV.prev ? t - GOV.prev : 0;
     GOV.prev = t;
@@ -458,11 +459,27 @@
     var s = GOV.iv.slice().sort(function (a, b) { return a - b; }), mid = s[s.length >> 1];
     GOV.mid = Math.round(mid);
     GOV.iv = [];
-    if (mid > 20) { GOV.cap = 1000 / 30; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "30"); }
+    if (mid > 20) {
+      GOV.cap = 1000 / 30; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "30");
+      if (window.APRISM_LITE_ON) { window.APRISM_LITE_ON(); }   // [12/10] v7.1 — 느린 PC 로 보이면 가벼운 모드를 켜고 기기에 기록(ds-v7.js), 아래 aprism:lite 가 효과를 끔
+    }
     /* [12/08] 고주사율 화면(맥북 ProMotion 120Hz, 144Hz 모니터)은 갱신 두 번에 한 번만 그린다 — 지도를 초당 120번 그리면 GPU 가 꽉 차 뜨거워졌다.
      *   늘 "두 번에 한 번"이라 간격이 고르다(10/29 에 15ms 로 자르다 75, 144Hz 에서 들쭉날쭉했던 것과 다름). 120Hz → 60, 144Hz → 72. ?fpscap= 이 있으면 그 값 */
     else if (mid < 12) { GOV.cap = mid * 2; GOV.auto = false; document.documentElement.setAttribute("data-map-cap", "half"); }
   }
+  /* [12/10] 가벼운 모드가 도중에 켜짐(ds-v7.js APRISM_LITE_ON) — 처음부터 ?lite=1 로 연 것과 같게: 지도 효과 끔, 배율 1, 그림자 끔, 초당 30번.
+   *   그림자를 끄면 재질을 새로 짜야 해(needsUpdate) 한 번 잠깐 멈칫할 수 있음 */
+  window.addEventListener("aprism:lite", function () {
+    GOV.auto = false; GOV.cap = 1000 / 30;
+    if (!renderer) { return; }   // 아직 지도를 안 세웠으면 세울 때 APRISM_LITE 를 읽음
+    if (fx && fx.lite) { fx.lite(); }
+    renderer.setPixelRatio(1);
+    if (renderer.shadowMap.enabled) {
+      renderer.shadowMap.enabled = false;
+      if (scene) { scene.traverse(function (o) { if (!o.material) { return; } (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.needsUpdate = true; }); }); }
+    }
+    frame();
+  });
   function frameTick(t) {
     if (t === tickAt) {
       if (!tickTail) { tickTail = window.requestAnimationFrame(function (t2) { tickTail = 0; frameTick(t2); }); }

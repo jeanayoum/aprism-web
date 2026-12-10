@@ -806,7 +806,7 @@
     var held = false;   // [11/11] pause() 로 붙잡아 둔 동안은 탭이 다시 보여도 돌지 않는다
     function play() {
       if (dead || running || held) return;
-      if (reduce && reduce.matches) { still(); return; }
+      if ((reduce && reduce.matches) || (global.APRISM_LITE && global.APRISM_LITE_ON)) { still(); return; }   // [12/10] v7.1 가벼운 모드도 멈춘 그림(ds-v7.js)
       running = true;
       start = 0;
       raf = requestAnimationFrame(tick);
@@ -836,6 +836,7 @@
 
     document.addEventListener("visibilitychange", onVisibility);
     if (reduce && reduce.addEventListener) reduce.addEventListener("change", onMotionChange);
+    global.addEventListener("aprism:lite", onMotionChange);   // [12/10] 가벼운 모드가 도중에 켜지면 멈춘 그림으로
 
     // 컨텍스트를 잃으면 조용히 물러난다 — CSS 자리표시자 원이 다시 나온다.
     canvas.addEventListener("webglcontextlost", function (event) {
@@ -850,6 +851,7 @@
       if (ro) ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       if (reduce && reduce.removeEventListener) reduce.removeEventListener("change", onMotionChange);
+      global.removeEventListener("aprism:lite", onMotionChange);
       host.classList.remove("has-orb");
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     }

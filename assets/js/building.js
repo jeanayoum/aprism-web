@@ -17,7 +17,7 @@
    * [12/02] 가벼운 버전 ?lite=1 — 건물 그림 연출(bld-fx-v6.js 윤곽 빛, 스캔 띠, 그늘, 빛 번짐, 안개) 끔, 배율 1, 다시 그리기 초당 30번.
    *   html[data-lite] 를 붙여 공통 CSS 의 경보 맥박, 새 위험 파동도 멈춘다. 주소에 없으면 그대로
    */
-  window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
+  if (typeof window.APRISM_LITE !== "boolean") { window.APRISM_LITE = /[?&]lite=1/.test(window.location.search); }   // [12/10] v7.1 은 ds-v7.js 가 먼저 정함(느린 PC 기록, ?lite=0)
   if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
 
   var body = document.body;
@@ -235,7 +235,7 @@
   function inScope(f) { return !scopeMission || MISSION_FLOORS[scopeMission].indexOf(f) >= 0; }
   // 전체 미션 보기 주소 — 테마 같은 보기 설정은 들고 간다.
   function allUrl() {
-    var keep = (location.search.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || []).map(function (s) { return s.slice(1); });
+    var keep = (location.search.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || []).map(function (s) { return s.slice(1); });
     return (document.body.classList.contains("ver-6") ? "building-v6.html" : document.body.classList.contains("ver-5") ? "building-v5.html" : "building-v3.html") + (keep.length ? "?" + keep.join("&") : "");
   }
 
@@ -295,7 +295,7 @@
    * 메인 v2.2 로 넘어가기 — 테마 · 팔레트 같은 보기 설정은 들고 간다.
    * ================================================================== */
   function mainUrl(mission, floor) {
-    var keep = (location.search.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || [])
+    var keep = (location.search.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || [])
       .map(function (s) { return s.slice(1); });
     keep.push("mission=" + encodeURIComponent(mission));
     // v3 — 층을 펼쳐 본 뒤 들어가면 그 층으로 연다(mission-scope.js 가 받는다).
@@ -1746,6 +1746,25 @@
     try { var f = window.frameElement; return !!(f && /^v-(building|main)$/.test(f.id) && !f.classList.contains("is-on")); } catch (e) { return false; }
   }
   var liteAt = -1;
+  /* [12/10] 느린 PC 판단(map-v6.js govWatch 와 같은 규칙) — 처음 3초는 빼고, 그린 간격 60번(또는 4초 동안 20번)의 가운데 값이 20ms 넘으면(초당 50번 못 그림)
+   *   가벼운 모드를 켜고 기기에 기록(ds-v7.js APRISM_LITE_ON). 0.4초 넘는 틈(멈춤, 숨은 탭)은 셈하지 않음. 한 번만 판단 */
+  var slow = { t0: 0, iv: [], at: 0, done: false };
+  function slowWatch(t, d) {
+    if (slow.done || document.hidden) { return; }
+    if (!slow.t0) { slow.t0 = t; }
+    if (t - slow.t0 < 3000 || !d || d > 400) { return; }
+    if (!slow.iv.length) { slow.at = t; }
+    slow.iv.push(d);
+    if (slow.iv.length < 60 && !(slow.iv.length >= 20 && t - slow.at > 4000)) { return; }
+    var s = slow.iv.slice().sort(function (a, b) { return a - b; });
+    slow.done = true;
+    if (s[s.length >> 1] > 20) { window.APRISM_LITE_ON(); }
+  }
+  // [12/10] 가벼운 모드가 도중에 켜짐 — 처음부터 ?lite=1 로 연 것과 같게: 연출 끔, 배율 1(초당 30번은 frame 이 APRISM_LITE 를 읽음)
+  window.addEventListener("aprism:lite", function () {
+    if (window.APRISM_BLD_FX) { window.APRISM_BLD_FX.S.on = false; }
+    if (renderer) { renderer.setPixelRatio(1); resize(); }
+  });
   /* [12/08] 고주사율 화면은 갱신 두 번에 한 번만 그린다(map-v6.js 와 같은 규칙). 처음 30번의 갱신 간격 가운데 값이 12ms 미만이면(약 83Hz 넘음) 묶는다 */
   var hzIv = [], hzPrev = 0, halfCap = 0;
   function frame(now) {
@@ -1758,6 +1777,7 @@
     // [12/02] 가벼운 버전 — 초당 30번만 그린다(4ms 는 주사율 흔들림 여유)
     var cap = window.APRISM_LITE ? 1000 / 30 : halfCap;
     if (cap && now && liteAt >= 0 && now - liteAt < cap - 4) { requestAnimationFrame(frame); return; }
+    if (now && !window.APRISM_LITE && window.APRISM_LITE_ON) { slowWatch(now, liteAt >= 0 ? now - liteAt : 0); }
     if (now) { liteAt = now; }
     step(now || performance.now());
     if (fx) { fx.step(now || performance.now()); }   // 연출이 step 이 칠한 색 위에 덧칠한다
