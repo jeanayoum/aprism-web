@@ -1723,10 +1723,8 @@ body.ver-7 .mp-cta {
 body.ver-7 .icon-button:not(.is-xs):not(.modal-close) { box-sizing: border-box !important; width: var(--ds-iconbtn-l) !important; height: var(--ds-iconbtn-l) !important; min-width: var(--ds-iconbtn-l) !important; padding: var(--ds-iconbtn-pad) !important; }
 /* 32 */
 body.ver-7 .icon-button.modal-close { box-sizing: border-box !important; width: var(--ds-iconbtn-m) !important; height: var(--ds-iconbtn-m) !important; padding: var(--ds-iconbtn-pad) !important; }
-/* [12/10] 보고서 달 넘김(.rp-ib, 왼쪽 패널, 달력 판)은 쪽 넘김(.ds-pager)과 같은 24 면 없는 아이콘 버튼 — 32 테, 면 있는 단추가 달 이름(16)보다 무거웠음 */
-body.ver-7 .rp-ib { box-sizing: border-box !important; width: var(--ds-iconbtn-s) !important; height: var(--ds-iconbtn-s) !important; padding: var(--ds-iconbtn-pad-s) !important; border: 0 !important; border-radius: var(--ds-btn-radius) !important; background: none !important; color: var(--text-secondary) !important; transition: background-color var(--ds-motion-fast) var(--ds-ease-base), color var(--ds-motion-fast) var(--ds-ease-base); }
-body.ver-7 .rp-ib:hover:not(:disabled) { background-color: var(--state-hover) !important; color: var(--text-primary) !important; }
-body.ver-7 .rp-mnav > .rp-ib:first-child { margin-left: calc(var(--space-4) * -1) !important; }   /* 끝선에 붙은 면 없는 버튼 bleed — 화살표가 패널 머리 이름과 같은 12 선 */
+/* [12/10] 보고서 달 넘김(.rp-ib, 왼쪽 패널, 달력 판)은 24 면 버튼(보조 버튼 면, 테) — 32 는 달 이름(16)보다 무거웠음. 아이콘 16, 안쪽 4 */
+body.ver-7 .rp-ib { box-sizing: border-box !important; width: var(--ds-iconbtn-s) !important; height: var(--ds-iconbtn-s) !important; padding: var(--ds-iconbtn-pad-s) !important; }
 /* 24, 아이콘 16, 안쪽 여백 4 */
 body.ver-7 .btn.is-xs.ah-report:not(:has(*:not(.i))):not(.z1):not(.z2):not(.z3),
 body.ver-7 .done-fold:not(.z1):not(.z2):not(.z3), body.ver-7 .delta3-close:not(.z1):not(.z2):not(.z3),
