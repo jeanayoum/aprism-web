@@ -633,3 +633,6 @@ body.ver-6-1 .sf .mx2 .cv { cursor: pointer; }
 body.ver-6-1 .sf .mx2 tr.memo td { height: auto; padding-top: var(--space-12); padding-bottom: var(--space-12); white-space: normal; vertical-align: top; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); border-bottom: 0; background-color: color-mix(in srgb, var(--status-info-icon) 8%, var(--bg-page)); }
 body.ver-6-1 .sf .mx2 tr.memo td.c-m0 { display: table-cell; font-weight: var(--font-weight-bold); color: var(--status-info-text); }
 body.ver-6-1 .sf .mx2 tr.memo .dlogo { margin-right: var(--space-4); vertical-align: middle; }
+/* [12/10 v6.1] 표 보기 첫 칸 글자를 위 "라이브" 점과 같은 선에(예전 36 → 24, 판 왼쪽 20 + 라이브 배지 안쪽 4). 미션 표, 전체 미션 표 */
+body.ver-6.ver-6-1 .sf .ewrap .mx tr > :first-child, body.ver-6.ver-6-1 .sf .mtbw .mtb tr > :first-child { padding-left: var(--space-24); }
+body.ver-6.ver-6-1 .sf .lvh.is-plain { margin-left: calc(var(--space-4) * -1); }   /* 면 없는 라이브 배지는 안쪽 4 만큼 바깥으로(bleed) — 점이 카드, 표 첫 칸 글자와 같은 선 */
