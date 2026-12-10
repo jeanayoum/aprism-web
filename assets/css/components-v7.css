@@ -530,6 +530,21 @@ body.ver-7 .mwp-steps > li.is-now > div { display: flex; align-items: baseline; 
 body.ver-7 .mwp-steps > li.is-now .ms-l { font-size: var(--font-size-14); line-height: var(--font-line-height-22); color: var(--text-primary); }
 body.ver-7 .mwp-steps > li.is-now .ms-t { display: none; }
 @keyframes mwp-spin { to { transform: rotate(360deg); } }
+/* 전체 꼴 .is-full (12/10, 안전진단 v6.1 감지 상세 "조치 진행"): 관제(지난 + 지금 둘)와 달리 지난, 지금, 남은 단계를 다 보임.
+ *   줄 = 고리 14 | 이름 14/22 + 보조 12/18(사람, 넘어가는 조건) | 시각 Mono 12. 줄 사이 12, 세로줄 2(지난 border/strong, 나머지 border/default)
+ *   지난 이름 text/secondary, 지금 text/primary 굵게, 남은 단계는 고리 테 border/default + 글 text/tertiary */
+body.ver-7 .mwp-steps.is-full > li { grid-template-columns: 14px 1fr auto; column-gap: var(--space-8); padding-bottom: var(--space-12); }
+body.ver-7 .mwp-steps.is-full > li:last-child { padding-bottom: var(--space-0); }
+body.ver-7 .mwp-steps.is-full > li:not(:last-child)::before { content: ""; position: absolute; left: 6px; top: 18px; bottom: -4px; width: var(--border-width-strong); background-color: var(--border-default); }
+body.ver-7 .mwp-steps.is-full > li.is-past:not(:last-child)::before { background-color: var(--border-strong); }
+body.ver-7 .mwp-steps.is-full > li:not(.is-past):not(.is-now) > i { width: 14px; height: 14px; margin-top: var(--space-4); border: var(--border-width-strong) solid var(--border-default); }
+body.ver-7 .mwp-steps.is-full > li > div { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-0); min-width: 0; }
+body.ver-7 .mwp-steps.is-full .ms-l { font-size: var(--font-size-14); line-height: var(--font-line-height-22); color: var(--text-tertiary); }
+body.ver-7 .mwp-steps.is-full > li.is-past .ms-l { color: var(--text-secondary); }
+body.ver-7 .mwp-steps.is-full > li.is-now .ms-l { color: var(--text-primary); font-weight: var(--font-weight-bold); }
+body.ver-7 .mwp-steps.is-full .ms-s { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); word-break: keep-all; }
+body.ver-7 .mwp-steps.is-full > li.is-now .ms-s { color: var(--text-secondary); }
+body.ver-7 .mwp-steps.is-full > li .ms-t { display: block; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; font-size: var(--font-size-12); line-height: var(--font-line-height-22); color: var(--text-secondary); }
 @media (prefers-reduced-motion: reduce) { body.ver-7 .mwp-steps > li.is-now > i { animation: none; border-right-color: var(--border-brand); } }
 
 /* ---------- 배지와 태그: 누르지 않음, 상태 없음 ----------

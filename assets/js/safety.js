@@ -150,6 +150,28 @@
         <ol class="rqp-st is-${R.st}">${steps}</ol>
         ${R.st === 'work' ? '<button type="button" class="btn btn-secondary rqd" data-reqdone="1">조치 완료 확인</button>' : ''}</section>`;
   }
+  /*
+   * [12/10 v6.1] 요청 뒤 오른쪽 칸 — 관제(지금 단계 하나)와 달리 상세는 처리 흐름 전체: 단계마다 시각, 사람, 넘어가는 조건.
+   *   위: DELTA 판은 보낸 조치(결과 꼴, 누를 수 없음) + 메모 / 아래: 조치 진행(공통 처리 단계 .mwp-steps 의 전체 꼴 .is-full) + 진행 중이면 [조치 완료 확인]
+   *   단계 넷: 조치 요청(요청한 사람 → 받는 곳) → 현장 응답 대기 → 현장 조치 중 → 조치 완료. 아직 안 온 단계는 조건만 흐리게
+   */
+  function reqSide61(sug, R, nextM, k){
+    const me = window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동', to = S7 && S7.req.to ? S7.req.to({detect: k}).text : (R.who || '현장 작업자');   // 받는 곳은 관제와 같은 표(alert-data-v7.js TO)
+    const ord = ['wait', 'work', 'done'], cur = ord.indexOf(R.st), esc = q => String(q || '').replace(/[<>&]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;'})[c]);
+    const row = (cls, name, t, sub) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span><span class="ms-s">${sub}</span></div><time class="ms-t">${t || ''}</time></li>`;
+    const cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
+    const steps = row('is-past', '조치 요청', R.t, `${esc(me)} → ${esc(to)}`)
+      + row(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', cur > 0 ? `${esc(to)} 수신 확인` : '현장이 요청을 확인하면 다음 단계')
+      + row(cl(1), RQ_WORD.work, cur > 1 ? R.t3 : '', cur > 1 ? `${esc(me)} 통화로 결과 확인` : cur === 1 ? '결과는 관제사가 통화로 확인' : '현장 확인 뒤 시작')
+      + row(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? `재측정 ${nextM}, 다시 넘으면 알림 다시 표시` : `관제사 [조치 완료 확인] 또는 재측정 ${nextM}`);
+    const acts = window.ds ? sug[1].filter(([l]) => R.acts.includes(l)).map(([l, a2]) => window.ds.act(l, { result: true, ai: a2 })).join('') : '';
+    return `<div class="dl ds-delta-card is-light-scope is-dark-scope is-sent61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span><span class="rq61-t">${R.t} 요청됨</span></div><div class="ti ds-delta-lead">${sug[0]}</div>
+        <div class="cks ds-acts" role="list">${acts}</div>
+        ${R.memo ? `<p class="ds-memo rq61-memo">${esc(R.memo)}</p>` : ''}</div>
+      <section class="lvA rq61" aria-label="조치 진행"><div class="sth"><b>조치 진행</b><span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span></div>
+        <div class="rq61-b"><ol class="mwp-steps is-full is-${R.st}">${steps}</ol>
+        ${R.st === 'work' ? '<button type="button" class="btn btn-secondary rqd" data-reqdone="1">조치 완료 확인</button>' : ''}</div></section>`;
+  }
   // DS 토스트 하나를 페이지에 둔다 — 감지 결과 칸(#sfv) 아래 가운데
   let tst = null, tstTimer = null, tstUndo = null;
   function toast(msg, undo){
@@ -392,7 +414,7 @@
      */
     const tm = (x[3] || '').match(/(\d+):(\d+)/), mins = tm ? +tm[1] * 60 + +tm[2] : null;
     const nextM = st==='plan' ? '이번 순회 중' : mins === null ? '—' : mins < 14 * 60 ? '오늘 14:00' : '내일 09:00';
-    const RQ = V7 && isHit && st !== 'done' ? REQ[dt.mi + '|' + k + '|' + wp] : null;
+    const RQ = (V7 || V61) && isHit && st !== 'done' ? REQ[dt.mi + '|' + k + '|' + wp] : null;   // [12/10] v6.1 도 요청 뒤 칸(reqSide61)
     // [11/10 v7] 넘은 지점이 둘 이상이면(목록 카드 '위험 1 외 1곳') 판정 카드 머리 오른쪽에 지점 고르기 — 상세가 한 곳만 보여 나머지를 찾을 수 없었다
     const spots = V7 && its.length > 1 ? `<div class="jsp" role="group" aria-label="기준을 넘은 지점 ${its.length}곳">${its.map(it => { const w2 = wpOf(it), on = w2===wp, R2 = REQ[dt.mi + '|' + k + '|' + w2];
       return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}<b>${w2}</b><span>${it[2].split(' ').slice(1).join(' ')}</span></button>`; }).join('')}</div>` : '';
@@ -413,6 +435,7 @@
       else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
       else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
       else return '';
+      if(RQ) o.req = {t: RQ.t, next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10] 그래프에 요청 시각과 다음 측정 자리
       return `<div class="sth"><b>측정 이력</b><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span><span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span></div>${APRISM_HIST.html(o, histPer, {compact: true})}`; })() : '';
     const histV6 = H8 || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
@@ -427,7 +450,7 @@
               ${V7 || (V6 && !lks.length) ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>
           </div>
         </div>
-        <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? reqSide(sug, RQ, nextM) : side}</div>
+        <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k) : reqSide(sug, RQ, nextM)) : side}</div>
       </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}`;
   }
   const STD = {'안전감지':'미착용 0명','누출감지':'55% 미만','온도감지':'40 ℃ 미만','계기인식':'0.60 ~ 0.80 MPa','이상음향':'19.0 미만','부분방전':'8.60 미만'};

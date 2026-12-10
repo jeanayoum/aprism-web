@@ -636,3 +636,13 @@ body.ver-6-1 .sf .mx2 tr.memo .dlogo { margin-right: var(--space-4); vertical-al
 /* [12/10 v6.1] 표 보기 첫 칸 글자를 위 "라이브" 점과 같은 선에(예전 36 → 24, 판 왼쪽 20 + 라이브 배지 안쪽 4). 미션 표, 전체 미션 표 */
 body.ver-6.ver-6-1 .sf .ewrap .mx tr > :first-child, body.ver-6.ver-6-1 .sf .mtbw .mtb tr > :first-child { padding-left: var(--space-24); }
 body.ver-6.ver-6-1 .sf .lvh.is-plain { margin-left: calc(var(--space-4) * -1); }   /* 면 없는 라이브 배지는 안쪽 4 만큼 바깥으로(bleed) — 점이 카드, 표 첫 칸 글자와 같은 선 */
+/* [12/10 디자이너] 안전진단 v6.1 감지 상세 — 조치 요청 뒤 오른쪽 칸(safety.js reqSide61): DELTA 판은 보낸 조치(결과 꼴) + 메모, 머리 오른쪽 "10:17 요청됨".
+   아래 "조치 진행" 판(상세 다른 판과 같은 .lvA 면, 머리 .sth + 진행 배지)에 처리 흐름 전체(공통 처리 단계 .mwp-steps.is-full). 진행 중이면 [조치 완료 확인] 판 폭 */
+body.ver-6-1 .sf .lvD > .rq61 { margin-top: var(--space-8); }
+body.ver-6-1 .sf .rq61 .sth { display: flex; align-items: center; gap: var(--space-8); }
+body.ver-6-1 .sf .rq61 .sth .rqp-b { margin-left: auto; }
+body.ver-6-1 .sf .rq61-b { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-4) var(--space-8) var(--space-8); }
+body.ver-6-1 .sf .rq61 .rqd { width: 100%; }
+body.ver-6-1 .sf .dl.is-sent61 .hh { display: flex; align-items: center; }
+body.ver-6-1 .sf .dl.is-sent61 .rq61-t { margin-left: auto; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium); color: var(--text-tertiary); }
+body.ver-6-1 .sf .dl.is-sent61 .rq61-memo { margin: var(--space-0); white-space: pre-wrap; word-break: keep-all; }

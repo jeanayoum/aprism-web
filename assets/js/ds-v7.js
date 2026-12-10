@@ -590,7 +590,7 @@ window.APRISM_HIST = (function () {
     } else {
       for(let k = N - 1; k >= 0; k--){ const dt = new Date(end); dt.setDate(dt.getDate() - k); pts.push([md(dt), dayVal(dt), md(dt), ACT[md(dt)] || null]); }
     }
-    return {pts, k:x.k, at:x.at, cnt, range:rg || null, w:x.w, c:cnt ? 1 : x.c, d, u:cnt ? '명' : rg ? ' MPa' : (x.u || '')};
+    return {pts, k:x.k, at:x.at, cnt, range:rg || null, w:x.w, c:cnt ? 1 : x.c, d, u:cnt ? '명' : rg ? ' MPa' : (x.u || ''), req:x.req || null};   // [12/10] req = {t 요청 시각, next 다음 측정} 안전진단 v6.1 만 넘김
   }
   function draw(root){
     const COL = {crit:tok('--status-critical-icon-subtle'), warn:tok('--status-warning-icon'), ok:tok('--text-tertiary'), t1:tok('--text-primary'), t2:tok('--text-secondary'), t3:tok('--text-tertiary'), track:tok('--bg-selected'), band:tok('--color-gray-500')};
@@ -600,7 +600,8 @@ window.APRISM_HIST = (function () {
       const lims = o.cnt ? [1] : o.range ? [o.range[0], o.range[1], o.c] : [o.w, o.c];
       const vs = o.pts.map(p => p[1]).concat(lims), mn = Math.min(...vs), mx = Math.max(...vs), pd = (mx - mn) * .15 || 1;
       const lo = o.cnt ? 0 : Math.max(0, mn - pd), hi = o.cnt ? 2 : mx + pd;
-      const X = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+      const slots = o.req ? n : n - 1;   // [12/10] 요청이 있으면 오른쪽에 다음 측정 한 칸을 비워 둠
+      const X = i => L + (W - L - R) * (slots === 0 ? .5 : i / slots), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
       const f = v => o.cnt ? v + '명' : v.toFixed(o.d) + o.u;
       const stOf = v => o.cnt ? (v >= 1 ? 'crit' : 'ok') : o.range ? (v > o.c || v < o.range[0] - .05 ? 'crit' : v > o.range[1] || v < o.range[0] ? 'warn' : 'ok') : v >= o.c ? 'crit' : v >= o.w ? 'warn' : 'ok';
       // 축(그대로): 세로 눈금 숫자, 옅은 가로줄, 주의 · 위험 점선, 허용 범위 띠, 아래 날짜
@@ -625,6 +626,12 @@ window.APRISM_HIST = (function () {
         for(let i = 0; i < n - 1; i++){ if(sl[i] === 0){ tg[i] = 0; tg[i + 1] = 0; continue; } const a = tg[i] / sl[i], b = tg[i + 1] / sl[i], h2 = a * a + b * b; if(h2 > 9){ const t3 = 3 / Math.sqrt(h2); tg[i] = t3 * a * sl[i]; tg[i + 1] = t3 * b * sl[i]; } }
         for(let i = 0; i < n - 1; i++){ const h3 = dx[i] / 3; path += ` C${(P[i][0] + h3).toFixed(1)} ${(P[i][1] + tg[i] * h3).toFixed(1)} ${(P[i + 1][0] - h3).toFixed(1)} ${(P[i + 1][1] - tg[i + 1] * h3).toFixed(1)} ${P[i + 1][0].toFixed(1)} ${P[i + 1][1].toFixed(1)}`; } }
       s += `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      /* [12/10] 조치 요청 표시(안전진단 v6.1): 오늘 점 위로 가는 줄 + '요청 10:17'(줄 왼쪽에 끝 맞춤), 다음 측정 칸에 점선 세로줄 + '재측정 14:00'(줄 오른쪽).
+       *   재측정 값이 들어오면 그 칸에 점이 생겨 조치 뒤 값이 기준 아래로 내려갔는지 한 그림에서 봄(시안은 값 없음) */
+      if(o.req){ const xr = X(n - 1), xn = X(n), ly = T - 14, nl = '재측정 ' + o.req.next, nx0 = Math.min(xn + 4, W - 2 - mw(nl, '700 12px "SUIT Variable", SUIT, sans-serif'));   // 오른쪽 끝에서 잘리지 않게 글을 당기고, 요청 글은 그 왼쪽에
+        s += `<line x1="${xr.toFixed(1)}" x2="${xr.toFixed(1)}" y1="${ly + 4}" y2="${(P[n - 1][1] - 9).toFixed(1)}" stroke="${COL.t2}" stroke-width="1"/>` + tx(Math.min(xr - 4, nx0 - 8), ly, 12, COL.t2, '요청 ' + o.req.t, {a:'end'});
+        s += `<line x1="${xn.toFixed(1)}" x2="${xn.toFixed(1)}" y1="${ly + 4}" y2="${H - B}" stroke="${LINE}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="3 3"/>`
+          + `<circle cx="${xn.toFixed(1)}" cy="${H - B}" r="4" fill="none" stroke="${LINE}" stroke-width="1.5"/>` + tx(nx0, ly, 12, COL.t1, nl, {w:700}); }
       o.pts.forEach((q, i) => { const k = stOf(q[1]); if(k !== 'ok') s += `<circle cx="${P[i][0].toFixed(1)}" cy="${P[i][1].toFixed(1)}" r="3.5" fill="${COL[k]}" stroke="#2c3443" stroke-width="1.5"/>`; });
       s += `<rect class="hit" x="${L - 8}" y="0" width="${W - L - R + 16}" height="${H}" fill="transparent"/><g class="ov"></g>`;
       el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="측정값 ${o.pts.map(q => q[2] + ' ' + f(q[1])).join(', ')}">${s}</svg>`;
