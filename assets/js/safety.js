@@ -1074,19 +1074,20 @@
    * [12/10 디자이너] v6.1 감지 탭 — 고른 칸 바탕(.dtab-ind)이 앞 탭 자리에서 누른 탭으로 미끄러져 감(어디서 어디로 바뀌었는지 보이게).
    *   다시 그린 뒤 바탕을 앞 자리에 두고 다음 프레임에 새 자리로 옮김. 같은 탭, 상세에 처음 들어올 때, 움직임 줄이기면 바로 놓음
    */
-  let tabFrom = null;   // {mi, k, x, w} — 앞에 고른 탭 자리
+  let tabFrom = null;   // {mi, k, i} — 앞에 고른 탭 순서
+  // [12/10] 자리는 픽셀이 아니라 탭 순서(--i)와 칸 수(--n)로 CSS 가 셈 — 폭이 바뀌어도(창, 스크롤 막대, 패널 접기) 칸에 맞음
   function tabSlide(){
-    const box = v.querySelector('.dtab61'), ind = box && box.querySelector('.dtab-ind'), on = box && box.querySelector('.tb.on');
+    const box = v.querySelector('.dtab61'), ind = box && box.querySelector('.dtab-ind'), tbs = box ? [...box.querySelectorAll(':scope > .tb')] : [], on = box && box.querySelector(':scope > .tb.on');
     if(!ind || !on){ tabFrom = null; return; }
-    const to = {mi:dt.mi, k:dt.k, x:on.offsetLeft, w:on.offsetWidth};
-    const put = (q, anim) => { ind.style.transition = anim ? '' : 'none'; ind.style.transform = `translateX(${q.x}px)`; ind.style.width = q.w + 'px'; };
+    const to = {mi:dt.mi, k:dt.k, i:tbs.indexOf(on)};
+    box.style.setProperty('--n', tbs.length);
+    const put = (q, anim) => { ind.style.transition = anim ? '' : 'none'; ind.style.setProperty('--i', q.i); };
     const slide = tabFrom && tabFrom.mi === to.mi && tabFrom.k !== to.k && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     put(slide ? tabFrom : to, false);
     box.classList.add('is-ready');
     if(slide){ ind.getBoundingClientRect(); requestAnimationFrame(() => put(to, true)); }
     tabFrom = to;
   }
-  addEventListener('resize', () => { if(V61 && dt){ const on = v.querySelector('.dtab61 .tb.on'), ind = v.querySelector('.dtab61 .dtab-ind'); if(on && ind){ ind.style.transition = 'none'; ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.width = on.offsetWidth + 'px'; tabFrom = {mi:dt.mi, k:dt.k, x:on.offsetLeft, w:on.offsetWidth}; } } });
   function render(){
     pv.hidden = true;
     v.innerHTML = view();   // 자세히 보기가 dt.wp · dt.lk 를 정하므로 본문을 먼저 그린다
