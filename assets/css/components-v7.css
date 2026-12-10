@@ -1020,6 +1020,7 @@ body.ver-7 .ds-list-detail { font-size: var(--font-size-12); line-height: var(--
 /* 상자 목록 .ds-list.is-boxed(테 1, 모서리 8) + 줄 사이 구분선 .is-divided(SEED ListDivider: 테 1, 마지막 줄 아래는 없음)
  *   화면: 미션설정 점검 줄(.check-list > .check-row: 작게 + 체크, 체크 상자는 뒤), 사전 점검 줄(.precheck-list > .precheck-row: 크게, 높이 45 그대로) */
 body.ver-7 .ds-list.is-boxed { border: var(--border-width-thin) solid var(--border-default) !important; border-radius: var(--radius-8) !important; overflow: hidden; }
+body.ver-7-1 .ds-list.is-boxed { border-radius: var(--radius-4) !important; }   /* [12/10 v7.1] 미션 설정, 사전 점검 상자 목록 = 바로 위 입력 칸(.field-box 4)과 같은 모서리 4 */
 body.ver-7 .ds-list.is-divided > .ds-list-item { border-bottom: var(--border-width-thin) solid var(--border-default) !important; }
 body.ver-7 .ds-list.is-divided > .ds-list-item:last-child { border-bottom: 0 !important; }
 
