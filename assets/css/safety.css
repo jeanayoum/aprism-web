@@ -681,7 +681,7 @@ body.ver-6-1 .sf .rq61-logd > summary { display: flex; align-items: center; gap:
 body.ver-6-1 .sf .rq61-logd > summary::-webkit-details-marker { display: none; }
 body.ver-6-1 .sf .rq61-logd > summary::before { content: ""; width: var(--ds-icon-12); height: var(--ds-icon-12); background-color: currentColor; -webkit-mask: var(--ic-chevron-right) center / contain no-repeat; mask: var(--ic-chevron-right) center / contain no-repeat; transition: transform var(--ds-motion-fast); }
 body.ver-6-1 .sf .rq61-logd[open] > summary::before { transform: rotate(90deg); }
-body.ver-6-1 .sf .rq61-el { margin-left: auto; }
+body.ver-6-1 .sf .rq61 .rq61-bt { margin-left: var(--space-4); font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; color: var(--text-secondary); }   /* [12/10] 진행 배지 안 경과 시간(Mono 12, 이름과 사이 4) */
 body.ver-6-1 .sf .rq61-logd > .rq61-log { gap: var(--space-4); margin-top: var(--space-8); }
 body.ver-6-1 .sf .rq61-log li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
 body.ver-6-1 .sf .rq61-log time { color: var(--text-tertiary); }

@@ -191,7 +191,7 @@
    *   판은 반대색(흰 판) 대신 놓인 화면 색(.ds-delta-card 의 bg/raised). 지금 고를 것(연락 줄 버튼, 연락이 끝나면 아래 버튼)만 강조하고 나머지는 회색 글
    */
   function reqSide61(sug, R, nextM, k, key){
-    const me = NM('op1') || '홍길동', cts = R.contacts || [], nD = cts.filter(c => c.st === 'done').length;
+    const me = NM('op1') || '홍길동', cts = R.contacts || [];
     const lead = R.st === 'wait' ? cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') : -1;
     const rest = sug[1].filter(([l]) => !cts.some(c => c.l === l));
     const ord = ['wait', 'work', 'done'], cur = ord.indexOf(R.st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
@@ -200,18 +200,18 @@
     const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div><time class="ms-t">${t || ''}</time></li>`;
     const add = rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
     const steps = step('is-past', '조치 시작', R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
-      + step(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', `직접 연락 ${nD}/${cts.length}${R.st === 'wait' ? ', 줄마다 결과를 남김' : ''}`, `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' ? add : ''}`)
+      + step(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' ? add : ''}`)
       + step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '')
       + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`);
     const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
-    const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
+    const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}${R.st !== 'done' ? `<time class="rq61-bt" data-el0="${(R.st === 'work' && R.tw) || R.t0 || Date.now()}">${elT((R.st === 'work' && R.tw) || R.t0)}</time>` : ''}</span>`;   // [12/10 디자이너] 경과 시간은 진행 배지 안, 지금 단계가 시작된 때부터
     const help = R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음'
       : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
     const main = R.st === 'wait' ? 'btn-secondary' : 'btn-accent';   // 연락 중에는 연락 줄 버튼이 주요 행동, 연락이 끝나면 아래 버튼
     return `<div class="dl ds-delta-card is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
         <p class="rq61-lead">${sug[0]}</p>
         <ol class="mwp-steps is-full is-${R.st}">${steps}</ol>
-        <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건<span class="rq61-el">${R.st === 'done' ? `닫힘 <time>${R.t3 || ''}</time>` : `경과 <time data-el0="${R.t0 || Date.now()}">${elT(R.t0)}</time>`}</span></summary>
+        <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건</summary>
           <ol class="rq61-log">${log}</ol>
           ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용 입력 후 Enter" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</details></div>
       <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다른 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div>`;
@@ -230,7 +230,7 @@
     const R = REQ[key]; if(!R || R.st !== 'wait') return;
     const cts = R.contacts || [];
     if(cts.some(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') || !cts.some(c => c.st === 'done')) return;
-    R.st = 'work'; R.t2 = tNext(R); R.log.push([R.t2, '연락 끝, 현장 조치 중']);
+    R.st = 'work'; R.t2 = tNext(R); R.tw = Date.now(); R.log.push([R.t2, '연락 끝, 현장 조치 중']);
     toast(`${reqName(key)} 현장 조치 중`);
   }
   // 경과 시간 — 1초마다 글만 바꿈(다시 그리지 않음)
@@ -270,7 +270,7 @@
   const key7 = id => { const a = S7 && S7.list.find(x => x.id === id); if(!a) return null; const mi = M.findIndex(m => m.mis === a.mission); return mi >= 0 && M[mi].r[a.detect] ? mi + '|' + a.detect + '|' + a.wp : null; };
   function hPut(key){ if(!D7) return; const R = REQ[key], [mi, k, w] = key.split('|');
     if(S7){ const id = S7.req.find(M[+mi].mis, k, w); if(!id) return;
-      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, next:R.next} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
+      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, tw:R.tw, next:R.next} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
       return; }
     const l = hRead().filter(e => !hSame(e, key));
     if(R) l.push({mis:M[+mi].mis, k, wp:w, t:R.t, t2:R.t2, t3:R.t3, acts:R.acts, memo:R.memo, who:R.who, st:R.st, src:R.src || 'sf'}); hWrite(l); }
@@ -285,7 +285,7 @@
         const t = (e.t || '').slice(0, 5); seen[key] = 1; setT(mi, k, w, t);
         REQ[key] = {st:e.st || 'wait', t, t2:e.t2, t3:e.t3, acts:e.how || [], memo:e.memo || '', who:e.to || '현장 작업자', src:e.src};
         if(V61){ const R = REQ[key];   // [12/10 v6.1] 연락 줄이 없는 기록(관제에서 요청)은 고른 조치에서 만든다. 5초 자동 넘김 없음(직접 연락)
-          R.contacts = e.contacts || ctFrom(mi, k, R.acts, R.st); R.log = e.log || [[t, `조치 시작, 연락 ${R.contacts.length}곳`]]; R.t0 = e.t0 || Date.now(); R.next = e.next; }
+          R.contacts = e.contacts || ctFrom(mi, k, R.acts, R.st); R.log = e.log || [[t, `조치 시작, 연락 ${R.contacts.length}곳`]]; R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; }
         else if(REQ[key].st === 'wait'){ if(!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000); }
         else if(reqT[key]){ clearTimeout(reqT[key]); delete reqT[key]; } });
       Object.keys(REQ).forEach(key => { if(seen[key]) return; const [mi0, k, w] = key.split('|'); clearTimeout(reqT[key]); delete reqT[key]; delete REQ[key]; setT(+mi0, k, w, undefined); });
