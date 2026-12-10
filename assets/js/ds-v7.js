@@ -783,7 +783,7 @@ window.APRISM_HIST = (function () {
   function html(x, per, o){   // o.compact — 좁은 칸(안전진단 v6.1 상세): 기간 고르기를 기본 크기 구간 전환(항목 24)으로, 큰 크기(.is-l, 칸 최소 80)는 넓은 그래프용
     const ser = series(x, per);
     const bar = `<div class="ds-seg${o && o.compact ? '' : ' is-l'} ds-history-range" role="group" aria-label="기간">${Object.keys(HP).map(p => `<button type="button" data-hpp="${p}" class="ds-tab${per === p ? ' on' : ''}" aria-pressed="${per === p}">${p}</button>`).join('')}</div>`;
-    return `<div class="ds-history">${bar}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div>`;
+    return `<div class="ds-history">${bar}${o && o.note ? `<span class="ds-history-note">${o.note}</span>` : ''}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div>`;
   }
   return { HP, series, html, draw };
 })();

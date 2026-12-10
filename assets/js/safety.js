@@ -545,7 +545,7 @@
       else return '';
       if(RQ) o.req = {t: RQ.t, lab: '시작', next: String(nextM).replace(/^오늘\s*/, '')};
       else if(/\d:\d\d/.test(nextM)) o.req = {nlab: '다음 측정', next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10 디자이너] 조치 전에도 다음 측정 자리(정보 줄에서 옮김)   // [12/10] 그래프에 요청 시각과 다음 측정 자리
-      return `<div class="h61-g"><span class="hsub">${histPer === '6M' ? '지점 주 최고값' : '지점 하루 최고값'}</span>${APRISM_HIST.html(o, histPer, {compact: true})}</div>`; })() : '';
+      return `<div class="h61-g">${APRISM_HIST.html(o, histPer, {compact: true, note: histPer === '6M' ? '지점 주 최고값' : '지점 하루 최고값'})}</div>`;   /* [12/10 디자이너] 무엇을 찍었는지는 제목이 아니라 기간 아래 정보 글 */ })() : '';
     // [12/10 디자이너] v6.1 측정 이력 = 위 목록(v6 표, 최근 4회) + 아래 그래프(꺾은선, 기간 고르기) 둘 다. 칸은 상세 아래 끝까지 늘고 그래프가 남는 높이를 채움
     const histV6 = (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist${V61 ? ' ds-scroll' : ''}">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}${V61 && /\d:\d\d/.test(nextM) ? hiRow([nextM, '다음 측정', 'plan', ''], 4).replace('class="hi ', 'class="hi is-next ') : ''}</div>` + (V61 ? H8 : '');
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음

@@ -1421,6 +1421,7 @@ body.ver-7 .ds-limit-axis > span { position: absolute; transform: translateX(-50
 body.ver-7 .ds-history { display: flex; flex-direction: column; }
 body.ver-7 .ds-history-range { align-self: flex-start; margin: var(--space-4) var(--space-0); }
 body.ver-7 .ds-history-graph { flex: 1; min-height: 0; }
+body.ver-7 .ds-history-note { padding: var(--space-0) var(--space-8); font-size: var(--ds-type-caption-size); line-height: var(--ds-type-caption-line); color: var(--text-tertiary); }   /* [12/10] 기간 아래 정보 글(무엇을 찍었는지, 예: 지점 하루 최고값) — html(x, per, {note}) */
 body.ver-7 .ds-history-graph svg { display: block; }
 /* [12/10] 측정 이력 말풍선(HTML 판, 지금은 안전진단 v6.1 만 — ds-v7.js APRISM_HIST TIP2). 밝은 판(예전 SVG 말풍선 #F7F8FA 그대로), 다크 화면에서도 밝은 값
  *   머리: 판정 배지 ↔ 날짜 + 오늘(굵게) / 값 줄(한 줄): 잰 값 16/24/700 Mono, 주의, 위험은 단계 글자색 + 기준과의 거리 12/18 / 조치: 위 구분선, → 마디마다 한 줄 12/18, 앞 점 */
