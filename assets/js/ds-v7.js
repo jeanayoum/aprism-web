@@ -635,17 +635,50 @@ window.APRISM_HIST = (function () {
         // 조치 기록이 있으면 2줄 = 그때 조치, 지난 기록이면 3줄 = '눌러서 그때 영상'(글자 폭 재기가 글꼴에 따라 어긋나 같은 줄에 두지 않음)
         /* 2026-11-19 '눌러서 그때 영상' 글자 삭제(사용자 지시), 누르면 그때 영상은 그대로 */ const l2 = ac ? ac.a : '', l3 = '', w2 = ac ? mw(l2, '500 13px "SUIT Variable", SUIT, sans-serif') + 16 : 0;
         const w = Math.ceil(Math.max(12 + tw + 12 + 8 + 4 + jw + 12, 12 + w2 + 12)), bh = ac ? (l3 ? 66 : 48) : 28, bx = Math.max(L - 8, Math.min(W - R + 8 - w, px - w / 2)), by = Math.max(2, py - bh - 16), dx0 = bx + 12 + tw + 12;
-        ov.innerHTML = `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w}" height="${bh}" rx="4" fill="#F7F8FA"/>` + tx(bx + 12, by + 19, 14, '#3A4150', lab, {w:600})
+        ov.innerHTML = TIP2 ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${LINE}" stroke="#F7F8FA" stroke-width="2.5"/>` : `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w}" height="${bh}" rx="4" fill="#F7F8FA"/>` + tx(bx + 12, by + 19, 14, '#3A4150', lab, {w:600})
           + `<circle cx="${(dx0 + 4).toFixed(1)}" cy="${(by + 14).toFixed(1)}" r="4" fill="${k === 'ok' ? '#8F97A5' : COL[k]}"/>` + tx(dx0 + 12, by + 19, 13, '#3A4150', jl, {w:500})
           + (ac ? tx(bx + 12, by + 39, 13, '#5A6376', l2, {w:500}) + (l3 ? tx(bx + 12, by + 57, 13, '#2F6FD0', l3, {w:600}) : '') : '')
           + `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${LINE}" stroke="#F7F8FA" stroke-width="2.5"/>`;
-        svg.style.cursor = 'default'; };
+        svg.style.cursor = 'default';
+        if(TIP2) tip2(i, px, py, q, k, ac); };
+      /* [12/10] 안전진단 v6.1 말풍선(HTML 판) — 예전 SVG 말풍선은 날짜와 값이 한 덩이, 판정이 끝에 작게, 조치 흐름이 긴 한 줄, 오늘 구분 없음, 기준과의 거리 없음
+       *   머리: 날짜(오늘, 이번 주) + 판정 배지 / 값 줄: 잰 값 크게(Mono, 단계 글자색) + 기준과의 거리 / 조치: → 마디마다 한 줄. 예전 판(v8)은 SVG 그대로 */
+      const TIP2 = document.body.classList.contains('ver-6-1');
+      const fd = v => (+v).toFixed(o.d) + o.u;
+      const gap = (v, k) => {
+        if(o.cnt) return v >= 1 ? '미착용' : '미착용 없음';
+        if(o.range){ const [a, b] = o.range;
+          if(v > o.c) return '위험 기준 +' + fd(v - o.c);
+          if(v > b) return '허용 범위 +' + fd(v - b);
+          if(v < a) return '허용 범위 −' + fd(a - v);
+          return '허용 범위 안'; }
+        if(k === 'crit') return '위험 기준 +' + fd(v - o.c);
+        if(k === 'warn') return '주의 기준 +' + fd(v - o.w);
+        return '주의 기준까지 ' + fd(o.w - v); };
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'})[c]);
+      let tipEl = null;
+      const tip2 = (i, px, py, q, k, ac) => {
+        if(!tipEl){ tipEl = document.createElement('div'); tipEl.className = 'ds-history-tip is-light-scope'; tipEl.setAttribute('aria-hidden', 'true'); el.appendChild(tipEl); }
+        const last = i === n - 1, when = last ? (per6M ? '이번 주' : '오늘') : '';
+        const acts = ac ? String(ac.a).split(/\s*→\s*/).filter(Boolean) : [];
+        tipEl.className = 'ds-history-tip is-light-scope is-' + k;
+        tipEl.innerHTML = `<div class="ds-history-tip-hd"><span class="ds-history-tip-dt">${esc(q[2])}${when ? `<b>${when}</b>` : ''}</span><span class="ds-badge is-${k === 'ok' ? 'neutral' : k}">${k === 'ok' ? '정상' : WORD[k]}</span></div>`
+          + `<div class="ds-history-tip-vl"><span class="ds-history-tip-v">${esc(f(q[1]))}</span><span class="ds-history-tip-gp">${esc(gap(q[1], k))}</span></div>`
+          + (acts.length ? `<ol class="ds-history-tip-ac">${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : '');
+        tipEl.hidden = false;
+        const tw2 = tipEl.offsetWidth, th2 = tipEl.offsetHeight;
+        let tx2 = Math.max(0, Math.min(W - tw2, px - tw2 / 2)), ty2 = py - th2 - 14;
+        if(ty2 < 0) ty2 = py + 14;   // 위에 자리가 없으면 점 아래로
+        if(ty2 + th2 > H){   // 아래도 없으면(낮은 칸) 점 옆으로 — 오른쪽 점은 왼쪽에, 왼쪽 점은 오른쪽에
+          tx2 = px > W / 2 ? px - tw2 - 16 : px + 16; ty2 = Math.max(0, Math.min(H - th2, py - th2 / 2)); }
+        tipEl.style.transform = `translate(${Math.round(tx2)}px, ${Math.round(ty2)}px)`; };
+      const per6M = o.pts.length && String(o.pts[0][2]).includes('~');
       const near = e => { const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width; let b = 0; P.forEach((p, i) => { if(Math.abs(p[0] - sx) < Math.abs(P[b][0] - sx)) b = i; }); return b; };
       svg.addEventListener('pointermove', e => pick(near(e)));
       // 2026-11-19 사용자: 그래프는 호버만, 클릭(그때 영상 창)과 포커스(흰 테) 없음. past()는 쓰지 않음
       svg.addEventListener('click', e => e.stopPropagation());
       // 2026-11-19 사용자: 처음엔 말풍선 없이 오늘 점만 조금 크게, 호버 때만 말풍선, 그래프 밖으로 나가면 처음 모습
-      const rest = () => { delete el.dataset.sel; const [px, py] = P[n - 1]; ov.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${LINE}" stroke="#F7F8FA" stroke-width="2"/>`; };
+      const rest = () => { delete el.dataset.sel; if(tipEl) tipEl.hidden = true; const [px, py] = P[n - 1]; ov.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${LINE}" stroke="#F7F8FA" stroke-width="2"/>`; };
       svg.addEventListener('pointerleave', rest);
       rest();
     });

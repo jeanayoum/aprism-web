@@ -1402,6 +1402,22 @@ body.ver-7 .ds-history { display: flex; flex-direction: column; }
 body.ver-7 .ds-history-range { align-self: flex-start; margin: var(--space-4) var(--space-0); }
 body.ver-7 .ds-history-graph { flex: 1; min-height: 0; }
 body.ver-7 .ds-history-graph svg { display: block; }
+/* [12/10] 측정 이력 말풍선(HTML 판, 지금은 안전진단 v6.1 만 — ds-v7.js APRISM_HIST TIP2). 밝은 판(예전 SVG 말풍선 #F7F8FA 그대로), 다크 화면에서도 밝은 값
+ *   머리: 날짜 + 오늘(굵게) ↔ 판정 배지 / 값 줄(한 줄): 잰 값 16/24/700 Mono, 주의, 위험은 단계 글자색 + 기준과의 거리 12/18 / 조치: 위 구분선, → 마디마다 한 줄 12/18, 앞 점 */
+body.ver-7 .ds-history-graph { position: relative; }
+body.ver-7 .ds-history-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; box-sizing: border-box; width: max-content; min-width: 160px; max-width: min(260px, 100%); padding: var(--space-8) var(--space-12); border-radius: var(--radius-4); background: var(--color-gray-50); box-shadow: var(--ds-menu-shadow); color: var(--color-gray-800); display: flex; flex-direction: column; gap: var(--space-2); }
+body.ver-7 .ds-history-tip[hidden] { display: none; }
+body.ver-7 .ds-history-tip-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+body.ver-7 .ds-history-tip-dt { display: inline-flex; gap: var(--space-4); font-size: var(--ds-type-caption-size); line-height: var(--ds-type-caption-line); font-weight: var(--ds-type-caption-weight); color: var(--color-gray-600); font-variant-numeric: tabular-nums; }
+body.ver-7 .ds-history-tip-dt b { font-weight: var(--font-weight-bold); color: var(--color-gray-800); }
+body.ver-7 .ds-history-tip-vl { display: flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
+body.ver-7 .ds-history-tip-v { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; font-size: var(--ds-type-title-size); line-height: var(--ds-type-title-line); font-weight: var(--font-weight-bold); color: var(--color-gray-800); }
+body.ver-7 .ds-history-tip.is-crit .ds-history-tip-v { color: var(--color-red-700); }
+body.ver-7 .ds-history-tip.is-warn .ds-history-tip-v { color: var(--color-yellow-700); }
+body.ver-7 .ds-history-tip-gp { font-size: var(--ds-type-caption-size); line-height: var(--ds-type-caption-line); color: var(--color-gray-600); }
+body.ver-7 .ds-history-tip-ac { list-style: none; margin: var(--space-4) var(--space-0) var(--space-0); padding: var(--space-8) var(--space-0) var(--space-0); border-top: 1px solid var(--color-gray-200); display: flex; flex-direction: column; gap: var(--space-2); }
+body.ver-7 .ds-history-tip-ac li { position: relative; padding-left: var(--space-12); font-size: var(--ds-type-caption-size); line-height: var(--ds-type-caption-line); color: var(--color-gray-700); }
+body.ver-7 .ds-history-tip-ac li::before { content: ""; position: absolute; left: var(--space-2); top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--color-gray-500); }
 
 /* ---------- WP 번호 원: 왼쪽 알림 목록, 지도 팝오버, 점검 줄, 오른쪽 경로 목록, Delta 어디서 쓰든 하나 ----------
  * 크기는 아이콘과 같은 4의 배수 두 단계(11/19): 번호 칸, 지도, 팝오버 머리 20(.ds-wp), 글자 줄 안 16(.ds-wp.is-s)
