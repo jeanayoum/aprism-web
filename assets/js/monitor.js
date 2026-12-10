@@ -427,6 +427,11 @@
       say = { l: [operatorName() + "님!", rn + josa(rn) + (done ? " 미션을 완료했어요!" : " 순회 중이에요.")],
         clue: done ? "미션 완료" : "순회 경로 지켜보는 중" };
     }
+    // [12/10 v7.1] 처리 순서 첫 알림의 근거 값 한 줄 + 영향 한 줄(ONO 조언 카드 참고) — 접힌 카드 3, 4줄(v3-panel.js lines)
+    if (body.classList.contains("ver-7-1") && say.act === "order" && first && first.fv) {
+      var fvd = window.APRISM_VERDICT ? window.APRISM_VERDICT(first.detect, first.fv[1]) : "";
+      say.facts = [first.fv.join(" ") + (fvd ? ", " + fvd : ""), first.impact].filter(Boolean);
+    }
     copy.line2 = say.l.join("\n");
     copy.say = say;
     return copy;
@@ -1158,6 +1163,9 @@
     if (V7 && closeBtn7) { headTime7 = document.createElement("span"); headTime7.className = "ma-head-time num"; closeBtn7.parentNode.insertBefore(headTime7, closeBtn7); }
     var deltaCard7 = $(".ma-delta", box);   // 뒤집은 판(.is-light-scope) 바깥에 둔다 — 안에 두면 단계색이 판 기준으로 뒤집혀 다크에서 어둡게 나온다
     if (V7 && lead7 && deltaCard7) { reason7 = document.createElement("p"); reason7.className = "ma-reason"; reason7.hidden = true; deltaCard7.parentNode.insertBefore(reason7, deltaCard7); }
+    // [12/10 v7.1] 판정 글 아래 구간 막대(ds.zone) — 값이 정상, 주의, 위험 어느 칸인지. 안전진단 감지 상세와 같은 부품
+    var zone7 = null;
+    if (reason7 && body.classList.contains("ver-7-1") && window.ds && window.ds.zone) { zone7 = document.createElement("div"); zone7.className = "ma-zone"; zone7.hidden = true; deltaCard7.parentNode.insertBefore(zone7, deltaCard7); }
     var confirm = $("[data-ma-confirm]", box);
     var opening = false;
     // v2.2 팝오버 v3(Figma 1233:16460) — 조치는 체크리스트, [더보기] 메뉴 · 도킹 · 정보 hover · 접힌 메모.
@@ -1228,6 +1236,7 @@
       title.textContent = a.title;
       title.title = a.title;
       if (reason7) { reason7.textContent = ""; reason7.hidden = true; }
+      if (zone7) { zone7.innerHTML = ""; zone7.hidden = true; }
       var kind = $("[data-ma-kind]", box);
       if (kind && body.classList.contains("ver-6")) {
         // [11/02 v6] 안전진단 상세와 같은 글 — 배지 옆 감지 이름, 제목은 "측정 항목 + 값(단계색)"
@@ -1242,6 +1251,12 @@
           // [11/06 디자이너] 값 뒤 판정 — 안전진단 상세와 같은 글(verdict-v6.js)
           var vd = window.APRISM_VERDICT && window.APRISM_VERDICT(kind.textContent, rs[1]);
           if (reason7) { reason7.textContent = vd || ""; reason7.hidden = !vd; }
+          if (zone7) {
+            var zo = window.APRISM_VERDICT.zone && window.APRISM_VERDICT.zone(kind.textContent, rs[1]);
+            if (zo) { zo.st = a.sev === "critical" ? "crit" : "warn"; zo.label = rs[0] + " " + rs[1]; }
+            zone7.innerHTML = zo ? window.ds.zone(zo) : "";
+            zone7.hidden = !zo;
+          }
           else if (vd) { var vs = document.createElement("span"); vs.className = "ma-vd"; vs.textContent = vd; title.appendChild(document.createTextNode(" ")); title.appendChild(vs); }
           title.title = a.title;
         }

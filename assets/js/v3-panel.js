@@ -153,7 +153,8 @@
     if (!p) { return; }
     var s = said(), P = V6 && s && s.parts ? s.parts[EN ? "en" : "ko"] : null;
     if (P) {
-      var key = JSON.stringify(P);
+      var F = s.facts || [];   // [12/10 v7.1] 근거 값, 영향 줄(monitor.js say.facts)
+      var key = JSON.stringify([P, F]);
       if (p.getAttribute("data-parts") === key && p.querySelector(".dl")) { return; }
       p.setAttribute("data-parts", key);
       p.setAttribute("data-raw", (s.l || []).join("\n"));
@@ -163,6 +164,12 @@
         e.className = "dl" + (P.length > 1 ? " dl" + (i + 1) : "");
         ln.forEach(function (x) { e.appendChild(part(x)); });
         p.appendChild(e);
+      });
+      F.forEach(function (t, i) {
+        var f = document.createElement("span");
+        f.className = "dl dl-fact" + (i ? " is-impact" : "");
+        f.textContent = t;
+        p.appendChild(f);
       });
       return;
     }

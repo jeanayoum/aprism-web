@@ -33,6 +33,20 @@
     var f = function (x) { return m[2] === "MPa" ? x.toFixed(2) : String(x); };
     return g[0] === null ? f(g[1]) + " " + m[2] + " 미만" : f(g[0]) + " ~ " + f(g[1]) + " " + m[2];
   };
+  // [12/10 v7.1] 구간 막대(ds.zone) 값 — 관제 알림 팝업. 주의 기준은 위 LIM, 위험 기준은 안전진단 v6 이상 COND(safety.js)와 같은 값. 계기는 gaugeOf 범위
+  var CRIT = { "누출감지": 70, "온도감지": 70, "이상음향": 22.8, "부분방전": 9.6 };
+  verdict.zone = function (detect, value) {
+    var m = String(value || "").match(/(-?\d+(?:\.\d+)?)\s*(℃|%|MPa|kPa|Pa|bar)?/); if (!m) { return null; }
+    var v = parseFloat(m[1]), d = (m[1].split(".")[1] || "").length;
+    var fmt = function (q) { return q ? q.toFixed(d) : "0"; };
+    if (detect === "계기인식") {
+      var g = m[2] && gaugeOf("", String(value).trim(), m[2]); if (!g) { return null; }
+      return g[0] === null ? { v: v, c: g[1], fmt: fmt } : { v: v, lo: g[0], hi: g[1], fmt: fmt };
+    }
+    if (!LIM[detect] || !CRIT[detect]) { return null; }
+    d = Math.max.apply(null, [LIM[detect][0], CRIT[detect]].map(function (q) { return (String(q).split(".")[1] || "").length; }));   // 칸 글 자릿수 = 기준 값 자릿수(19.0, 22.8)
+    return { v: v, w: LIM[detect][0], c: CRIT[detect], fmt: fmt };
+  };
   // [12/09] 계기 기준 범위 [아래, 위](아래 없으면 null) — 안전진단 v6.1 구간 막대(ds.zone)가 같은 범위를 그리게
   verdict.gaugeRange = function (value) {
     var m = String(value || "").match(/(-?\d+(?:\.\d+)?)\s*(MPa|Pa|bar)/); if (!m) { return null; }
