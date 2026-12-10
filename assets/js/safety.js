@@ -666,8 +666,9 @@
         const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
         const near = marks.filter(mk => nm[mk.w]).map(mk => ({w:mk.w, d:Math.max(0, Math.abs(mk.q.x - cx) - r[2] / 2) + Math.max(0, Math.abs(mk.q.y - cy) - r[3] / 2)})).sort((a, b) => a.d - b.d)[0];
         const name = near && near.d < 70 ? `${near.w} ${nm[near.w]}` : `설비 ${String(no).padStart(2, '0')}`;
-        const above = r[1] > 60, ty = above ? r[1] - +u(5) : r[1] + r[3] + +u(13);
-        g += `<text class="eql" data-e="${ei}" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${u(11)}" stroke-width="${u(3.2)}">${name}</text>`; }); }
+        // [12/10 v6.1] 이름은 설비 덩이 가운데(관제 v7.1 지도 그림). v6, v7 은 덩이 위나 아래
+        const above = r[1] > 60, ty = HQ ? cy : above ? r[1] - +u(5) : r[1] + r[3] + +u(13);
+        g += `<text class="eql" data-e="${ei}" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle"${HQ ? ' dominant-baseline="central"' : ''} font-size="${u(11)}" stroke-width="${u(3.2)}">${name}</text>`; }); }
     g += '</svg>';
     if(HQ){ const place = w2 => { let t = ''; K.some(k => itemsOf(i, k).some(x => { if(x && x[2] && x[2].split(' ')[0]===w2){ t = x[2].split(' ').slice(1).join(' '); } return !!t; })); return t || w2; };
       const cj = sel ? list.findIndex(p => p[0]===sel) : ab===nowF ? idx : -1;
