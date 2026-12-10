@@ -244,7 +244,7 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   /* 구간 막대 (12/09, .ds-zone): v8 스터디 이상음향 막대 꼴. 칸 높이 32, 칸 사이 2, 칸 안 좌우 8, 모서리 2. 색은 아래 "구간 막대" 절 */
   --ds-zone-h: 32px;
   --ds-zone-gap: 2px;
-  --ds-zone-thin-h: 8px;                         /* 얇은 꼴(.is-thin, 12/10): 칸 높이 8, 칸 글은 막대 아래 */
+  --ds-zone-thin-h: 16px;                        /* 얇은 꼴(.is-thin, 12/10): 칸 높이 16(기본 32 의 절반), 칸 글은 칸 안 한 줄 */
   --ds-zone-dot-step: 8px;                       /* 칸 속 점 눈금 간격 */
   --ds-equip-h: 40px;                            /* 장비 셋(12/09, .ds-equip): 칸 한 줄 높이 40, 칸 사이와 모서리는 구간 막대와 같음 */
 
@@ -1332,15 +1332,11 @@ body.ver-7 .ds-zone-seg.is-on .ds-zone-dots { --ds-zone-dot: var(--ds-zone-dot-o
 body.ver-7 .ds-zone-ndl { position: absolute; top: calc(var(--space-4) * -1); bottom: var(--space-0); width: var(--space-8); margin-left: calc(var(--space-4) * -1); pointer-events: none; z-index: 1; filter: drop-shadow(0 0 1px var(--color-alpha-gray-950-55)); }
 body.ver-7 .ds-zone-ndl::before { content: ""; position: absolute; left: 0; top: 0; border-top: 7px solid var(--ds-zone-ndl); border-left: 4px solid transparent; border-right: 4px solid transparent; }
 body.ver-7 .ds-zone-ndl::after { content: ""; position: absolute; left: calc(50% - 0.5px); width: 1px; top: 6px; bottom: 0; background: var(--ds-zone-ndl); }
-/* [12/10] 얇은 꼴 .ds-zone.is-thin — 관제 알림 팝업처럼 좁은 판. 칸 높이 8, 점 눈금 없음, 칸 글은 칸 아래(경계 자리), 글 색은 칸 단계 색 그대로 */
-body.ver-7 .ds-zone.is-thin { height: var(--ds-zone-thin-h); margin-bottom: var(--space-24); }
-body.ver-7 .ds-zone.is-thin .ds-zone-seg { padding: var(--space-0); overflow: visible; }
+/* [12/10] 얇은 꼴 .ds-zone.is-thin — 관제 알림 팝업처럼 좁은 판. 칸 높이 16, 점 눈금 없음, 칸 글은 칸 안(줄 높이 16)으로 막대 한 줄. 색은 기본 꼴 그대로 */
+body.ver-7 .ds-zone.is-thin { height: var(--ds-zone-thin-h); }
+body.ver-7 .ds-zone.is-thin .ds-zone-seg { justify-content: space-between; padding: var(--space-0) var(--space-4); }
 body.ver-7 .ds-zone.is-thin .ds-zone-dots { display: none; }
-body.ver-7 .ds-zone.is-thin .ds-zone-lab { position: absolute; top: calc(100% + var(--space-4)); left: var(--space-0); }
-body.ver-7 .ds-zone.is-thin .ds-zone-dots + .ds-zone-lab { left: auto; right: var(--space-0); }
-body.ver-7 .ds-zone.is-thin .ds-zone-seg.is-on.is-ok .ds-zone-lab { color: var(--text-tertiary); }
-body.ver-7 .ds-zone.is-thin .ds-zone-seg.is-on.is-warn .ds-zone-lab { color: var(--status-warning-text); }
-body.ver-7 .ds-zone.is-thin .ds-zone-seg.is-on.is-crit .ds-zone-lab { color: var(--status-critical-text); }
+body.ver-7 .ds-zone.is-thin .ds-zone-lab { line-height: var(--ds-zone-thin-h); }
 
 /* ---------- 장비 셋 (12/09, .ds-equip, 컴포넌트): 장비착용(안전감지) — 장비마다 미착용 인원, v8 스터디 장비착용 그림을 한 줄로 눕힘 ----------
  *   마크업은 ds.equip()(ds-v7.js) 한 곳: 칸 .ds-equip-item(+ .is-on 미착용 있음) > 그림 .ds-equip-ic(20, --ic-helmet, --ic-vest, --ic-boot, 없으면 --ic-cone) + 이름 + 인원 .ds-equip-n
