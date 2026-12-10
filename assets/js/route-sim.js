@@ -177,7 +177,7 @@
   // [12/10 v7.1] 로봇 카드 [자동복귀] 팝업의 [자동복귀 시작](screen.js aprism:recall) → 자동복귀 상태로(상태 선택판 [자동복귀]와 같음)
   document.addEventListener("aprism:recall", function () {
     if (!api || !document.body.classList.contains("ver-7-1")) { return; }
-    stop(); endTrip(); setMode("return");
+    stop(); endTrip(); setMode("return"); go();   // 재생을 켜 길을 거꾸로 걸어 충전 스테이션(경로 처음)까지 감(tick 의 back), 닿으면 미션 완료
   });
 
   /* ---------- 지도 — 측정 눈금 6칸(로봇 둘레) ---------- */
