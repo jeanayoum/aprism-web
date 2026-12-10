@@ -610,6 +610,10 @@ body.ver-6-1 .sf .kd.crit .big { color: var(--text-primary); }
 body.ver-6-1 .sf .jx .jloc { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 body.ver-6-1 .sf .jx .jloc > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ver-6-1 .sf .jx .jloc > .ds-wp { flex: none; }
+body.ver-6-1 .sf .jx .jloc > .jloc-t { flex: none; margin-left: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-regular); color: var(--text-tertiary); }   /* 발생시간(정보 줄에서 옮김), 시각만 Mono(.ds-meas) */
+body.ver-6-1 .sf .jx .jloc-t > .ds-meas { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
+body.ver-6-1 .sf .hist .hi.is-next { color: var(--text-tertiary); }   /* [12/10] 목록 맨 아래 예정 줄 = 다음 측정(정보 줄에서 옮김) */
+body.ver-6-1 .sf .hist .hi.is-next > span:nth-child(2) { color: var(--text-tertiary); font-weight: var(--font-weight-regular); }
 body.ver-6-1 .sf .jx .jloc > .ds-wp:not(.is-crit):not(.is-warn) { background-color: var(--bg-raised); color: var(--text-primary); }   /* 위험, 주의는 지도 핀과 같은 단계 색(공통 .ds-wp.is-crit, .is-warn) */
 :root[data-theme="light"] body.ver-6-1 .sf .jx .jloc > .ds-wp:not(.is-crit):not(.is-warn) { background-color: var(--color-gray-100); }
 body.ver-6-1 .sf .jx .jstd { font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-regular); color: var(--text-secondary); }

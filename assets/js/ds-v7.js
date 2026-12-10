@@ -677,8 +677,8 @@ window.APRISM_HIST = (function () {
       s += `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
       /* [12/10] 조치 요청 표시(안전진단 v6.1): 오늘 점 위로 가는 줄 + '요청 10:17'(줄 왼쪽에 끝 맞춤), 다음 측정 칸에 점선 세로줄 + '재측정 14:00'(줄 오른쪽).
        *   재측정 값이 들어오면 그 칸에 점이 생겨 조치 뒤 값이 기준 아래로 내려갔는지 한 그림에서 봄(시안은 값 없음) */
-      if(o.req){ const xr = X(n - 1), xn = X(n), ly = T - 14, nl = '재측정 ' + o.req.next, nx0 = Math.min(xn + 4, W - 2 - mw(nl, '700 12px "SUIT Variable", SUIT, sans-serif'));   // 오른쪽 끝에서 잘리지 않게 글을 당기고, 요청 글은 그 왼쪽에
-        s += `<line x1="${xr.toFixed(1)}" x2="${xr.toFixed(1)}" y1="${ly + 4}" y2="${(P[n - 1][1] - 9).toFixed(1)}" stroke="${COL.t2}" stroke-width="1"/>` + tx(Math.min(xr - 4, nx0 - 8), ly, 12, COL.t2, (o.req.lab || '요청') + ' ' + o.req.t, {a:'end'});
+      if(o.req){ const xr = X(n - 1), xn = X(n), ly = T - 14, nl = (o.req.nlab || '재측정') + ' ' + o.req.next, nx0 = Math.min(xn + 4, W - 2 - mw(nl, '700 12px "SUIT Variable", SUIT, sans-serif'));   // 오른쪽 끝에서 잘리지 않게 글을 당기고, 요청 글은 그 왼쪽에
+        if(o.req.t) s += `<line x1="${xr.toFixed(1)}" x2="${xr.toFixed(1)}" y1="${ly + 4}" y2="${(P[n - 1][1] - 9).toFixed(1)}" stroke="${COL.t2}" stroke-width="1"/>` + tx(Math.min(xr - 4, nx0 - 8), ly, 12, COL.t2, (o.req.lab || '요청') + ' ' + o.req.t, {a:'end'});   // [12/10] 요청 전이면 다음 측정 줄만(nlab '다음 측정')
         s += `<line x1="${xn.toFixed(1)}" x2="${xn.toFixed(1)}" y1="${ly + 4}" y2="${H - B}" stroke="${LINE}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="3 3"/>`
           + `<circle cx="${xn.toFixed(1)}" cy="${H - B}" r="4" fill="none" stroke="${LINE}" stroke-width="1.5"/>` + tx(nx0, ly, 12, COL.t1, nl, {w:700}); }
       o.pts.forEach((q, i) => { const k = stOf(q[1]); if(k !== 'ok') s += `<circle cx="${P[i][0].toFixed(1)}" cy="${P[i][1].toFixed(1)}" r="3.5" fill="${COL[k]}" stroke="#2c3443" stroke-width="1.5"/>`; });
