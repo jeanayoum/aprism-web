@@ -642,7 +642,7 @@ window.APRISM_HIST = (function () {
         svg.style.cursor = 'default';
         if(TIP2) tip2(i, px, py, q, k, ac); };
       /* [12/10] 안전진단 v6.1 말풍선(HTML 판) — 예전 SVG 말풍선은 날짜와 값이 한 덩이, 판정이 끝에 작게, 조치 흐름이 긴 한 줄, 오늘 구분 없음, 기준과의 거리 없음
-       *   머리: 날짜(오늘, 이번 주) + 판정 배지 / 값 줄: 잰 값 크게(Mono, 단계 글자색) + 기준과의 거리 / 조치: → 마디마다 한 줄. 예전 판(v8)은 SVG 그대로 */
+       *   머리: 판정 배지 + 날짜(오늘, 이번 주, 오른쪽) / 값 줄: 잰 값 크게(Mono, 단계 글자색) + 기준과의 거리 / 조치: → 마디마다 한 줄. 예전 판(v8)은 SVG 그대로 */
       const TIP2 = document.body.classList.contains('ver-6-1');
       const fd = v => (+v).toFixed(o.d) + o.u;
       const gap = (v, k) => {
@@ -662,7 +662,7 @@ window.APRISM_HIST = (function () {
         const last = i === n - 1, when = last ? (per6M ? '이번 주' : '오늘') : '';
         const acts = ac ? String(ac.a).split(/\s*→\s*/).filter(Boolean) : [];
         tipEl.className = 'ds-history-tip is-light-scope is-' + k;
-        tipEl.innerHTML = `<div class="ds-history-tip-hd"><span class="ds-history-tip-dt">${esc(q[2])}${when ? `<b>${when}</b>` : ''}</span><span class="ds-badge is-${k === 'ok' ? 'neutral' : k}">${k === 'ok' ? '정상' : WORD[k]}</span></div>`
+        tipEl.innerHTML = `<div class="ds-history-tip-hd"><span class="ds-badge is-${k === 'ok' ? 'neutral' : k}">${k === 'ok' ? '정상' : WORD[k]}</span><span class="ds-history-tip-dt">${esc(q[2])}${when ? `<b>${when}</b>` : ''}</span></div>`
           + `<div class="ds-history-tip-vl"><span class="ds-history-tip-v">${esc(f(q[1]))}</span><span class="ds-history-tip-gp">${esc(gap(q[1], k))}</span></div>`
           + (acts.length ? `<ol class="ds-history-tip-ac">${acts.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : '');
         tipEl.hidden = false;
