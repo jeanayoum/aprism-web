@@ -167,47 +167,54 @@
   const tAdd = (t, d) => { const mm = /(\d+):(\d+)/.exec(t || '10:17'), n = (mm ? +mm[1] * 60 + +mm[2] : 617) + d; return String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
   const tNext = R => tAdd((R.log && R.log.length ? R.log[R.log.length - 1][0] : R.t), 2);
   let logEdit = null, ctType = null;   // 기록 추가 입력 중인 요청 열쇠, 받은 사람 직접 입력 중인 줄 번호
-  function ctRow(c, i, first){
+  // 연락 줄 하나. 할 일이 남은 줄(open)만 면, 주의 띠, 버튼으로 강조하고 끝난 줄은 글 한 줄로 낮춤. lead = 화면에서 단 하나의 주요 버튼(파랑)을 받을 줄
+  function ctRow(c, i, lead){
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
-    const btn = (ca, l, cls) => `<button type="button" class="btn ${cls || 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
-    let st = '', act = '';
-    if(c.st === 'done') st = `<span class="rq61-cs is-done"><span class="i i-12" style="--i:var(--ic-check)" aria-hidden="true"></span><time>${c.t}</time> 전달함${c.by ? `, ${esc61(c.by)}` : ''}</span>`;
-    else if(c.st === 'fail'){ st = `<span class="rq61-cs is-fail"><time>${c.t}</time> 못 함</span>`; act = btn('retry', '다시 연락'); }
-    else if(c.st === 'call'){ st = `<span class="rq61-cs is-call">${esc61(how)} 거는 중</span>`; act = btn('ok', '전달함') + btn('fail', '못 함'); }
+    const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
+    const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
+    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs"><span class="i i-12" style="--i:var(--ic-check)" aria-hidden="true"></span>전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
+    if(c.st === 'fail') return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함, ${esc61(how)}</span><div class="rq61-ca">${btn('retry', '다시 연락')}</div></div><time>${c.t || ''}</time></li>`;
+    let st, act;
+    if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
     else if(c.st === 'pick'){
       const ids = CT_WHO[role] || [];
-      st = '<span class="rq61-cs">받은 사람</span>';
+      st = `받은 사람 고르기, ${esc61(role)}`;
       act = `<div class="rq61-pick ds-chips">${ids.map((id, n) => `<button type="button" class="ds-chip" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
         + (ctType === i ? `<input class="field-box rq61-in" data-ctin="${i}" placeholder="이름 입력 후 Enter" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
         + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
     }
-    else { st = '<span class="rq61-cs is-todo">연락 전</span>'; act = c.mode === 'phone' ? btn('call', '전화 걸기') + btn('fail', '못 함') : btn('ok', '전달함') + btn('fail', '못 함'); }
-    const open = c.st === 'todo' || c.st === 'call' || c.st === 'pick';
-    return `<li class="rq61-ct is-${c.st}${open && first ? ' is-first' : ''}"><span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>
-      <div class="rq61-cb"><div class="rq61-cl"><b>${esc61(c.l)}</b><span class="rq61-to">${esc61(c.to)}</span></div>${st}${act ? `<div class="rq61-ca">${act}</div>` : ''}</div></li>`;
+    else { st = esc61(c.to); act = c.mode === 'phone' ? btn('call', '전화 걸기', lead) + btn('fail', '못 함') : btn('ok', '전달함', lead) + btn('fail', '못 함'); }
+    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''}">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
   }
+  /*
+   * [12/10 디자이너] 조치 진행은 단계가 보이는 꼴(공통 처리 단계 .mwp-steps.is-full) — 조치 시작 → 연락 중 → 현장 조치 중 → 조치 완료.
+   *   판은 반대색(흰 판) 대신 놓인 화면 색(.ds-delta-card 의 bg/raised). 지금 고를 것(연락 줄 버튼, 연락이 끝나면 아래 버튼)만 강조하고 나머지는 회색 글
+   */
   function reqSide61(sug, R, nextM, k, key){
     const me = NM('op1') || '홍길동', cts = R.contacts || [], nD = cts.filter(c => c.st === 'done').length;
-    const firstOpen = cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick');
+    const lead = R.st === 'wait' ? cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') : -1;
     const rest = sug[1].filter(([l]) => !cts.some(c => c.l === l));
-    const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
-    const rows = cts.map((c, i) => ctRow(c, i, i === firstOpen)).join('');
-    const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
+    const ord = ['wait', 'work', 'done'], cur = ord.indexOf(R.st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
     const nx = String(nextM).replace(/^오늘\s*/, ''), mi = +key.split('|')[0];
     const others = R.st !== 'wait' ? preList(mi, key) : [];
+    const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div><time class="ms-t">${t || ''}</time></li>`;
+    const add = rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
+    const steps = step('is-past', '조치 시작', R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
+      + step(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', `직접 연락 ${nD}/${cts.length}${R.st === 'wait' ? ', 줄마다 결과를 남김' : ''}`, `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' ? add : ''}`)
+      + step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '')
+      + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`);
+    const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
+    const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
     const help = R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음'
       : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
-    return `<div class="dl ds-delta-card is-light-scope is-dark-scope is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
-        <div class="ti ds-delta-lead">${sug[0]}</div>
-        <div class="rq61-meta"><span>시작 <time>${R.t}</time>, ${esc61(me)}</span>${R.st === 'done' ? `<span>닫힘 <time>${R.t3 || ''}</time></span>` : `<span class="rq61-el">경과 <time data-el0="${R.t0 || Date.now()}">${elT(R.t0)}</time></span>`}</div>
-        ${R.memo ? `<p class="ds-memo rq61-memo"><span>전할 말</span>${esc61(R.memo)}</p>` : ''}
-        <section class="rq61-sec" aria-label="직접 연락"><div class="rq61-sh"><b>직접 연락</b><span class="rq61-n">${nD}/${cts.length}</span></div>
-          <ol class="rq61-cts">${rows}</ol>
-          ${rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : ''}</section>
-        <section class="rq61-sec" aria-label="기록"><div class="rq61-sh"><b>기록</b></div>
+    const main = R.st === 'wait' ? 'btn-secondary' : 'btn-accent';   // 연락 중에는 연락 줄 버튼이 주요 행동, 연락이 끝나면 아래 버튼
+    return `<div class="dl ds-delta-card is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
+        <p class="rq61-lead">${sug[0]}</p>
+        <ol class="mwp-steps is-full is-${R.st}">${steps}</ol>
+        <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건<span class="rq61-el">${R.st === 'done' ? `닫힘 <time>${R.t3 || ''}</time>` : `경과 <time data-el0="${R.t0 || Date.now()}">${elT(R.t0)}</time>`}</span></summary>
           <ol class="rq61-log">${log}</ol>
-          ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용 입력 후 Enter" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</section></div>
-      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다른 조치하기</button>' : ''}<a class="btn btn-accent is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div>`;
+          ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용 입력 후 Enter" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</details></div>
+      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다른 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div>`;
   }
   // 같은 미션의 조치 전 감지(위험 먼저, 감지 순서) — [다른 조치하기], 도움말 "조치 전 N건"
   function preList(mi, skip){
@@ -412,7 +419,7 @@
     const rel = K.filter(k2 => k2 !== k && m.r[k2] && (m.r[k2][0]==='crit' || m.r[k2][0]==='warn'));
     const sug = SG;
     const side = !isHit ? `<div class="donec"><b>${st==='plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st==='plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st==='done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>`
-      : `<div class="dl${V6 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>
+      : `<div class="dl${V6 && !V61 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>
         <div class="cks${D7 ? ' ds-acts' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? (V6 ? (D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>') : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>') : ''}</label>`).join('')}</div>
         ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="연락할 때 전할 말, 기록에 남음"></textarea></div><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">이대로 조치 시작</button><p class="rq61-help">누르면 고른 조치가 연락 목록이 됨, 내선은 화면에서 바로 전화 가능</p></div>'
           : `<label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`}`;

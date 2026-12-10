@@ -645,48 +645,45 @@ body.ver-6-1 .sf .rq61-foot .rqx { margin-top: var(--space-0); }
 body.ver-6-1 .sf .rq61-btns { display: flex; gap: var(--space-8); }
 body.ver-6-1 .sf .rq61-btns > .btn { flex: 1 1 0; justify-content: center; text-decoration: none; }
 body.ver-6-1 .sf .rq61-help { margin: var(--space-8) var(--space-0) var(--space-0); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); text-align: center; word-break: keep-all; }
-/* DELTA 조치 진행 판: 머리(워드마크 + 진행 배지) → 제안 한 줄 → 시작, 경과 → 전할 말 → 직접 연락 → 기록 */
-body.ver-6-1 .sf .dl.rq61 { display: flex; flex-direction: column; gap: var(--space-12); }
-body.ver-6-1 .sf .dl.rq61 .hh { display: flex; align-items: center; }
+/* DELTA 조치 진행 판(12/10 디자이너): 놓인 화면 색 판(반대색 아님) — 머리(워드마크 + 진행 배지) → 제안 한 줄(보조) → 처리 단계 전체(.mwp-steps.is-full) → 기록(접힘).
+   강조는 지금 고를 것만: 할 일이 남은 연락 줄(면 + 주의 띠 + 버튼), 끝난 줄과 지난 단계는 회색 글 한 줄 */
 body.ver-6-1 .sf .dl.rq61 .hh .rqp-b { margin-left: auto; }
-body.ver-6-1 .sf .rq61-meta { display: flex; justify-content: space-between; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
-body.ver-6-1 .sf .rq61 time { font-family: var(--font-family-mono); }
-body.ver-6-1 .sf .rq61-el time { color: var(--text-primary); }
-body.ver-6-1 .sf .rq61-memo { margin: var(--space-0); white-space: pre-wrap; word-break: keep-all; }
-body.ver-6-1 .sf .rq61-memo > span { display: block; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
-body.ver-6-1 .sf .rq61-sec { display: flex; flex-direction: column; gap: var(--space-8); }
-body.ver-6-1 .sf .rq61-sh { display: flex; align-items: baseline; gap: var(--space-8); font-size: var(--font-size-13); line-height: var(--font-line-height-20); color: var(--text-primary); }
-body.ver-6-1 .sf .rq61-n { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+body.ver-6-1 .sf .rq61-lead { margin: var(--space-0); font-size: var(--font-size-13); line-height: var(--font-line-height-20); color: var(--text-secondary); word-break: keep-all; }
+body.ver-6-1 .sf .rq61 time { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
+body.ver-6-1 .sf .rq61 .mwp-steps.is-full > li > div { gap: var(--space-2); }
 body.ver-6-1 .sf .rq61-cts, body.ver-6-1 .sf .rq61-log { list-style: none; margin: var(--space-0); padding: var(--space-0); display: flex; flex-direction: column; }
-body.ver-6-1 .sf .rq61-cts { gap: var(--space-4); }
-/* 연락 줄: 수단 아이콘 16 + 조치 이름 14/20, 받는 곳 12/18, 상태 12/18, 버튼(Small 26). 연락 전 줄은 왼쪽 주의 띠 2 + 점, 첫 줄 점만 경보 박자로 */
-body.ver-6-1 .sf .rq61-ct { position: relative; display: grid; grid-template-columns: var(--ds-icon-16) minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border-radius: var(--radius-4); background-color: var(--bg-cell); }
-body.ver-6-1 .sf .rq61-ct.is-todo, body.ver-6-1 .sf .rq61-ct.is-call, body.ver-6-1 .sf .rq61-ct.is-pick { box-shadow: inset 2px 0 0 var(--status-warning-icon); }
-body.ver-6-1 .sf .rq61-ct.is-done .rq61-cl b { color: var(--text-secondary); }
-body.ver-6-1 .sf .rq61-ic { margin-top: var(--space-2); color: var(--text-secondary); background-color: currentColor; }
-body.ver-6-1 .sf .rq61-cb { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-body.ver-6-1 .sf .rq61-cl { display: flex; flex-direction: column; }
-body.ver-6-1 .sf .rq61-cl b { font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-primary); }
-body.ver-6-1 .sf .rq61-to, body.ver-6-1 .sf .rq61-cs { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
-body.ver-6-1 .sf .rq61-cs { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--text-secondary); }
-body.ver-6-1 .sf .rq61-cs.is-todo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background-color: var(--status-warning-icon); }
-body.ver-6-1 .sf .rq61-ct.is-first .rq61-cs.is-todo::before { animation: rq61-beat var(--ds-alert-beat, 2s) ease-in-out infinite; }
-@keyframes rq61-beat { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { body.ver-6-1 .sf .rq61-ct.is-first .rq61-cs.is-todo::before { animation: none; } }
-body.ver-6-1 .sf .rq61-cs.is-call { color: var(--status-info-text); }
-body.ver-6-1 .sf .rq61-cs.is-fail { color: var(--status-warning-text); }
-body.ver-6-1 .sf .rq61-cs .i { color: var(--text-tertiary); background-color: currentColor; }
-body.ver-6-1 .sf .rq61-ca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-4); }
+body.ver-6-1 .sf .rq61-cts { gap: var(--space-4); margin-top: var(--space-8); }
+/* 연락 줄: 수단 아이콘 16 + 조치 이름 + 받는 곳이나 결과 12/18. 끝난 줄은 면 없이 회색, 오른쪽 시각 */
+body.ver-6-1 .sf .rq61-ct { display: grid; grid-template-columns: var(--ds-icon-16) minmax(0, 1fr) auto; column-gap: var(--space-8); align-items: start; padding: var(--space-4) var(--space-0); }
+body.ver-6-1 .sf .rq61-ct > time { font-size: var(--font-size-12); line-height: var(--font-line-height-20); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-ic { margin-top: var(--space-2); color: var(--text-tertiary); background-color: currentColor; }
+body.ver-6-1 .sf .rq61-cb { display: flex; flex-direction: column; min-width: 0; }
+body.ver-6-1 .sf .rq61-cl b { font-size: var(--font-size-13); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61-cs { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-cs .i { background-color: currentColor; }
+body.ver-6-1 .sf .rq61-ct.is-fail .rq61-cs { color: var(--status-warning-text); }
+/* 할 일이 남은 줄: 면 bg/cell + 왼쪽 주의 띠 2, 이름 14/20 text/primary, 버튼 줄. 첫 줄(lead)만 주요 버튼 파랑 */
+body.ver-6-1 .sf .rq61-ct.is-open { padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border-radius: var(--radius-4); background-color: var(--bg-cell); box-shadow: inset 2px 0 0 var(--status-warning-icon); }
+body.ver-6-1 .sf .rq61-ct.is-open .rq61-ic { color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61-ct.is-open .rq61-cl b { font-size: var(--font-size-14); color: var(--text-primary); }
+body.ver-6-1 .sf .rq61-ct.is-open .rq61-cs { color: var(--text-secondary); }
+body.ver-6-1 .sf .rq61-ca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-8); }
 body.ver-6-1 .sf .rq61-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 body.ver-6-1 .sf .rq61-rc { margin-left: var(--space-4); color: var(--text-tertiary); }
 body.ver-6-1 .sf .rq61-in { width: 100%; height: var(--size-control-sm); padding: var(--space-0) var(--space-12); font-size: var(--font-size-14); color: var(--text-primary); }
-body.ver-6-1 .sf .rq61-add { display: flex; flex-direction: column; gap: var(--space-4); }
+body.ver-6-1 .sf .rq61-add { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-8); }
 body.ver-6-1 .sf .rq61-al { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
-/* 기록: 시각(Mono 12) + 글 12/18 */
-body.ver-6-1 .sf .rq61-log { gap: var(--space-4); }
+/* 기록: 접힌 줄(기록 n건 + 경과), 펼치면 시각(Mono 12) + 글 12/18 */
+body.ver-6-1 .sf .rq61-logd { border-top: var(--border-width-thin) solid var(--border-divider); padding-top: var(--space-8); }
+body.ver-6-1 .sf .rq61-logd > summary { display: flex; align-items: center; gap: var(--space-4); cursor: pointer; list-style: none; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-logd > summary::-webkit-details-marker { display: none; }
+body.ver-6-1 .sf .rq61-logd > summary::before { content: ""; width: var(--ds-icon-12); height: var(--ds-icon-12); background-color: currentColor; -webkit-mask: var(--ic-chevron-right) center / contain no-repeat; mask: var(--ic-chevron-right) center / contain no-repeat; transition: transform var(--ds-motion-fast); }
+body.ver-6-1 .sf .rq61-logd[open] > summary::before { transform: rotate(90deg); }
+body.ver-6-1 .sf .rq61-el { margin-left: auto; }
+body.ver-6-1 .sf .rq61-logd > .rq61-log { gap: var(--space-4); margin-top: var(--space-8); }
 body.ver-6-1 .sf .rq61-log li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
 body.ver-6-1 .sf .rq61-log time { color: var(--text-tertiary); }
-body.ver-6-1 .sf .rq61-la { align-self: flex-start; }
+body.ver-6-1 .sf .rq61-logd > .rq61-la, body.ver-6-1 .sf .rq61-logd > .rq61-in { margin-top: var(--space-8); }
 /* 감지 탭의 진행 표식(연락 중 시계 회색, 현장 조치 중 진행 원 파랑) + 측정 이력 보기 전환 */
 body.ver-6-1 .sf .tb .rq61-tic { margin-left: var(--space-4); background-color: currentColor; color: var(--text-tertiary); }
 body.ver-6-1 .sf .tb .rq61-tic.is-work { color: var(--status-info-icon); }
