@@ -116,7 +116,7 @@
   const D7 = V7 || V61;
   // [12/09 디자이너] v6.1 — 미션 이름 앞에 상단 탭과 같은 미션 번호(M1). 번호 표는 mission-tabs-v6.js 가 뒤에 읽혀 aprism:mission-no 때 다시 그린다
   const MNO = n => { const no = V61 && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(n); return no ? `<span class="ds-mno">${no}</span> ` : ''; };
-  let histPer = '14D', histMode = 'graph';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
+  let histPer = '14D';   // [12/09] v6.1 감지 상세 측정 이력 그래프 기간(공통 APRISM_HIST, ds-v7.js)
   const WORD = {crit:'위험', warn:'주의', done:'요청됨', ok:D7 ? '정상' : '정상 범위', plan:'예정'};   // [11/23 v7] 판정 칩은 정상, 주의, 위험 셋(정상 범위 → 정상)
   const COLR = {crit:'var(--status-critical-icon)', warn:'var(--status-warning-icon)', done:'var(--text-tertiary)', ok:'var(--text-disabled)'};
   let M, scope, menu, fired, toasts, drawer, newSeen, lay = 'card', dt = null, bigD = false;
@@ -524,17 +524,16 @@
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
-    // [12/10 디자이너] v6.1 측정 이력 보기 둘 — 목록(v6 표), 그래프(꺾은선, 기본)
-    const hSeg = V61 ? `<div class="ds-seg rq61-hseg" role="group" aria-label="측정 이력 보기">${[['list', '목록'], ['graph', '그래프']].map(([q, l]) => `<button type="button" class="ds-tab${histMode === q ? ' on' : ''}" data-hmode="${q}" aria-pressed="${histMode === q}">${l}</button>`).join('')}</div>` : '';
-    const H8 = V61 && histMode === 'graph' && window.APRISM_HIST ? (() => { const cd = COND[k], numOf = q => { const mm = String(q || '').match(/-?\d+(?:\.\d+)?/); return mm ? +mm[0] : NaN; };
+    const H8 = V61 && window.APRISM_HIST ? (() => { const cd = COND[k], numOf = q => { const mm = String(q || '').match(/-?\d+(?:\.\d+)?/); return mm ? +mm[0] : NaN; };
       const o = {k, wp, st: st === 'done' ? 'crit' : st, t: x[3] || '', hist: hist.slice(0, 3), todayAct: RQ ? rqLine(RQ) : st === 'done' ? RQ_DONE : '요청 전'};
       if(k === '안전감지') Object.assign(o, {g:'count', v: st === 'ok' || st === 'plan' ? 0 : 1});
       else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
       else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
       else return '';
       if(RQ) o.req = {t: RQ.t, lab: '시작', next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10] 그래프에 요청 시각과 다음 측정 자리
-      return `<div class="sth"><b>측정 이력</b><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span><span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>${hSeg}</div>${APRISM_HIST.html(o, histPer, {compact: true})}`; })() : '';
-    const histV6 = H8 || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}${hSeg}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
+      return `<div class="h61-g"><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span>${APRISM_HIST.html(o, histPer, {compact: true})}</div>`; })() : '';
+    // [12/10 디자이너] v6.1 측정 이력 = 위 목록(v6 표, 최근 4회) + 아래 그래프(꺾은선, 기간 고르기) 둘 다. 칸은 상세 아래 끝까지 늘고 그래프가 남는 높이를 채움
+    const histV6 = (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>` + (V61 ? H8 : '');
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
     const backTo = V61 ? (scope==='all' ? '전체 미션' : ((window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis)) || M[scope].mis)) : '';
     return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
@@ -544,7 +543,7 @@
           <div class="dBr2${V6 && bigD && canBig ? ' is-big' : ''}">
             <div class="lvA s2">${step('영상 확인')}${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${media}</div>
             <div class="dBc"><div class="lvB">${V6 ? histV6 : step('재발 여부') + histHtml}${again}</div>
-              ${V7 || (V6 && !lks.length) ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>
+              ${V7 || V61 || (V6 && !lks.length) ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>
           </div>
         </div>
         <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k, dt.mi + '|' + k + '|' + wp) : reqSide(sug, RQ, nextM)) : side}</div>
@@ -1175,7 +1174,6 @@
       if(R61 && e.target.closest('[data-toctl]')){   // 관제가 돌아온 뒤 토스트로 이 건을 알림(main-v7-1 monitor.js)
         try { sessionStorage.setItem('aprism-sf-back', JSON.stringify({wp:dt.wp, k:dt.k, st:R61.st, next:String(R61.next || '').replace(/^오늘\s*/, ''), url:location.pathname + '?mission=' + encodeURIComponent(M[dt.mi].mis) + '&detect=' + encodeURIComponent(dt.k)})); } catch(x){ /* 저장 막힘 */ }
         return; }
-      if(e.target.closest('[data-hmode]')){ histMode = e.target.closest('[data-hmode]').dataset.hmode; return render(); }
       if(e.target.closest('[data-reqdone]')){ reqStep(dt.mi + '|' + dt.k + '|' + dt.wp, 'done'); return; }
       if(e.target.closest('[data-dret]')){ dt = {mi:dt.mi, k:dt.from.k, w:dt.from.w}; return render(); }
       if(e.target.closest('[data-dretx]')){ delete dt.from; return render(); }
