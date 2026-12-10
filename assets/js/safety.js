@@ -184,7 +184,7 @@
         + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
     }
     else { st = esc61(c.to); act = c.mode === 'phone' ? btn('call', '전화 걸기', lead) + btn('fail', '못 함') : btn('ok', '전달함', lead) + btn('fail', '못 함'); }
-    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''}">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
+    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''} is-light-scope is-dark-scope">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
   }
   /*
    * [12/10 디자이너] 조치 진행은 단계가 보이는 꼴(공통 처리 단계 .mwp-steps.is-full) — 조치 시작 → 연락 중 → 현장 조치 중 → 조치 완료.
@@ -420,7 +420,7 @@
     const sug = SG;
     const side = !isHit ? `<div class="donec"><b>${st==='plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st==='plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st==='done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>`
       : `<div class="dl${V6 && !V61 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>
-        <div class="cks${D7 ? ' ds-acts' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? (V6 ? (D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>') : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>') : ''}</label>`).join('')}</div>
+        <div class="cks${D7 ? ' ds-acts' : ''}${V61 ? ' is-light-scope is-dark-scope' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? (V6 ? (D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>') : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>') : ''}</label>`).join('')}</div>
         ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="연락할 때 전할 말, 기록에 남음"></textarea></div><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">이대로 조치 시작</button><p class="rq61-help">누르면 고른 조치가 연락 목록이 됨, 내선은 화면에서 바로 전화 가능</p></div>'
           : `<label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`}`;
     const step = q => `<div class="sth"><b>${q}</b></div>`;   // [v5 점검] 번호 원을 뺐다 — 배치가 동시에 보는 격자라 순서를 강요하지 않는다(위계는 판 밝기가 말한다)
