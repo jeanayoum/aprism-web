@@ -427,11 +427,6 @@
       say = { l: [operatorName() + "님!", rn + josa(rn) + (done ? " 미션을 완료했어요!" : " 순회 중이에요.")],
         clue: done ? "미션 완료" : "순회 경로 지켜보는 중" };
     }
-    // [12/10 v7.1] 처리 순서 첫 알림의 근거 값 한 줄 + 영향 한 줄(ONO 조언 카드 참고) — 접힌 카드 3, 4줄(v3-panel.js lines)
-    if (body.classList.contains("ver-7-1") && say.act === "order" && first && first.fv) {
-      var fvd = window.APRISM_VERDICT ? window.APRISM_VERDICT(first.detect, first.fv[1]) : "";
-      say.facts = [first.fv.join(" ") + (fvd ? ", " + fvd : ""), first.impact].filter(Boolean);
-    }
     copy.line2 = say.l.join("\n");
     copy.say = say;
     return copy;
@@ -1253,7 +1248,7 @@
           if (reason7) { reason7.textContent = vd || ""; reason7.hidden = !vd; }
           if (zone7) {
             var zo = window.APRISM_VERDICT.zone && window.APRISM_VERDICT.zone(kind.textContent, rs[1]);
-            if (zo) { zo.st = a.sev === "critical" ? "crit" : "warn"; zo.label = rs[0] + " " + rs[1]; }
+            if (zo) { zo.st = a.sev === "critical" ? "crit" : "warn"; zo.label = rs[0] + " " + rs[1]; zo.cls = "is-thin"; }
             zone7.innerHTML = zo ? window.ds.zone(zo) : "";
             zone7.hidden = !zo;
           }

@@ -21,7 +21,6 @@
         title: "지하발전소 터빈 2 NG 1건 발견",
         sum: "N₂ 배관 압력 0.86 MPa 로 정상 범위(0.60 ~ 0.80)를 넘었어요. 최근 3회 측정이 잇달아 올라 NG 로 판정했어요.",
         lead: "현장 점검부터 요청하세요.",
-        impact: "계속 오르면 N₂ 공급 중단 우려",
         fp: 8,
         fpLabel: "낮음",
         brief: ["WP-04 압력계가 NG예요.", "현장 점검부터 요청하세요."],
@@ -50,7 +49,6 @@
         title: ("누출감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl03") : "냉각수 배관 밸브")),
         sum: "밸브 이음부에서 누출 의심도 62% 로 기준 55% 를 넘었어요. 연속 2프레임에서 나왔어요.",
         lead: "구역 출입을 통제하고 설비팀에 밸브 확인을 요청하세요.",
-        impact: "바닥 미끄럼, 펌프 냉각 부족 우려",
         fp: 15,
         fpLabel: "낮음",
         acts: [{ t: "구역 출입 통제", ai: true }, { t: "설비팀 밸브 확인 요청", ai: true }, { t: "현장 확인" }],
@@ -69,7 +67,6 @@
         title: "부분방전 · 이상 점수 9.41",
         sum: "이상 점수 9.41 로 임계 9.23 을 넘었어요. PRPD 패턴이 코로나 방전 유형과 일치해요.",
         lead: "재진단을 예약해 PRPD 패턴을 다시 확인하세요.",
-        impact: "방치하면 수배전반 정지 우려",
         fp: 22,
         fpLabel: "보통",
         acts: [{ t: "재진단 예약", ai: true }, { t: "현장 점검 요청" }, { t: "추이 관찰" }],
@@ -88,7 +85,6 @@
         title: "이상음향 · 이상 점수 21.6",
         sum: "이상 점수 21.6 으로 기준 19.0 을 넘었어요. 저주파 대역 에너지가 늘어 베어링 마모 패턴과 비슷해요.",
         lead: "진동 정밀 측정을 요청하세요.",
-        impact: "위험 기준 22.8 까지 1.2 남음",
         fp: 18,
         fpLabel: "낮음",
         acts: [{ t: "진동 정밀 측정 요청", ai: true }, { t: "설비 정지 검토 요청" }, { t: "추이 관찰" }],
@@ -107,7 +103,6 @@
         title: ("과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃"),
         sum: "베어링 표면 온도 68.4℃ 로 주의 기준 65℃ 를 넘었어요. 주변 온도보다 31℃ 높아요.",
         lead: "윤활 상태 점검을 요청하세요.",
-        impact: "베어링 손상, 발전기 정지 우려",
         fp: 25,
         fpLabel: "보통",
         acts: [{ t: "윤활 상태 점검 요청", ai: true }, { t: "열화상 재촬영" }, { t: "추이 관찰" }],
@@ -126,7 +121,6 @@
         title: ("압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1")),
         sum: "토출 압력 7.9 bar 로 정상 범위(8.2~8.8) 아래예요. 흡입 필터가 막혔을 가능성이 있어요.",
         lead: "흡입 필터 점검을 요청하세요.",
-        impact: "공압 밸브 동작 지연 우려",
         fp: 30,
         fpLabel: "보통",
         acts: [{ t: "필터 점검 요청", ai: true }, { t: "재측정 예약" }, { t: "추이 관찰" }],
@@ -145,7 +139,6 @@
         title: ("이상음향 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")),
         sum: "이상 점수 20.4 로 기준 19.0 을 넘었어요. 저주파 대역 에너지가 늘어 베어링 마모 패턴과 비슷해요.",
         lead: "진동 정밀 측정을 요청하세요.",
-        impact: "위험 기준 22.8 까지 2.4 남음",
         fp: 20,
         fpLabel: "낮음",
         acts: [{ t: "진동 정밀 측정 요청", ai: true }, { t: "설비 정지 검토 요청" }],
@@ -164,7 +157,6 @@
         title: ("온도감지 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2") + " 48.6℃"),
         sum: ((window.APRISM_PLACE ? APRISM_PLACE("pl13") : "펌프 하우징") + " 최고 48.6℃ 로 기준 40℃ 를 넘었어요. 평소 36.2℃ 보다 12.4℃ 높아요."),
         lead: "부하를 줄이고 점검을 요청하세요.",
-        impact: "소음도 함께 올라 펌프 정지 우려",
         fp: 18,
         fpLabel: "낮음",
         acts: [{ t: "부하 감소 요청", ai: true }, { t: "설비 점검 요청", ai: true }, { t: "현장 확인" }],
@@ -183,7 +175,6 @@
         title: "부분방전 · CH1 이상 점수 9.05",
         sum: "CH1 이상 점수 9.05 로 기준 8.60 을 넘었어요. CH2 · CH3 은 정상 범위예요.",
         lead: "절연 진단을 요청하세요.",
-        impact: "모터 발열로 이어질 수 있음",
         fp: 22,
         fpLabel: "보통",
         acts: [{ t: "절연 진단 요청", ai: true }, { t: "감시 강화", ai: true }],
@@ -202,7 +193,6 @@
         title: "안전감지 · 안전모 미착용 1명",
         sum: ((window.APRISM_PLACE ? APRISM_PLACE("pl05") : "고소 작업 발판") + "에서 안전모를 쓰지 않은 작업자 1명이 신뢰도 0.91 로 검출됐어요."),
         lead: "작업자에게 즉시 착용을 안내하세요.",
-        impact: "고소 작업 중 머리 부상 우려",
         fp: 6,
         fpLabel: "낮음",
         brief: ["WP-07 작업자가 안전모 미착용이에요.", "즉시 착용부터 안내하세요."],
@@ -230,7 +220,6 @@
         title: ("차압 NG · " + (window.APRISM_PLACE ? APRISM_PLACE("pl06") : "HEPA Filter 차압계")),
         sum: "차압 312 Pa 로 교체 기준 250 Pa 를 넘었어요. 최근 3회 측정이 잇달아 올라 NG 로 판정했어요.",
         lead: "필터 교체와 현장 점검을 요청하세요.",
-        impact: "청정 구역 풍량 부족 우려",
         fp: 9,
         fpLabel: "낮음",
         brief: ["WP-02 차압계가 NG예요.", "필터 교체부터 요청하세요."],
@@ -259,7 +248,6 @@
         title: ("압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계")),
         sum: "압력 0.62 MPa 로 정상 범위(0.65~0.75) 아래예요. 최근 2회 측정에서 조금씩 내려가고 있어요.",
         lead: "배관 연결부 누설 점검을 요청하세요.",
-        impact: "계속 내려가면 N₂ 공급 부족 우려",
         fp: 20,
         fpLabel: "낮음",
         acts: [{ t: "누설 점검 요청", ai: true }, { t: "다음 순회 재측정" }, { t: "추이 관찰" }],
@@ -285,8 +273,6 @@
   // 관제(monitor.js) — 예전 CRITICAL · WARNINGS · R01_MORE · ROUTE_ALERTS 와 같은 꼴
   function monitorObj(a) {
     var o = { sev: a.sev, robot: a.robot, floor: a.floor, wp: a.wp }, m = copy(a.monitor);
-    // [12/10 v7.1] Delta 접힌 카드 근거 줄 재료 — 측정 항목, 값(판정 글은 monitor.js 가 verdict-v6.js 로 붙임). 영향 줄은 monitor.impact(임시 문구)
-    o.fv = [a.label, a.value];
     Object.keys(m).forEach(function (k) {
       if (k === "title") { o.time = a.time; o.title = m.title; o.detect = a.detect; } else { o[k] = m[k]; }
     });
