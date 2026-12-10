@@ -1693,6 +1693,13 @@ body.ver-7 .ds-seg > .ds-tab {
 body.ver-7 .ds-seg.is-vertical > .ds-tab { width: 100% !important; padding: var(--space-0) !important; }
 body.ver-7 .ds-seg > .ds-tab:is([aria-selected="true"], [aria-pressed="true"], .on, .is-on) { background-color: var(--ds-seg-on-bg, var(--comp-button-secondary-bg-default)) !important; color: var(--text-primary) !important; }
 body.ver-7 .ds-seg > .ds-tab:focus-visible { outline: var(--border-width-strong) solid var(--border-focus); outline-offset: calc(var(--space-2) * -1); }
+/* [12/10 디자이너] 미끄러지는 바탕(.ds-seg-ind, ds-v7.js segSlide): 고른 칸 바탕 하나가 앞 칸에서 누른 칸으로 미끄러짐. 최신판만(관제, 전체 미션, 미션설정, 사전 점검 v7.1, 안전진단 v6.1)
+ *   자리 잡기 전에는 예전처럼 고른 칸이 면을 칠함, 자리 잡으면(.is-slide) 칸 면은 비우고 바탕이 맡음 */
+body:is(.ver-7-1, .ver-6-1) .ds-seg > .ds-seg-ind { position: absolute; left: var(--space-0); top: var(--space-0); z-index: 0; visibility: hidden; border-radius: var(--ds-seg-item-radius); background-color: var(--ds-seg-on-bg, var(--comp-button-secondary-bg-default)); pointer-events: none; transition: transform var(--ds-motion-base) var(--ds-ease-base), width var(--ds-motion-base) var(--ds-ease-base), height var(--ds-motion-base) var(--ds-ease-base); }
+body:is(.ver-7-1, .ver-6-1) .ds-seg.is-slide > .ds-seg-ind { visibility: visible; }
+body:is(.ver-7-1, .ver-6-1) .ds-seg.is-slide > .ds-tab { z-index: 1; }
+body:is(.ver-7-1, .ver-6-1) .ds-seg.is-slide > .ds-tab:is([aria-selected="true"], [aria-pressed="true"], .on, .is-on) { background-color: transparent !important; }
+@media (prefers-reduced-motion: reduce) { body:is(.ver-7-1, .ver-6-1) .ds-seg > .ds-seg-ind { transition: none; } }
 /* 구간 전환 항목의 점 배지 자리 (11/20): 항목 안 오른쪽 위(위 4, 오른쪽 4). 항목 하나에 점 하나, 알림 점(위험, 주의)이 로봇 점보다 우선
  *   전체 미션 층 알림 점, 안전진단 층 로봇 점은 .ds-dot. 관제 층 로봇 점은 예전처럼 .has-robot::after 로 그려 같은 값을 줌 */
 body.ver-7 .ds-seg > .ds-tab { position: relative; }

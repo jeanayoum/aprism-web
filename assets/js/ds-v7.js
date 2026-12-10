@@ -222,9 +222,50 @@ window.APRISM_ROBOT_LABEL = function (x) {
     update();
   }
   function scrollAll() { Array.prototype.forEach.call(document.querySelectorAll(".ds-scroll"), scrollThumb); }
-  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", scrollAll); } else { scrollAll(); }
+  /*
+   * [12/10 디자이너] 구간 전환 미끄러지는 바탕(.ds-seg > .ds-seg-ind): 고른 칸 바탕 하나가 앞 칸에서 누른 칸으로 미끄러져 감 — 어디서 어디로 바뀌었는지 보이게.
+   *   안전진단 v6.1 감지 탭에서 시작해 공통으로 옮김. 최신판만(body.ver-7-1, body.ver-6-1). 가로, 세로(.is-vertical) 둘 다, 칸 폭이 달라도 됨(자리를 재서 놓음)
+   *   화면이 구간 전환을 통째로 다시 그려도(innerHTML) 같은 묶음(칸 이름이 같은 것)이면 앞 자리를 기억해 이어 미끄러짐 — 누른 직후(0.8초 안)에만
+   *   폭이 바뀌면(창, 스크롤 막대, 패널 접기) ResizeObserver 가 바로 다시 놓음. 움직임 줄이기면 바로 놓음. 값은 --ds-motion-base, --ds-ease-base
+   */
+  var SEG_ON = ':scope > .ds-tab:is([aria-selected="true"], [aria-pressed="true"], .on, .is-on)';
+  var segMem = {}, segPoke = 0;
+  document.addEventListener("pointerdown", function () { segPoke = Date.now(); }, true);
+  document.addEventListener("keydown", function () { segPoke = Date.now(); }, true);
+  function segKey(seg) { return (seg.classList.contains("is-vertical") ? "v|" : "h|") + Array.prototype.map.call(seg.querySelectorAll(":scope > .ds-tab"), function (t) { return (t.getAttribute("data-dk") || t.getAttribute("data-hpp") || t.textContent || "").trim(); }).join("|"); }
+  function segPlace(seg, anim) {
+    var ind = seg.querySelector(":scope > .ds-seg-ind"), on = seg.querySelector(SEG_ON);
+    if (!ind) { ind = document.createElement("span"); ind.className = "ds-seg-ind"; ind.setAttribute("aria-hidden", "true"); seg.insertBefore(ind, seg.firstChild); }
+    if (!on || !on.offsetWidth) { if (seg.classList.contains("is-slide")) { seg.classList.remove("is-slide"); } return; }
+    var sr = seg.getBoundingClientRect(), or = on.getBoundingClientRect(), to = { x: or.left - sr.left - seg.clientLeft, y: or.top - sr.top - seg.clientTop, w: or.width, h: or.height } /* 소수점 자리까지(offset* 는 정수라 0.3 어긋남) */, key = seg.__segKey || (seg.__segKey = segKey(seg)), was = seg.__segAt || segMem[key];
+    var put = function (q, run) { ind.style.transition = run ? "" : "none"; ind.style.transform = "translate(" + q.x + "px, " + q.y + "px)"; ind.style.width = q.w + "px"; ind.style.height = q.h + "px"; };
+    var move = anim && was && (was.x !== to.x || was.y !== to.y) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    put(move ? was : to, false);
+    if (!seg.classList.contains("is-slide")) { seg.classList.add("is-slide"); }
+    if (move) { ind.getBoundingClientRect(); requestAnimationFrame(function () { put(to, true); }); }
+    seg.__segAt = segMem[key] = to;
+  }
+  function segSlide(seg) {
+    if (seg.hasAttribute("data-ds-slide")) { return; }
+    seg.setAttribute("data-ds-slide", "");
+    if (getComputedStyle(seg).position === "static") { seg.style.position = "relative"; }
+    segPlace(seg, Date.now() - segPoke < 800);   // 다시 그려진 묶음: 누른 직후면 앞 자리에서 미끄러짐
+    new MutationObserver(function (ms) {
+      ms = ms.filter(function (m) { return m.target !== seg && !(m.target.classList && m.target.classList.contains("ds-seg-ind")) && !(m.type === "childList" && Array.prototype.every.call(m.addedNodes, function (n) { return n.nodeType === 1 && n.classList.contains("ds-seg-ind"); }) && !m.removedNodes.length); });
+      if (!ms.length) { return; }
+      if (ms.some(function (m) { return m.type === "childList" && Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1 && n.classList.contains("ds-tab"); }); })) { seg.__segKey = null; }
+      segPlace(seg, true);
+    }).observe(seg, { attributes: true, attributeFilter: ["class", "aria-pressed", "aria-selected"], subtree: true, childList: true });
+    if (window.ResizeObserver) { var sz = seg.offsetWidth + "x" + seg.offsetHeight; new ResizeObserver(function () { var q = seg.offsetWidth + "x" + seg.offsetHeight; if (q === sz) { return; } sz = q; segPlace(seg, false); }).observe(seg); }   /* 처음 알림과 크기 그대로면 건너뜀(미끄러짐을 끊지 않게) */
+  }
+  function segAll() {
+    var b = document.body; if (!b || !(b.classList.contains("ver-7-1") || b.classList.contains("ver-6-1"))) { return; }
+    Array.prototype.forEach.call(document.querySelectorAll(".ds-seg:not([data-ds-slide])"), segSlide);
+  }
+  function domAll() { scrollAll(); segAll(); }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", domAll); } else { domAll(); }
   var scrollQueued = false;
-  if (window.MutationObserver) { new MutationObserver(function () { if (scrollQueued) { return; } scrollQueued = true; requestAnimationFrame(function () { scrollQueued = false; scrollAll(); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
+  if (window.MutationObserver) { new MutationObserver(function () { if (scrollQueued) { return; } scrollQueued = true; requestAnimationFrame(function () { scrollQueued = false; domAll(); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
   // [11/23 디자이너] 드롭다운 칩(.field-select.is-chip) — 고른 항목의 짧은 값(data-chip)을 칩에 보이고, 첫 항목이 아니면 켜짐(.is-on). [data-chip-plain] 은 켜지지 않음
   function chipMenus() {
     Array.prototype.forEach.call(document.querySelectorAll(".field-select.is-chip:not([data-chip-on])"), function (sel) {

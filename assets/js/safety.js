@@ -550,7 +550,7 @@
     const histV6 = (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist${V61 ? ' ds-scroll' : ''}">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}${V61 && /\d:\d\d/.test(nextM) ? hiRow([nextM, '다음 측정', 'plan', ''], 4).replace('class="hi ', 'class="hi is-next ') : ''}</div>` + (V61 ? H8 : '');
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
     const backTo = V61 ? (scope==='all' ? '전체 미션' : ((window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis)) || M[scope].mis)) : '';
-    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${V61 ? ' ds-seg dtab61' : D7 ? ' ds-tab-chip is-fill' : ''}">${V61 ? '<span class="dtab-ind" aria-hidden="true"></span>' : ''}${tabs}</div></div>
+    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${V61 ? ' ds-seg dtab61' : D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
       <div class="dB">
         <div class="dBm">
           ${judge}
@@ -1073,29 +1073,11 @@
   scr.addEventListener('mouseover', e => { scr.querySelectorAll('.colhi').forEach(x => x.classList.remove('colhi')); if(dt) return; const c = e.target.closest('.mx [data-col]'); if(c) scr.querySelectorAll(`.mx [data-col="${c.dataset.col}"]`).forEach(x => x.classList.add('colhi')); });
   scr.addEventListener('mouseover', e => { const kd = e.target.closest('.kd[data-n]'); side.querySelectorAll('.m2v').forEach(sv => { sv.classList.toggle('dimk', !!kd); sv.querySelectorAll('.wpm').forEach(g => g.classList.toggle('hit', !!kd && g.dataset.ks.split(',').includes(kd.dataset.n))); }); });
   scr.addEventListener('mouseleave', () => scr.querySelectorAll('.colhi').forEach(x => x.classList.remove('colhi')));
-  /*
-   * [12/10 디자이너] v6.1 감지 탭 — 고른 칸 바탕(.dtab-ind)이 앞 탭 자리에서 누른 탭으로 미끄러져 감(어디서 어디로 바뀌었는지 보이게).
-   *   다시 그린 뒤 바탕을 앞 자리에 두고 다음 프레임에 새 자리로 옮김. 같은 탭, 상세에 처음 들어올 때, 움직임 줄이기면 바로 놓음
-   */
-  let tabFrom = null;   // {mi, k, i} — 앞에 고른 탭 순서
-  // [12/10] 자리는 픽셀이 아니라 탭 순서(--i)와 칸 수(--n)로 CSS 가 셈 — 폭이 바뀌어도(창, 스크롤 막대, 패널 접기) 칸에 맞음
-  function tabSlide(){
-    const box = v.querySelector('.dtab61'), ind = box && box.querySelector('.dtab-ind'), tbs = box ? [...box.querySelectorAll(':scope > .tb')] : [], on = box && box.querySelector(':scope > .tb.on');
-    if(!ind || !on){ tabFrom = null; return; }
-    const to = {mi:dt.mi, k:dt.k, i:tbs.indexOf(on)};
-    box.style.setProperty('--n', tbs.length);
-    const put = (q, anim) => { ind.style.transition = anim ? '' : 'none'; ind.style.setProperty('--i', q.i); };
-    const slide = tabFrom && tabFrom.mi === to.mi && tabFrom.k !== to.k && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    put(slide ? tabFrom : to, false);
-    box.classList.add('is-ready');
-    if(slide){ ind.getBoundingClientRect(); requestAnimationFrame(() => put(to, true)); }
-    tabFrom = to;
-  }
+  // [12/10] 감지 탭의 미끄러지는 바탕은 공통 구간 전환(ds-v7.js segSlide)으로 옮김
   function render(){
     pv.hidden = true;
     v.innerHTML = view();   // 자세히 보기가 dt.wp · dt.lk 를 정하므로 본문을 먼저 그린다
     if(V61 && dt && window.APRISM_HIST) requestAnimationFrame(() => APRISM_HIST.draw(v));
-    if(V61) tabSlide();
     if(V61){ const hl = v.querySelector('.lvB > .hist'); if(hl) hl.scrollTop = hl.scrollHeight; }   // [12/10] 측정 이력 목록이 넘치면 맨 아래(오늘, 다음 측정)부터 보임   // [12/09] 측정 이력 그래프(자리가 잡힌 뒤 그림)
     // [10/30] 스크롤은 머리 아래만 — 머리(.hd)와 감지 머리 줄(.mhead)은 .sftop 에 남기고 나머지를 .sfsc 로 감싼다
     const top = document.createElement('div'), sc = document.createElement('div'), hd = v.querySelector(':scope > .hd'), mh = v.querySelector('.mhead');
