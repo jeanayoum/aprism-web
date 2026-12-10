@@ -195,6 +195,13 @@
 .bld-bot.is-run .bld-bot-name { color: var(--text-primary); }
 .bld-bot.is-marked > i { transform: scale(1.4); }
 .bld-bot.is-marked .bld-bot-name { background-color: var(--text-primary); color: var(--bg-page); }
+/* [12/10 디자이너] 전체 미션 v7.1 — 로봇 점(12) 대신 로봇 아이콘: 원 20(테 2 bg/page) 안 아이콘 12(--ic-bot, 오른쪽 로봇 현황 머리와 같은 그림).
+   색은 점과 같음 — 수행 중 파랑 면 + 흰 아이콘(빛 고리 그대로), 그 밖 회색 면, 끊김은 속 빈 원 + 회색 아이콘. 번호 배지는 원 아래로 */
+body.ver-7-1 .bld-bot > i { left: -10px; top: -10px; width: 20px; height: 20px; display: grid; place-items: center; color: var(--bg-page); }
+body.ver-7-1 .bld-bot > i::before { content: ""; width: 12px; height: 12px; background-color: currentColor; -webkit-mask: var(--ic-bot) center / contain no-repeat; mask: var(--ic-bot) center / contain no-repeat; }
+body.ver-7-1 .bld-bot.is-run > i { color: var(--color-gray-0); }
+body.ver-7-1 .bld-bot.is-off > i { color: var(--text-tertiary); }
+body.ver-7-1 .bld-bot-name { top: 12px; }
 
 /* 건물 요약 — 왼쪽 아래 */
 .bld-sum {
