@@ -714,7 +714,8 @@ body.ver-6-1 .sf .sf-big .dmw .md { aspect-ratio: 16 / 10; min-height: 0; max-he
 /* [12/10 디자이너, Figma DS 2367:2940 v7/Seg 가로] 감지 탭 = 구간 전환(.ds-seg) 꼴로 줄 폭을 6칸이 나눠 가짐, 묶음 면은 bg/glass(테 없음).
    고른 칸 바탕은 탭마다 칠하지 않고 바탕 하나(.dtab-ind)가 앞 탭에서 누른 탭으로 미끄러짐(--ds-motion-base 240, --ds-ease-base) */
 body.ver-6-1 .sf .tbs.dtab61 { position: relative; display: flex !important; flex: 1; background-color: var(--bg-glass) !important; height: var(--size-control-sm); }   /* [12/10 디자이너] 테 없이 밝은 반투명 면(bg/glass, 다크 회색 600 40%, 라이트 흰 50%). 높이는 옆 [M1] 돌아가기 버튼(Medium 32)과 같게 */
-body.ver-6-1 .sf .dtab61 > .tb, body.ver-6-1 .sf .dtab61.is-ready > .tb.ds-tab.on { position: relative; z-index: 1; height: calc(var(--size-control-sm) - var(--ds-seg-pad) * 2) !important; flex: 1 1 0; min-width: 0; justify-content: center; gap: var(--space-4); background-color: transparent !important; color: var(--text-secondary) !important; font-weight: var(--font-weight-medium) !important; transition: color var(--ds-motion-fast) var(--ds-ease-base); }
+body.ver-6-1 .sf .dtab61.is-ready > .tb.ds-tab.on { background-color: transparent !important; }   /* 바탕이 자리 잡으면 고른 칸 면은 바탕(.dtab-ind)이 맡음 */
+body.ver-6-1 .sf .dtab61 > .tb { position: relative; z-index: 1; height: calc(var(--size-control-sm) - var(--ds-seg-pad) * 2) !important; flex: 1 1 0; min-width: 0; justify-content: center; gap: var(--space-4); background-color: transparent !important; color: var(--text-secondary) !important; font-weight: var(--font-weight-medium) !important; transition: color var(--ds-motion-fast) var(--ds-ease-base); }
 body.ver-6-1 .sf .dtab61 > .tb:not(.on):hover { color: var(--text-primary) !important; }
 body.ver-6-1 .sf .dtab61 > .tb.ds-tab.on { color: var(--text-primary) !important; font-weight: var(--font-weight-medium) !important; }
 body.ver-6-1 .sf .dtab61:not(.is-ready) > .tb.on { background-color: var(--ds-seg-on-bg, var(--comp-button-secondary-bg-default)) !important; }   /* 바탕 자리 잡기 전(첫 그림) */
