@@ -651,11 +651,15 @@ body.ver-6-1 .sf .dl.rq61 .hh .rqp-b { margin-left: auto; }
 body.ver-6-1 .sf .rq61-lead { margin: var(--space-0); font-size: var(--font-size-13); line-height: var(--font-line-height-20); color: var(--text-secondary); word-break: keep-all; }
 body.ver-6-1 .sf .rq61 time { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
 body.ver-6-1 .sf .rq61 .mwp-steps.is-full > li > div { gap: var(--space-2); }
+body.ver-6-1 .sf .rq61 .mwp-steps.is-full > li { grid-template-columns: 14px minmax(0, 1fr); }   /* [12/10 디자이너] 단계 몸통(연락 줄)이 오른쪽 끝까지, 단계 시각은 위 오른쪽에 띄움 — 연락 줄 시각과 같은 세로선 */
+body.ver-6-1 .sf .rq61 .mwp-steps.is-full > li > .ms-t { position: absolute; top: var(--space-0); right: var(--space-8); }
+body.ver-6-1 .sf .rq61 .mwp-steps.is-full .ms-l { padding-right: var(--space-48); }
 body.ver-6-1 .sf .rq61-cts, body.ver-6-1 .sf .rq61-log { list-style: none; margin: var(--space-0); padding: var(--space-0); display: flex; flex-direction: column; }
 body.ver-6-1 .sf .rq61-cts { gap: var(--space-4); margin-top: var(--space-8); }
 /* 연락 줄: 수단 아이콘 16 + 조치 이름 + 받는 곳이나 결과 12/18. 끝난 줄은 면 없이 회색, 오른쪽 시각 */
 body.ver-6-1 .sf .rq61-ct { display: grid; grid-template-columns: var(--ds-icon-16) minmax(0, 1fr) auto; column-gap: var(--space-8); align-items: start; padding: var(--space-4) var(--space-0); }
-body.ver-6-1 .sf .rq61-ct > time { font-size: var(--font-size-12); line-height: var(--font-line-height-20); color: var(--text-tertiary); }
+body.ver-6-1 .sf .rq61-ct:not(.is-open) { padding: var(--space-8); border-radius: var(--radius-4); background-color: var(--bg-inset); }   /* [12/10 디자이너] 연락을 마친 줄(전달함, 못 함)은 살짝 어두운 면, 시각은 단계 시각과 같은 오른쪽 8 */
+body.ver-6-1 .sf .rq61-ct > time { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; font-size: var(--font-size-12); line-height: var(--font-line-height-20); color: var(--text-tertiary); }
 body.ver-6-1 .sf .rq61-ic { margin-top: var(--space-2); color: var(--text-tertiary); background-color: currentColor; }
 body.ver-6-1 .sf .rq61-cb { display: flex; flex-direction: column; min-width: 0; }
 body.ver-6-1 .sf .rq61-cl b { font-size: var(--font-size-13); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
