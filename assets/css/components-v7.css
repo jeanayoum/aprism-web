@@ -322,6 +322,12 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   --ds-phead-gap: var(--space-8);
   --ds-phead-font-size: var(--font-size-14);
   --ds-phead-line-height: var(--font-line-height-20);
+
+  /* 왼쪽 패널 (12/10, 관제 기준): 폭 320(1600 이하 308, 우측 패널과 대칭), 본문 좌우 안쪽 8, 본문 안 제목, 글 줄은 4 더(= 패널 머리 12 선) */
+  --ds-side-w: 320px;
+  --ds-side-w-s: 308px;
+  --ds-side-pad: var(--space-8);
+  --ds-side-row: var(--space-4);
 }
 
 /* ---------- 아이콘 상자 12 (4의 배수): 작은 점(지름 6), 큰 원, 삼각형 ---------- */
@@ -645,6 +651,24 @@ body.ver-7 .ds-phead-t { flex: 1 1 auto !important; min-width: 0 !important; mar
 body.ver-7 .ds-phead > button { order: 1 !important; }
 body.ver-7 :is(.context-panel.is-collapsed, .sf.is-fold, .rp-body.is-fold) .ds-phead { gap: 0 !important; }
 body.ver-7 :is(.context-panel.is-collapsed, .sf.is-fold, .rp-body.is-fold) .ds-phead::after { opacity: 0 !important; }
+
+/* ---------- 왼쪽 패널 (12/10): GNB 오른쪽 패널의 폭과 본문 좌우 여백. 관제 기준으로 통일(예전엔 v7.css 에만 있어 v7.css 를 안 싣는 안전진단 v6.1 이 340 이었음) ----------
+ * 폭 --ds-side-w 320(1600 이하 --ds-side-w-s 308). 본문 좌우 안쪽 --ds-side-pad 8: 카드, 목록, 지도 판은 이 선(패널 끝에서 8)까지 채움.
+ * 본문 안 제목 줄, 정렬 줄, 범례처럼 판 없는 글 줄은 --ds-side-row 4 를 더 들여 패널 머리 이름(12)과 같은 선. 위아래 여백은 화면 규칙
+ * 화면: 관제와 전체 미션(--lp-w), 미션설정과 사전 점검(.sian), 안전진단(.sf, .sf-sbody), 보고서(.rp-body, .rp-sbody). 새 화면의 왼쪽 패널도 이 값을 씀 */
+body.ver-7.v2 { --lp-w: var(--ds-side-w); }
+body.ver-7.sian .context-panel:not(.is-collapsed) { flex-basis: var(--ds-side-w); }
+body.ver-7.sian .lp-body { width: var(--ds-side-w); }
+body.ver-7 :is(.sf, .rp-body):not(.is-fold) { grid-template-columns: var(--ds-side-w) minmax(0, 1fr); }   /* 접힌 상태(.is-fold)는 빼야 접기 단추가 먹음(11/20) */
+@media (max-width: 1600px) { body.ver-7 { --ds-side-w: var(--ds-side-w-s); } }
+body.ver-7 .ah-sec { padding-left: var(--ds-side-pad); padding-right: var(--ds-side-pad); }
+body.ver-7 .rp-sbody { padding-left: var(--ds-side-pad); padding-right: var(--ds-side-pad); }
+body.ver-7 .rp-sbody > .rp-mrow { margin-left: var(--ds-side-row); margin-right: var(--ds-side-row); }
+/* 안전진단 v6.1: 본문 오른쪽 0 + 지도 묶음 안쪽 4/12 로 판이 12 들어가 있던 것을 관제와 같게 — 지도 판은 8, 제목과 범례 줄은 12 */
+body.ver-6-1 .sf-sbody { padding-left: var(--ds-side-pad); padding-right: var(--ds-side-pad); }
+body.ver-6-1 .sf-sbody > .mlg { padding-right: var(--space-0); }
+body.ver-6-1 .sfx { padding-left: var(--space-0); padding-right: var(--space-0); }
+body.ver-6-1 .sfx > :is(.sfx-h, .mlg) { padding-left: var(--ds-side-row); padding-right: var(--ds-side-row); }
 
 /* ---------- 제목 줄 (11/24, .ds-title-row): 묶음이나 판 맨 위 이름 + 건수 한 줄. 관제 경로 패널 머리 "웨이포인트 7/20" 값 그대로 ----------
  * 이름 .ds-title-name 16/24/700, 건수 .ds-title-count 14/20/500(숫자 폭 고정), 둘 다 text/primary, 사이 4(관제 화면에 보이는 값), 세로 가운데. 높이와 자리는 놓인 판이 정함

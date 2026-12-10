@@ -764,18 +764,7 @@ body.dchat-popup { height: 100%; margin: 0; overflow: hidden; background-color: 
  *   탭끼리 열 너비 통일(10/29) 그대로 — 관제 · 전체 미션(--lp-w) · 미션 설정 · 사전 점검(.sian) · 안전진단(.sf) · 보고서(.rp-body) 같이.
  *   320 이면 거르기 줄(버튼 셋 190 + 정렬 84 + 좌우 24 = 298)과 알림 제목 한 줄이 그대로 들어간다.
  *   1600 이하에서 우측 패널이 308 로 줄 때(app-shell.css) 좌측도 308 — 대칭 유지 */
-body.ver-7.v2 { --lp-w: 320px; }
-body.ver-7.sian .context-panel:not(.is-collapsed) { flex-basis: 320px; }
-body.ver-7.sian .lp-body { width: 320px; }
-/* [11/20] 접힌 상태(.is-fold)는 빼야 접기 단추가 먹음(320 이 접힌 폭을 덮어 안 닫히던 것) */
-body.ver-7 .sf:not(.is-fold) { grid-template-columns: 320px minmax(0, 1fr); }
-body.ver-7 .rp-body:not(.is-fold) { grid-template-columns: 320px minmax(0, 1fr); }
-@media (max-width: 1600px) {
-  body.ver-7.v2 { --lp-w: 308px; }
-  body.ver-7.sian .context-panel:not(.is-collapsed) { flex-basis: 308px; }
-  body.ver-7.sian .lp-body { width: 308px; }
-  body.ver-7 .sf:not(.is-fold), body.ver-7 .rp-body:not(.is-fold) { grid-template-columns: 308px minmax(0, 1fr); }
-}
+/* [12/10] 폭 규칙은 공통 CSS(components-v7.css "왼쪽 패널" 절, --ds-side-w)로 옮김 — v7.css 를 안 싣는 안전진단 v6.1 도 같은 폭 */
 
 /* [11/11 디자이너] Delta 번호 원(.dl-wp) = 지도 위험 · 주의 핀 머리(map-v6.js rrPins v7 분기)와 같은 꼴 — 채움 원 → 속 비운 단계색 테 + 단계색 숫자.
  *   다크: 속 #0A0F18 · 테/숫자 위험 #FF383C · 주의 #FFCC00 / 라이트: 속 #FFFFFF · 테 위험 #FF383C · 주의 #F2A900, 숫자 주의만 #8A6100(대비)
