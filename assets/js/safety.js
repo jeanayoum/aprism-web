@@ -387,6 +387,8 @@
       // [12/10 v6.1 Figma 3387:2474] 연락 중, 현장 조치 중인 감지는 탭에 진행 표식(단계 세모 대신)
       const R2 = V61 && Object.keys(REQ).filter(q => q.startsWith(mi + '|' + k2 + '|')).map(q => REQ[q]).find(r => r.st === 'wait' || r.st === 'work');
       if(R2) return `<button type="button" class="tb ds-tab ${k2===k ? 'on' : ''}" data-dk="${k2}" aria-label="${k2}, ${RQ_WORD[R2.st]}">${k2}<span class="rq61-tic i i-12 is-${R2.st}" style="--i:var(${R2.st === 'work' ? '--ic-spinner' : '--ic-clock'})" aria-hidden="true"></span></button>`;
+      // [12/10 Figma DS 2367:2940 v7/Seg 가로] v6.1 감지 탭 = 구간 전환 꼴, 단계 아이콘 16(위험 error, 주의 warning)
+      if(V61) return `<button type="button" class="tb ds-tab ${k2===k ? 'on' : ''}" data-dk="${k2}" aria-pressed="${k2===k}">${k2}${s2 === 'crit' || s2 === 'warn' ? `<span class="dtab-ic i i-16 is-${s2}" style="--i:var(${s2 === 'crit' ? '--ic-error' : '--ic-warning'})" role="img" aria-label="${WORD[s2]}"></span>` : ''}</button>`;
       return `<button type="button" class="tb${D7 ? ' ds-tab' : ''} ${k2===k ? 'on' : ''}" data-dk="${k2}">${k2}<i class="d ${s2}"></i></button>`; }).join('');
     // [10/30] 안전감지(안전모 · 안전벨트 착용)는 히트맵 칸이 없다 — 원본만 크게
     const md = MD(k, st, mi), canBig = !md[1].includes('canvas'), heat = k !== '안전감지';
@@ -545,7 +547,7 @@
     const histV6 = (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>` + (V61 ? H8 : '');
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
     const backTo = V61 ? (scope==='all' ? '전체 미션' : ((window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis)) || M[scope].mis)) : '';
-    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
+    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${V61 ? ' ds-seg dtab61' : D7 ? ' ds-tab-chip is-fill' : ''}">${V61 ? '<span class="dtab-ind" aria-hidden="true"></span>' : ''}${tabs}</div></div>
       <div class="dB">
         <div class="dBm">
           ${judge}
@@ -1068,10 +1070,28 @@
   scr.addEventListener('mouseover', e => { scr.querySelectorAll('.colhi').forEach(x => x.classList.remove('colhi')); if(dt) return; const c = e.target.closest('.mx [data-col]'); if(c) scr.querySelectorAll(`.mx [data-col="${c.dataset.col}"]`).forEach(x => x.classList.add('colhi')); });
   scr.addEventListener('mouseover', e => { const kd = e.target.closest('.kd[data-n]'); side.querySelectorAll('.m2v').forEach(sv => { sv.classList.toggle('dimk', !!kd); sv.querySelectorAll('.wpm').forEach(g => g.classList.toggle('hit', !!kd && g.dataset.ks.split(',').includes(kd.dataset.n))); }); });
   scr.addEventListener('mouseleave', () => scr.querySelectorAll('.colhi').forEach(x => x.classList.remove('colhi')));
+  /*
+   * [12/10 디자이너] v6.1 감지 탭 — 고른 칸 바탕(.dtab-ind)이 앞 탭 자리에서 누른 탭으로 미끄러져 감(어디서 어디로 바뀌었는지 보이게).
+   *   다시 그린 뒤 바탕을 앞 자리에 두고 다음 프레임에 새 자리로 옮김. 같은 탭, 상세에 처음 들어올 때, 움직임 줄이기면 바로 놓음
+   */
+  let tabFrom = null;   // {mi, k, x, w} — 앞에 고른 탭 자리
+  function tabSlide(){
+    const box = v.querySelector('.dtab61'), ind = box && box.querySelector('.dtab-ind'), on = box && box.querySelector('.tb.on');
+    if(!ind || !on){ tabFrom = null; return; }
+    const to = {mi:dt.mi, k:dt.k, x:on.offsetLeft, w:on.offsetWidth};
+    const put = (q, anim) => { ind.style.transition = anim ? '' : 'none'; ind.style.transform = `translateX(${q.x}px)`; ind.style.width = q.w + 'px'; };
+    const slide = tabFrom && tabFrom.mi === to.mi && tabFrom.k !== to.k && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    put(slide ? tabFrom : to, false);
+    box.classList.add('is-ready');
+    if(slide){ ind.getBoundingClientRect(); requestAnimationFrame(() => put(to, true)); }
+    tabFrom = to;
+  }
+  addEventListener('resize', () => { if(V61 && dt){ const on = v.querySelector('.dtab61 .tb.on'), ind = v.querySelector('.dtab61 .dtab-ind'); if(on && ind){ ind.style.transition = 'none'; ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.width = on.offsetWidth + 'px'; tabFrom = {mi:dt.mi, k:dt.k, x:on.offsetLeft, w:on.offsetWidth}; } } });
   function render(){
     pv.hidden = true;
     v.innerHTML = view();   // 자세히 보기가 dt.wp · dt.lk 를 정하므로 본문을 먼저 그린다
-    if(V61 && dt && window.APRISM_HIST) requestAnimationFrame(() => APRISM_HIST.draw(v));   // [12/09] 측정 이력 그래프(자리가 잡힌 뒤 그림)
+    if(V61 && dt && window.APRISM_HIST) requestAnimationFrame(() => APRISM_HIST.draw(v));
+    if(V61) tabSlide();   // [12/09] 측정 이력 그래프(자리가 잡힌 뒤 그림)
     // [10/30] 스크롤은 머리 아래만 — 머리(.hd)와 감지 머리 줄(.mhead)은 .sftop 에 남기고 나머지를 .sfsc 로 감싼다
     const top = document.createElement('div'), sc = document.createElement('div'), hd = v.querySelector(':scope > .hd'), mh = v.querySelector('.mhead');
     top.className = 'sftop'; sc.className = 'sfsc';
