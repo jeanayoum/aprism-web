@@ -172,7 +172,7 @@
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
     const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
     const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
-    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs"><span class="i i-12" style="--i:var(--ic-check)" aria-hidden="true"></span>전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
+    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
     if(c.st === 'fail') return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함, ${esc61(how)}</span><div class="rq61-ca">${btn('retry', '다시 연락')}</div></div><time>${c.t || ''}</time></li>`;
     let st, act;
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }

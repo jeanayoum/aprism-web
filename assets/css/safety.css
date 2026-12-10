@@ -665,6 +665,8 @@ body.ver-6-1 .sf .rq61-cb { display: flex; flex-direction: column; min-width: 0;
 body.ver-6-1 .sf .rq61-cl b { font-size: var(--font-size-13); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
 body.ver-6-1 .sf .rq61-cs { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
 body.ver-6-1 .sf .rq61-cs .i { background-color: currentColor; }
+body.ver-6-1 .sf .rq61-ct:not(.is-open) .rq61-cs { position: relative; }
+body.ver-6-1 .sf .rq61-ct:not(.is-open) .rq61-cs::before { content: ""; position: absolute; left: calc((var(--ds-icon-16) / 2 + var(--space-8)) * -1); top: calc(var(--space-2) * -1); bottom: 50%; width: calc(var(--ds-icon-16) / 2 + var(--space-4)); border-left: var(--border-width-thin) solid var(--border-strong); border-bottom: var(--border-width-thin) solid var(--border-strong); border-bottom-left-radius: var(--radius-4); pointer-events: none; }   /* [12/10 디자이너] 어떻게 했는지(전달함, 못 함)는 체크 대신 수단 아이콘 아래에서 뻗은 가지 └ */
 body.ver-6-1 .sf .rq61-ct.is-fail .rq61-cs { color: var(--status-warning-text); }
 /* 할 일이 남은 줄: 면 bg/cell + 왼쪽 주의 띠 2, 이름 14/20 text/primary, 버튼 줄. 첫 줄(lead)만 주요 버튼 파랑 */
 /* [12/10 디자이너] 고를 것만 반대색 판(관제 알림 팝오버 .ma-delta 와 같은 원리): 조치 전 조치 목록(.cks), 할 일이 남은 연락 줄. 판 색은 놓인 화면 색 */
