@@ -415,7 +415,9 @@
       else return '';
       return `<div class="sth"><b>측정 이력</b><span class="hsub">${APRISM_HIST.HP[histPer][0]}</span><span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span></div>${APRISM_HIST.html(o, histPer, {compact: true})}`; })() : '';
     const histV6 = H8 || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n===3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
-    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>돌아가기</button><div class="tbs${D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
+    // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
+    const backTo = V61 ? (scope==='all' ? '전체 미션' : ((window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis)) || M[scope].mis)) : '';
+    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
       <div class="dB">
         <div class="dBm">
           ${judge}
