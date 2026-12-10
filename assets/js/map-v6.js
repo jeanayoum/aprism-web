@@ -5980,18 +5980,19 @@
   function stairHoleFor(fid, slab) {
     if (!stairHole[fid]) {
       stairHole[fid] = {
-        uHoleOn: { value: 0 }, uHole: { value: new THREE.Vector4() }
+        uHoleOn: { value: 0 }, uHole: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }
       };
     }
     var u = stairHole[fid];
-    var hole = slab ? "if (uHoleOn > 0.5 && vMaskXZ.x > uHole.x && vMaskXZ.x < uHole.z && vMaskXZ.y > uHole.y && vMaskXZ.y < uHole.w) { discard; }\n" : "";
+    // [12/10] 구멍은 계단마다 하나(최대 4). 예전엔 한 칸뿐이라 마지막 계단만 뚫려 B3 에서 우측 하단 B4 계단이 바닥 판에 덮였다
+    var hole = slab ? "for (int i = 0; i < 4; i++) { if (float(i) < uHoleOn && vMaskXZ.x > uHole[i].x && vMaskXZ.x < uHole[i].z && vMaskXZ.y > uHole[i].y && vMaskXZ.y < uHole[i].w) { discard; } }\n" : "";
     return function (shader) {
       Object.keys(u).forEach(function (k) { shader.uniforms[k] = u[k]; });
       shader.vertexShader = "varying vec2 vMaskXZ;\n" + shader.vertexShader.replace(
         "#include <project_vertex>",
         "#include <project_vertex>\n  vMaskXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
       shader.fragmentShader =
-        "uniform float uHoleOn;\nuniform vec4 uHole;\nvarying vec2 vMaskXZ;\n" +
+        "uniform float uHoleOn;\nuniform vec4 uHole[4];\nvarying vec2 vMaskXZ;\n" +
         shader.fragmentShader.replace("#include <premultiplied_alpha_fragment>", hole + "#include <premultiplied_alpha_fragment>");
     };
   }
@@ -6149,9 +6150,14 @@
     });
 
     // 위층 바닥 판에 계단실 구멍을 낸다 — 판이 덮고 있으면 위층에서 내려가는 계단이 안 보인다.
+    //   v7.1 만 계단마다 구멍을 쌓는다. 예전 판은 그대로(마지막 계단 하나만, 최신판만 고침 12/10)
+    var manyHoles = document.body.classList.contains("ver-7-1");
     stairLinks.forEach(function (link) {
       var u = stairHole[link.upper];
-      if (u) { u.uHoleOn.value = 1; u.uHole.value.set(link.rect[0], link.rect[1], link.rect[2], link.rect[3]); }
+      if (!u) { return; }
+      var i = manyHoles ? Math.min(u.uHoleOn.value, 3) : 0;
+      u.uHole.value[i].set(link.rect[0], link.rect[1], link.rect[2], link.rect[3]);
+      u.uHoleOn.value = manyHoles ? Math.min(u.uHoleOn.value + 1, 4) : 1;
     });
   }
 
@@ -7642,7 +7648,9 @@
     if (window.APRISM_MAP_FX) {
       fx = window.APRISM_MAP_FX;
       fx.init({ THREE: THREE, renderer: renderer, scene: scene, camera: camera, view: view, key: key,
-        meshes: twinOut ? meshes.filter(function (it) { return !twinOut.has(it); }) : meshes, span: span, box: box, isLight: isLight, redraw: frame });
+        meshes: twinOut ? meshes.filter(function (it) { return !twinOut.has(it); }) : meshes, span: span,
+        // [12/10] 높이 배율(liftMap, v7.1)로 덩이를 키운 뒤의 상자. 키우기 전 상자를 주면 효과가 깊이 판을 그만큼 좁혀 B3 윗면(벽, 설비)이 카메라 앞에서 잘렸다
+        box: TWIN && TWIN.liftMap ? new THREE.Box3().setFromObject(model) : box, isLight: isLight, redraw: frame });
     }
 
     plan();
