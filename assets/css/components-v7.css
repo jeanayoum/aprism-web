@@ -83,6 +83,8 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   --ds-pop-radius: var(--radius-8);
   --ds-pop-shadow: 0 8px 20px -4px var(--color-alpha-gray-950-55);
   --ds-toast-h: 32px;
+  --ds-toast-fixed-h: 34px;          /* [12/10] .ds-toast 높이 고정(버튼 26 + 위아래 4) */
+  --ds-toast-offset: var(--space-20); /* [12/10] .ds-toast 자리: 작업 영역 아래 끝에서 위로 */
   --ds-toast-pad-x: var(--space-16);
   --ds-toast-gap: var(--space-12);
 
@@ -1596,6 +1598,15 @@ body.ver-7 .toast {
   padding: var(--space-4) var(--space-4) var(--space-4) var(--ds-toast-pad-x) !important; border-radius: var(--radius-pill) !important;
 }
 body.ver-7 .toast:not(:has(.toast-undo:not([hidden]))) { padding-right: var(--ds-toast-pad-x) !important; }
+/* [12/10] 토스트 하나로(.ds-toast, 최신판 토스트만 붙임 — ds.toastPlace, ds.toastHide): 높이 34 고정(되돌리기 버튼이 있든 없든),
+ *   자리는 작업 영역(오른쪽 판) 아래 가운데, 판 아래 끝에서 20 위 한 곳(위쪽은 경보 자리라 확인 글은 아래로). 시간 알리기 3초, 되돌리기, 열기 5초. 나갈 때 --ds-motion-exit 로 흐려지며 내려감 */
+body.ver-7 .toast.ds-toast { height: var(--ds-toast-fixed-h) !important; min-height: 0 !important; }
+body.ver-7 .toast.ds-toast.is-placed { position: fixed !important; top: auto !important; z-index: 1000 !important; }
+body.ver-7 .toast.ds-toast.is-out { animation: ds-toast-out var(--ds-motion-exit) var(--ds-ease-exit) both !important; }
+@keyframes ds-toast-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 var(--ds-motion-rise, 8px); } }
+/* [12/10] 로그인 쪽(body.ds-auth) 토스트(.auth-toast, auth.js)도 같은 꼴: 반전 알약 높이 34, 안쪽 좌우 16, 13/20/500, 화면 아래 가운데 20 위. 예전 어두운 네모 상자(위 32)는 v2 밖 화면만 */
+body.ds-auth .auth-toast { top: auto; bottom: var(--ds-toast-offset); box-sizing: border-box; display: flex; align-items: center; height: var(--ds-toast-fixed-h); padding: var(--space-0) var(--ds-toast-pad-x); border: 0; border-radius: var(--radius-pill); background-color: var(--bg-inverse); color: var(--text-on-inverse); font-size: var(--font-size-13); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); white-space: nowrap; box-shadow: 0 2px 6px -1px rgb(23 23 25 / 8%), 0 8px 20px -4px rgb(23 23 25 / 14%); transition: opacity var(--ds-motion-exit) var(--ds-ease-exit), translate var(--ds-motion-exit) var(--ds-ease-exit); }
+body.ds-auth .auth-toast.is-out { opacity: 0; translate: 0 var(--ds-motion-rise); }
 
 /* ---------- 칩: 누름. 기존 거르기 칩 모양 (꺼짐 흰 면 + 회색 테, 켜짐 진한 면 + 흰 글자)
  * 화면: 관제와 전체 미션 거르기, 전체 미션 로봇 상태 거르기, 미션설정 거르기, Delta 질문, 알림센터 체크형 거르기

@@ -1575,14 +1575,16 @@
     function showToast(a) {
       if (!toast) { return; }
       toastMsg.textContent = (window.APRISM_ALERT6 ? window.APRISM_ALERT6.title(a.title) : a.title) + " 조치 요청됨";   // [10/30] 버튼이 [조치 요청] 으로 바뀜   // 가운뎃점 구분 대신 문장으로(10/29 피드백)
+      var T71 = document.body.classList.contains("ver-7-1") && window.ds && ds.toastPlace;   // [12/10] 최신판 토스트 하나로(ds.toastPlace: 작업 영역 아래 20, 높이 34, 나가기 움직임)
+      if (T71) { toast.classList.remove("is-out"); ds.toastPlace(toast); }
       toast.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 5000);
+      toastTimer = setTimeout(hideToast, T71 ? ds.TOAST_ACT_MS : 5000);
     }
 
     function hideToast() {
       clearTimeout(toastTimer);
-      if (toast) { toast.hidden = true; }
+      if (toast) { if (toast.classList.contains("ds-toast") && window.ds && ds.toastHide) { ds.toastHide(toast); } else { toast.hidden = true; } }
       lastDone = null;
     }
 

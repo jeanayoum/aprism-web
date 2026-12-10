@@ -68,7 +68,7 @@
     if (/reason=logout/.test(location.search)) { by = "user"; }
     var toast = document.createElement("div");
     toast.className = "auth-toast"; toast.setAttribute("role", "status");
-    toast.textContent = by === "user" ? "로그아웃됐어요" : "사용 기록이 없어 로그아웃됐어요";
+    toast.textContent = by === "user" ? "로그아웃됨" : "사용 기록이 없어 로그아웃됨";   // [12/10] 토스트 문구 명사형
     document.body.appendChild(toast);
     window.setTimeout(function () { toast.classList.add("is-out"); window.setTimeout(function () { toast.remove(); }, 300); }, 3000);
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* 막힘 */ }

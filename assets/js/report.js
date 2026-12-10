@@ -646,6 +646,12 @@
     body.appendChild(t);
     if (act) { t.querySelector("button").onclick = onAct; }
     clearTimeout(tT);
+    // [12/10] 보고서 v7 은 최신판 토스트 하나로 — 위(is-top) 없이 작업 영역 아래 20, 높이 34, 알리기 3초, 열기 있으면 5초, 나가기 움직임(ds-v7.js toastPlace, toastHide)
+    if (document.body.classList.contains("ver-7") && window.ds && ds.toastPlace) {
+      t.classList.remove("is-top"); t.style.minHeight = ""; ds.toastPlace(t, document.querySelector(".rp-detail"));
+      tT = setTimeout(function () { ds.toastHide(t, function () { t.remove(); }); }, act ? ds.TOAST_ACT_MS : ds.TOAST_MS);
+      return;
+    }
     tT = setTimeout(function () { t.remove(); }, top ? 2600 : 5000);
   }
   function plainToast(m) { toast(m, null, null, true); }

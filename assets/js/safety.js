@@ -180,12 +180,13 @@
       tst.querySelector('.toast-undo').addEventListener('click', () => { const f = tstUndo; hideToast(); if(f) f(); });
       document.body.appendChild(tst); }
     const box = document.getElementById('sfv'), r = box && box.getBoundingClientRect();
-    if(r) tst.style.left = (r.left + r.width / 2) + 'px';
+    if(V61 && window.ds && ds.toastPlace){ tst.classList.remove('is-out'); ds.toastPlace(tst, box); }   // [12/10] 최신판 토스트 하나로(작업 영역 아래 20, 높이 34)
+    else if(r) tst.style.left = (r.left + r.width / 2) + 'px';
     tst.querySelector('.toast-msg').textContent = msg;
     tstUndo = undo || null; tst.querySelector('.toast-undo').hidden = !undo;
-    tst.hidden = false; clearTimeout(tstTimer); tstTimer = setTimeout(hideToast, undo ? 5000 : 4000);
+    tst.hidden = false; clearTimeout(tstTimer); tstTimer = setTimeout(hideToast, V61 && window.ds && ds.TOAST_MS ? (undo ? ds.TOAST_ACT_MS : ds.TOAST_MS) : undo ? 5000 : 4000);
   }
-  function hideToast(){ clearTimeout(tstTimer); tstUndo = null; if(tst) tst.hidden = true; }
+  function hideToast(){ clearTimeout(tstTimer); tstUndo = null; if(tst){ if(V61 && window.ds && ds.toastHide) ds.toastHide(tst); else tst.hidden = true; } }
   const reqName = key => { const [, k, w] = key.split('|'); return `${w} ${k}`; };
   /*
    * [11/10 v7] 처리 기록을 관제와 나눈다(sessionStorage 'aprism-handled', monitor.js 와 같은 열쇠 · 꼴).

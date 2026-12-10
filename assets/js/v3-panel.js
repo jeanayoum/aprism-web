@@ -239,7 +239,9 @@
     if (!off) { return; }
     var robotBtn = document.querySelector("[data-map-floor].has-robot");
     var back = (robotBtn && fl.indexOf(robotBtn.getAttribute("data-map-floor")) >= 0) ? robotBtn.getAttribute("data-map-floor") : fl[0];
-    text.textContent = m + "은 " + f + "을 지나지 않아요";
+    // [12/10] v7.1 은 문구 명사형("B3은 정기 순회 점검 경로 아님"), 층 이름 뒤 은/는은 끝 숫자 받침으로
+    if (document.body.classList.contains("ver-7-1")) { var last = f.slice(-1), jo = /[013678]/.test(last) ? "은" : "는"; text.textContent = f + jo + " " + m + " 경로 아님"; }
+    else { text.textContent = m + "은 " + f + "을 지나지 않아요"; }
     go.textContent = back + "로 돌아가기";
     go.onclick = function () {
       var b = document.querySelector("[data-map-floor='" + back + "']");

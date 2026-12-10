@@ -242,7 +242,28 @@ window.APRISM_ROBOT_LABEL = function (x) {
     });
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", chipMenus); } else { chipMenus(); }
+  /*
+   * [12/10] 토스트 자리와 나가기 하나로(최신판: 관제 v7.1, 안전진단 v6.1, 보고서 v7, 미션설정과 사전 점검 v7.1)
+   *   toastPlace(el, area) 작업 영역(오른쪽 판) 아래 가운데, 판 아래 끝에서 --ds-toast-offset(20) 위. .ds-toast(높이 34 고정)를 붙임
+   *   toastHide(el, done)  나가기 움직임(--ds-motion-exit) 뒤 숨김(done 이 있으면 done 이 치움)
+   *   시간: 알리기만 3초 TOAST_MS, 되돌리기, 열기가 있으면 5초 TOAST_ACT_MS
+   */
+  function cssMs(name, dflt) { var v = getComputedStyle(document.body).getPropertyValue(name).trim(), n = parseFloat(v); return isNaN(n) ? dflt : (/ms$/.test(v) ? n : n * 1000); }
+  function toastPlace(el, area) {
+    if (!el) { return; }
+    var r = (area || document.querySelector(".two-col, .sf-main, .rp-detail") || document.body).getBoundingClientRect();
+    var off = parseFloat(getComputedStyle(document.body).getPropertyValue("--ds-toast-offset")) || 20;
+    el.classList.add("ds-toast", "is-placed");
+    el.style.left = Math.round(r.left + r.width / 2) + "px";
+    el.style.bottom = Math.round(window.innerHeight - r.bottom + off) + "px";
+  }
+  function toastHide(el, done) {
+    if (!el || el.hidden || !el.isConnected) { if (done) { done(); } return; }
+    el.classList.add("is-out");
+    setTimeout(function () { el.classList.remove("is-out"); if (done) { done(); } else { el.hidden = true; } }, cssMs("--ds-motion-exit", 300));
+  }
   window.ds = {
+    toastPlace: toastPlace, toastHide: toastHide, TOAST_MS: 3000, TOAST_ACT_MS: 5000,
     scrollThumb: scrollThumb,
     battery: battery, batteryCls: batteryCls, BAT_CRIT: BAT_CRIT, BAT_WARN: BAT_WARN,
     badge: badge, badgeRow: badgeRow, statusCls: statusCls, act: act, deltaHead: deltaHead, wp: wp, wpStamp: wpStamp, detectIcon: detectIcon, zone: zone, equip: equip, floor: floor, chip: chip,
