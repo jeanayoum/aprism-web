@@ -29,6 +29,7 @@ body.ver-7 .done-stage > span:last-child { flex: none; }
 body.ver-7 .done-item .done-req { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ver-7 .done-item:is(:hover, :focus-visible, [aria-pressed="true"]) .done-st:has(.done-req) .done-st-t { display: none; }
 body.ver-7 .done-item:is(:hover, :focus-visible, [aria-pressed="true"]) .done-req { display: block; }
+body.ver-7-1 .done-item:is(:hover, :focus-visible, [aria-pressed="true"]) .done-st:has(.done-req)::before { width: var(--space-8); height: 12px; margin: var(--space-0) var(--space-2); transform: translateY(-6px); background: none; -webkit-mask: none; mask: none; border-left: var(--border-width-thin) solid var(--border-strong); border-bottom: var(--border-width-thin) solid var(--border-strong); border-bottom-left-radius: var(--radius-4); box-sizing: border-box; }   /* [12/10 디자이너] 최신판: 올리면 "요청: …" 줄은 단계 아이콘 대신 위 제목에서 뻗은 가지 └(안전진단 연락 줄과 같은 꼴) */
 /* [11/23 지도-01 Q1] 설비 카드 점검 결과 — 알림이면 단계 색 */
 body.ver-7 [data-map-card-state][data-sev="caution"] { color: var(--status-warning-text); }
 body.ver-7 [data-map-card-state][data-sev="danger"] { color: var(--status-critical-text); }
