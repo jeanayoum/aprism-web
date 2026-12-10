@@ -697,3 +697,8 @@ body.ver-6-1 .sf .lvB > .h61-g { flex: 1 1 auto; min-height: 0; display: flex; f
 body.ver-6-1 .sf .h61-g > .hsub { padding: var(--space-0) var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
 body.ver-6-1 .sf .h61-g > .ds-history { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 body.ver-6-1 .sf .h61-g .ds-history-graph { flex: 1 1 auto; }
+/* [12/10 디자이너] 영상 확인 [원본 크게] = 팝업(공통 .modal 틀). 폭은 화면에 맞춰 넓게(원본, 히트맵 둘이면 나란히), 사진 칸 16:10 */
+body.ver-6-1 .sf .sf-big .modal.sf-big-m { width: min(1280px, calc(100vw - 80px)) !important; max-height: calc(100vh - 80px); }
+body.ver-6-1 .sf .sf-big .dmw { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-height: 0; }
+body.ver-6-1 .sf .sf-big .dmw.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body.ver-6-1 .sf .sf-big .dmw .md { aspect-ratio: 16 / 10; min-height: 0; max-height: calc(100vh - 220px); }

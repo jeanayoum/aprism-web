@@ -390,7 +390,9 @@
       return `<button type="button" class="tb${D7 ? ' ds-tab' : ''} ${k2===k ? 'on' : ''}" data-dk="${k2}">${k2}<i class="d ${s2}"></i></button>`; }).join('');
     // [10/30] 안전감지(안전모 · 안전벨트 착용)는 히트맵 칸이 없다 — 원본만 크게
     const md = MD(k, st, mi), canBig = !md[1].includes('canvas'), heat = k !== '안전감지';
-    const media = bigD && canBig ? `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}<button type="button" class="bigb on" data-bigd="1">원본 크게 끄기</button></div>`
+    // [12/10 디자이너] v6.1 [원본 크게]는 칸을 넓히지 않고 팝업(모달)으로 — 상세 배치는 그대로
+    const bigIn = `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}</div>`;
+    const media = bigD && canBig && !V61 ? `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}<button type="button" class="bigb on" data-bigd="1">원본 크게 끄기</button></div>`
       : `<div class="dmw"><div class="md ${md[0]}">${md[1]}</div>${canBig ? `<button type="button" class="bigb" data-bigd="1">${heat ? '원본과 히트맵 크게' : '원본 크게'}</button>` : ''}</div>`;
     const cd = COND[k], num = parseFloat(SHORT[x[1]] || x[1]);
     const cond = !isHit ? `<span class="why1">기준: ${STD[k]}</span>` : cd && !isNaN(num) ? (() => { const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
@@ -547,14 +549,16 @@
       <div class="dB">
         <div class="dBm">
           ${judge}
-          <div class="dBr2${V6 && bigD && canBig ? ' is-big' : ''}">
+          <div class="dBr2${V6 && bigD && canBig && !V61 ? ' is-big' : ''}">
             <div class="lvA s2">${step('영상 확인')}${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${media}</div>
             <div class="dBc"><div class="lvB">${V6 ? histV6 : step('재발 여부') + histHtml}${again}</div>
               ${V7 || V61 || (V6 && !lks.length) ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>
           </div>
         </div>
         <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k, dt.mi + '|' + k + '|' + wp) : reqSide(sug, RQ, nextM)) : side}</div>
-      </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}`;
+      </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}${V61 && bigD && canBig ? `<div class="modal-scrim sf-big" data-bigx="1"><div class="modal sf-big-m" role="dialog" aria-modal="true" aria-labelledby="sfBigT">
+        <div class="modal-head"><div class="modal-titles is-stacked"><h2 class="t-heading-3" id="sfBigT">${k} ${heat ? '원본과 히트맵' : '원본'}</h2><p class="t-body-2 modal-sub">${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}, ${x[3] ? x[3] + ' 측정, ' : ''}${m.robot}</p></div>
+        <button type="button" class="icon-button modal-close" data-bigd="1" aria-label="닫기"><span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span></button></div>${bigIn}</div></div>` : ''}`;
   }
   const STD = {'안전감지':'미착용 0명','누출감지':'55% 미만','온도감지':'40 ℃ 미만','계기인식':'0.60 ~ 0.80 MPa','이상음향':'19.0 미만','부분방전':'8.60 미만'};
   const SHORT = {'안전벨트 미착용 1명':'1명','안전모 미착용 1명':'1명','누출 의심 1곳':'62%','최고 48.6 ℃':'48.6','압력 편차 1건':'0.79','압력 0.86 MPa':'0.86','이상 점수 20.4':'20.4','CH1 이상 점수 9.05':'9.05','압력 0.84 MPa':'0.84','누출 의심도 81%':'81%','최고 41.8 ℃':'41.8','최고 71.2 ℃':'71.2'};
@@ -1156,7 +1160,7 @@
     if(e.target.closest('[data-menu]')){ menu = !menu; bc.innerHTML = crumb(); return; }
     if(dt){
       if(e.target.closest('[data-dback]')){ const k = dt.k, w = dt.w, mi = dt.mi; dt = null; render(); const c = v.querySelector(`.kd[data-n="${k}"]`) || v.querySelector(`[data-dk="${k}"][data-dm="${mi}"]${w ? `[data-dw="${w}"]` : ''}`) || v.querySelector(`[data-dk="${k}"][data-dm="${mi}"]`); if(c){ const t = c.closest('td') || c; zoomOut(t, () => { if(!V7){ t.classList.add('ring'); setTimeout(() => t.classList.remove('ring'), 1500); } });   /* [11/23] v7: 돌아온 감지 카드 파란 테(.ring) 안 보임 */ } return; }
-      if(e.target.closest('[data-bigd]')){ bigD = !bigD; return render(); }
+      if(e.target.closest('[data-bigd]') || (e.target.matches && e.target.matches('[data-bigx]'))){ bigD = !bigD; return render(); }
       if(e.target.closest('[data-req]')){ const m = M[dt.mi];
         // [11/10 v7] 보낸 조치 · 메모를 요청에 남긴다(그리기 전에 읽어야 한다)
         const acts = [...v.querySelectorAll('.lvD .c1x')].filter(l => l.querySelector('input:checked')).map(l => l.querySelector('b').textContent);
@@ -1209,7 +1213,7 @@
   ['mouseover', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('[data-sf] .lvB.ref .rlx'); if(b) hlSet(b); }));
   ['mouseout', 'focusout'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('[data-sf] .lvB.ref .rlx'); if(b && !(e.relatedTarget && b.contains(e.relatedTarget))) hlSet(null); }));
   // 메뉴 밖을 누르면 닫는다(상태바 메뉴와 같다)
-  document.addEventListener('keydown', e => { if(e.key==='Escape' && menu){ menu = false; bc.innerHTML = crumb(); } });
+  document.addEventListener('keydown', e => { if(e.key==='Escape' && menu){ menu = false; bc.innerHTML = crumb(); } if(e.key==='Escape' && V61 && bigD && dt){ bigD = false; render(); } });
   // 주소로 장면을 바로 연다(인덱스 링크) — #table 표 · #all 전체 미션 · #detail 자세히 보기(정기 순회 점검 안전감지)
   const h = location.hash.slice(1);
   if(h==='table' && !V7) lay = 'table'; else if(h==='all') scope = 'all'; else if(h==='detail') dt = {mi:0, k:'안전감지'};
