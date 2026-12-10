@@ -169,6 +169,11 @@
     if (!api || playing) { return; }
     playing = true; last = 0; dwell = null; play.textContent = "멈춤";
   });
+  // [12/10 v7.1] 로봇 카드 [E-STOP] 팝업의 [중지하기](screen.js aprism:estop) → 로봇을 긴급정지 상태로(상태 선택판 [긴급정지]와 같음)
+  document.addEventListener("aprism:estop", function () {
+    if (!api || !document.body.classList.contains("ver-7-1")) { return; }
+    stop(); setMode("estop");
+  });
 
   /* ---------- 지도 — 측정 눈금 6칸(로봇 둘레) ---------- */
   var NS = "http://www.w3.org/2000/svg";
