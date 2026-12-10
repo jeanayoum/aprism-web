@@ -606,7 +606,14 @@ body.ver-6-1 .sf .sth .hfl { margin-left: auto; }
 /* [12/09 디자이너] v6.1 감지 카드 큰 제목 — 관제 알림 팝업처럼 값만 단계 색(.ds-val), 이름은 기본 글자색(예전 위험 카드는 제목 전체가 빨강) */
 body.ver-6-1 .sf .kd.crit .big { color: var(--text-primary); }
 /* [12/09 디자이너] v6.1 감지 상세 판정 머리 — 맨 위 줄은 단계 배지, 감지 이름 대신 기준 값(단계는 큰 값 색과 판정 글이, 감지 이름은 위 감지 탭이 말함). 예전 큰 값 아래 기준 줄은 뺌 */
-body.ver-6-1 .sf .jx .jstd { font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
+/* [12/10 디자이너] 맨 위 줄 = 발생위치(번호 원 20 + 지점 이름 16/24 중간 굵기 text/primary, 사이 8) — 상세에서 가장 먼저 읽혀야 할 "어디". 기준은 결과 값 아래 14/20 보조. 아래 정보 줄은 발생위치를 빼고 셋 */
+body.ver-6-1 .sf .jx .jloc { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-medium); color: var(--text-primary); }
+body.ver-6-1 .sf .jx .jloc > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ver-6-1 .sf .jx .jloc > .ds-wp { flex: none; }
+body.ver-6-1 .sf .jx .jloc > .ds-wp:not(.is-crit):not(.is-warn) { background-color: var(--bg-raised); color: var(--text-primary); }   /* 위험, 주의는 지도 핀과 같은 단계 색(공통 .ds-wp.is-crit, .is-warn) */
+:root[data-theme="light"] body.ver-6-1 .sf .jx .jloc > .ds-wp:not(.is-crit):not(.is-warn) { background-color: var(--color-gray-100); }
+body.ver-6-1 .sf .jx .jstd { font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-regular); color: var(--text-secondary); }
+body.ver-6-1 .sf .jinfo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 body.ver-6-1 .sf .jx .jtop > :is(.ds-zone, .ds-equip) { align-self: stretch; }   /* [12/09] 구간 막대는 판 폭 끝까지(머리는 왼쪽 맞춤 세로 묶음) */
 
 /* [12/09 디자이너] 안전진단 v6.1 미션 표(.mx2, safety.js tableOne61) — 행 = 지점, 열 = 감지 6종(폭 고정, 가로 스크롤 없음). 줄 높이 40, 머리 줄 붙어 있음, 맨 아래 DELTA 메모 줄 */
