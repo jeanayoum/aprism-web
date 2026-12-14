@@ -933,7 +933,7 @@
       return `<div class="sfx"><div class="sfx-h${V61 ? ' is-cnt' : ''}"><b class="sfx-t">${MNO(m.mis)}${m.mis}</b>${V61 ? `<span class="sfx-cnt">${h ? `조치 전 <b>${h}</b>건` : '조치 전 없음'}</span>` : ''}</div>
         <div class="sfx-map ds-map-panel"><div class="sfx-f">${fl}<a class="sfx-go" href="${mainUrl(i, cur)}" title="관제 3D 지도에서 이 미션과 층을 연다">관제에서 보기<span class="i i-14" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></a></div>
         <div class="sfx-plan">${svg2(i, cur, false, 316, sel, lk)}</div>
-        <div class="sfx-info">${V61 && window.ds ? `${atLine61(i)}<small class="sfx-rb">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>` : `${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}`}</div></div>${LEG6(m)}</div>`;
+        <div class="sfx-info">${V61 && window.ds ? `<small class="sfx-rb">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>${atLine61(i)}` : `${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}`}</div></div>${LEG6(m)}</div>`;
     }
     return `${LEG}<div class="sf-mwrap"><div class="sf-mlist"><div class="sf-mwell">${top}${rows}</div></div><span class="sf-mthumb" aria-hidden="true"></span></div>`;   // 범례는 목록 위(10/30) — 기호를 먼저 읽고 목록으로
   }
