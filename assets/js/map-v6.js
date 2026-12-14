@@ -6456,7 +6456,7 @@
       // 계단 토막은 내려가기 전 · 내려가는 중 · 출구에서 멈춘 동안만 — B4 를 걷기 시작하면 B3 높이까지 솟은
       // 선이 공중에 떠 설비를 가로지른다.
       var stairOn = trav.phase === "walk" || trav.phase === "stair" || trav.phase === "dwell"; 
-      var on = tracked && (part.floor === "stair" ? stairOn && !(STAIR_KEEP && floorNow === trav.low) : part.floor === floorNow);
+      var on = tracked && (part.floor === "stair" ? (STAIR_KEEP ? floorNow === trav.up || (stairOn && floorNow !== trav.low) : stairOn) : part.floor === floorNow);
       part.done.visible = on; part.left.visible = on;
     });
     // [12/14] 아래층에서 보는 계단 길 — 잘린 계단(단면 높이) 바닥에 얹은 한 벌. 위층 마지막 지점에서 내려온 길이 아래층 첫 지점으로 이어져 보이게
