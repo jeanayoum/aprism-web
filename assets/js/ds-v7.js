@@ -436,6 +436,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   if (window.APRISM_LITE) { document.documentElement.setAttribute("data-lite", "1"); }
   window.APRISM_LITE_ON = function () {
     if (window.APRISM_LITE || !window.APRISM_LITE_AUTO) { return false; }
+    if (document.prerendering) { return false; }   // [12/14] 미리 그리는 중(GNB 미리 불러오기)엔 프레임 측정이 실제와 달라 켜지 않음
     window.APRISM_LITE = true;
     try { localStorage.setItem("aprism-lite-auto", "1"); } catch (e) { /* 기록 못 해도 이 화면은 켬 */ }
     document.documentElement.setAttribute("data-lite", "1");
@@ -819,4 +820,12 @@ window.APRISM_HIST = (function () {
     }
     if (on || !window.APRISM_MORPH) { e.viewTransition.skipTransition(); }
   });
+  /* [12/14 디자이너 시험] GNB 안전진단, 보고서에 마우스를 올리면(약 0.2초) 그 화면을 뒤에서 미리 그려 둠(Speculation Rules) — 누르면 바로 전환.
+     관제(3D, 껍데기)는 무거워 뺌. 관제 껍데기 안쪽 화면(iframe)에서는 브라우저가 하지 않음. 가벼운 모드, 움직임 줄이기면 안 함 */
+  if (window.top === window && !calm() && window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+    var sr = document.createElement("script");
+    sr.type = "speculationrules";
+    sr.textContent = JSON.stringify({ prerender: [{ where: { selector_matches: ".ds-gnb-item:not([aria-current='page']):is([href*='safety-v6-1.html'], [href*='report-v7.html'])" }, eagerness: "moderate" }] });
+    document.head.appendChild(sr);
+  }
 })();
