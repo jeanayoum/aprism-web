@@ -685,13 +685,14 @@
 
 
   /* [12/14 디자이너] v6.1 전체 미션 표 — 위치 표시를 관제 알림 목록과 같은 꼴로: 층 꼬리표(.ds-floor) + 번호 원(.ds-wp.is-s 16) + 지점 이름.
-     미션 칸: 이름 → 로봇 줄(로봇 아이콘 + Robot 01) → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 진행 막대 + n/m. 감지 칸: 값 배지 → 번호 원(+ 외 n곳) + 시각 Mono */
+     미션 칸: 이름 → 로봇 줄(Robot 01 + 운영 상태 태그) → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 진행 막대 + n/m. 감지 칸: 값 배지 → 번호 원(+ 외 n곳) + 시각 Mono */
   const wpNo = w => +(String(w).match(/\d+/) || [0])[0];
   function wpName61(i, w){ for(const k of K) for(const y of itemsOf(i, k)) if(y && y[2] && y[2].split(' ')[0] === w) return y[2].slice(w.length).trim(); return ''; }
   function row61(m, i, w){
     const fl = (m.fls ? m.fls.map(f => f[0]) : [m.ab]).map(a => ds.floor(a)).join('');
     const nw = nowOf(i), nn = nw ? wpName61(i, nw) : '';
-    const rb = `<span class="trb61"><span class="i i-16" style="--i:var(--ic-bot)" aria-hidden="true"></span>${m.robot}</span>`;   /* [12/14 디자이너] 로봇 줄 = 로봇 아이콘 + 이름(전체 미션 화면 "로봇 현황" 머리와 같은 아이콘) */
+    const sk = m.done >= m.total ? 'done' : 'run';
+    const rb = `<span class="trb61">${m.robot}<span class="${ds.statusCls(sk)}">${sk === 'done' ? '완료' : '수행 중'}</span></span>`;   /* [12/14 디자이너] 로봇 줄 = 이름 + 운영 상태 태그(공통 ds.statusCls, 전체 미션 로봇 칸과 같은 표). 측정이 다 끝나면 완료 */
     const pc = m.total ? Math.round(m.done / m.total * 100) : 0;
     const pg = `<span class="tpg"><span class="ds-progress" style="--progress:${pc}%" role="progressbar" aria-label="측정" aria-valuenow="${m.done}" aria-valuemax="${m.total}"><span class="ds-progress-fill"></span><span class="ds-progress-cursor"><span class="i i-16 ds-progress-icon" style="--i:var(--ic-way)" aria-hidden="true"></span></span></span><span class="tpn">${m.done}/${m.total}</span></span>`;   /* 측정 줄 = 전체 미션 로봇 칸과 같은 진행 막대 + n/m */
     const at = `<span class="tfl">${fl}${nw ? `${ds.wp(wpNo(nw), { small: true })}${nn ? `<span class="trn">${nn}</span>` : ''}` : ''}</span>`;   /* 관제 알림 목록 위치 줄과 같은 꼴: [B4] ⑦ 지점 이름(로봇이 마지막으로 지난 지점) */
