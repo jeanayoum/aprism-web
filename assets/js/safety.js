@@ -176,17 +176,18 @@
     const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
     if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
     if(c.st === 'fail'){   /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
-      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}`
-        + (whyType === i ? `<input class="field-box rq61-in" data-whyin="${i}" placeholder="이유 입력 후 Enter" aria-label="못 한 이유">` : `<button type="button" class="ds-chip" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
-      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why}<div class="rq61-ca">${btn('retry', '다시 연락')}</div></div><time>${c.t || ''}</time></li>`;
+      /* [12/14 디자이너] 위계: 이유는 기록에 덧붙이는 선택 값 = 테 칩(.is-line) + 앞 이름 "이유 (선택)", [다시 연락]은 행동 = 버튼(이 줄 말고 할 일이 없으면 파랑). 직접 입력은 칩 자리에서 같은 높이 칸으로 바뀜 */
+      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips"><span class="rq61-pl">이유 (선택)</span>${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}`
+        + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="이유 입력 후 Enter" aria-label="못 한 이유">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
+      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why}<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div></div><time>${c.t || ''}</time></li>`;
     }
     let st, act;
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
     else if(c.st === 'pick'){
       const ids = CT_WHO[role] || [];
-      st = `받은 사람 고르기, ${esc61(role)}`;
-      act = `<div class="rq61-pick ds-chips">${ids.map((id, n) => `<button type="button" class="ds-chip" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
-        + (ctType === i ? `<input class="field-box rq61-in" data-ctin="${i}" placeholder="이름 입력 후 Enter" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
+      st = `전달함, ${esc61(role)}`;   /* [12/14] 고르기는 아래 칩 줄 이름 "받은 사람"이 말함 */
+      act = `<div class="rq61-pick ds-chips"><span class="rq61-pl">받은 사람</span>${ids.map((id, n) => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
+        + (ctType === i ? `<input class="field-box is-sm rq61-in" data-ctin="${i}" placeholder="이름 입력 후 Enter" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
         + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
     }
     else {   /* [12/14 디자이너] 내선도 [전달함] [못 함] 바로 — 화면이 전화를 걸지 않고 관제사가 책상 전화로 직접 걺. [전화 걸기] 단계를 빼고 번호를 굵게(Mono) 보여 수화기를 들고 바로 읽게. 전달함 뒤 받은 사람 고르기는 그대로 */
@@ -201,7 +202,8 @@
    */
   function reqSide61(sug, R, nextM, k, key){
     const me = NM('op1') || '홍길동', cts = R.contacts || [];
-    const lead = R.st === 'wait' ? cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') : -1;
+    let lead = R.st === 'wait' ? cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') : -1;
+    if(R.st === 'wait' && lead < 0) lead = cts.findIndex(c => c.st === 'fail');   /* [12/14] 남은 길이 [다시 연락]뿐이면 그 버튼이 주요(파랑) */
     const rest = sug[1].filter(([l]) => !cts.some(c => c.l === l));
     const ord = ['wait', 'work', 'done'], cur = ord.indexOf(R.st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
     const nx = String(nextM).replace(/^오늘\s*/, ''), mi = +key.split('|')[0];

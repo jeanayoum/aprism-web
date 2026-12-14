@@ -1649,6 +1649,11 @@ body.ver-7 .field-select.is-chip { width: auto !important; }
 body.ver-7 .field-select.is-chip > .field-menu { right: auto; min-width: 100%; width: max-content; max-width: 280px; }
 /* 그림자: 꺼진 칩만. 켜짐, 누름, 못 누름, 체크형은 평평 */
 :root[data-theme="dark"] body.ver-7 .ds-chip { box-shadow: var(--ds-chip-shadow-dark) !important; }
+/* [12/14 디자이너] 테 칩 .ds-chip.is-line — 기록에 덧붙이는 선택 값(안 골라도 되는 것)을 행동 버튼과 나눔: 면 없음, 테 1 border/default, 글 text/secondary, 그림자 없음, 올림 state/hover.
+ *   틀(높이 26, 좌우 8, 모서리 4, 12/18/500)은 칩 그대로. 테 있는 태그 .ds-badge.is-line 과 같은 테. 쓰는 곳: 안전진단 v6.1 연락 줄 못 함 이유, 받은 사람 고르기 */
+body.ver-7 .ds-chip.is-line { --ds-chip-bg: transparent; --ds-chip-border: var(--border-default); --ds-chip-fg: var(--text-secondary); --ds-chip-hover-bg: var(--state-hover); }
+body.ver-7 .ds-chip.is-line, :root[data-theme] body.ver-7 .ds-chip.is-line { box-shadow: none !important; }
+body.ver-7 .ds-chip.is-line:hover { color: var(--text-primary) !important; }
 :root body.ver-7 .ds-chip:is([aria-pressed="true"], .is-on, :active, :disabled, .is-disabled, .is-check) { box-shadow: none !important; }
 /* 칩 묶음 */
 :where(body.ver-7) .ds-chips { display: flex; flex-wrap: wrap; align-items: center; }
