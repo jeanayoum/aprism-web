@@ -6421,6 +6421,30 @@
    * 매 프레임 — 선 · 부채꼴 · 웨이포인트를 층에 맞춰 켜고 끄고, 표식을 제자리에 놓는다.
    * frame() 이 그리기 직전에 부른다.
    */
+  // [12/14 디자이너] v7.1 — 계단 토막(위층 마지막 지점 → 계단 → 아래층 첫 지점)을 아래층을 걷는 동안에도 계단 바닥에 남김
+  var STAIR_KEEP = document.body.classList.contains("ver-7-1");
+  // 계단 토막 점을 지도에 그려진 계단 면(단면으로 잘리고 높이를 키운 뒤)에 내려 붙인다. 계단 면이 없는 점(위층 바닥)은 뺀다. 한 번만 만든다
+  function stairLow() {
+    if (!trav || trav.lowPart !== undefined) { return trav && trav.lowPart; }
+    trav.lowPart = null;
+    var S = trav.segs[1], objs = (trav.flight.items || []).map(function (it) { return it.mesh; }).filter(Boolean);
+    if (!S || !objs.length) { return null; }
+    var rc = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), lift = span * 0.005, pts = [];
+    S.pts.forEach(function (q) {
+      rc.set(new THREE.Vector3(q.x, q.y + span, q.z), down);
+      var hit = rc.intersectObjects(objs, false)[0];
+      if (hit) { pts.push(new THREE.Vector3(q.x, hit.point.y + lift, q.z)); }
+    });
+    if (pts.length < 2) { return null; }
+    pts.push(trav.segs[2].pts[0].clone());   // 아래층 토막 첫 점(계단 출구)까지 잇는다
+    var part = lanePart(pts, S.s0, trav.lane.bot, "stair-low"), blue = trav.lane.bot.left;
+    rrStyle(part.done, blue, 0.8, 2); rrForm(part.done, true);
+    rrStyle(part.left, blue, rrAheadA(), 4); rrForm(part.left, false);
+    part.done.visible = part.left.visible = false;
+    scene.add(part.done); scene.add(part.left);
+    trav.lowPart = part;
+    return part;
+  }
   function travelSync() {
     if (!trav) { return; }
     var now = Date.now();
@@ -6431,10 +6455,13 @@
     trav.segs.forEach(function (part) {
       // 계단 토막은 내려가기 전 · 내려가는 중 · 출구에서 멈춘 동안만 — B4 를 걷기 시작하면 B3 높이까지 솟은
       // 선이 공중에 떠 설비를 가로지른다.
-      var stairOn = trav.phase === "walk" || trav.phase === "stair" || trav.phase === "dwell";
-      var on = tracked && (part.floor === "stair" ? stairOn : part.floor === floorNow);
+      var stairOn = trav.phase === "walk" || trav.phase === "stair" || trav.phase === "dwell"; 
+      var on = tracked && (part.floor === "stair" ? stairOn && !(STAIR_KEEP && floorNow === trav.low) : part.floor === floorNow);
       part.done.visible = on; part.left.visible = on;
     });
+    // [12/14] 아래층에서 보는 계단 길 — 잘린 계단(단면 높이) 바닥에 얹은 한 벌. 위층 마지막 지점에서 내려온 길이 아래층 첫 지점으로 이어져 보이게
+    var sl = STAIR_KEEP && tracked && floorNow === trav.low ? stairLow() : null;
+    if (trav.lowPart) { var slOn = !!sl; trav.lowPart.done.visible = slOn; trav.lowPart.left.visible = slOn; if (slOn) { showPart(trav.lowPart, trav.s); } }
     trav.fan.visible = tracked && (trav.floor === floorNow || trav.floor === "stair" || both);
     if (tracked) {
       wpMarks.forEach(function (m) { m.visible = floorNow === (m.userData.floor || trav.low); });
@@ -6602,6 +6629,7 @@
     if (!trav) { return; }
     if (trav.onStairs) { endStairMove(); }
     trav.lane.parts.forEach(function (p) { scene.remove(p); });
+    if (trav.lowPart) { scene.remove(trav.lowPart.done); scene.remove(trav.lowPart.left); }
     lanes[CROSS_ID] = trav.backup;
     if (travDom) { travDom.pill.hidden = travDom.badge.hidden = travDom.chip.hidden = true; }
     clearFloorRobots();
