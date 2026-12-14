@@ -701,7 +701,7 @@
   }
   function tableAll(){
     // 행 = 층(미션), 열 = 감지 6종. 카드 전체 보기와 같은 축
-    const head = `<tr><th class="tn">미션, 층</th>${K.map(k => `<th class="tw"><b>${k}</b><span>${STD[k]}</span></th>`).join('')}</tr>`;
+    const head = `<tr><th class="tn">미션, 층</th>${K.map(k => `<th class="tw"><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b><span>${STD[k]}</span></th>`).join('')}</tr>`;
     const body = M.map((m, i) => { const w = worst(i);
       if(V61 && window.ds) return row61(m, i, w);
       return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b><small>${flN(m)}</small><span class="trb"><i></i>${m.robot}${nowOf(i) ? ', ' + nowOf(i) + ' 지나 이동 중' : V6 ? '' : ', 순회 끝'}</span><small>측정 ${m.done}/${m.total}곳</small>${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>

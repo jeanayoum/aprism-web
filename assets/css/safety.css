@@ -769,3 +769,6 @@ body.ver-6-1 .sf .mx2 td.c-wp .cw61, body.ver-6-1 .sf .mx2 td.c-wp .cw61 span { 
 body.ver-6-1 .sf .mx2 td.c-wp .cw61 > span:last-child { color: var(--text-primary); }
 body.ver-6-1 .sf .mx2 tr.now td.c-wp .cw61 > span:last-child { color: var(--status-info-text); }   /* 지금 지점 이름 파랑(예전 WP 글과 같음) */
 body.ver-6-1 .sf .mx2 tr.plan td.c-wp .cw61 > span:last-child { color: var(--text-tertiary); }
+/* [12/14 디자이너] v6.1 전체 미션 표 감지 머리 = 미션 표 머리와 같이 감지 아이콘 16 + 이름(사이 4), 열 가운데 */
+body.ver-6-1 .sf .mtb th.tw b { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4); }
+body.ver-6-1 .sf .mtb th.tw span { display: block; }
