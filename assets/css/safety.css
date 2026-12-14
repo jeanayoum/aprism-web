@@ -776,27 +776,31 @@ body.ver-6-1 .sf .mtb th.tw span { display: block; }
 body.ver-6-1 .sf .mtb .trb61 { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
 /* [12/14 디자이너] v6.1 전체 미션 표 감지 칸 — 값(16/24 굵게 Mono, 단계 글자색 + ▲ 12, 단위 12) → 단계 색 번호 원 16 + 지점 이름 12/18 → 시각 12/18 Mono 회색(+ 외 n곳).
    칸 면은 옅은 단계 바탕(정상 없음), 칸 안 왼쪽 정렬 안쪽 12, 칸 전체를 누름(올림 테 border/strong, 감지 카드와 같음). 정상은 회색 글 하나 */
-body.ver-6-1 .sf .mtb td.tc61 { padding: var(--space-4); text-align: left; vertical-align: middle; }   /* 칸 사이 8(4 + 4), 글은 머리와 같은 16 선 — 이웃 경보 칸이 한 덩어리로 붙지 않게 타일로 */
-body.ver-6-1 .sf .mtb .t61b { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 80px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-4); transition: box-shadow var(--ds-motion-fast); }
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61 { padding: var(--space-4); text-align: left; vertical-align: middle; }   /* 칸 사이 8(4 + 4), 글은 머리와 같은 16 선 — 이웃 경보 칸이 한 덩어리로 붙지 않게 타일로 */
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61b { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 80px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-4); transition: box-shadow var(--ds-motion-fast); }
 body.ver-6-1 .sf .mtb td.tc61 { height: 96px; }
-body.ver-6-1 .sf .mtb td.tc61[data-dk] { cursor: pointer; }
-body.ver-6-1 .sf .mtb td.tc61[data-dk]:hover .t61b { box-shadow: inset 0 0 0 1px var(--border-strong); }
-body.ver-6-1 .sf .mtb td.tc61[data-dk]:focus-visible { outline: none; }
-body.ver-6-1 .sf .mtb td.tc61[data-dk]:focus-visible .t61b { box-shadow: inset 0 0 0 1px var(--border-focus); }
-body.ver-6-1 .sf .mtb td.tc61.is-crit .t61b { background-color: color-mix(in srgb, var(--status-critical-icon) 14%, transparent); }   /* 옅은 단계 바탕 — 한 행에 경보가 몰려도 피로하지 않게 */
-body.ver-6-1 .sf .mtb td.tc61.is-warn .t61b { background-color: color-mix(in srgb, var(--status-warning-icon) 12%, transparent); }
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61[data-dk] { cursor: pointer; }
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61[data-dk]:hover .t61b { box-shadow: inset 0 0 0 1px var(--border-strong); }
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61[data-dk]:focus-visible { outline: none; }
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61[data-dk]:focus-visible .t61b { box-shadow: inset 0 0 0 1px var(--border-focus); }
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61.is-crit .t61b { background-color: color-mix(in srgb, var(--status-critical-icon) 14%, transparent); }   /* 옅은 단계 바탕 — 한 행에 경보가 몰려도 피로하지 않게 */
+body.ver-6-1 .sf :is(.mtb, .mx2) td.tc61.is-warn .t61b { background-color: color-mix(in srgb, var(--status-warning-icon) 12%, transparent); }
 body.ver-6-1 .sf .mtb th.tw { padding-left: var(--space-16); text-align: left; }   /* 머리도 칸 글과 같은 왼쪽 선(칸 4 + 타일 12) */
 body.ver-6-1 .sf .mtb th.tw b { justify-content: flex-start; }
-body.ver-6-1 .sf .mtb .t61-v { display: flex; align-items: center; gap: var(--space-4); }
-body.ver-6-1 .sf .mtb .t61-n { display: inline-flex; align-items: baseline; gap: var(--space-2); }
-body.ver-6-1 .sf .mtb .t61-n > b { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); }
-body.ver-6-1 .sf .mtb .t61-n > small { font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
-body.ver-6-1 .sf .mtb .is-crit .t61-v { color: var(--status-critical-text); }
-body.ver-6-1 .sf .mtb .is-warn .t61-v { color: var(--status-warning-text); }
-body.ver-6-1 .sf .mtb .is-crit .t61-v > .i { background-color: var(--status-critical-icon); }
-body.ver-6-1 .sf .mtb .is-warn .t61-v > .i { background-color: var(--status-warning-icon); }
-body.ver-6-1 .sf .mtb .t61-w { display: flex; align-items: center; gap: var(--space-4); min-width: 0; margin-top: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-primary); }
-body.ver-6-1 .sf .mtb .t61-w > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body.ver-6-1 .sf .mtb .t61-t { display: block; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
-body.ver-6-1 .sf .mtb .t61-t > time { font-family: var(--font-family-mono); }
-body.ver-6-1 .sf .mtb .t61-ok { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-v { display: flex; align-items: center; gap: var(--space-4); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-n { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-n > b { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-n > small { font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .is-crit .t61-v { color: var(--status-critical-text); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .is-warn .t61-v { color: var(--status-warning-text); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .is-crit .t61-v > .i { background-color: var(--status-critical-icon); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .is-warn .t61-v > .i { background-color: var(--status-warning-icon); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-w { display: flex; align-items: center; gap: var(--space-4); min-width: 0; margin-top: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-primary); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-w > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-t { display: block; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-t > time { font-family: var(--font-family-mono); }
+body.ver-6-1 .sf :is(.mtb, .mx2) .t61-ok { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+/* [12/14 디자이너] v6.1 미션 표(.mx2) 감지 칸도 같은 타일(위 :is(.mtb, .mx2) 규칙 공유). 줄 높이 40 이라 타일 높이 32, 안쪽 0 12, 값 한 줄 */
+body.ver-6-1 .sf .mx2 td.tc61 { height: 40px; padding: var(--space-4); }
+body.ver-6-1 .sf .mx2 .t61b { min-height: 32px; padding: var(--space-0) var(--space-12); }
+body.ver-6-1 .sf .mx2 th.c-k { padding-left: var(--space-16); }

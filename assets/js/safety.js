@@ -664,8 +664,11 @@
     const body = sp.map(([w, t, , pl]) => `<tr class="${w===now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp">${window.ds ? `<span class="cw61">${ds.wp(+(String(w).match(/\d+/) || [0])[0], { small: true })}<span>${nm[w] || w}</span></span>` : `<b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}`}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => { const v = r.c[w];
         if(r.s==='na') return '<td class="c-k na"></td>';
         if(!v) return '<td class="c-k"><i class="nil"></i></td>';
-        if(v[0]==='plan') return '<td class="c-k"><span class="cv plan ds-badge is-plan">예정</span></td>';
-        return `<td class="c-k"><span class="cv ${v[0]} ds-badge is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}">${v[1]}</span></td>`; }).join('')}</tr>`).join('');
+        /* [12/14 디자이너] 전체 미션 표와 같은 꼴: 경보 칸은 옅은 단계 바탕 타일 + ▲ 12 + 값 굵게 단계 글자색, 정상은 값만 회색 글, 예정은 회색 글. 칸 전체를 누름 */
+        if(v[0]==='plan') return '<td class="c-k tc61 is-plan"><div class="t61b"><span class="t61-ok">예정</span></div></td>';
+        const lab = `${r.n} ${WORD[v[0]] || ''} ${v[1]}, ${w}`;
+        if(v[0]==='ok') return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-ok ds-meas">${v[1]}</span></div></td>`;
+        return `<td class="c-k tc61 is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-v"><span class="i i-12" style="--i:var(--ic-${v[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span><span class="t61-n"><b class="ds-meas">${v[1]}</b></span></span></div></td>`; }).join('')}</tr>`).join('');
     const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k">${r.memo}</td>`).join('')}</tr>`;
     return `<div class="ewrap is-t61"><table class="mx2">${head}${body}${memo}</table></div>`;
   }
