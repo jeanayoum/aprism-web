@@ -691,6 +691,13 @@
      미션 칸: 이름 → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 글 한 줄(Robot 01 수행 중, 측정 7/20곳). 감지 칸: 값 크게 → 단계 색 번호 원 + 지점 이름 → 시각(+ 외 n곳), 옅은 단계 바탕 */
   const wpNo = w => +(String(w).match(/\d+/) || [0])[0];
   function wpName61(i, w){ for(const k of K) for(const y of itemsOf(i, k)) if(y && y[2] && y[2].split(' ')[0] === w) return y[2].slice(w.length).trim(); return ''; }
+  /* [12/14 디자이너] 안전진단 v6.1 지도 판 아래 요약 맨 위 — 지금(로봇이 마지막으로 지난 지점) / 다음(첫 예정 지점 + 예정 시각). 카드, 표 어느 보기에서도 같은 자리 */
+  function atLine61(i){
+    const m = M[i], sp = eData(i).sp || [], nw = nowOf(i), nx = sp.find(p => p[3]);
+    const pt = w => `${ds.wp(wpNo(w), { small: true })}<span class="sfx-an">${wpName61(i, w) || w}</span>`;
+    if(m.done >= m.total || !nw) return `<div class="sfx-at"><span class="sfx-ar"><span class="k">지금</span><span class="sfx-an">순회 끝</span></span></div>`;
+    return `<div class="sfx-at"><span class="sfx-ar"><span class="k">지금</span>${pt(nw)}</span>${nx ? `<span class="sfx-ar"><span class="k">다음</span>${pt(nx[0])}<span class="sfx-atm">${nx[1]}</span></span>` : ''}</div>`;
+  }
   function row61(m, i, w){
     const fl = (m.fls ? m.fls.map(f => f[0]) : [m.ab]).map(a => ds.floor(a)).join('');
     const nw = nowOf(i), nn = nw ? wpName61(i, nw) : '';
@@ -923,7 +930,7 @@
       return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">${MNO(m.mis)}${m.mis}</b></div>
         <div class="sfx-map ds-map-panel"><div class="sfx-f">${fl}<a class="sfx-go" href="${mainUrl(i, cur)}" title="관제 3D 지도에서 이 미션과 층을 연다">관제에서 보기<span class="i i-14" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></a></div>
         <div class="sfx-plan">${svg2(i, cur, false, 316, sel, lk)}</div>
-        <div class="sfx-info">${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}</div></div>${LEG6(m)}</div>`;
+        <div class="sfx-info">${V61 && window.ds ? atLine61(i) : ''}${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}</div></div>${LEG6(m)}</div>`;
     }
     return `${LEG}<div class="sf-mwrap"><div class="sf-mlist"><div class="sf-mwell">${top}${rows}</div></div><span class="sf-mthumb" aria-hidden="true"></span></div>`;   // 범례는 목록 위(10/30) — 기호를 먼저 읽고 목록으로
   }
