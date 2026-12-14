@@ -685,7 +685,7 @@
 
 
   /* [12/14 디자이너] v6.1 전체 미션 표 — 위치 표시를 관제 알림 목록과 같은 꼴로: 층 꼬리표(.ds-floor) + 번호 원(.ds-wp.is-s 16) + 지점 이름.
-     미션 칸: 이름 → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 글 한 줄(Robot 01 수행 중, 측정 7/20곳). 감지 칸: 값 배지 → 번호 원(+ 외 n곳) + 시각 Mono */
+     미션 칸: 이름 → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 글 한 줄(Robot 01 수행 중, 측정 7/20곳). 감지 칸: 값 크게 → 단계 색 번호 원 + 지점 이름 → 시각(+ 외 n곳), 옅은 단계 바탕 */
   const wpNo = w => +(String(w).match(/\d+/) || [0])[0];
   function wpName61(i, w){ for(const k of K) for(const y of itemsOf(i, k)) if(y && y[2] && y[2].split(' ')[0] === w) return y[2].slice(w.length).trim(); return ''; }
   function row61(m, i, w){
@@ -694,10 +694,13 @@
     const rb = `<small class="trb61">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>`;   /* [12/14 디자이너] 로봇, 상태, 측정 수는 회색 글 한 줄(태그, 막대를 넣어 보니 줄마다 꼴이 달라 울퉁불퉁 — 그림 꼴은 위치 줄 하나만) */
     const at = `<span class="tfl">${fl}${nw ? `${ds.wp(wpNo(nw), { small: true })}${nn ? `<span class="trn">${nn}</span>` : ''}` : ''}</span>`;   /* 관제 알림 목록 위치 줄과 같은 꼴: [B4] ⑦ 지점 이름(로봇이 마지막으로 지난 지점) */
     return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b>${at}${rb}${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>
-        ${K.map(k => { const x = m.r[k]; if(!x) return '<td class="tc"><span class="nat">' + NAW[naOf(i, k)] + '</span></td>';
-          if(x[0]==='ok') return `<td class="tc"><span class="cv ok ds-badge is-ok" data-dk="${k}" data-dm="${i}">정상</span></td>`;
-          const ww = x[2].split(' ')[0];
-          return `<td class="tc"><span class="cv ${x[0]} ds-badge is-${x[0]}" data-dk="${k}" data-dm="${i}">${SHORT[x[1]] || x[1]}</span><small class="twp tw61">${ds.wp(wpNo(ww), { small: true })}${moreTxt(i, k) ? `<span>${moreTxt(i, k).trim()}</span>` : ''}<time class="ds-meas">${x[3]}</time></small></td>`; }).join('')}</tr>`;
+        ${K.map(k => { const x = m.r[k]; if(!x) return '<td class="tc tc61 is-na"><div class="t61b"><span class="nat">' + NAW[naOf(i, k)] + '</span></div></td>';
+          if(x[0]==='ok') return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;
+          /* [12/14 디자이너] 감지 칸 = 값(크게, 단계 글자색 + ▲ 12) → 단계 색 번호 원 + 지점 이름 → 시각(+ 외 n곳), 칸 면은 옅은 단계 바탕, 칸 전체를 누름 */
+          const ww = x[2].split(' ')[0], nm = x[2].slice(ww.length).trim(), v = SHORT[x[1]] || x[1];
+          const mm = String(v).match(/^([\d.]+)\s*(.*)$/), num = mm ? mm[1] : v, unit = (mm && mm[2]) || ((String(x[1]).match(/[\d.]+\s*(MPa|℃)/) || [])[1] || '');
+          const ic = `<span class="i i-12" style="--i:var(--ic-${x[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span>`;
+          return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), { small: true, tone: x[0] })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`; }).join('')}</tr>`;
   }
   function tableAll(){
     // 행 = 층(미션), 열 = 감지 6종. 카드 전체 보기와 같은 축
@@ -1073,7 +1076,7 @@
   function showPv(el){
     const k = el.dataset.dk, mi = +el.dataset.dm, m = M[mi], x = m.r[k]; if(!x) return;
     const wp = el.dataset.dw || (x[0] !== 'ok' ? wpOf(x) : ''), hx = el.dataset.dw ? itemsOf(mi, k).find(y => y[0] !== 'ok' && wpOf(y)===el.dataset.dw) : (x[0] !== 'ok' ? x : null), hit = !!hx;
-    const st = hit ? hx[0] : (el.classList.contains('plan') ? 'plan' : 'ok'), val = el.textContent.trim(), md = MD(k, st, mi);
+    const st = hit ? hx[0] : (el.classList.contains('plan') ? 'plan' : 'ok'), val = el.dataset.val || el.textContent.trim(), md = MD(k, st, mi);
     pv.innerHTML = `<div class="pvh"><b>${k}</b><span>${m.mis} ${m.fl}${wp ? ', ' + wp : ''}${hit ? ', ' + hx[3] : ''}</span></div><div class="pvm md ${md[0]}">${md[1]}</div>
       <div class="pvf"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><b>${val}</b><span>기준 ${STD[k]}</span></div><span class="pvn">${hit ? '누르면 자세히 보기' : '시안용 예시 이미지(같은 감지의 사진), 누르면 자세히 보기'}</span>`;
     pv.querySelectorAll('canvas[data-spec3]').forEach(spec3);
@@ -1083,8 +1086,9 @@
     py = Math.max(12, Math.min(py, sf.offsetHeight - 290));
     pv.style.left = px + 'px'; pv.style.top = py + 'px'; pv.hidden = false;
   }
-  scr.addEventListener('mouseover', e => { if(dt) return; const c = e.target.closest('.cv[data-dk][data-dm]'); if(c) showPv(c); });
-  scr.addEventListener('mouseout', e => { const c = e.target.closest('.cv[data-dk][data-dm]'); if(c && !c.contains(e.relatedTarget)) pv.hidden = true; });
+  scr.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.tc61[data-dk]'); if(c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); c.click(); } });   /* [12/14] 칸 전체 누르기 — 키보드도 */
+  scr.addEventListener('mouseover', e => { if(dt) return; const c = e.target.closest('.cv[data-dk][data-dm], .tc61[data-dk][data-dm]'); if(c) showPv(c); });
+  scr.addEventListener('mouseout', e => { const c = e.target.closest('.cv[data-dk][data-dm], .tc61[data-dk][data-dm]'); if(c && !c.contains(e.relatedTarget)) pv.hidden = true; });
   const RM2 = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frEl = () => sf;
   function relR(el){ const a = el.getBoundingClientRect(), b = frEl().getBoundingClientRect(); return {l:a.left - b.left, t:a.top - b.top, w:a.width, h:a.height}; }
