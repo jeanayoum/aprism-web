@@ -183,7 +183,10 @@
         + (ctType === i ? `<input class="field-box rq61-in" data-ctin="${i}" placeholder="이름 입력 후 Enter" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
         + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
     }
-    else { st = esc61(c.to); act = c.mode === 'phone' ? btn('call', '전화 걸기', lead) + btn('fail', '못 함') : btn('ok', '전달함', lead) + btn('fail', '못 함'); }
+    else {   /* [12/14 디자이너] 내선도 [전달함] [못 함] 바로 — 화면이 전화를 걸지 않고 관제사가 책상 전화로 직접 걺. [전화 걸기] 단계를 빼고 번호를 굵게(Mono) 보여 수화기를 들고 바로 읽게. 전달함 뒤 받은 사람 고르기는 그대로 */
+      st = c.mode === 'phone' ? `${esc61(role)}, ${esc61(how).replace(/(\d[\d-]*)/, '<b class="rq61-no">$1</b>')}` : esc61(c.to);
+      act = btn('ok', '전달함', lead) + btn('fail', '못 함');
+    }
     return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''} is-light-scope is-dark-scope">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
   }
   /*
@@ -322,7 +325,7 @@
     hPut(key);
     if(!dt || (dt.mi + '|' + dt.k + '|' + dt.wp) === key) render();   // 목록이거나 그 상세를 보고 있을 때만 다시 그린다
   }
-  // [12/10 v6.1] 연락 줄 하나의 동작 — call 전화 걸기, ok 전달함, fail 못 함, retry 다시 연락, who 받은 사람, type 직접 입력, skip 건너뛰기
+  // [12/10 v6.1] 연락 줄 하나의 동작 — call 전화 걸기(12/14 버튼 뺌, 예전에 저장된 "거는 중" 줄만), ok 전달함, fail 못 함, retry 다시 연락, who 받은 사람, type 직접 입력, skip 건너뛰기
   function ctAct(key, i, ca, who){
     const R = REQ[key], c = R && R.contacts[i]; if(!c) return;
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
@@ -425,7 +428,7 @@
     const side = !isHit ? `<div class="donec"><b>${st==='plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st==='plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st==='done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>`
       : `<div class="dl${V6 && !V61 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>
         <div class="cks${D7 ? ' ds-acts' : ''}${V61 ? ' is-light-scope is-dark-scope' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? (V6 ? (D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>') : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>') : ''}</label>`).join('')}</div>
-        ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="연락할 때 전할 말, 기록에 남음"></textarea><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">이대로 조치 시작</button><p class="rq61-help">누르면 고른 조치가 연락 목록이 됨, 내선은 화면에서 바로 전화 가능</p></div></div>'
+        ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="연락할 때 전할 말, 기록에 남음"></textarea><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">이대로 조치 시작</button><p class="rq61-help">누르면 고른 조치가 연락 목록이 됨, 내선 번호는 연락 줄에 표시</p></div></div>'
           : `<label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`}`;
     const step = q => `<div class="sth"><b>${q}</b></div>`;   // [v5 점검] 번호 원을 뺐다 — 배치가 동시에 보는 격자라 순서를 강요하지 않는다(위계는 판 밝기가 말한다)
     const lks = (LINKS[dt.mi] || []).filter(l => l[0]===k || l[1]===k).map(l => { const k2 = l[0]===k ? l[1] : l[0], y = m.r[k2]; return y && (y[0]==='crit' || y[0]==='warn') ? {k2, y, w2:y[2].split(' ')[0], role:l[0]===k ? '영향 후보' : '원인 후보', why:l[2], p:l[3]} : null; }).filter(Boolean);
