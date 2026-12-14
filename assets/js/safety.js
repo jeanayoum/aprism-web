@@ -684,10 +684,26 @@
   }
 
 
+  /* [12/14 디자이너] v6.1 전체 미션 표 — 위치 표시를 관제 알림 목록과 같은 꼴로: 층 꼬리표(.ds-floor) + 번호 원(.ds-wp.is-s 16) + 지점 이름.
+     미션 칸: 이름 → 로봇 줄(Robot 01 이동 중) → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 측정 n/m곳. 감지 칸: 값 배지 → 번호 원(+ 외 n곳) + 시각 Mono */
+  const wpNo = w => +(String(w).match(/\d+/) || [0])[0];
+  function wpName61(i, w){ for(const k of K) for(const y of itemsOf(i, k)) if(y && y[2] && y[2].split(' ')[0] === w) return y[2].slice(w.length).trim(); return ''; }
+  function row61(m, i, w){
+    const fl = (m.fls ? m.fls.map(f => f[0]) : [m.ab]).map(a => ds.floor(a)).join('');
+    const nw = nowOf(i), nn = nw ? wpName61(i, nw) : '';
+    const rb = `<span class="trb"><i></i>${m.robot}${nw ? ' 이동 중' : ''}</span>`;
+    const at = `<span class="tfl">${fl}${nw ? `${ds.wp(wpNo(nw), { small: true })}${nn ? `<span class="trn">${nn}</span>` : ''}` : ''}</span>`;   /* 관제 알림 목록 위치 줄과 같은 꼴: [B4] ⑦ 지점 이름(로봇이 마지막으로 지난 지점) */
+    return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b>${rb}${at}<small>측정 ${m.done}/${m.total}곳</small>${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>
+        ${K.map(k => { const x = m.r[k]; if(!x) return '<td class="tc"><span class="nat">' + NAW[naOf(i, k)] + '</span></td>';
+          if(x[0]==='ok') return `<td class="tc"><span class="cv ok ds-badge is-ok" data-dk="${k}" data-dm="${i}">정상</span></td>`;
+          const ww = x[2].split(' ')[0];
+          return `<td class="tc"><span class="cv ${x[0]} ds-badge is-${x[0]}" data-dk="${k}" data-dm="${i}">${SHORT[x[1]] || x[1]}</span><small class="twp tw61">${ds.wp(wpNo(ww), { small: true })}${moreTxt(i, k) ? `<span>${moreTxt(i, k).trim()}</span>` : ''}<time class="ds-meas">${x[3]}</time></small></td>`; }).join('')}</tr>`;
+  }
   function tableAll(){
     // 행 = 층(미션), 열 = 감지 6종. 카드 전체 보기와 같은 축
     const head = `<tr><th class="tn">미션, 층</th>${K.map(k => `<th class="tw"><b>${k}</b><span>${STD[k]}</span></th>`).join('')}</tr>`;
     const body = M.map((m, i) => { const w = worst(i);
+      if(V61 && window.ds) return row61(m, i, w);
       return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b><small>${flN(m)}</small><span class="trb"><i></i>${m.robot}${nowOf(i) ? ', ' + nowOf(i) + ' 지나 이동 중' : V6 ? '' : ', 순회 끝'}</span><small>측정 ${m.done}/${m.total}곳</small>${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>
         ${K.map(k => { const x = m.r[k]; if(!x) return '<td class="tc"><span class="nat">' + NAW[naOf(i, k)] + '</span></td>';
           if(x[0]==='ok') return `<td class="tc"><span class="cv ok${D7 ? ' ds-badge is-ok' : ''}" data-dk="${k}" data-dm="${i}">${D7 ? '' : '<i></i>'}${D7 ? '정상' : '정상 범위'}</span></td>`;

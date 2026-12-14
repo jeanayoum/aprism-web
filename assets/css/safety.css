@@ -756,3 +756,10 @@ body.ver-6-1 .sf .dtab61 .dtab-ic.is-crit { color: var(--status-critical-icon); 
 body.ver-6-1 .sf .dtab61 .dtab-ic.is-warn { color: var(--status-warning-icon); }
 body.ver-6-1 .sf .dtab61 .rq61-tic { margin-left: var(--space-0); }
 body.ver-6-1 .sf .dtab61 > .tb.na { height: calc(var(--size-control-sm) - var(--ds-seg-pad) * 2); padding: var(--space-0) var(--space-12); border: 0; justify-content: center; color: var(--text-disabled) !important; opacity: 1; }
+
+/* [12/14 디자이너] v6.1 전체 미션 표 위치 표시 = 관제 알림 목록 꼴(층 꼬리표 + 번호 원 16 + 지점 이름, 사이 4) */
+body.ver-6-1 .sf .mtb .tfl { display: flex; align-items: center; gap: var(--space-4); max-width: 100%; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-secondary); }
+body.ver-6-1 .sf .mtb .tfl > * { flex: none; }
+body.ver-6-1 .sf .mtb .tfl > .trn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ver-6-1 .sf .mtb .tw61 { display: flex; align-items: center; justify-content: center; gap: var(--space-4); }
+body.ver-6-1 .sf .mtb .tw61 > time { margin-left: var(--space-4); font-family: var(--font-family-mono); }
