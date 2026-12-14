@@ -706,7 +706,7 @@
     const nw = nowOf(i), nn = nw ? wpName61(i, nw) : '';
     const rb = `<small class="trb61">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>`;   /* [12/14 디자이너] 로봇, 상태, 측정 수는 회색 글 한 줄(태그, 막대를 넣어 보니 줄마다 꼴이 달라 울퉁불퉁 — 그림 꼴은 위치 줄 하나만) */
     const at = `<span class="tfl">${fl}${nw ? `${ds.wp(wpNo(nw), { small: true })}${nn ? `<span class="trn">${nn}</span>` : ''}` : ''}</span>`;   /* 관제 알림 목록 위치 줄과 같은 꼴: [B4] ⑦ 지점 이름(로봇이 마지막으로 지난 지점) */
-    return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b>${at}${rb}${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>
+    return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b>${rb}${at}${i===1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>
         ${K.map(k => { const x = m.r[k]; if(!x) return '<td class="tc tc61 is-na"><div class="t61b"><span class="nat">' + NAW[naOf(i, k)] + '</span></div></td>';
           if(x[0]==='ok') return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;
           /* [12/14 디자이너] 감지 칸 = 값(크게, 단계 글자색 + ▲ 12) → 단계 색 번호 원 + 지점 이름 → 시각(+ 외 n곳), 칸 면은 옅은 단계 바탕, 칸 전체를 누름 */
