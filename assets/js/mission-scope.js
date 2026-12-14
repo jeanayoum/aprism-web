@@ -194,6 +194,8 @@
    */
   function apply(m, keepRobot) {
     current = m;
+    // [12/14] v7.1 — 기본 글 채우기(demo-base-v7.js, DOMContentLoaded)가 이 칸을 첫 미션 이름으로 다시 덮지 않게 표를 뗌(M2 를 보는데 층 안내가 "정기 순회 점검"으로 나오던 문제)
+    if (document.body.classList.contains("ver-7-1")) { nameSlot.removeAttribute("data-base"); }
     nameSlot.textContent = m || "배정된 미션 없음";
 
     var shown = cards.filter(function (card) {
