@@ -1254,7 +1254,7 @@
     const kd = e.target.closest('.kd[data-n][role="button"]');
     if(kd && !dt){ const sec = kd.closest('[data-mi]'); const mi = sec ? +sec.dataset.mi : scope==='all' ? null : scope; if(mi !== null){ return zoomIn(kd, () => { dt = {mi, k:kd.dataset.n}; render(); }); } }
     const tdc = e.target.closest('[data-dk][data-dm]'); if(tdc && !dt){ pv.hidden = true; const cell = tdc.closest('td') || tdc; return zoomIn(cell, () => { dt = {mi:+tdc.dataset.dm, k:tdc.dataset.dk, w:tdc.dataset.dw}; render(); }); }
-    const ly = !V7 && e.target.closest('[data-lay]'); if(ly){ lay = ly.dataset.lay; return render(); }
+    const ly = !V7 && e.target.closest('[data-lay]'); if(ly){ lay = ly.dataset.lay; if(V61){ try { localStorage.setItem('aprism-sf-lay', lay); } catch(x){ /* 저장 막힘 */ } } return render(); }   /* [12/14] v6.1 카드/표 고른 것을 기억(새로고침해도 유지) */
     const sc = e.target.closest('[data-sc]'); if(sc) return go(sc.dataset.sc);
     if(menu){ menu = false; bc.innerHTML = crumb(); }
   });
@@ -1275,6 +1275,7 @@
   document.addEventListener('keydown', e => { if(e.key==='Escape' && menu){ menu = false; bc.innerHTML = crumb(); } if(e.key==='Escape' && V61 && bigD && dt){ bigD = false; render(); } });
   // 주소로 장면을 바로 연다(인덱스 링크) — #table 표 · #all 전체 미션 · #detail 자세히 보기(정기 순회 점검 안전감지)
   const h = location.hash.slice(1);
+  if(V61){ try { const sl = localStorage.getItem('aprism-sf-lay'); if(sl==='table' || sl==='card') lay = sl; } catch(x){ /* 저장 막힘 */ } }
   if(h==='table' && !V7) lay = 'table'; else if(h==='all') scope = 'all'; else if(h==='detail') dt = {mi:0, k:'안전감지'};
   // 관제 최신 알림의 [안전진단](10/30) — ?mission=관제 미션 이름&detect=감지 종류. 그 미션의 그 감지 카드 자세히 보기를 연다.
   //   관제 미션(screen.js)과 이 화면 미션은 아직 임시 값이라 이름이 어긋날 수 있다 — 같은 이름, 이름 포함 순으로 찾고 못 찾으면 미션 전체.
