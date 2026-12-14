@@ -699,6 +699,7 @@ body.ver-6-1 .sf .rq61-ct.is-open .rq61-cs { color: var(--text-secondary); }
 body.ver-6-1 .sf .rq61-ca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-8); }
 body.ver-6-1 .sf .rq61-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 body.ver-6-1 .sf .rq61-why { margin-top: var(--space-8); }
+body.ver-6-1 .sf .rq61-why > .btn { margin: var(--space-0) var(--space-4); }   /* [12/14] 칩 사이 4 + 4 = 칩과 버튼 사이 8 */
 body.ver-6-1 .sf .rq61-pick > [data-ca="skip"] { color: var(--text-secondary); }
 body.ver-6-1 .sf .rq61-pick > [data-ca="skip"]:hover { color: var(--text-primary); }   /* [12/14] [건너뛰기]도 [기록 추가]처럼 회색 글자(파랑은 주요 행동 하나) */
 body.ver-6-1 .sf .rq61-pl { margin-right: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); white-space: nowrap; }   /* [12/14] 칩 줄 이름("이유 (선택)", "받은 사람") */
