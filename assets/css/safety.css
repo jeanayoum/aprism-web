@@ -772,3 +772,9 @@ body.ver-6-1 .sf .mx2 tr.plan td.c-wp .cw61 > span:last-child { color: var(--tex
 /* [12/14 디자이너] v6.1 전체 미션 표 감지 머리 = 미션 표 머리와 같이 감지 아이콘 16 + 이름(사이 4), 열 가운데 */
 body.ver-6-1 .sf .mtb th.tw b { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4); }
 body.ver-6-1 .sf .mtb th.tw span { display: block; }
+/* [12/14 디자이너] v6.1 전체 미션 표 로봇 줄(아이콘 16 + 이름) + 측정 줄(공통 진행 막대 .ds-progress + n/m, 전체 미션 로봇 칸 .bld-rc2-prog 와 같은 꼴) */
+body.ver-6-1 .sf .mtb .trb61 { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
+body.ver-6-1 .sf .mtb .tpg { display: flex; align-items: center; gap: var(--space-8); width: 200px; margin-top: var(--space-4); color: var(--text-secondary); }   /* 폭 고정 — 미션마다 막대 길이가 같아야 진행률을 견줌 */
+body.ver-6-1 .sf .mtb .tpg > .ds-progress { flex: 1 1 auto; margin-right: var(--space-8); }   /* 왼쪽은 글과 같은 선, 오른쪽만 커서 원 16 의 반 띄움(100% 에서 숫자에 붙지 않게) */
+body.ver-6-1 .sf .mtb .tpg .ds-progress-icon { background-color: currentColor; }
+body.ver-6-1 .sf .mtb .tpn { flex: none; min-width: 40px; text-align: right; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-variant-numeric: tabular-nums; }
