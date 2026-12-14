@@ -787,3 +787,36 @@ window.APRISM_HIST = (function () {
   }
   return { HP, series, html, draw };
 })();
+
+/* [12/14 디자이너] 최신판 GNB 이동 전환 — 상태바, GNB(미션 탭 포함)는 제자리, 본문만 180ms 페이드, GNB 선택 칸은 미끄러짐.
+ *   html[data-vt-nav] 가 붙은 최신판 화면만(예전 판은 그대로). 페이지 사이 전환(@view-transition)은 화면 HTML 머리에서 켬.
+ *   GNB 를 눌렀을 때만(3초 안, sessionStorage aprism-vt-nav). 가벼운 모드(html[data-lite]), 움직임 줄이기 설정이면 건너뜀.
+ *   다른 길은 건너뜀 — morph-v6.js 가 있는 화면은 그쪽이 [진단 상세] 모핑만 남기고 건너뜀(APRISM_MORPH). 관제 껍데기(control-v7-1)는 나갈 때만 */
+(function () {
+  "use strict";
+  var H = document.documentElement, KEY = "aprism-vt-nav";
+  if (!H.hasAttribute("data-vt-nav")) { return; }
+  function calm() { return H.hasAttribute("data-lite") || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function flag() { try { return Date.now() - (+sessionStorage.getItem(KEY) || 0) < 3000; } catch (x) { return false; } }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".ds-gnb-item[href]");
+    if (!a || a.getAttribute("aria-current") === "page" || a.getAttribute("href") === "#" || calm()) { return; }
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (x) { /* 저장 막힘 */ }
+  }, true);
+  window.addEventListener("pageswap", function (e) {
+    if (!e.viewTransition) { return; }
+    if (flag()) { if (calm()) { e.viewTransition.skipTransition(); } return; }
+    if (!window.APRISM_MORPH) { e.viewTransition.skipTransition(); }
+  });
+  window.addEventListener("pagereveal", function (e) {
+    var on = flag();
+    setTimeout(function () { try { sessionStorage.removeItem(KEY); } catch (x) { /* 저장 막힘 */ } }, 0);
+    if (!e.viewTransition) { return; }
+    if (on && !calm()) {
+      H.classList.add("vt-nav-run");
+      e.viewTransition.finished.then(function () { H.classList.remove("vt-nav-run"); }, function () { H.classList.remove("vt-nav-run"); });
+      return;
+    }
+    if (on || !window.APRISM_MORPH) { e.viewTransition.skipTransition(); }
+  });
+})();

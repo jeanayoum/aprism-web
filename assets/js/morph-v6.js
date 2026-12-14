@@ -9,6 +9,9 @@
 (function () {
   "use strict";
   var KEY = "aprism-morph";
+  window.APRISM_MORPH = true;
+  // [12/14] 최신판 GNB 이동 전환(ds-v7.js, html[data-vt-nav])이 진행 중이면 건너뛰지 않음 — 그쪽이 맡음
+  function vtNav() { if (!document.documentElement.hasAttribute("data-vt-nav")) { return false; } try { return Date.now() - (+sessionStorage.getItem("aprism-vt-nav") || 0) < 3000; } catch (err) { return false; } }
   var go = false;
   var CARRY = "aprism-ma-carry";
   document.addEventListener("click", function (e) {
@@ -51,12 +54,12 @@
   }
   window.addEventListener("pageswap", function (e) {
     if (!e.viewTransition) { return; }
-    if (!go) { e.viewTransition.skipTransition(); return; }
+    if (!go) { if (vtNav()) { return; } e.viewTransition.skipTransition(); return; }
     try { sessionStorage.setItem(KEY, "1"); } catch (err) { /* 저장 막힘 */ }
   });
   window.addEventListener("pagereveal", function (e) {
     var ok = false;
     try { ok = sessionStorage.getItem(KEY) === "1"; sessionStorage.removeItem(KEY); } catch (err) { /* 저장 막힘 */ }
-    if (e.viewTransition && !ok) { e.viewTransition.skipTransition(); }
+    if (e.viewTransition && !ok && !vtNav()) { e.viewTransition.skipTransition(); }
   });
 })();

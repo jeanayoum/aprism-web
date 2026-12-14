@@ -11,6 +11,11 @@
   <script src="../assets/js/v7.js?v=afedb602"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>v7.1 관제 — APRISM</title>
+  <!-- [12/14] GNB 이동 전환 — 껍데기는 안쪽 화면(iframe)이 늦게 그려져 들어올 때는 건너뛰고, 안쪽 GNB 를 눌러 나갈 때만 남김(ds-v7.js 와 같은 열쇠) -->
+  <style>@view-transition { navigation: auto; }</style>
+  <script>(function () { function f() { try { return Date.now() - (+sessionStorage.getItem("aprism-vt-nav") || 0) < 3000; } catch (x) { return false; } }
+    addEventListener("pageswap", function (e) { if (e.viewTransition && !f()) { e.viewTransition.skipTransition(); } });
+    addEventListener("pagereveal", function (e) { if (e.viewTransition) { e.viewTransition.skipTransition(); } }); })();</script>
   <style>
     html, body { margin: 0; height: 100%; background: #0b0d12; overflow: hidden; }
     iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }

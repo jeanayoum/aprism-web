@@ -4,7 +4,7 @@
 <!-- v3 — building-v2-2.html 을 10/21 에 복제해 시작했다. 이후 작업은 v3 에서만. -->
 <!-- data-delta="glass" — 위험 Delta 를 빛으로(2026-10-12 채택). ?delta=off 로 이전 판을 본다.
      data-glow="top" — 빛은 왼쪽 위 모서리(Delta 아이콘 자리)에서 나온다(10/13 채택). ?glow=off 로 아래 빛을 본다. -->
-<html lang="ko" data-theme="dark" data-delta="glass" data-glow="top">
+<html lang="ko" data-vt-nav data-theme="dark" data-delta="glass" data-glow="top">
 <head>
   <meta charset="UTF-8" />
   <!-- v7(11/06~) — v6 화면 복제. 화면 사이 *-v6.html 주소를 v7 로 잇는다(v7.js). 영문판은 이 줄을 빼고 만든다 -->
@@ -45,8 +45,10 @@
   <!-- v6 전용 규칙 — v5 는 10/30 부로 멈췄다. v6 에서 바꾸는 것은 여기(body.ver-6)에. -->
   <link rel="stylesheet" href="../assets/css/v6.css?v=bd595cdd" />
   <link rel="stylesheet" href="../assets/css/v7.css?v=43081d77" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=04710f49" />
-  <script src="../assets/js/ds-v7.js?v=869fcf89"></script>
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=13b52117" />
+  <!-- [12/14] GNB 이동 전환(ds-v7.js 가 GNB 를 누른 때만 남기고 다른 길은 건너뜀) -->
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="../assets/js/ds-v7.js?v=9f57efa9"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }

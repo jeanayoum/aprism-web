@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- v6 — v5(*-v5.html)를 10/30 에 복제해 시작했다. 이후 작업은 v6 에서만. 공용 동작은 body.ver-3 · ver-5 를 물려받고, v6 만 바꿀 것은 v6.css · body.ver-6 으로 가른다. -->
 <!-- v5 안전진단(GNB [안전진단]) — 10/29 디자이너 와이어프레임 "UI_전주기 안전진단 탭"을 디자인 시스템으로 옮겼다(assets/css/safety.css 맨 위에 바꾼 것). -->
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-vt-nav data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <!-- [12/08] v6.1 — 안전진단은 v6 으로 결정(v7, v8 rejected). 디자이너: v6 은 레이아웃만 유지, 공용 CSS 는 입힘.
@@ -30,8 +30,8 @@
   <link rel="stylesheet" href="../assets/css/v5.css?v=aefc22b4" />
   <!-- v6 전용 규칙 — v5 는 10/30 부로 멈췄다. v6 에서 바꾸는 것은 여기(body.ver-6)에. -->
   <link rel="stylesheet" href="../assets/css/v6.css?v=bd595cdd" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=04710f49" />
-  <script src="../assets/js/ds-v7.js?v=869fcf89"></script>
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=13b52117" />
+  <script src="../assets/js/ds-v7.js?v=9f57efa9"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -47,7 +47,7 @@
   </style>
   <!-- [11/02] [진단 상세] 모핑 — 이 두 화면만 페이지 전환을 연다(morph-v6.js 가 다른 길은 건너뛴다) -->
   <style>@view-transition { navigation: auto; }</style>
-  <script src="../assets/js/morph-v6.js?v=5a01ec7d"></script>
+  <script src="../assets/js/morph-v6.js?v=cf0263e9"></script>
 </head>
 <!-- .v2-2 — v2.2 와 같은 아웃라인 아이콘 세트(icons-outline.css). -->
 <body class="v2-2 ver-3 ver-5 ver-6 ver-7 ver-6-1">
