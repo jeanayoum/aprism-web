@@ -661,7 +661,7 @@
     K.forEach(k => itemsOf(i, k).forEach(y => { if(y && y[2]){ const w = y[2].split(' ')[0]; if(/^WP-?\d/.test(w)) nm[w] = y[2].slice(w.length).trim(); } }));
     const ic = k => window.ds && ds.detectIcon ? ds.detectIcon(k) : '';
     const head = `<tr><th class="c-wp">지점</th><th class="c-t">측정 시각</th>${rows.map(r => `<th class="c-k r-${r.s}"><span class="kh"><b>${ic(r.n)}${r.n}</b><span class="verdict-chip ds-badge is-${r.s}">${r.s==='na' ? NAW[r.na] : WORD[r.s]}</span></span><small>${r.std}</small></th>`).join('')}</tr>`;
-    const body = sp.map(([w, t, , pl]) => `<tr class="${w===now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp"><b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => { const v = r.c[w];
+    const body = sp.map(([w, t, , pl]) => `<tr class="${w===now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp">${window.ds ? `<span class="cw61">${ds.wp(+(String(w).match(/\d+/) || [0])[0], { small: true })}<span>${nm[w] || w}</span></span>` : `<b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}`}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => { const v = r.c[w];
         if(r.s==='na') return '<td class="c-k na"></td>';
         if(!v) return '<td class="c-k"><i class="nil"></i></td>';
         if(v[0]==='plan') return '<td class="c-k"><span class="cv plan ds-badge is-plan">예정</span></td>';
