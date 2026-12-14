@@ -669,8 +669,9 @@
         const lab = `${r.n} ${WORD[v[0]] || ''} ${v[1]}, ${w}`;
         if(v[0]==='ok') return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-ok ds-meas">${v[1]}</span></div></td>`;
         return `<td class="c-k tc61 is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-v"><span class="i i-12" style="--i:var(--ic-${v[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span><span class="t61-n"><b class="ds-meas">${v[1]}</b></span></span></div></td>`; }).join('')}</tr>`).join('');
-    const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k">${r.memo}</td>`).join('')}</tr>`;
-    return `<div class="ewrap is-t61"><table class="mx2">${head}${body}${memo}</table></div>`;
+    const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k"><div class="mm61" title="${String(r.memo || '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}">${r.memo}</div></td>`).join('')}</tr>`;
+    /* [12/14 디자이너] DELTA 메모 줄은 머리 바로 아래(판정 → 왜 → 지점 값 순서). 고정은 안 함, 칸 글은 두 줄까지(넘치면 … + 올리면 전체) */
+    return `<div class="ewrap is-t61"><table class="mx2">${head}${memo}${body}</table></div>`;
   }
   function tableOne(i){
     if(V61) return tableOne61(i);
