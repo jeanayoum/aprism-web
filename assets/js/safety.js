@@ -162,18 +162,24 @@
   // 받은 사람 고르기 후보 — 받는 곳(역할) → 기준 목록 번호(첫째가 최근에 자주 받은 사람)
   const CT_WHO = {'작업 감독자':['sv1','sv2'], '운전원':['wk1','wk2'], '계측팀':['ms1','ms2'], '설비팀':['fe1','fe2'], '전기팀':['el1','el2'], '안전관리팀':['sa1']};
   const NM = id => window.APRISM_NAME ? APRISM_NAME(id) : id;
+  // [12/14 디자이너] 못 함 이유 — 수단마다 시안 칩(고르지 않아도 됨, 끝에 직접 입력). 실제 사유 목록은 정의서 확인 필요
+  const CT_WHY = {phone:['받지 않음', '통화 중', '번호 틀림'], radio:['응답 없음', '수신 불량'], msg:['읽지 않음']};
   const esc61 = q => String(q == null ? '' : q).replace(/[<>&"]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;'})[c]);
   // 시안 시계: 일이 하나 생길 때마다 앞 기록 + 2분
   const tAdd = (t, d) => { const mm = /(\d+):(\d+)/.exec(t || '10:17'), n = (mm ? +mm[1] * 60 + +mm[2] : 617) + d; return String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
   const tNext = R => tAdd((R.log && R.log.length ? R.log[R.log.length - 1][0] : R.t), 2);
-  let logEdit = null, ctType = null;   // 기록 추가 입력 중인 요청 열쇠, 받은 사람 직접 입력 중인 줄 번호
+  let logEdit = null, ctType = null, whyType = null;   // 기록 추가 입력 중인 요청 열쇠, 받은 사람 직접 입력 중인 줄 번호
   // 연락 줄 하나. 할 일이 남은 줄(open)만 면, 주의 띠, 버튼으로 강조하고 끝난 줄은 글 한 줄로 낮춤. lead = 화면에서 단 하나의 주요 버튼(파랑)을 받을 줄
   function ctRow(c, i, lead){
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
     const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
     const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
     if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
-    if(c.st === 'fail') return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함, ${esc61(how)}</span><div class="rq61-ca">${btn('retry', '다시 연락')}</div></div><time>${c.t || ''}</time></li>`;
+    if(c.st === 'fail'){   /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
+      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}`
+        + (whyType === i ? `<input class="field-box rq61-in" data-whyin="${i}" placeholder="이유 입력 후 Enter" aria-label="못 한 이유">` : `<button type="button" class="ds-chip" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
+      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why}<div class="rq61-ca">${btn('retry', '다시 연락')}</div></div><time>${c.t || ''}</time></li>`;
+    }
     let st, act;
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
     else if(c.st === 'pick'){
@@ -325,28 +331,31 @@
     hPut(key);
     if(!dt || (dt.mi + '|' + dt.k + '|' + dt.wp) === key) render();   // 목록이거나 그 상세를 보고 있을 때만 다시 그린다
   }
-  // [12/10 v6.1] 연락 줄 하나의 동작 — call 전화 걸기(12/14 버튼 뺌, 예전에 저장된 "거는 중" 줄만), ok 전달함, fail 못 함, retry 다시 연락, who 받은 사람, type 직접 입력, skip 건너뛰기
+  // [12/10 v6.1] 연락 줄 하나의 동작 — why 못 한 이유(12/14), whytype 이유 직접 입력, call 전화 걸기(12/14 버튼 뺌, 예전에 저장된 "거는 중" 줄만), ok 전달함, fail 못 함, retry 다시 연락, who 받은 사람, type 직접 입력, skip 건너뛰기
   function ctAct(key, i, ca, who){
     const R = REQ[key], c = R && R.contacts[i]; if(!c) return;
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
     if(ca === 'type'){ ctType = i; render(); const q = v.querySelector('[data-ctin]'); if(q) q.focus(); return; }
-    ctType = null;
+    if(ca === 'whytype'){ whyType = i; render(); const q = v.querySelector('[data-whyin]'); if(q) q.focus(); return; }
+    ctType = whyType = null;
     if(ca === 'call'){ c.st = 'call'; R.log.push([tNext(R), `${role}에 전화, ${how}`]); }
     else if(ca === 'ok' && c.mode === 'phone'){ c.st = 'pick'; c.t = tNext(R); }
     else if(ca === 'ok'){ c.st = 'done'; c.t = tNext(R); c.by = ''; R.log.push([c.t, `${c.l} 전달함, ${how}`]); }
     else if(ca === 'who' || ca === 'name' || ca === 'skip'){ c.st = 'done'; c.by = ca === 'skip' ? role : `${ca === 'who' ? NM(who) : who} ${role}`; R.log.push([c.t || tNext(R), `${c.l} 전달함, ${c.by}`]); }
-    else if(ca === 'fail'){ c.st = 'fail'; c.t = tNext(R); R.log.push([c.t, `${c.l} 연락 못 함, ${how}`]); }
-    else if(ca === 'retry'){ c.st = 'todo'; delete c.t; }
+    else if(ca === 'fail'){ c.st = 'fail'; c.t = tNext(R); c.li = R.log.length; R.log.push([c.t, `${c.l} 연락 못 함, ${how}`]); }
+    else if(ca === 'why'){ c.why = who; if(R.log[c.li]) R.log[c.li][1] = `${c.l} 연락 못 함, ${who}, ${how}`; }
+    else if(ca === 'retry'){ c.st = 'todo'; delete c.t; delete c.why; delete c.li; }
     ctSettle(key); hPut(key);
   }
   // 기록 추가, 받은 사람 직접 입력 — Enter 로 넣고 Esc 로 닫음
   document.addEventListener('keydown', e => { if(!V61 || !dt) return;
-    const lin = e.target.closest && e.target.closest('[data-login], [data-ctin]'); if(!lin) return;
+    const lin = e.target.closest && e.target.closest('[data-login], [data-ctin], [data-whyin]'); if(!lin) return;
     const key = dt.mi + '|' + dt.k + '|' + dt.wp, R = REQ[key]; if(!R) return;
-    if(e.key === 'Escape'){ logEdit = ctType = null; render(); return; }
+    if(e.key === 'Escape'){ logEdit = ctType = whyType = null; render(); return; }
     if(e.key !== 'Enter' || e.isComposing) return;
     const q = lin.value.trim(); e.preventDefault();
     if(lin.dataset.login){ logEdit = null; if(q){ R.log.push([tNext(R), q]); hPut(key); } else render(); return; }
+    if(lin.dataset.whyin){ if(q) ctAct(key, +lin.dataset.whyin, 'why', q); else { whyType = null; render(); } return; }
     if(q) ctAct(key, +lin.dataset.ctin, 'name', q); else { ctType = null; render(); } });
   // 되돌리기 — 요청 시각(x[4])까지 지워 '요청 전'으로
   function reqUndo(key){

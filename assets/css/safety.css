@@ -698,6 +698,7 @@ body.ver-6-1 .sf .rq61-ct.is-open .rq61-cl b { font-size: var(--font-size-14); c
 body.ver-6-1 .sf .rq61-ct.is-open .rq61-cs { color: var(--text-secondary); }
 body.ver-6-1 .sf .rq61-ca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-8); }
 body.ver-6-1 .sf .rq61-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+body.ver-6-1 .sf .rq61-why { margin-top: var(--space-8); }   /* [12/14 디자이너] 못 함 이유 칩 — 보조 줄 아래, [다시 연락] 위 */
 body.ver-6-1 .sf .rq61-rc { margin-left: var(--space-4); color: var(--text-tertiary); }
 body.ver-6-1 .sf .rq61-in { width: 100%; height: var(--size-control-sm); padding: var(--space-0) var(--space-12); font-size: var(--font-size-14); color: var(--text-primary); }
 body.ver-6-1 .sf .rq61-add { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-8); }
