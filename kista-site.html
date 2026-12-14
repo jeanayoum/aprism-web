@@ -725,8 +725,8 @@
   function loadDisp(id) {
     if (DISP[id]) return DISP[id] instanceof Promise ? DISP[id] : Promise.resolve(DISP[id]);
     return (DISP[id] = Promise.all([
-      fetch(`./assets/display/kista/${id}.json?v=1`).then(r => r.json()),
-      fetch(`./assets/display/kista/${id}.bin?v=1`).then(r => r.arrayBuffer()),
+      fetch(`./assets/display/kista/${id}.json?v=1214`).then(r => r.json()),
+      fetch(`./assets/display/kista/${id}.bin?v=1214`).then(r => r.arrayBuffer()),
     ]).then(([meta, bin]) => (DISP[id] = { meta, bin: new Uint8Array(bin) })).catch(e => { console.warn("디스플레이 프레임", id, e); DISP[id] = null; return null; }));
   }
   function dispIndexAt(d, t) {
