@@ -691,7 +691,8 @@
      미션 칸: 이름 → 위치 줄(층 꼬리표 + 마지막으로 지난 지점 번호 원 + 이름) → 글 한 줄(Robot 01 수행 중, 측정 7/20곳). 감지 칸: 값 크게 → 단계 색 번호 원 + 지점 이름 → 시각(+ 외 n곳), 옅은 단계 바탕 */
   const wpNo = w => +(String(w).match(/\d+/) || [0])[0];
   function wpName61(i, w){ for(const k of K) for(const y of itemsOf(i, k)) if(y && y[2] && y[2].split(' ')[0] === w) return y[2].slice(w.length).trim(); return ''; }
-  /* [12/14 디자이너] 안전진단 v6.1 지도 판 아래 요약 맨 위 — 지금(로봇이 마지막으로 지난 지점) / 다음(첫 예정 지점 + 예정 시각). 카드, 표 어느 보기에서도 같은 자리 */
+  /* [12/14 디자이너] 조치 전 개수는 미션 제목 줄 오른쪽(할 일 수라 회색 줄에 묻지 않음), 로봇과 측정은 전체 미션 표와 같은 회색 글 한 줄(지금/다음 아래).
+     안전진단 v6.1 지도 판 아래 요약 맨 위 — 지금(로봇이 마지막으로 지난 지점) / 다음(첫 예정 지점 + 예정 시각). 카드, 표 어느 보기에서도 같은 자리 */
   function atLine61(i){
     const m = M[i], sp = eData(i).sp || [], nw = nowOf(i), nx = sp.find(p => p[3]);
     const pt = w => `${ds.wp(wpNo(w), { small: true })}<span class="sfx-an">${wpName61(i, w) || w}</span>`;
@@ -918,7 +919,7 @@
        */
       const sub = (...a) => `<span class="sfx-s">${a.filter(Boolean).join(', ')}</span>`;
       if(scope==='all'){
-        return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">전체 미션</b>${sub('미션 ' + M.length + '개', '측정 ' + sumD + '/' + sumT + '곳', '요청 전 ' + allN + '건')}</div>
+        return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">전체 미션</b>${sub('미션 ' + M.length + '개', '측정 ' + sumD + '/' + sumT + '곳', (V61 ? '조치 전 ' : '요청 전 ') + allN + '건')}</div>
           <div class="sfx-rows">${[['crit', 'error', '위험', nc], ['warn', 'warning', '주의', nw0], ['ok', '', '정상', M.length - nc - nw0]].map(([w, ic, t, n]) =>
             `<div class="sfx-row${V61 ? ' ds-list-item is-m' : ''} ${w} ${n ? '' : 'zero'}"><span class="sfx-rl">${ic ? `<span class="i i-16" style="--i:var(--ic-${ic})" aria-hidden="true"></span>` : '<i class="sfx-dot" aria-hidden="true"></i>'}${t}</span><b>${n}<small>개 미션</small></b></div>`).join('')}</div></div>`;   // [10/30] 단계별 미션 수를 한 줄씩(디자이너)
       }
@@ -927,10 +928,10 @@
       const fl = (m.fls && m.fls.length > 1) || V7 ? floorBar(i) : `<span class="sfx-fl${D7 ? ' ds-floor' : ''}">${m.ab}</span>`;   // [11/20 v7] 한 층 미션도 층 구간 전환 꼴
       // [10/30] 층 · [관제에서 보기]는 지도 판 안 위로, 로봇 · 측정 · 요청 전은 판 안 아래 3칸 한 줄로(디자이너)
       const kv3 = (k, v) => `<span class="sfx-kv"><span class="k">${k}</span><span class="v">${v}</span></span>`;
-      return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">${MNO(m.mis)}${m.mis}</b></div>
+      return `<div class="sfx"><div class="sfx-h${V61 ? ' is-cnt' : ''}"><b class="sfx-t">${MNO(m.mis)}${m.mis}</b>${V61 ? `<span class="sfx-cnt">${h ? `조치 전 <b>${h}</b>건` : '조치 전 없음'}</span>` : ''}</div>
         <div class="sfx-map ds-map-panel"><div class="sfx-f">${fl}<a class="sfx-go" href="${mainUrl(i, cur)}" title="관제 3D 지도에서 이 미션과 층을 연다">관제에서 보기<span class="i i-14" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></a></div>
         <div class="sfx-plan">${svg2(i, cur, false, 316, sel, lk)}</div>
-        <div class="sfx-info">${V61 && window.ds ? atLine61(i) : ''}${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}</div></div>${LEG6(m)}</div>`;
+        <div class="sfx-info">${V61 && window.ds ? `${atLine61(i)}<small class="sfx-rb">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>` : `${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}`}</div></div>${LEG6(m)}</div>`;
     }
     return `${LEG}<div class="sf-mwrap"><div class="sf-mlist"><div class="sf-mwell">${top}${rows}</div></div><span class="sf-mthumb" aria-hidden="true"></span></div>`;   // 범례는 목록 위(10/30) — 기호를 먼저 읽고 목록으로
   }
