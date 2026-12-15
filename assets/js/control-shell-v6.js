@@ -18,7 +18,7 @@
   var MAIN = "main-" + VER + (EN ? "-en" : "") + ".html";
   var q = location.search;
   // 보기 설정(테마 등)은 두 화면에 그대로 넘긴다
-  var keep = (q.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || []).map(function (s) { return s.slice(1); });   // [12/02] lite — 가벼운 버전도 두 화면에 넘긴다
+  var keep = (q.match(/[?&](theme|palette|delta|glow|lite|flow)=[\w-]+/g) || []).map(function (s) { return s.slice(1); });   // [12/02] lite — 가벼운 버전도 두 화면에 넘긴다. [12/15] flow — 조치 흐름 A/B(alert-data-v7.js)도 넘기고 주소에 남김(미션 탭으로 들어가면 ?flow 가 지워져 흐름이 풀렸음)
   function src(page, extra) { var a = keep.concat(extra || []); return page + (a.length ? "?" + a.join("&") : ""); }
   var bld = document.getElementById("v-building"), main = document.getElementById("v-main");
   var mission = (/[?&]mission=([^&#]+)/.exec(q) || [])[1];
