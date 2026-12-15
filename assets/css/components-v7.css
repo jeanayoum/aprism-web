@@ -2498,3 +2498,8 @@ html.vt-nav-run::view-transition-old(vt-status), html.vt-nav-run::view-transitio
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-rc { margin-left: var(--space-4); color: var(--text-tertiary); }
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-in { width: 100%; height: var(--size-control-sm); padding: var(--space-0) var(--space-12); font-size: var(--font-size-14); color: var(--text-primary); }
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cs .rq61-no { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); color: var(--text-primary); }   /* [12/14 디자이너] 내선 번호 — 관제사가 보고 직접 거는 값 */
+/* [12/15 디자이너] 관제 쪽 조치 진행(알림 팝오버, 지도 지점 팝오버 .ct-steps)도 안전진단 .rq61 처럼 — 단계 몸통(연락 줄)이 판 오른쪽 끝까지, 시각은 단계 이름 줄 오른쪽 위에 겹침(빈 시각 칸이 폭을 먹어 오른쪽 여백이 남았음) */
+body.ver-7-1 .mwp-steps.is-full.ct-steps > li { position: relative; grid-template-columns: 14px minmax(0, 1fr); }
+body.ver-7-1 .mwp-steps.is-full.ct-steps > li > div { gap: var(--space-2); }
+body.ver-7-1 .mwp-steps.is-full.ct-steps > li > .ms-t { position: absolute; top: var(--space-0); right: var(--space-0); font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
+body.ver-7-1 .mwp-steps.is-full.ct-steps .ms-l { padding-right: var(--space-48); }
