@@ -84,7 +84,7 @@
     box.querySelector(".rsim-bar").appendChild(b);
     b.addEventListener("click", function () {
       try { if (window.APRISM_ALERTS7) { window.APRISM_ALERTS7.req.reset(); } } catch (e) { }
-      try { localStorage.removeItem("aprism-v7-requested"); sessionStorage.removeItem("aprism-handled"); } catch (e) { }
+      try { localStorage.removeItem("aprism-v7-requested"); localStorage.removeItem("aprism-v7-requested-b"); sessionStorage.removeItem("aprism-handled"); } catch (e) { }
       location.reload();
     });
   })();

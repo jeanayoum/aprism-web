@@ -327,20 +327,22 @@
    *   한 건 = { t: "시:분:초", how: [고른 조치], memo, who }. 알림 데이터(판정 · 값)는 바꾸지 않는다 — 판정은 그대로, 처리 상태만 요청됨.
    *   바뀌면 document 에 aprism:requested 를 쏜다 — 각 화면이 다시 칠한다.
    */
-  var KEY = "aprism-v7-requested";
   /*
-   * [12/15 디자이너] 클라이언트 제안용 조치 흐름 두 벌 — 주소 ?flow=a 또는 ?flow=b 로 고르고 브라우저에 기억(localStorage 'aprism-flow').
-   *   관제 껍데기(control-v7-1) 안 화면은 바깥 주소도 읽음. 흐름이 바뀌면 조치 요청 기록을 비움(두 흐름 기록이 섞이지 않게)
+   * [12/15 디자이너] 클라이언트 제안용 조치 흐름 두 벌 — 주소 ?flow=a 또는 ?flow=b 로 고르고 탭마다 기억(sessionStorage 'aprism-flow').
+   *   관제 껍데기(control-v7-1) 안 화면은 바깥 주소도 읽음. 조치 요청 기록도 흐름마다 따로(B 는 'aprism-v7-requested-b')
+   *   [12/15 고침] 예전엔 흐름을 localStorage 에 두고 흐름이 바뀌면 기록을 비웠음 — A, B 를 두 탭에 같이 열면 서로 기록을 지워
+   *   관제에서 요청한 알림이 목록에 남고 [전달함], [못 함]이 듣지 않았음
    *   A(기본): 조치 요청 → 연락 중 → 현장 조치 중 → 조치 완료. B: 조치 요청 → 문자 발송 → 조치 요청 완료(현장 결과 기록 없음)
    *   최신판(관제 v7.1, 안전진단 v6.1)만 window.APRISM_FLOW 를 읽음
    */
   (function () {
     var FK = "aprism-flow", q = null, cur = null;
     try { q = /[?&]flow=([ab])(?:&|$)/.exec(location.search) || (window.top !== window ? /[?&]flow=([ab])(?:&|$)/.exec(window.top.location.search) : null); } catch (e) { q = null; }
-    try { cur = localStorage.getItem(FK); } catch (e) { cur = null; }
-    if (q && q[1] !== (cur || "a")) { try { localStorage.setItem(FK, q[1]); localStorage.removeItem(KEY); } catch (e) { /* 저장 막힘 */ } cur = q[1]; }
+    try { cur = sessionStorage.getItem(FK); } catch (e) { cur = null; }
+    if (q) { cur = q[1]; try { sessionStorage.setItem(FK, cur); } catch (e) { /* 저장 막힘 */ } }
     window.APRISM_FLOW = cur === "b" ? "b" : "a";
   })();
+  var KEY = "aprism-v7-requested" + (window.APRISM_FLOW === "b" ? "-b" : "");
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function loadReq() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.day === today() && s.items ? s.items : {}; } catch (e) { return {}; }
