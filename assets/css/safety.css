@@ -628,8 +628,9 @@ body.ver-6-1 .sf .lvB .h61-tb .ds-table-head { padding-right: var(--space-16) !i
 body.ver-6-1 .sf .lvB .h61-tb .ds-table-head > * { font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
 body.ver-6-1 .sf .lvB .h61-tb .h61-t { flex: 0 0 84px; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; font-size: var(--font-size-13); line-height: var(--font-line-height-18); color: var(--text-secondary); white-space: nowrap; }   /* 알림센터 발생 칸과 같은 Mono */
 body.ver-6-1 .sf .lvB .h61-tb .ds-table-head.h61-row > * { font-family: inherit; font-size: var(--font-size-12); line-height: var(--font-line-height-18); font-weight: var(--font-weight-regular); color: var(--text-tertiary); }
-body.ver-6-1 .sf .lvB .h61-tb .ds-table-row[data-sev="critical"] > .ds-table-mark { color: var(--status-critical-icon); }   /* 알림센터 단계 칸(.ac-c-sev)과 같은 색 */
-body.ver-6-1 .sf .lvB .h61-tb .ds-table-row[data-sev="warning"] > .ds-table-mark { color: var(--status-warning-icon); }
+body.ver-6-1 .sf .lvB .h61-tb .h61-ic { margin-right: var(--space-4); vertical-align: -3px; }   /* [12/15 디자이너] 단계 아이콘 = 측정값 앞(맨 앞 아이콘 칸 뺌) */
+body.ver-6-1 .sf .lvB .h61-tb .ds-table-row[data-sev="critical"] .h61-ic { color: var(--status-critical-icon); }   /* 알림센터 단계 칸(.ac-c-sev)과 같은 색 */
+body.ver-6-1 .sf .lvB .h61-tb .ds-table-row[data-sev="warning"] .h61-ic { color: var(--status-warning-icon); }
 body.ver-6-1 .sf .lvB .h61-tb .h61-v { flex: 0 0 72px; font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-bold); color: var(--text-primary); white-space: nowrap; }   /* 알림센터 알림 칸처럼 굵게 */
 body.ver-6-1 .sf .lvB .h61-tb .h61-a { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
 body.ver-6-1 .sf .lvB .h61-tb .h61-a.on { color: var(--text-secondary); font-weight: var(--font-weight-semibold); }
