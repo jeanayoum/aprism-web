@@ -622,13 +622,14 @@ body.ver-6-1 .sf .hist .hi.is-next > span:nth-child(2) { color: var(--text-terti
 body.ver-6-1 .sf .hist .hi > :nth-child(3) { min-width: 56px; box-sizing: border-box; }   /* [12/14 디자이너] 측정 이력 칩은 판정만(두 글자) — 정상, 주의, 위험, 예정 폭을 같게(늘린 폭 96 은 오른쪽 여백만 커 보여 되돌림) */
 /* [12/14 디자이너] v6.1 측정 이력 목록 — 줄 배경 없음, 줄마다 아래 가로 구분선, 맨 위 열 머리 줄(측정 시각, 측정값, 판정, 조치) */
 body.ver-6-1 .sf .hist { gap: var(--space-0); }
-body.ver-6-1 .sf .lvB .hist.ds-scroll .hi { grid-template-columns: 84px 56px 56px minmax(0, 1fr); padding: var(--space-8); border-radius: var(--radius-none); background-color: transparent; border-bottom: var(--border-width-thin) solid var(--border-divider); }
-body.ver-6-1 .sf .lvB .hist-hd { display: grid; grid-template-columns: 84px 56px 56px minmax(0, 1fr); gap: var(--space-8); padding: var(--space-0) var(--space-8) var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }   /* [12/14] 열 머리는 목록 면 밖(위), 칸 폭은 목록 줄과 같음 */
+body.ver-6-1 .sf .lvB .hist.ds-scroll .hi { grid-template-columns: repeat(3, 80px) minmax(0, 1fr); padding: var(--space-8); border-radius: var(--radius-none); background-color: transparent; border-bottom: var(--border-width-thin) solid var(--border-divider); }
+body.ver-6-1 .sf .lvB .hist-hd { display: grid; grid-template-columns: repeat(3, 80px) minmax(0, 1fr); gap: var(--space-8); padding: var(--space-0) var(--space-8) var(--space-8); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }   /* [12/14] 열 머리는 목록 면 밖(위), 칸 폭은 목록 줄과 같음 */
 body.ver-6-1 .sf .lvB .hist-hd > span { min-width: 0; font-weight: var(--font-weight-regular); color: var(--text-tertiary); }
 body.ver-6-1 .sf .lvB .hist.ds-scroll { border-radius: var(--radius-8); background-color: var(--bg-inset); }   /* [12/14 디자이너] 목록 면 = 관제 조치 필요 알림 목록 면(.ah-box)과 같은 색, 라운딩 8 */
 :root[data-theme="light"] body.ver-6-1 .sf .lvB .hist.ds-scroll { background-color: var(--bg-map-chip); }   /* 라이트 관제 알림 목록 면과 같음 */
 body.ver-6-1 .sf .lvB .hist.ds-scroll .hi:last-child { border-bottom: none; }
-body.ver-6-1 .sf .lvB .hist.ds-scroll .hi > :nth-child(2), body.ver-6-1 .sf .lvB .hist-hd > :nth-child(2) { justify-self: end; text-align: right; }   /* [12/15 디자이너] 측정값은 오른쪽 맞춤 — 값 끝이 판정 칩 바로 앞(사이 8)에 붙어 값과 칩 사이 들쭉날쭉한 공백이 없어짐 */
+/* [12/15 디자이너] 측정 이력 열 폭: 측정 시각, 측정값, 판정 세 칸은 같은 폭 80(제각각이던 84, 56, 56 이 불안정해 보임), 조치는 남은 폭. 모두 왼쪽 맞춤(값 오른쪽 맞춤은 되돌림). 조치 글이 길면 말줄임 대신 두 줄로 */
+body.ver-6-1 .sf .lvB .hist.ds-scroll .hia { white-space: normal; overflow: visible; text-overflow: clip; }
 /* [12/15 디자이너] v6.1 상세 판 제목(영상 확인, 측정 이력 등 .sth b) 위계 올림 — 공통 구역 제목 .ds-sec-head 와 같은 16/24 굵게, 기본 글자색 */
 body.ver-6-1 .sf :is(.lvA, .lvB) .sth b { font-size: var(--font-size-16); line-height: var(--font-line-height-24); font-weight: var(--font-weight-bold); letter-spacing: 0; color: var(--text-primary); }
 body.ver-6-1 .sf .jx .jloc > .ds-wp:not(.is-crit):not(.is-warn) { background-color: var(--bg-raised); color: var(--text-primary); }   /* 위험, 주의는 지도 핀과 같은 단계 색(공통 .ds-wp.is-crit, .is-warn) */
