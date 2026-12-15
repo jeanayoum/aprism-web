@@ -485,7 +485,8 @@
   if (body.classList.contains("ver-7-1")) { DONE_ST.wait = "연락 중"; }
   var FLOW_B = body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b";   // [12/15 디자이너] 제안용 B 흐름(alert-data-v7.js): 요청하면 문자 발송과 함께 바로 조치 요청 완료
   if (FLOW_B) { DONE_ST.done = "조치 요청 완료"; }
-  var A71F = body.classList.contains("ver-7-1") && !FLOW_B;   // [12/15] A 흐름(v7.1 기본)   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
+  var A71F = body.classList.contains("ver-7-1") && !FLOW_B;   // [12/15] A 흐름(v7.1 기본)
+  var V71R = body.classList.contains("ver-7-1");   // [12/15] v7.1 요청 뒤 버튼 = [되돌리기] 하나(시간 막대)   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
   if (V7Q) {
     // [11/26] 기본 기록 두 건은 알림 데이터 한 곳(alert-data-v7.js doneBase). 관제는 미션 이름 칸을 쓰지 않음
     DONE_BASE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function (d) { delete d.mission; return d; }) : [];
@@ -1734,14 +1735,23 @@
        *   B 흐름과 v7 은 예전 꼴(받은 사람 한 줄 + 조치 목록 + [확인함])
        */
       var A71 = A71F && !!window.APRISM_CT, stp = $(".ma-req-steps", reqBox7);
-      $(".ma-req-head", reqBox7).hidden = A71; stp.hidden = !A71; $("[data-req-ok]", reqBox7).hidden = A71; $("[data-req-close]", reqBox7).hidden = true;
+      $(".ma-req-head", reqBox7).hidden = A71; stp.hidden = !A71; $("[data-req-ok]", reqBox7).hidden = A71 || V71R; $("[data-req-close]", reqBox7).hidden = true;
       if (A71) { drawReqA7(a); }
       var undo = $("[data-req-undo]", reqBox7); undo.hidden = false;
-      var left = 5;
-      var tick = function () { undo.textContent = "되돌리기 " + left; };
-      tick();
-      reqTick7 = setInterval(function () { left -= 1; if (left > 0) { tick(); } }, 1000);
-      reqTimer7 = setTimeout(function () { clearInterval(reqTick7); undo.hidden = true; lastDone = null; if (A71) { $("[data-req-close]", reqBox7).hidden = false; } }, 5000);   // [12/15] A 흐름은 되돌리기 자리에 [닫기](연락 줄 버튼이 주요 행동)   // 5초 뒤엔 [확인함] 하나가 줄을 채운다
+      if (V71R) {
+        /* [12/15 디자이너] v7.1(A, B 모두): [확인함] 없이 [되돌리기] 하나 — 로봇 질문 [다른 선택하기]처럼 버튼 면이 남은 시간만큼 왼쪽부터 차 있다가 줄어들고, 시간이 끝나면 버튼이 사라짐.
+         *   A 는 팝오버가 남음(연락 줄이 할 일), B 는 할 일이 없어 팝오버가 들어감 */
+        undo.textContent = "되돌리기";
+        undo.classList.remove("is-drain"); void undo.offsetWidth; undo.classList.add("is-drain");
+        reqTimer7 = setTimeout(function () { undo.hidden = true; undo.classList.remove("is-drain"); lastDone = null;
+          if (!A71) { maSlide(false, function () { reqReset7(); close(); }); } }, 5000);
+      } else {
+        var left = 5;
+        var tick = function () { undo.textContent = "되돌리기 " + left; };
+        tick();
+        reqTick7 = setInterval(function () { left -= 1; if (left > 0) { tick(); } }, 1000);
+        reqTimer7 = setTimeout(function () { clearInterval(reqTick7); undo.hidden = true; lastDone = null; }, 5000);   // 5초 뒤엔 [확인함] 하나가 줄을 채운다
+      }
       reqBox7.hidden = false;
       box.classList.add("is-requested");
     }
