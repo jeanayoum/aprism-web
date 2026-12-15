@@ -206,13 +206,12 @@
    */
   // [12/15] B 흐름 받는 사람 — 관제 팝오버와 같은 표(S7.req.to: 감지 종류로 정한 팀, 담당자)
   function smsTo(mi, k, w){ const id = S7 && S7.req.find(M[mi].mis, k, w), a = id && S7.list.find(x => x.id === id); return a && S7.req.to ? S7.req.to(a).text : '현장 담당자'; }
-  /* [12/15 디자이너] B 흐름 요청 뒤 오른쪽 칸 — 조치 요청 → 문자 발송 → 조치 요청 완료(세 단계 모두 끝난 꼴). 연락 줄, 조치 추가, 기록 없음 */
+  /* [12/15 디자이너] B 흐름 요청 뒤 오른쪽 칸 — 조치 요청 → 조치 요청 완료(두 단계, 완료 아래 "받는 사람에게 문자 발송"). 연락 줄, 조치 추가, 기록 없음 */
   function reqSideB(sug, R, nextM, k, key){
     const me = NM('op1') || '홍길동', mi = +key.split('|')[0], others = preList(mi, key), nx = String(nextM).replace(/^오늘\s*/, '');
     const step = (cls, name, t, sub, body) => `<li class="${cls}"${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div><time class="ms-t">${t || ''}</time></li>`;
     const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${R.acts.length}건`, `<ul class="ms-acts">${R.acts.map(l => `<li>${esc61(l)}</li>`).join('')}</ul>`)
-      + step('is-past', '문자 발송', R.t, `${esc61(R.who)}에게${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
-      + step('is-now', RQ_WORD.done, R.t3 || R.t, '현장 결과 기록 없음, 다시 넘으면 다시 표시');
+      + step('is-now', RQ_WORD.done, R.t3 || R.t, `${esc61(R.who)}에게 문자 발송${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`);   // [12/15 디자이너] 문자 발송 단계를 빼고 완료 아래 한 줄로 — 두 단계
     const badge = `<span class="badge badge-mode ${RQ_BADGE.done} rqp-b${window.ds ? ' ' + window.ds.statusCls('done', { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD.done}</span>`;
     return `<div class="dl ds-delta-card is-sent61 rq61 is-flow-b"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
         <p class="rq61-lead">${sug[0]}</p>
