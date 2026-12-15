@@ -482,7 +482,9 @@
    */
   var V7Q = body.classList.contains("ver-7") && document.documentElement.lang !== "en";
   var DONE_ST = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
-  if (body.classList.contains("ver-7-1")) { DONE_ST.wait = "연락 중"; }   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
+  if (body.classList.contains("ver-7-1")) { DONE_ST.wait = "연락 중"; }
+  var FLOW_B = body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b";   // [12/15 디자이너] 제안용 B 흐름(alert-data-v7.js): 요청하면 문자 발송과 함께 바로 조치 요청 완료
+  if (FLOW_B) { DONE_ST.done = "조치 요청 완료"; }   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
   if (V7Q) {
     // [11/26] 기본 기록 두 건은 알림 데이터 한 곳(alert-data-v7.js doneBase). 관제는 미션 이름 칸을 쓰지 않음
     DONE_BASE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function (d) { delete d.mission; return d; }) : [];
@@ -1628,7 +1630,7 @@
       // [11/10 PR #21 + #22 합침] 조치 요청 기록 — v7 은 한 곳(alert-data-v7.js S7.req)에, 그 파일이 없는 화면은 예전 sessionStorage(hAdd).
       //   목록에서 옮긴 뒤 쓴다(먼저 쓰면 sync7 이 한 번 더 옮긴다). 진행 단계(st)는 대기로 시작 — 안전진단이 이어서 단계를 올린다
       var S7r = window.APRISM_ALERTS7, id7 = S7r && S7r.req.idOf(a);
-      if (id7) { rec.reqId = id7; selfReq = true; S7r.req.set(id7, { t: rec.time, how: rec.how ? rec.how.split(" · ") : [], memo: rec.memo || "", who: rec.who, to: S7r.req.to ? S7r.req.to(a).text : "현장 작업자", st: "wait", src: "ctl" }); selfReq = false; }
+      if (id7) { rec.reqId = id7; selfReq = true; S7r.req.set(id7, { t: rec.time, how: rec.how ? rec.how.split(" · ") : [], memo: rec.memo || "", who: rec.who, to: S7r.req.to ? S7r.req.to(a).text : "현장 작업자", st: FLOW_B ? "done" : "wait", t3: FLOW_B ? rec.time : undefined, src: "ctl" }); selfReq = false; }
       else { hAdd(a, rec); }
       lastDone = { a: a, rec: rec };
       render();
@@ -1698,7 +1700,7 @@
         $("[data-req-ok]", reqBox7).addEventListener("click", function () { maSlide(false, function () { reqReset7(); close(); }); });
       }
       var S7t = window.APRISM_ALERTS7, to = S7t && S7t.req.to ? S7t.req.to(a).text : "현장 작업자";
-      $(".ma-req-to", reqBox7).textContent = to + "에게 조치 요청됨";
+      $(".ma-req-to", reqBox7).textContent = to + (FLOW_B ? "에게 문자 발송됨" : "에게 조치 요청됨");
       var acts = $(".ma-req-acts", reqBox7); acts.textContent = "";
       // [11/20] 가운뎃점 금지: "로봇 정지 · 현장 점검 요청"처럼 한 조치 이름에 둘이 묶인 것은 줄을 나눔
       picks.forEach(function (h) { String(h).split("·").forEach(function (t) { t = t.trim(); if (!t) { return; } var li = el("li"); li.textContent = t; acts.appendChild(li); }); });
@@ -1924,7 +1926,7 @@
       try { sfBack = JSON.parse(sessionStorage.getItem("aprism-sf-back") || "null"); sessionStorage.removeItem("aprism-sf-back"); } catch (e) { sfBack = null; }
       if (sfBack && sfBack.wp) {
         setTimeout(function () {
-          toastMsg.textContent = sfBack.wp + " " + sfBack.k + (sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중");
+          toastMsg.textContent = sfBack.wp + " " + sfBack.k + (sfBack.st === "done" ? " " + DONE_ST.done : sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중");
           if (undoBtn) { undoBtn.textContent = "다시 보기"; }
           toastGo = sfBack.url;
           if (window.ds && ds.toastPlace) { toast.classList.remove("is-out"); ds.toastPlace(toast); }

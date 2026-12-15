@@ -328,6 +328,19 @@
    *   바뀌면 document 에 aprism:requested 를 쏜다 — 각 화면이 다시 칠한다.
    */
   var KEY = "aprism-v7-requested";
+  /*
+   * [12/15 디자이너] 클라이언트 제안용 조치 흐름 두 벌 — 주소 ?flow=a 또는 ?flow=b 로 고르고 브라우저에 기억(localStorage 'aprism-flow').
+   *   관제 껍데기(control-v7-1) 안 화면은 바깥 주소도 읽음. 흐름이 바뀌면 조치 요청 기록을 비움(두 흐름 기록이 섞이지 않게)
+   *   A(기본): 조치 요청 → 연락 중 → 현장 조치 중 → 조치 완료. B: 조치 요청 → 문자 발송 → 조치 요청 완료(현장 결과 기록 없음)
+   *   최신판(관제 v7.1, 안전진단 v6.1)만 window.APRISM_FLOW 를 읽음
+   */
+  (function () {
+    var FK = "aprism-flow", q = null, cur = null;
+    try { q = /[?&]flow=([ab])(?:&|$)/.exec(location.search) || (window.top !== window ? /[?&]flow=([ab])(?:&|$)/.exec(window.top.location.search) : null); } catch (e) { q = null; }
+    try { cur = localStorage.getItem(FK); } catch (e) { cur = null; }
+    if (q && q[1] !== (cur || "a")) { try { localStorage.setItem(FK, q[1]); localStorage.removeItem(KEY); } catch (e) { /* 저장 막힘 */ } cur = q[1]; }
+    window.APRISM_FLOW = cur === "b" ? "b" : "a";
+  })();
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function loadReq() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.day === today() && s.items ? s.items : {}; } catch (e) { return {}; }
@@ -394,9 +407,11 @@
    */
   function doneBase() {
     var to = "설비팀 " + (window.APRISM_NAME ? APRISM_NAME("fe2") : "박지훈"), me = window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동", m1 = window.APRISM_MISSION ? APRISM_MISSION("m1") : "정기 순회 점검";
+    var fb = window.APRISM_FLOW === "b" && document.body && document.body.classList.contains("ver-7-1");   // [12/15] B 흐름은 요청하면 바로 조치 요청 완료, 결과(res) 없음
     return [
-      { time: "10:08:30", title: "이상음향 점수 19.6", wp: "WP-02", how: "현장 점검 요청", who: me, st: "work", to: to, mission: m1 },
-      { time: "10:05:12", title: "최고 온도 44.2 ℃", wp: "WP-01", how: "다음 순회 재측정", who: me, st: "done", to: to, mission: m1, res: "정상" }
+      { time: "10:08:30", title: "이상음향 점수 19.6", wp: "WP-02", how: "현장 점검 요청", who: me, st: fb ? "done" : "work", to: to, mission: m1 },
+      fb ? { time: "10:05:12", title: "최고 온도 44.2 ℃", wp: "WP-01", how: "다음 순회 재측정", who: me, st: "done", to: to, mission: m1 }
+         : { time: "10:05:12", title: "최고 온도 44.2 ℃", wp: "WP-01", how: "다음 순회 재측정", who: me, st: "done", to: to, mission: m1, res: "정상" }
     ];
   }
 

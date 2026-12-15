@@ -129,7 +129,11 @@
    */
     let REQ = {}, reqT = {};
   // [12/10 v6.1 Figma 3332:2601] 첫 단계는 관제사가 직접 연락하는 동안 — "연락 중"(현장 단말이 없어 응답을 기다리는 단계가 아님)
-  const RQ_WORD = {wait: V61 ? '연락 중' : '현장 응답 대기', work:'현장 조치 중', done:'조치 완료'};
+  /* [12/15 디자이너] 클라이언트 제안용 조치 흐름 두 벌 — 주소 ?flow=a|b(alert-data-v7.js 가 기억, APRISM_FLOW)
+   *   A(기본): 조치 요청 → 연락 중 → 현장 조치 중 → 조치 완료(재측정 정상으로 자동 닫힘)
+   *   B: 조치 요청 → 고른 조치를 현장 담당자에게 문자 발송 → 관제에서는 바로 "조치 요청 완료"로 닫힘. 현장 조치 결과는 기록하지 않음 */
+  const FB = V61 && window.APRISM_FLOW === 'b';
+  const RQ_WORD = {wait: V61 ? '연락 중' : '현장 응답 대기', work:'현장 조치 중', done: FB ? '조치 요청 완료' : '조치 완료'};
   const RQ_BADGE = {wait:'', work:'badge-info', done:'badge-normal'};   // Figma Badge-미션 566:19149 — 대기 · 진행 · 완료
   // [11/10 v7] 요청한 감지는 판정 칩 대신 진행 배지(판정 카드 · 목록 카드 · 측정 이력 오늘 줄 같은 꼴), 처리 줄은 그 단계의 시각 + 이름
   const rqBadge = R => `<span class="badge badge-mode ${RQ_BADGE[R.st]} jrq${D7 && window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
@@ -200,7 +204,23 @@
    * [12/10 디자이너] 조치 진행은 단계가 보이는 꼴(공통 처리 단계 .mwp-steps.is-full) — 조치 시작 → 연락 중 → 현장 조치 중 → 조치 완료.
    *   판은 반대색(흰 판) 대신 놓인 화면 색(.ds-delta-card 의 bg/raised). 지금 고를 것(연락 줄 버튼, 연락이 끝나면 아래 버튼)만 강조하고 나머지는 회색 글
    */
+  // [12/15] B 흐름 받는 사람 — 관제 팝오버와 같은 표(S7.req.to: 감지 종류로 정한 팀, 담당자)
+  function smsTo(mi, k, w){ const id = S7 && S7.req.find(M[mi].mis, k, w), a = id && S7.list.find(x => x.id === id); return a && S7.req.to ? S7.req.to(a).text : '현장 담당자'; }
+  /* [12/15 디자이너] B 흐름 요청 뒤 오른쪽 칸 — 조치 요청 → 문자 발송 → 조치 요청 완료(세 단계 모두 끝난 꼴). 연락 줄, 조치 추가, 기록 없음 */
+  function reqSideB(sug, R, nextM, k, key){
+    const me = NM('op1') || '홍길동', mi = +key.split('|')[0], others = preList(mi, key), nx = String(nextM).replace(/^오늘\s*/, '');
+    const step = (cls, name, t, sub, body) => `<li class="${cls}"${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div><time class="ms-t">${t || ''}</time></li>`;
+    const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${R.acts.length}건`, `<ul class="ms-acts">${R.acts.map(l => `<li>${esc61(l)}</li>`).join('')}</ul>`)
+      + step('is-past', '문자 발송', R.t, `${esc61(R.who)}에게${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
+      + step('is-now', RQ_WORD.done, R.t3 || R.t, '현장 결과 기록 없음, 다시 넘으면 다시 표시');
+    const badge = `<span class="badge badge-mode ${RQ_BADGE.done} rqp-b${window.ds ? ' ' + window.ds.statusCls('done', { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD.done}</span>`;
+    return `<div class="dl ds-delta-card is-sent61 rq61 is-flow-b"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
+        <p class="rq61-lead">${sug[0]}</p>
+        <ol class="mwp-steps is-full is-done">${steps}</ol>
+      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다음 알림 조치하기</button>' : ''}<a class="btn btn-accent is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${others.length ? `조치 전 ${others.length}건 남음` : '이 미션의 조치 전 알림 없음'}</p></div></div>`;
+  }
   function reqSide61(sug, R, nextM, k, key){
+    if(FB) return reqSideB(sug, R, nextM, k, key);
     const me = NM('op1') || '홍길동', cts = R.contacts || [];
     let lead = R.st === 'wait' ? cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') : -1;
     if(R.st === 'wait' && lead < 0) lead = cts.findIndex(c => c.st === 'fail');   /* [12/14] 남은 길이 [다시 연락]뿐이면 그 버튼이 주요(파랑) */
@@ -296,7 +316,7 @@
         const t = (e.t || '').slice(0, 5); seen[key] = 1; setT(mi, k, w, t);
         REQ[key] = {st:e.st || 'wait', t, t2:e.t2, t3:e.t3, acts:e.how || [], memo:e.memo || '', who:e.to || '현장 작업자', src:e.src};
         if(V61){ const R = REQ[key];   // [12/10 v6.1] 연락 줄이 없는 기록(관제에서 요청)은 고른 조치에서 만든다. 5초 자동 넘김 없음(직접 연락)
-          R.contacts = e.contacts || ctFrom(mi, k, R.acts, R.st); R.log = e.log || [[t, `조치 요청, 연락 ${R.contacts.length}곳`]]; R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; }
+          R.contacts = e.contacts || (FB ? [] : ctFrom(mi, k, R.acts, R.st)); R.log = e.log || (FB ? [] : [[t, `조치 요청, 연락 ${R.contacts.length}곳`]]); R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; }
         else if(REQ[key].st === 'wait'){ if(!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000); }
         else if(reqT[key]){ clearTimeout(reqT[key]); delete reqT[key]; } });
       Object.keys(REQ).forEach(key => { if(seen[key]) return; const [mi0, k, w] = key.split('|'); clearTimeout(reqT[key]); delete reqT[key]; delete REQ[key]; setT(+mi0, k, w, undefined); });
@@ -319,6 +339,8 @@
   function reqSend(mi, k, w, info){
     const key = mi + '|' + k + '|' + w;
     REQ[key] = Object.assign({st:'wait', t:'10:17'}, info);
+    if(FB){ const R = REQ[key]; R.st = 'done'; R.t3 = R.t; R.t0 = Date.now(); R.who = smsTo(mi, k, w); R.contacts = []; R.log = [];   // [12/15] B: 문자 발송과 함께 관제에서는 조치 요청 완료
+      hPut(key); toast(`${reqName(key)} 조치 요청 완료, ${R.who}에게 문자 발송`, () => reqUndo(key)); return; }
     if(V61){ const R = REQ[key]; R.t0 = Date.now(); R.contacts = ctFrom(mi, k, R.acts, 'wait'); R.log = [[R.t, `조치 요청, 연락 ${R.contacts.length}곳`]];
       hPut(key); toast(`${reqName(key)} 조치 요청됨, 연락 ${R.contacts.length}곳`, () => reqUndo(key)); return; }
     hPut(key);
@@ -446,7 +468,7 @@
     const side = !isHit ? `<div class="donec"><b>${st==='plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st==='plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st==='done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>`
       : `<div class="dl${V6 && !V61 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>
         <div class="cks${D7 ? ' ds-acts' : ''}${V61 ? ' is-light-scope is-dark-scope' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? (V6 ? (D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>') : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>') : ''}</label>`).join('')}</div>
-        ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="연락할 때 전할 말, 기록에 남음"></textarea><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">조치 요청</button><p class="rq61-help">누르면 고른 조치가 연락 목록이 됨, 내선 번호는 연락 줄에 표시</p></div></div>'
+        ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="' + (FB ? '문자에 함께 보낼 말' : '연락할 때 전할 말, 기록에 남음') + '"></textarea><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">조치 요청</button><p class="rq61-help">' + (FB ? `누르면 고른 조치가 ${smsTo(dt.mi, k, wp)}에게 문자로 발송됨` : '누르면 고른 조치가 연락 목록이 됨, 내선 번호는 연락 줄에 표시') + '</p></div></div>'
           : `<label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`}`;
     const step = q => `<div class="sth"><b>${q}</b></div>`;   // [v5 점검] 번호 원을 뺐다 — 배치가 동시에 보는 격자라 순서를 강요하지 않는다(위계는 판 밝기가 말한다)
     const lks = (LINKS[dt.mi] || []).filter(l => l[0]===k || l[1]===k).map(l => { const k2 = l[0]===k ? l[1] : l[0], y = m.r[k2]; return y && (y[0]==='crit' || y[0]==='warn') ? {k2, y, w2:y[2].split(' ')[0], role:l[0]===k ? '영향 후보' : '원인 후보', why:l[2], p:l[3]} : null; }).filter(Boolean);
@@ -564,7 +586,7 @@
       else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
       else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
       else return '';
-      if(RQ) o.req = {t: RQ.t, lab: '시작', next: String(nextM).replace(/^오늘\s*/, '')};
+      if(RQ) o.req = Object.assign({t: RQ.t, lab: FB ? '요청' : '시작', next: String(nextM).replace(/^오늘\s*/, '')}, FB ? {nlab: '다음 측정'} : {});
       else if(/\d:\d\d/.test(nextM)) o.req = {nlab: '다음 측정', next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10 디자이너] 조치 전에도 다음 측정 자리(정보 줄에서 옮김)   // [12/10] 그래프에 요청 시각과 다음 측정 자리
       return `<div class="h61-g">${APRISM_HIST.html(o, histPer, {compact: true, note: histPer === '6M' ? '발생 지점 주 최고값' : '발생 지점 하루 최고값'})}</div>`;   /* [12/10 디자이너] 무엇을 찍었는지는 제목이 아니라 기간 아래 정보 글 */ })() : '';
     // [12/10 디자이너] v6.1 측정 이력 = 위 목록(v6 표, 최근 4회) + 아래 그래프(꺾은선, 기간 고르기) 둘 다. 칸은 상세 아래 끝까지 늘고 그래프가 남는 높이를 채움
