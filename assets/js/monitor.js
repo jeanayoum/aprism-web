@@ -1688,7 +1688,8 @@
         // [11/11 v7 디자이너] 정보를 줄여 "누구에게 갔나"만 크게 — 받은 팀 · 사람 한 줄(정보 상자) + 요청한 조치 + [되돌리기 5] [확인함](Figma UI_00 1733:14619)
         reqBox7.innerHTML =
           '<div class="ma-req-head ds-notice" role="status"><span class="i i-16" style="--i:var(--ic-check-circle)" aria-hidden="true"></span><span class="body"><p class="ma-req-to title"></p><ul class="ma-req-acts desc"></ul></span></div>' +   // [11/20] 공통 안내 상자(.ds-notice) 정보
-          '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-primary" data-req-ok>확인함</button></div>';
+          '<ol class="mwp-steps is-full is-wait ma-req-steps" hidden></ol>' +   // [12/15 디자이너] A 흐름(v7.1 기본): 안전진단 상세와 같은 조치 진행 단계
+          '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-secondary" data-req-close hidden>닫기</button><button type="button" class="btn btn-primary" data-req-ok>확인함</button><a class="btn btn-primary" data-req-log hidden>연락 기록하기</a></div>';
         $(".ma-lower", box).appendChild(reqBox7);
         $("[data-req-undo]", reqBox7).addEventListener("click", function () {
           var p = reqA7;
@@ -1698,9 +1699,32 @@
         });
         // [11/11 디자이너] [확인함] — 판이 왼쪽으로 빠지며 사라진 뒤 닫는다
         $("[data-req-ok]", reqBox7).addEventListener("click", function () { maSlide(false, function () { reqReset7(); close(); }); });
+        $("[data-req-close]", reqBox7).addEventListener("click", function () { maSlide(false, function () { reqReset7(); close(); }); });
       }
       var S7t = window.APRISM_ALERTS7, to = S7t && S7t.req.to ? S7t.req.to(a).text : "현장 작업자";
       $(".ma-req-to", reqBox7).textContent = to + (FLOW_B ? "에게 문자 발송됨" : "에게 조치 요청됨");
+      /*
+       * [12/15 디자이너] A 흐름(v7.1, ?flow=a 기본) — 요청 뒤 팝오버도 안전진단 상세와 같은 조치 진행 단계:
+       *   조치 요청(고른 조치, 받는 곳) → 연락 중(지금) → 현장 조치 중 → 조치 완료(재측정 정상으로 자동). 연락 기록([전달함], [못 함])은 안전진단 상세에서 → [연락 기록하기]
+       *   B 흐름과 v7 은 예전 꼴(받은 사람 한 줄 + 조치 목록 + [확인함])
+       */
+      var A71 = body.classList.contains("ver-7-1") && !FLOW_B, stp = $(".ma-req-steps", reqBox7), logA = $("[data-req-log]", reqBox7);
+      $(".ma-req-head", reqBox7).hidden = A71; stp.hidden = !A71; logA.hidden = !A71; $("[data-req-ok]", reqBox7).hidden = A71; $("[data-req-close]", reqBox7).hidden = true;
+      if (A71) {
+        var esc = function (q) { return String(q == null ? "" : q).replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
+        var mAct = (a.monitor && a.monitor.acts) || [], toOfAct = function (t) { for (var i = 0; i < mAct.length; i++) { if (mAct[i].t === t) { return mAct[i].to || ""; } } return ""; };
+        var tm = String(rec.time || "").slice(0, 5), me = rec.who || (window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동");
+        var li = function (cls, name, t, sub, inner) { return '<li' + (cls ? ' class="' + cls + '"' : "") + (cls === "is-now" ? ' aria-current="step"' : "") + '><i aria-hidden="true"></i><div><span class="ms-l">' + name + '</span>' + (sub ? '<span class="ms-s">' + sub + '</span>' : "") + (inner || "") + '</div><time class="ms-t">' + (t || "") + '</time></li>'; };
+        stp.innerHTML = li("is-past", "조치 요청", tm, esc(me) + ", 고른 조치 " + picks.length + "건" + (rec.memo ? ', 전할 말 "' + esc(rec.memo) + '"' : ""),
+              '<ul class="ms-acts">' + picks.map(function (h) { var to2 = toOfAct(h); return "<li>" + esc(h) + (to2 ? ", " + esc(to2) : "") + "</li>"; }).join("") + "</ul>")
+          + li("is-now", DONE_ST.wait, "", picks.length + "곳에 직접 연락, 안전진단 상세에서 전달함 기록")
+          + li("", DONE_ST.work, "", "연락이 끝나면 시작")
+          + li("", DONE_ST.done, "", "다음 재측정이 정상이면 자동으로 닫힘");
+        var mq2 = new URLSearchParams(), mm2 = missionOf(a);
+        if (mm2) { mq2.set("mission", mm2); }
+        if (a.detect) { mq2.set("detect", a.detect); }
+        logA.href = (window.aprismHref || String)("./safety-v6.html" + (mq2.toString() ? "?" + mq2.toString() : ""));
+      }
       var acts = $(".ma-req-acts", reqBox7); acts.textContent = "";
       // [11/20] 가운뎃점 금지: "로봇 정지 · 현장 점검 요청"처럼 한 조치 이름에 둘이 묶인 것은 줄을 나눔
       picks.forEach(function (h) { String(h).split("·").forEach(function (t) { t = t.trim(); if (!t) { return; } var li = el("li"); li.textContent = t; acts.appendChild(li); }); });
@@ -1710,7 +1734,7 @@
       var tick = function () { undo.textContent = "되돌리기 " + left; };
       tick();
       reqTick7 = setInterval(function () { left -= 1; if (left > 0) { tick(); } }, 1000);
-      reqTimer7 = setTimeout(function () { clearInterval(reqTick7); undo.hidden = true; lastDone = null; }, 5000);   // 5초 뒤엔 [확인함] 하나가 줄을 채운다
+      reqTimer7 = setTimeout(function () { clearInterval(reqTick7); undo.hidden = true; lastDone = null; if (A71) { $("[data-req-close]", reqBox7).hidden = false; } }, 5000);   // [12/15] A 흐름은 되돌리기 자리에 [닫기]   // 5초 뒤엔 [확인함] 하나가 줄을 채운다
       reqBox7.hidden = false;
       box.classList.add("is-requested");
     }

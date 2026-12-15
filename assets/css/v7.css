@@ -513,6 +513,7 @@ body.ver-7 .ma-req-ok { display: inline-flex; align-items: center; gap: var(--sp
 body.ver-7 .ma-req-ok .i { background-color: currentColor; }
 body.ver-7 .ma-req-meta { color: var(--text-secondary); font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
 body.ver-7 .ma-req .mwp-steps { padding: 0 var(--space-4); }
+body.ver-7-1 .ma-req [data-req-log] { text-decoration: none; }   /* [12/15] A 흐름 [연락 기록하기](안전진단 상세로 가는 링크 버튼) */
 body.ver-7 .ma-req-memo { margin: var(--space-4) 0 0; color: var(--text-tertiary); font-size: var(--font-size-12); line-height: var(--font-line-height-18); }
 body.ver-7 .ma-req-memo[hidden] { display: none; }
 body.ver-7 .ma-req-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
