@@ -2468,3 +2468,33 @@ html[data-vt-nav] .ds-gnb { view-transition-name: vt-gnb; }
 html[data-vt-nav] .ds-gnb-item[aria-current="page"] .ds-gnb-icon { view-transition-name: vt-gnb-on; }
 html.vt-nav-run::view-transition-group(*) { animation-duration: 180ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 html.vt-nav-run::view-transition-old(vt-status), html.vt-nav-run::view-transition-new(vt-status), html.vt-nav-run::view-transition-old(vt-gnb), html.vt-nav-run::view-transition-new(vt-gnb) { animation: none; }   /* 바뀌는 글(미션 탭 등)은 바로 새 것으로 */
+
+/* ---------- 조치 연락 줄 (12/15, .rq61-ct, 공통 req-contact-v7.js 가 그림): 안전진단 v6.1 DELTA 조치 진행과 관제 v7.1 알림 팝오버(A 흐름)가 같이 씀. 예전 safety.css 에서 옮김 ---------- */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cts { list-style: none; margin: var(--space-0); padding: var(--space-0); display: flex; flex-direction: column; }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cts { gap: var(--space-4); margin-top: var(--space-8); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct { display: grid; grid-template-columns: var(--ds-icon-16) minmax(0, 1fr) auto; column-gap: var(--space-8); align-items: start; padding: var(--space-4) var(--space-0); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct:not(.is-open) { padding: var(--space-8); border-radius: var(--radius-4); background-color: var(--bg-inset); }   /* [12/10 디자이너] 연락을 마친 줄(전달함, 못 함)은 살짝 어두운 면, 시각은 단계 시각과 같은 오른쪽 8 */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct > time { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; font-size: var(--font-size-12); line-height: var(--font-line-height-20); color: var(--text-tertiary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ic { margin-top: var(--space-2); color: var(--text-tertiary); background-color: currentColor; }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cb { display: flex; flex-direction: column; min-width: 0; }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cl b { font-size: var(--font-size-13); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cs { display: inline-flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cs .i { background-color: currentColor; }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct:not(.is-open) .rq61-cs { position: relative; }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct:not(.is-open) .rq61-cs::before { content: ""; position: absolute; left: calc((var(--ds-icon-16) / 2 + var(--space-8)) * -1); top: calc(var(--space-2) * -1); bottom: 50%; width: calc(var(--ds-icon-16) / 2 + var(--space-4)); border-left: var(--border-width-thin) solid var(--border-strong); border-bottom: var(--border-width-thin) solid var(--border-strong); border-bottom-left-radius: var(--radius-4); pointer-events: none; }   /* [12/10 디자이너] 어떻게 했는지(전달함, 못 함)는 체크 대신 수단 아이콘 아래에서 뻗은 가지 └ */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct.is-fail .rq61-cs { color: var(--status-warning-text); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct.is-open { padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border-radius: var(--radius-4); background-color: var(--bg-raised); box-shadow: inset 2px 0 0 var(--status-warning-icon); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct.is-open .rq61-ic { color: var(--text-secondary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct.is-open .rq61-cl b { font-size: var(--font-size-14); color: var(--text-primary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ct.is-open .rq61-cs { color: var(--text-secondary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-ca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-8); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-why { margin-top: var(--space-8); row-gap: var(--space-8) !important; }   /* [12/14 디자이너] 줄이 바뀌면(직접 입력 칸, 넘친 칩) 위아래 8 — 칩끼리 옆 4 와 나눔 */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-why > .btn { margin: var(--space-0) var(--space-4); }   /* [12/14] 칩 사이 4 + 4 = 칩과 버튼 사이 8 */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > [data-ca="skip"] { color: var(--text-secondary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > [data-ca="skip"]:hover { color: var(--text-primary); }   /* [12/14] [건너뛰기]도 [기록 추가]처럼 회색 글자(파랑은 주요 행동 하나) */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pl { margin-right: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); white-space: nowrap; }   /* [12/14] 칩 줄 이름("이유 (선택)", "받은 사람") */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > .rq61-in { flex: 1 1 120px; width: auto; min-width: 120px; }   /* [12/14] 직접 입력 = 칩 자리에서 바뀌는 작은 입력 칸(공통 .field-box.is-sm 32, 26 칸은 공통에 없음), 남은 폭 채움 */   /* [12/14 디자이너] 못 함 이유 칩 — 보조 줄 아래, [다시 연락] 위 */
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-rc { margin-left: var(--space-4); color: var(--text-tertiary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-in { width: 100%; height: var(--size-control-sm); padding: var(--space-0) var(--space-12); font-size: var(--font-size-14); color: var(--text-primary); }
+:is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-cs .rq61-no { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); color: var(--text-primary); }   /* [12/14 디자이너] 내선 번호 — 관제사가 보고 직접 거는 값 */

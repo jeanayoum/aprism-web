@@ -484,7 +484,8 @@
   var DONE_ST = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
   if (body.classList.contains("ver-7-1")) { DONE_ST.wait = "연락 중"; }
   var FLOW_B = body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b";   // [12/15 디자이너] 제안용 B 흐름(alert-data-v7.js): 요청하면 문자 발송과 함께 바로 조치 요청 완료
-  if (FLOW_B) { DONE_ST.done = "조치 요청 완료"; }   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
+  if (FLOW_B) { DONE_ST.done = "조치 요청 완료"; }
+  var A71F = body.classList.contains("ver-7-1") && !FLOW_B;   // [12/15] A 흐름(v7.1 기본)   // [12/10] 관제사가 직접 연락하는 단계(안전진단 v6.1 과 같은 말)
   if (V7Q) {
     // [11/26] 기본 기록 두 건은 알림 데이터 한 곳(alert-data-v7.js doneBase). 관제는 미션 이름 칸을 쓰지 않음
     DONE_BASE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function (d) { delete d.mission; return d; }) : [];
@@ -1630,7 +1631,11 @@
       // [11/10 PR #21 + #22 합침] 조치 요청 기록 — v7 은 한 곳(alert-data-v7.js S7.req)에, 그 파일이 없는 화면은 예전 sessionStorage(hAdd).
       //   목록에서 옮긴 뒤 쓴다(먼저 쓰면 sync7 이 한 번 더 옮긴다). 진행 단계(st)는 대기로 시작 — 안전진단이 이어서 단계를 올린다
       var S7r = window.APRISM_ALERTS7, id7 = S7r && S7r.req.idOf(a);
-      if (id7) { rec.reqId = id7; selfReq = true; S7r.req.set(id7, { t: rec.time, how: rec.how ? rec.how.split(" · ") : [], memo: rec.memo || "", who: rec.who, to: S7r.req.to ? S7r.req.to(a).text : "현장 작업자", st: FLOW_B ? "done" : "wait", t3: FLOW_B ? rec.time : undefined, src: "ctl" }); selfReq = false; }
+      if (id7) { rec.reqId = id7; selfReq = true;
+        var how7 = rec.how ? rec.how.split(" · ") : [], r7 = { t: rec.time, how: how7, memo: rec.memo || "", who: rec.who, to: S7r.req.to ? S7r.req.to(a).text : "현장 작업자", st: FLOW_B ? "done" : "wait", t3: FLOW_B ? rec.time : undefined, src: "ctl" };
+        // [12/15 디자이너] A 흐름(v7.1): 관제 팝오버에서 바로 연락 기록 — 고른 조치를 연락 줄로(안전진단과 같은 기록 꼴, 공통 req-contact-v7.js)
+        if (A71F && window.APRISM_CT) { var rows7 = (a.acts || (a.monitor && a.monitor.acts) || []).map(function (x) { return [x.t, x.ai ? 1 : 0, x.to]; }); r7.contacts = APRISM_CT.from(rows7, how7, "wait"); /* 받는 곳, 수단 = 팝오버 조치 목록(조치 제안 표) */ r7.log = [[String(rec.time || "").slice(0, 5), "조치 요청, 연락 " + r7.contacts.length + "곳"]]; r7.t0 = Date.now(); }
+        S7r.req.set(id7, r7); selfReq = false; }
       else { hAdd(a, rec); }
       lastDone = { a: a, rec: rec };
       render();
@@ -1682,6 +1687,18 @@
       confirm.classList.remove("is-sent");
       confirm.textContent = "조치 요청";
     }
+    /*
+     * [12/15 디자이너] A 흐름(v7.1) 요청 뒤 팝오버 = 안전진단 상세와 같은 조치 진행(공통 APRISM_CT.steps): 조치 요청 → 연락 중(연락 줄) → 현장 조치 중 → 조치 완료.
+     *   연락 기록([전달함], [못 함], 받은 사람)을 팝오버에서 바로 — 안전진단으로 가지 않아도 됨. 다른 화면에서 바꾸면(aprism:requested) 다시 그림
+     */
+    function drawReqA7(a) {
+      a = a || reqA7; if (!reqBox7 || !a || !window.APRISM_CT) { return; }
+      var S = window.APRISM_ALERTS7, id = S && S.req.idOf(a), R = id && S.req.all()[id], stp = $(".ma-req-steps", reqBox7);
+      if (!R) { return; }
+      var tmp = document.createElement("div"); tmp.innerHTML = APRISM_CT.steps(R, stp._ctui);
+      stp.className = tmp.firstChild.className + " ma-req-steps"; stp.innerHTML = tmp.firstChild.innerHTML;
+    }
+    document.addEventListener("aprism:requested", function () { if (A71F && reqBox7 && !reqBox7.hidden && !selfReq) { drawReqA7(); } });
     function reqShow7(a, rec, picks) {
       if (!reqBox7) {
         reqBox7 = el("div", "ma-req");
@@ -1689,7 +1706,7 @@
         reqBox7.innerHTML =
           '<div class="ma-req-head ds-notice" role="status"><span class="i i-16" style="--i:var(--ic-check-circle)" aria-hidden="true"></span><span class="body"><p class="ma-req-to title"></p><ul class="ma-req-acts desc"></ul></span></div>' +   // [11/20] 공통 안내 상자(.ds-notice) 정보
           '<ol class="mwp-steps is-full is-wait ma-req-steps" hidden></ol>' +   // [12/15 디자이너] A 흐름(v7.1 기본): 안전진단 상세와 같은 조치 진행 단계
-          '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-secondary" data-req-close hidden>닫기</button><button type="button" class="btn btn-primary" data-req-ok>확인함</button><a class="btn btn-primary" data-req-log hidden>연락 기록하기</a></div>';
+          '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-secondary" data-req-close hidden>닫기</button><button type="button" class="btn btn-primary" data-req-ok>확인함</button></div>';
         $(".ma-lower", box).appendChild(reqBox7);
         $("[data-req-undo]", reqBox7).addEventListener("click", function () {
           var p = reqA7;
@@ -1700,6 +1717,14 @@
         // [11/11 디자이너] [확인함] — 판이 왼쪽으로 빠지며 사라진 뒤 닫는다
         $("[data-req-ok]", reqBox7).addEventListener("click", function () { maSlide(false, function () { reqReset7(); close(); }); });
         $("[data-req-close]", reqBox7).addEventListener("click", function () { maSlide(false, function () { reqReset7(); close(); }); });
+        // [12/15 디자이너] A 흐름 연락 줄 동작 — 기록은 S7.req 한 곳(안전진단과 같이 봄)
+        if (window.APRISM_CT) {
+          APRISM_CT.bind($(".ma-req-steps", reqBox7), {
+            get: function () { var S = window.APRISM_ALERTS7, id = S && reqA7 && S.req.idOf(reqA7); return id ? { id: id, R: S.req.all()[id] } : null; },
+            save: function (g) { selfReq = true; window.APRISM_ALERTS7.req.set(g.id, g.R); selfReq = false; render(); },
+            render: function () { drawReqA7(); }
+          });
+        }
       }
       var S7t = window.APRISM_ALERTS7, to = S7t && S7t.req.to ? S7t.req.to(a).text : "현장 작업자";
       $(".ma-req-to", reqBox7).textContent = to + (FLOW_B ? "에게 문자 발송됨" : "에게 조치 요청됨");
@@ -1708,33 +1733,15 @@
        *   조치 요청(고른 조치, 받는 곳) → 연락 중(지금) → 현장 조치 중 → 조치 완료(재측정 정상으로 자동). 연락 기록([전달함], [못 함])은 안전진단 상세에서 → [연락 기록하기]
        *   B 흐름과 v7 은 예전 꼴(받은 사람 한 줄 + 조치 목록 + [확인함])
        */
-      var A71 = body.classList.contains("ver-7-1") && !FLOW_B, stp = $(".ma-req-steps", reqBox7), logA = $("[data-req-log]", reqBox7);
-      $(".ma-req-head", reqBox7).hidden = A71; stp.hidden = !A71; logA.hidden = !A71; $("[data-req-ok]", reqBox7).hidden = A71; $("[data-req-close]", reqBox7).hidden = true;
-      if (A71) {
-        var esc = function (q) { return String(q == null ? "" : q).replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
-        var mAct = (a.monitor && a.monitor.acts) || [], toOfAct = function (t) { for (var i = 0; i < mAct.length; i++) { if (mAct[i].t === t) { return mAct[i].to || ""; } } return ""; };
-        var tm = String(rec.time || "").slice(0, 5), me = rec.who || (window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동");
-        var li = function (cls, name, t, sub, inner) { return '<li' + (cls ? ' class="' + cls + '"' : "") + (cls === "is-now" ? ' aria-current="step"' : "") + '><i aria-hidden="true"></i><div><span class="ms-l">' + name + '</span>' + (sub ? '<span class="ms-s">' + sub + '</span>' : "") + (inner || "") + '</div><time class="ms-t">' + (t || "") + '</time></li>'; };
-        stp.innerHTML = li("is-past", "조치 요청", tm, esc(me) + ", 고른 조치 " + picks.length + "건" + (rec.memo ? ', 전할 말 "' + esc(rec.memo) + '"' : ""),
-              '<ul class="ms-acts">' + picks.map(function (h) { var to2 = toOfAct(h); return "<li>" + esc(h) + (to2 ? ", " + esc(to2) : "") + "</li>"; }).join("") + "</ul>")
-          + li("is-now", DONE_ST.wait, "", picks.length + "곳에 직접 연락, 안전진단 상세에서 전달함 기록")
-          + li("", DONE_ST.work, "", "연락이 끝나면 시작")
-          + li("", DONE_ST.done, "", "다음 재측정이 정상이면 자동으로 닫힘");
-        var mq2 = new URLSearchParams(), mm2 = missionOf(a);
-        if (mm2) { mq2.set("mission", mm2); }
-        if (a.detect) { mq2.set("detect", a.detect); }
-        logA.href = (window.aprismHref || String)("./safety-v6.html" + (mq2.toString() ? "?" + mq2.toString() : ""));
-      }
-      var acts = $(".ma-req-acts", reqBox7); acts.textContent = "";
-      // [11/20] 가운뎃점 금지: "로봇 정지 · 현장 점검 요청"처럼 한 조치 이름에 둘이 묶인 것은 줄을 나눔
-      picks.forEach(function (h) { String(h).split("·").forEach(function (t) { t = t.trim(); if (!t) { return; } var li = el("li"); li.textContent = t; acts.appendChild(li); }); });
-      if (rec.memo) { var mm = el("li", "is-memo"); mm.textContent = "메모 " + rec.memo; acts.appendChild(mm); }
+      var A71 = A71F && !!window.APRISM_CT, stp = $(".ma-req-steps", reqBox7);
+      $(".ma-req-head", reqBox7).hidden = A71; stp.hidden = !A71; $("[data-req-ok]", reqBox7).hidden = A71; $("[data-req-close]", reqBox7).hidden = true;
+      if (A71) { drawReqA7(a); }
       var undo = $("[data-req-undo]", reqBox7); undo.hidden = false;
       var left = 5;
       var tick = function () { undo.textContent = "되돌리기 " + left; };
       tick();
       reqTick7 = setInterval(function () { left -= 1; if (left > 0) { tick(); } }, 1000);
-      reqTimer7 = setTimeout(function () { clearInterval(reqTick7); undo.hidden = true; lastDone = null; if (A71) { $("[data-req-close]", reqBox7).hidden = false; } }, 5000);   // [12/15] A 흐름은 되돌리기 자리에 [닫기]   // 5초 뒤엔 [확인함] 하나가 줄을 채운다
+      reqTimer7 = setTimeout(function () { clearInterval(reqTick7); undo.hidden = true; lastDone = null; if (A71) { $("[data-req-close]", reqBox7).hidden = false; } }, 5000);   // [12/15] A 흐름은 되돌리기 자리에 [닫기](연락 줄 버튼이 주요 행동)   // 5초 뒤엔 [확인함] 하나가 줄을 채운다
       reqBox7.hidden = false;
       box.classList.add("is-requested");
     }

@@ -3510,6 +3510,21 @@
     if (!hits.length) { if (box) { box.hidden = true; } return; }
     if (!box) { box = document.createElement("div"); box.className = "mwp-prog"; wpBox.appendChild(box); }
     box.textContent = "";
+    // [12/15 디자이너] A 흐름(v7.1 기본): 지점 팝오버도 관제 알림 팝오버, 안전진단과 같은 네 단계 + 연락 줄(공통 req-contact-v7.js). 조치 요청된 알림 줄을 누르면 여기서 이어서 기록
+    if (document.body.classList.contains("ver-7-1") && window.APRISM_FLOW !== "b" && window.APRISM_CT) {
+      var idsA = hits.map(function (a) { return a.id; });
+      APRISM_CT.bind(box, {
+        get: function () { var id = box._ctId; return id ? { id: id, R: S7.req.all()[id] } : null; },
+        save: function (g) { S7.req.set(g.id, g.R); },
+        render: function () { if (box._ctRender) { box._ctRender(); } }
+      });
+      box._ctId = idsA[0]; box._ctRender = function () { wpProgress(info, dl); };
+      box.innerHTML = APRISM_CT.steps(all[idsA[0]], box._ctui);
+      box.hidden = false;
+      if (wpRead) { wpRead.hidden = true; }
+      if (dl) { dl.hidden = true; }
+      return;
+    }
     hits.forEach(function (a) {
       var r = all[a.id], st = WP_ST[r.st] ? r.st : "wait";
       var vd = (window.APRISM_VERDICT && window.APRISM_VERDICT(a.detect, a.value)) || "기준 위반";

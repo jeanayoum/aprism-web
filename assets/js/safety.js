@@ -174,32 +174,8 @@
   const tNext = R => tAdd((R.log && R.log.length ? R.log[R.log.length - 1][0] : R.t), 2);
   let logEdit = null, ctType = null, whyType = null;   // 기록 추가 입력 중인 요청 열쇠, 받은 사람 직접 입력 중인 줄 번호
   // 연락 줄 하나. 할 일이 남은 줄(open)만 면, 주의 띠, 버튼으로 강조하고 끝난 줄은 글 한 줄로 낮춤. lead = 화면에서 단 하나의 주요 버튼(파랑)을 받을 줄
-  function ctRow(c, i, lead){
-    const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
-    const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
-    const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
-    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
-    if(c.st === 'fail'){   /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
-      /* [12/14 디자이너] 한 줄: 이유 테 칩(.is-line, 선택 값) → [다시 연락] 버튼(행동, 이 줄 말고 할 일이 없으면 파랑) → [+ 직접 입력](누르면 칸이 줄 오른쪽 끝까지). 이유를 고르면 칩은 사라지고 [다시 연락]만 */
-      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
-        + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="못 한 이유">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
-      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div>`}</div><time>${c.t || ''}</time></li>`;
-    }
-    let st, act;
-    if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
-    else if(c.st === 'pick'){
-      const ids = CT_WHO[role] || [];
-      st = `전달함, ${esc61(role)}`;   /* [12/14] 고르기는 아래 칩 줄 이름 "받은 사람"이 말함 */
-      act = `<div class="rq61-pick ds-chips"><span class="rq61-pl">받은 사람</span>${ids.map((id, n) => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
-        + (ctType === i ? `<input class="field-box is-sm rq61-in" data-ctin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
-        + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
-    }
-    else {   /* [12/14 디자이너] 내선도 [전달함] [못 함] 바로 — 화면이 전화를 걸지 않고 관제사가 책상 전화로 직접 걺. [전화 걸기] 단계를 빼고 번호를 굵게(Mono) 보여 수화기를 들고 바로 읽게. 전달함 뒤 받은 사람 고르기는 그대로 */
-      st = c.mode === 'phone' ? `${esc61(role)}, ${esc61(how).replace(/(\d[\d-]*)/, '<b class="rq61-no">$1</b>')}` : esc61(c.to);
-      act = btn('ok', '전달함', lead) + btn('fail', '못 함');
-    }
-    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''} is-light-scope is-dark-scope">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
-  }
+  // [12/15] 연락 줄은 공통 부품(req-contact-v7.js, 관제 팝오버와 같이 씀)
+  const ctRow = (c, i, lead) => window.APRISM_CT.row(c, i, lead, {ctType, whyType});
   /*
    * [12/10 디자이너] 조치 진행은 단계가 보이는 꼴(공통 처리 단계 .mwp-steps.is-full) — 조치 시작 → 연락 중 → 현장 조치 중 → 조치 완료.
    *   판은 반대색(흰 판) 대신 놓인 화면 색(.ds-delta-card 의 bg/raised). 지금 고를 것(연락 줄 버튼, 연락이 끝나면 아래 버튼)만 강조하고 나머지는 회색 글
@@ -257,11 +233,7 @@
   function ctlUrl(mi){ const vf = viewF(mi); return (window.aprismHref || String)('./control-v6.html?mission=' + encodeURIComponent(M[mi].mis) + '&floor=' + (PLANOF[vf.cur] || vf.cur)); }
   // 연락 줄이 다 끝나면(전달함 하나 이상) 현장 조치 중
   function ctSettle(key){
-    const R = REQ[key]; if(!R || R.st !== 'wait') return;
-    const cts = R.contacts || [];
-    if(cts.some(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') || !cts.some(c => c.st === 'done')) return;
-    R.st = 'work'; R.t2 = tNext(R); R.tw = Date.now(); R.log.push([R.t2, '연락 끝, 현장 조치 중']);
-    toast(`${reqName(key)} 현장 조치 중`);
+    if(window.APRISM_CT.settle(REQ[key])) toast(`${reqName(key)} 현장 조치 중`);
   }
   // 경과 시간 — 1초마다 글만 바꿈(다시 그리지 않음)
   function elT(t0){ const s = Math.max(0, Math.floor((Date.now() - (+t0 || Date.now())) / 1000)), h = Math.floor(s / 3600), mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0'); return h ? h + ':' + mm + ':' + ss : mm + ':' + ss; }
@@ -333,7 +305,7 @@
   // [12/10 v6.1] 고른 조치 → 연락 줄(받는 곳, 수단은 조치 제안 표 셋째 칸)
   function ctFrom(mi, k, acts, st){
     const SG = (window.APRISM_ALERTS7 && APRISM_ALERTS7.sug && APRISM_ALERTS7.sug(M[mi].mis, k)) || SUG[k] || ['', []];
-    return (acts || []).map(l => { const r = SG[1].find(([l2]) => l2 === l) || [l, 0, '현장 작업자, 무전 2채널']; return {l, to:r[2], mode:ctMode(r[2]), st: st && st !== 'wait' ? 'done' : 'todo'}; });
+    return window.APRISM_CT.from(SG[1], acts, st);
   }
   function reqSend(mi, k, w, info){
     const key = mi + '|' + k + '|' + w;
@@ -361,13 +333,7 @@
     if(ca === 'type'){ ctType = i; render(); const q = v.querySelector('[data-ctin]'); if(q) q.focus(); return; }
     if(ca === 'whytype'){ whyType = i; render(); const q = v.querySelector('[data-whyin]'); if(q) q.focus(); return; }
     ctType = whyType = null;
-    if(ca === 'call'){ c.st = 'call'; R.log.push([tNext(R), `${role}에 전화, ${how}`]); }
-    else if(ca === 'ok' && c.mode === 'phone'){ c.st = 'pick'; c.t = tNext(R); }
-    else if(ca === 'ok'){ c.st = 'done'; c.t = tNext(R); c.by = ''; R.log.push([c.t, `${c.l} 전달함, ${how}`]); }
-    else if(ca === 'who' || ca === 'name' || ca === 'skip'){ c.st = 'done'; c.by = ca === 'skip' ? role : `${ca === 'who' ? NM(who) : who} ${role}`; R.log.push([c.t || tNext(R), `${c.l} 전달함, ${c.by}`]); }
-    else if(ca === 'fail'){ c.st = 'fail'; c.t = tNext(R); c.li = R.log.length; R.log.push([c.t, `${c.l} 연락 못 함, ${how}`]); }
-    else if(ca === 'why'){ c.why = who; if(R.log[c.li]) R.log[c.li][1] = `${c.l} 연락 못 함, ${who}, ${how}`; }
-    else if(ca === 'retry'){ c.st = 'todo'; delete c.t; delete c.why; delete c.li; }
+    window.APRISM_CT.apply(R, i, ca, who);
     ctSettle(key); hPut(key);
   }
   // [12/14 디자이너] 빈 칸에서 다른 곳을 누르면 닫힘(마우스로 취소). 글이 있으면 열어 둠(쓰던 글 보존). 카드 안 버튼으로 옮겨 가면 그 버튼 동작이 다시 그리므로 여기선 그리지 않음(누른 버튼이 사라지지 않게)

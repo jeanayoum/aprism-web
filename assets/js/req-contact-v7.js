@@ -1,0 +1,130 @@
+/*
+ * [12/15 디자이너] 조치 연락 줄 공통 부품 — 안전진단 v6.1 DELTA 조치 진행(safety.js)과 관제 v7.1 알림 팝오버(monitor.js, A 흐름)가 같이 씀.
+ *   기록은 조치 요청 한 곳(alert-data-v7.js S7.req 의 contacts, log) — 어느 화면에서 [전달함], [못 함]을 남겨도 두 화면에 같게 보임
+ *   한 줄 = {l 조치, to "받는 곳, 수단", mode radio|phone|msg, st todo|call|pick|done|fail, t, by 받은 사람, why 못 한 이유}
+ *   APRISM_CT.row(c, i, lead, {ctType, whyType}) 줄 HTML, .apply(R, i, ca, who) 동작 반영, .settle(R) 연락이 끝나면 현장 조치 중, .from(sugRows, acts, st) 고른 조치 → 연락 줄
+ *   스타일은 components-v7.css "조치 연락 줄"
+ */
+(function () {
+  "use strict";
+  const CT_IC = {radio:'--ic-radio', phone:'--ic-phone', msg:'--ic-message'};
+  const ctMode = to => /무전/.test(to) ? 'radio' : /내선|전화/.test(to) ? 'phone' : 'msg';
+  // 받은 사람 고르기 후보 — 받는 곳(역할) → 기준 목록 번호(첫째가 최근에 자주 받은 사람)
+  const CT_WHO = {'작업 감독자':['sv1','sv2'], '운전원':['wk1','wk2'], '계측팀':['ms1','ms2'], '설비팀':['fe1','fe2'], '전기팀':['el1','el2'], '안전관리팀':['sa1']};
+  const NM = id => window.APRISM_NAME ? APRISM_NAME(id) : id;
+  // [12/14 디자이너] 못 함 이유 — 수단마다 시안 칩(고르지 않아도 됨, 끝에 직접 입력). 실제 사유 목록은 정의서 확인 필요
+  const CT_WHY = {phone:['받지 않음', '통화 중', '번호 틀림'], radio:['응답 없음', '수신 불량'], msg:['읽지 않음']};
+  const esc61 = q => String(q == null ? '' : q).replace(/[<>&"]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;'})[c]);
+  // 시안 시계: 일이 하나 생길 때마다 앞 기록 + 2분
+  const tAdd = (t, d) => { const mm = /(\d+):(\d+)/.exec(t || '10:17'), n = (mm ? +mm[1] * 60 + +mm[2] : 617) + d; return String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+  const tNext = R => tAdd((R.log && R.log.length ? R.log[R.log.length - 1][0] : R.t), 2);
+  function row(c, i, lead, ui){
+    ui = ui || {}; const ctType = ui.ctType, whyType = ui.whyType;
+    const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
+    const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
+    const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
+    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
+    if(c.st === 'fail'){   /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
+      /* [12/14 디자이너] 한 줄: 이유 테 칩(.is-line, 선택 값) → [다시 연락] 버튼(행동, 이 줄 말고 할 일이 없으면 파랑) → [+ 직접 입력](누르면 칸이 줄 오른쪽 끝까지). 이유를 고르면 칩은 사라지고 [다시 연락]만 */
+      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
+        + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="못 한 이유">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
+      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div>`}</div><time>${c.t || ''}</time></li>`;
+    }
+    let st, act;
+    if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
+    else if(c.st === 'pick'){
+      const ids = CT_WHO[role] || [];
+      st = `전달함, ${esc61(role)}`;   /* [12/14] 고르기는 아래 칩 줄 이름 "받은 사람"이 말함 */
+      act = `<div class="rq61-pick ds-chips"><span class="rq61-pl">받은 사람</span>${ids.map((id, n) => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
+        + (ctType === i ? `<input class="field-box is-sm rq61-in" data-ctin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
+        + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
+    }
+    else {   /* [12/14 디자이너] 내선도 [전달함] [못 함] 바로 — 화면이 전화를 걸지 않고 관제사가 책상 전화로 직접 걺. [전화 걸기] 단계를 빼고 번호를 굵게(Mono) 보여 수화기를 들고 바로 읽게. 전달함 뒤 받은 사람 고르기는 그대로 */
+      st = c.mode === 'phone' ? `${esc61(role)}, ${esc61(how).replace(/(\d[\d-]*)/, '<b class="rq61-no">$1</b>')}` : esc61(c.to);
+      act = btn('ok', '전달함', lead) + btn('fail', '못 함');
+    }
+    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''} is-light-scope is-dark-scope">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
+  }
+  // 줄 하나의 동작 반영(그리기, 저장은 부르는 화면이) — ok 전달함, who 받은 사람, name 직접 입력한 이름, skip 건너뛰기, fail 못 함, why 못 한 이유, retry 다시 연락, call 거는 중(예전 기록만)
+  function apply(R, i, ca, who){
+    const c = R && R.contacts && R.contacts[i]; if(!c) return false;
+    R.log = R.log || [];
+    const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
+    if(ca === 'call'){ c.st = 'call'; R.log.push([tNext(R), `${role}에 전화, ${how}`]); }
+    else if(ca === 'ok' && c.mode === 'phone'){ c.st = 'pick'; c.t = tNext(R); }
+    else if(ca === 'ok'){ c.st = 'done'; c.t = tNext(R); c.by = ''; R.log.push([c.t, `${c.l} 전달함, ${how}`]); }
+    else if(ca === 'who' || ca === 'name' || ca === 'skip'){ c.st = 'done'; c.by = ca === 'skip' ? role : `${ca === 'who' ? NM(who) : who} ${role}`; R.log.push([c.t || tNext(R), `${c.l} 전달함, ${c.by}`]); }
+    else if(ca === 'fail'){ c.st = 'fail'; c.t = tNext(R); c.li = R.log.length; R.log.push([c.t, `${c.l} 연락 못 함, ${how}`]); }
+    else if(ca === 'why'){ c.why = who; if(R.log[c.li]) R.log[c.li][1] = `${c.l} 연락 못 함, ${who}, ${how}`; }
+    else if(ca === 'retry'){ c.st = 'todo'; delete c.t; delete c.why; delete c.li; }
+    else return false;
+    return true;
+  }
+  // 연락할 줄이 다 끝나고 전달함이 하나 이상이면 현장 조치 중 — 넘어가면 true
+  function settle(R){
+    if(!R || R.st !== 'wait') return false;
+    const cts = R.contacts || [];
+    if(cts.some(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') || !cts.some(c => c.st === 'done')) return false;
+    R.st = 'work'; R.t2 = tNext(R); R.tw = Date.now(); (R.log = R.log || []).push([R.t2, '연락 끝, 현장 조치 중']);
+    return true;
+  }
+  // 할 일이 남은 첫 줄(주요 버튼 파랑을 받을 줄). 남은 길이 [다시 연락]뿐이면 그 줄
+  function lead(R){
+    if(!R || R.st !== 'wait') return -1;
+    const cts = R.contacts || []; let i = cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick');
+    if(i < 0) i = cts.findIndex(c => c.st === 'fail');
+    return i;
+  }
+  // 고른 조치 → 연락 줄(받는 곳, 수단은 조치 제안 표 셋째 칸)
+  function from(rows, acts, st){
+    return (acts || []).map(l => { const r = (rows || []).find(([l2]) => l2 === l) || [l, 0, '현장 작업자, 무전 2채널']; return {l, to:r[2], mode:ctMode(r[2]), st: st && st !== 'wait' ? 'done' : 'todo'}; });
+  }
+  /*
+   * [12/15 디자이너] 관제 쪽 조치 진행 단계(알림 팝오버, 지도 지점 팝오버) — 안전진단 상세와 같은 네 단계 + 연락 줄.
+   *   조치 요청 → 연락 중(연락 줄 [전달함] [못 함]) → 현장 조치 중 → 조치 완료(재측정 정상으로 자동). R = S7.req 기록 한 건
+   */
+  const WORD = {wait:'연락 중', work:'현장 조치 중', done:'조치 완료'};
+  function steps(R, ui){
+    if(!R) return '';
+    const st = WORD[R.st] ? R.st : 'wait', ord = ['wait', 'work', 'done'], cur = ord.indexOf(st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
+    const cts = R.contacts || [], ld = lead(R), nx = String(R.next || '').replace(/^오늘\s*/, ''), me = R.who || NM('op1') || '홍길동';
+    const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div><time class="ms-t">${t || ''}</time></li>`;
+    return `<ol class="mwp-steps is-full is-${st} ct-steps">`
+      + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}, 고른 조치 ${(R.how || cts).length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
+      + li(cl(0), WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
+      + li(cl(1), WORD.work, '', cur === 1 ? `현장에서 조치${nx ? `, ${nx} 재측정으로 확인` : ''}` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작')
+      + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx ? nx + ' ' : '다음 '}재측정이 정상이면 자동으로 닫힘`)
+      + '</ol>';
+  }
+  /*
+   * 연락 줄 동작 묶기 — root 안의 [전달함] 등 버튼, 직접 입력 칸(Enter 저장, Esc 취소). o.get() → {id, R}, o.save(g) 기록 저장, o.render() 다시 그리기
+   *   ui(직접 입력 중인 줄)는 root 에 둠: root._ctui
+   */
+  function bind(root, o){
+    if(!root || root._ctBound) return; root._ctBound = true;
+    const ui = root._ctui = {ctType:null, whyType:null};
+    const focusIn = sel => { const q = root.querySelector(sel); if(q) q.focus(); };
+    root.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-ca]'); if(!b || !root.contains(b)) return;
+      const g = o.get(); if(!g || !g.R) return;
+      e.stopPropagation();
+      const i = +b.dataset.ct, ca = b.dataset.ca;
+      if(ca === 'type'){ ui.ctType = i; ui.whyType = null; o.render(); focusIn('[data-ctin]'); return; }
+      if(ca === 'whytype'){ ui.whyType = i; ui.ctType = null; o.render(); focusIn('[data-whyin]'); return; }
+      ui.ctType = ui.whyType = null;
+      if(apply(g.R, i, ca, b.dataset.who)){ settle(g.R); o.save(g); }
+      o.render();
+    });
+    root.addEventListener('keydown', e => {
+      const t = e.target.closest && e.target.closest('[data-ctin], [data-whyin]'); if(!t) return;
+      e.stopPropagation();
+      if(e.key === 'Escape'){ ui.ctType = ui.whyType = null; o.render(); return; }
+      if(e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      const q = t.value.trim(), g = o.get(); ui.ctType = ui.whyType = null;
+      if(q && g && g.R){ apply(g.R, +(t.dataset.ctin || t.dataset.whyin), t.dataset.whyin != null ? 'why' : 'name', q); settle(g.R); o.save(g); }
+      o.render();
+    });
+  }
+  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM};
+})();
