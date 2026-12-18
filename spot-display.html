@@ -809,7 +809,8 @@ const PICTO=[
 
 /* 12.18 클라이언트 회신 기준 수정 항목 — 12.04 항목은 덮어쓰지 않고 따로 둠, 마지막 값 = 12.04 메일 번호 */
 const PICTO_1218=[
-  ['r',I.batHot,['배터리 과열','Battery overheat'],['연기 표시로 통일','Smoke, like other overheat'],'1.2']
+  ['r',I.batHot,['배터리 과열','Battery overheat'],['연기 표시로 통일','Smoke, like other overheat'],'1.2'],
+  ['b','',['로봇 들기','Robot lift'],['두 명이 스트랩을 잡고 들어 올림','Two people lift by the straps'],'3','s12:02']
 ];
 
 /* ----- 이 문서의 레이아웃 (D안 시안 꼴: 재생 화면 + 단계 목록) ----- */
@@ -876,7 +877,7 @@ function bylv(){
 /* 업데이트 항목 — PICTO 앞 15종은 이전 기호, 그 뒤는 12/07 로봇 상태 추가 기호 */
 const PICTO_NEW_FROM=15;
 function picto(){
-  const fig=([c,svg,n,d,no])=>`<figure${svg?'':' class="wide"'}>${svg?`<div class="pt ${c}"><span class="ic">${svg}</span></div>`:'<div class="pt-wide"><div class="scr"></div></div>'}<figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
+  const fig=([c,svg,n,d,no,scr])=>`<figure${svg?'':' class="wide"'}>${svg?`<div class="pt ${c}"><span class="ic">${svg}</span></div>`:`<div class="pt-wide"><div class="scr"${scr?` data-scr="${scr}"`:''}></div></div>`}<figcaption>${no?`<span class="pno">${no}</span>`:''}<b>${P(n)}</b>${P(d)}</figcaption></figure>`;
   const nw=PICTO.slice(PICTO_NEW_FROM),old=PICTO.slice(0,PICTO_NEW_FROM);
   const pn=document.getElementById('picto-new');pn.innerHTML=nw.map(fig).join('');
   const dtc=pn.querySelector('.pt-wide .scr');  /* 시나리오 10의 DTC 화면 그대로 */
@@ -885,6 +886,8 @@ function picto(){
   document.getElementById('picto-new-n').textContent=nw.length+'종';
   document.getElementById('picto-old-n').textContent=old.length+'종';
   document.getElementById('picto-1218').innerHTML=PICTO_1218.map(fig).join('');
+  /* 화면째 보여 주는 칸(data-scr = 시나리오:단계) — 그 단계 화면을 그대로 그림 */
+  document.querySelectorAll('#picto-1218 .scr[data-scr]').forEach(el=>{const [id,n]=el.dataset.scr.split(':');show(el,SCENES.find(x=>x.id===id).steps.find(st=>st.n===n).s());});
   document.getElementById('picto-1218-n').textContent=PICTO_1218.length+'종';
   document.getElementById('picto-n').textContent=PICTO.length+PICTO_1218.length;
 }
