@@ -34,8 +34,8 @@
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
     else if(c.st === 'pick'){
       const ids = CT_WHO[role] || [];
-      st = `전달함, ${esc61(role)}`;   /* [12/14] 고르기는 아래 칩 줄 이름 "받은 사람"이 말함 */
-      act = `<div class="rq61-pick ds-chips"><span class="rq61-pl">받은 사람</span>${ids.map((id, n) => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
+      st = FIN() ? `전달한 ${esc61(role)} 직원 입력` : `전달함, ${esc61(role)}`;   /* [12/14] 고르기는 아래 칩 줄 이름 "받은 사람"이 말함. [12/21 v7.2 디자이너] 한 줄로 — 위 줄이 할 일을 말하고 칩 줄 이름표는 뺌 */
+      act = `<div class="rq61-pick ds-chips">${FIN() ? '' : '<span class="rq61-pl">받은 사람</span>'}${ids.map((id, n) => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
         + (ctType === i ? `<input class="field-box is-sm rq61-in" data-ctin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
         + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button></div>`;
     }
