@@ -536,19 +536,20 @@
     const nextM = st==='plan' ? '이번 순회 중' : mins === null ? '—' : mins < 14 * 60 ? '오늘 14:00' : '내일 09:00';
     if(V61) dt.next = nextM;   // [12/10] 조치 시작 때 요청에 남김(관제 돌아간 뒤 "14:00 재측정" 글)
     const RQ = (V7 || V61) && isHit && st !== 'done' ? REQ[dt.mi + '|' + k + '|' + wp] : null;   // [12/10] v6.1 도 요청 뒤 칸(reqSide61)
+    const DN = FIN72 && RQ && RQ.st === 'done';   // [12/21 v6.2 디자이너] 조치 완료 = 측정 사실(값, 판정)은 남기고 끄는 힘만 낮춤: 번호 회색, 판정 면 → 테, 이력 줄 면 뺌
     // [11/10 v7] 넘은 지점이 둘 이상이면(목록 카드 '위험 1 외 1곳') 판정 카드 머리 오른쪽에 지점 고르기 — 상세가 한 곳만 보여 나머지를 찾을 수 없었다
     const spots = V7 && its.length > 1 ? `<div class="jsp" role="group" aria-label="기준을 넘은 지점 ${its.length}곳">${its.map(it => { const w2 = wpOf(it), on = w2===wp, R2 = REQ[dt.mi + '|' + k + '|' + w2];
       return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}<b>${w2}</b><span>${it[2].split(' ').slice(1).join(' ')}</span></button>`; }).join('')}</div>` : '';
     const actS = RQ ? (V61 ? rqLine(RQ) : RQ_WORD[RQ.st]) : !isHit ? (st==='plan' ? '—' : '필요 없음') : st==='done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';   // 요청 시각은 x[4](data-req 가 적는다)
     const wpNm = isHit ? x[2].split(' ').slice(1).join(' ') : '', wpNo = /^WP-(\d+)/.exec(wp);
-    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), { tone: st === 'crit' || st === 'warn' ? st : '', cls: 'jloc-wp', attrs: `role="img" aria-label="${wp}"` }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}<time class="jloc-t">${x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}</time></span>` : '';   // 발생시간은 위치 줄 오른쪽(정보 줄에서 옮김)   // [12/10 디자이너] 발생위치는 판정 머리 맨 위(아래 정보 줄에서 뺌)
+    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), { tone: !DN && (st === 'crit' || st === 'warn') ? st : '', cls: 'jloc-wp', attrs: `role="img" aria-label="${wp}"` }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}<time class="jloc-t">${x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}${DN ? `, <b class="jloc-done"><span class="ds-meas">${RQ.t3 || ''}</span> 조치 완료</b>` : ''}</time></span>` : '';   // 발생시간은 위치 줄 오른쪽(정보 줄에서 옮김)   // [12/10 디자이너] 발생위치는 판정 머리 맨 위(아래 정보 줄에서 뺌)
     const jinfo = [['발생위치', `${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}`, ''], [isHit ? '발생시간' : '측정 시간', x[3] || '—', ''], ['조치 상태', actS, ''], ['다음 측정', nextM, '']]
       .filter(([l]) => !(V61 && l === '발생위치')).map(([l, v, c], n) => {
         // [11/23 디자이너] v7 발생위치는 WP-nn 대신 웨이포인트 번호 원(알림 센터 · 관제 알림 목록과 같은 .ds-wp.is-s)
         const m = n === 0 && D7 && window.ds && /^WP-(\d+)\s*(.*)$/.exec(v);
         const h = m ? `<span class="sf-wpv">${window.ds.wp(parseInt(m[1], 10), { small: true, cls: 'sf-wp', attrs: `role="img" aria-label="WP-${m[1]}"` })}<span>${m[2]}</span></span>` : v;
         return `<div><span>${l}</span><b class="${c}" title="${v}">${h}</b></div>`; }).join('');
-    const judge = V6 ? `<div class="lvA s1 jx ${st}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
+    const judge = V6 ? `<div class="lvA s1 jx ${st}${DN ? ' is-closed' : ''}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
@@ -558,7 +559,7 @@
       else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
       else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
       else return '';
-      if(RQ) o.req = Object.assign({t: RQ.t, lab: FB ? '요청' : '시작', next: String(nextM).replace(/^오늘\s*/, '')}, FB ? {nlab: '다음 측정'} : {});
+      if(RQ) o.req = Object.assign({t: DN ? RQ.t3 : RQ.t, lab: FB ? '요청' : DN ? '완료' : '시작', next: String(nextM).replace(/^오늘\s*/, '')}, FB ? {nlab: '다음 측정'} : {});
       else if(/\d:\d\d/.test(nextM)) o.req = {nlab: '다음 측정', next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10 디자이너] 조치 전에도 다음 측정 자리(정보 줄에서 옮김)   // [12/10] 그래프에 요청 시각과 다음 측정 자리
       return `<div class="h61-g">${APRISM_HIST.html(o, histPer, {compact: true, note: histPer === '6M' ? '발생 지점 주 최고값' : '발생 지점 하루 최고값'})}</div>`;   /* [12/10 디자이너] 무엇을 찍었는지는 제목이 아니라 기간 아래 정보 글 */ })() : '';
     // [12/10 디자이너] v6.1 측정 이력 = 위 목록(v6 표, 최근 4회) + 아래 그래프(꺾은선, 기간 고르기) 둘 다. 칸은 상세 아래 끝까지 늘고 그래프가 남는 높이를 채움
@@ -569,8 +570,8 @@
     const t61 = (() => { if(!V61) return '';
       const SEV = {crit:'critical', warn:'warning', done:'critical'}, ICO = {critical:'--ic-error', warning:'--ic-warning'}, LB = {crit:'위험', warn:'주의', done:'위험', ok:'정상', plan:'예정'};
       const row = ([t, val, s2, a], n) => { const sv = SEV[s2] || s2, act = n === 3 && RQ ? rqLine(RQ) : a;
-        return `<div class="ds-table-row h61-row" role="row" data-sev="${sv}"><span class="ac-stripe" aria-hidden="true"></span><span class="h61-t" role="gridcell">${t}</span><span class="h61-v" role="gridcell" aria-label="${LB[s2] || ''} ${val}">${ICO[sv] ? `<span class="i i-16 h61-ic" style="--i:var(${ICO[sv]})" title="${LB[s2]}" aria-hidden="true"></span>` : ''}${val}</span><span class="h61-a${act && act !== '조치 없음' && s2 !== 'plan' ? ' on' : ''}" role="gridcell" title="${act || ''}">${act || ''}</span></div>`; };
-      const rows = hist.map(row).join('') + (/\d:\d\d/.test(nextM) ? row([nextM, '', 'plan', '다음 측정 예정'], 4).replace('h61-row"', 'h61-row is-next"') : '');
+        return `<div class="ds-table-row h61-row${DN && n === 3 ? ' is-closed' : ''}" role="row" data-sev="${sv}"><span class="ac-stripe" aria-hidden="true"></span><span class="h61-t" role="gridcell">${t}</span><span class="h61-v" role="gridcell" aria-label="${LB[s2] || ''} ${val}">${ICO[sv] ? `<span class="i i-16 h61-ic" style="--i:var(${ICO[sv]})" title="${LB[s2]}" aria-hidden="true"></span>` : ''}${val}</span><span class="h61-a${act && act !== '조치 없음' && s2 !== 'plan' ? ' on' : ''}" role="gridcell" title="${act || ''}">${act || ''}</span></div>`; };
+      const rows = hist.map(row).join('') + (/\d:\d\d/.test(nextM) ? row([nextM, '', 'plan', '다음 측정 예정'], 4).replace('h61-row"', DN ? 'h61-row is-next is-up"' : 'h61-row is-next"') : '');
       return `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="h61-tb" role="grid"><div class="ds-table-head h61-row" role="row"><span class="h61-t" role="columnheader">측정 시각</span><span class="h61-v" role="columnheader">측정값</span><span class="h61-a" role="columnheader">조치</span></div><div class="h61-body ds-scroll">${rows}</div></div>` + H8; })();
     const histV6 = t61 || (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div>${V61 ? '<div class="hist-hd" aria-hidden="true"><span>측정 시각</span><span>측정값</span><span>판정</span><span>조치</span></div>' : ''}<div class="hist${V61 ? ' ds-scroll' : ''}">${hist.map((h, n) => n===3 && RQ ? (V61 ? hiRow(h, n) : hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ))).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}${V61 && /\d:\d\d/.test(nextM) ? hiRow([nextM, '다음 측정', 'plan', ''], 4).replace('class="hi ', 'class="hi is-next ') : ''}</div>` + (V61 ? H8 : '');
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
@@ -766,7 +767,7 @@
     // [12/10 v6.1] 큰 지도는 관제 v7.1 웨이포인트 [지도]와 같은 그림 — 경로 둘레로 확대(mini-plan.js hqView), 번호 원과 이름표(hqTags)
     const HQ = V61 && !big && (w || 220) >= 200, HV = HQ ? window.APRISM_MINI.hqView(L, w, Math.round(w * 1418 / 888)) : null;
     const px = HQ ? HV.px : big ? 888 / 560 : 888 / (w || 220), u = v => (v * px).toFixed(1);
-    const stOf = w => rows.reduce((a, r) => { const c = r.c[w]; return c && RANK[c[0]] !== undefined && RANK[c[0]] > RANK[a] ? c[0] : a; }, 'ok');
+    const stOf = w => rows.reduce((a, r) => { const c = r.c[w], s0 = c && FIN72 && (c[0] === 'crit' || c[0] === 'warn') && (REQ[i + '|' + r.n + '|' + w] || {}).st === 'done' ? 'done' : c && c[0]; return c && RANK[s0] !== undefined && RANK[s0] > RANK[a] ? s0 : a; }, 'ok');   // [12/21 v6.2] 조치 완료한 감지는 번호 색에서 뺌
     const ksOf = w => rows.filter(r => r.c[w] && r.c[w][0] !== 'plan').map(r => r.n).join(',');
     const now = nowOf(i), nowF = now ? flOf(m, now) : '';
     const idx = list.findIndex(p => p[0]===now), next = list.find(p => p[3]);
