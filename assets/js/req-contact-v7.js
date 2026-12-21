@@ -23,12 +23,12 @@
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
     const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
     const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
-    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div><time>${c.t || ''}</time></li>`;
+    if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
     if(c.st === 'fail'){   /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
       /* [12/14 디자이너] 한 줄: 이유 테 칩(.is-line, 선택 값) → [다시 연락] 버튼(행동, 이 줄 말고 할 일이 없으면 파랑) → [+ 직접 입력](누르면 칸이 줄 오른쪽 끝까지). 이유를 고르면 칩은 사라지고 [다시 연락]만 */
       const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
         + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="못 한 이유">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
-      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div>`}</div><time>${c.t || ''}</time></li>`;
+      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div>`}</div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
     }
     let st, act;
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
@@ -107,7 +107,7 @@
     if(!R) return '';
     const st = WORD[R.st] ? R.st : 'wait', ord = ['wait', 'work', 'done'], cur = ord.indexOf(st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
     const cts = R.contacts || [], ld = lead(R), nx = String(R.next || '').replace(/^오늘\s*/, ''), me = R.who || NM('op1') || '홍길동';
-    const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div><time class="ms-t">${t || ''}</time></li>`;
+    const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div>${FIN() ? '' : `<time class="ms-t">${t || ''}</time>`}</li>`;
     return `<ol class="mwp-steps is-full is-${st} ct-steps">`
       + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}, 고른 조치 ${(R.how || cts).length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
       + li(cl(0), FIN() ? lab(0, cur) : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
