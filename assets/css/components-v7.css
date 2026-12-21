@@ -2497,7 +2497,9 @@ html.vt-nav-run::view-transition-old(vt-status), html.vt-nav-run::view-transitio
 /* [12/21 디자이너] 결과 칩은 면 있는 기본 칩(테 칩 .is-line 은 너무 옅음), 고르면 반전 면 — 줄이 바뀌면 위아래 8 */
 :is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-res { row-gap: var(--space-8) !important; }
 /* [12/21 디자이너] 현장 조치 중 결과 입력도 연락 중 줄(.rq61-ct.is-open)과 같은 반대색 판 + 왼쪽 노랑 막대(관제사가 할 일) */
-:is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-fcard { margin-top: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border-radius: var(--radius-4); background-color: var(--bg-raised); box-shadow: inset 2px 0 0 var(--status-warning-icon); }
+:is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-fcard { margin-top: var(--space-8); padding: var(--space-8) var(--space-12); border-radius: var(--radius-4); background-color: var(--bg-raised); }
+/* [12/21 v7.2, v6.2 디자이너] 흰 판의 왼쪽 노랑 막대 뺌 — 노랑은 주의 판정색(위험 알림 안에서 섞여 보임), 지금 할 일은 흰 판과 파란 진행 점이 말함 */
+:is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-ct.is-open { padding: var(--space-8) var(--space-12); box-shadow: none; }
 :is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-ft { display: block; font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); color: var(--text-primary); }
 /* [12/21 디자이너] 연락 줄 칩(받은 사람, 못 한 이유)도 결과 칩과 같은 면 있는 기본 칩 — 줄이 바뀌면 위아래 8 */
 :is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-ct .rq61-pick { row-gap: var(--space-8) !important; }
