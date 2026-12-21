@@ -719,7 +719,7 @@
           const ww = x[2].split(' ')[0], nm = x[2].slice(ww.length).trim(), v = SHORT[x[1]] || x[1];
           const mm = String(v).match(/^([\d.]+)\s*(.*)$/), num = mm ? mm[1] : v, unit = (mm && mm[2]) || ((String(x[1]).match(/[\d.]+\s*(MPa|℃)/) || [])[1] || '');
           const ic = `<span class="i i-12" style="--i:var(--ic-${x[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span>`;
-          return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), { small: true, tone: x[0] })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`; }).join('')}</tr>`;
+          return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), { small: true, tone: FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' ? '' : x[0] })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`; }).join('')}</tr>`;
   }
   function tableAll(){
     // 행 = 층(미션), 열 = 감지 6종. 카드 전체 보기와 같은 축
@@ -1022,7 +1022,8 @@
     const todo = V6 && s==='crit' && !rq, seenK = mi + '|' + k, fresh = todo && !KD_SEEN.has(seenK);
     if(todo) KD_SEEN.add(seenK);
     const R = V7 && s !== 'done' ? REQ[mi + '|' + k + '|' + wpOf(x)] : null;   // [11/10 v7] 요청한 감지 — 칩 · 처리 줄을 진행 단계로
-    return `<div class="kd${D7 ? ' ds-card is-press' : ''} ${s} ${s==='done' ? 'dim' : ''}${todo ? ' is-todo' : ''}${fresh ? ' is-new' : ''}" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span>${R ? rqBadge(R) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${s}">${WORD[s]}</span>`}${V61 && rq && s !== 'done' ? rqBadge({st:'wait'}) : ''}</div>
+    const R72 = FIN72 && s !== 'done' ? REQ[mi + '|' + k + '|' + wpOf(x)] : null, cls72 = R72 && R72.st === 'done' ? ' is-closed' : '';   // [12/21 v6.2] 카드 배지 = 상세 조치 진행과 같은 단계(연락 중, 현장 조치 중, 조치 완료), 완료면 번호 회색
+    return `<div class="kd${D7 ? ' ds-card is-press' : ''} ${s} ${s==='done' ? 'dim' : ''}${todo ? ' is-todo' : ''}${fresh ? ' is-new' : ''}${cls72}" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span>${R ? rqBadge(R) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${s}">${WORD[s]}</span>`}${R72 ? rqBadge(R72) : V61 && rq && s !== 'done' ? rqBadge({st:'wait'}) : ''}</div>
       <div class="big">${(() => { const r6 = V6 && res6(k, x); return r6 ? `${r6[0]} ${V61 && (s==='crit' || s==='warn') ? `<b class="ds-val is-${s}">${r6[1]}</b>` : r6[1]}${r6[2] ? `<span class="kdt">${r6[2]}</span>` : ''}` : sent; })()}</div><span class="sm">${loc}, ${t}</span>${R ? `<span class="req">${rqLine(R)}</span>` : rq && !V61 ? `<span class="req">${rq} ${RQ_DONE}</span>` : ''}${V61 ? '' : extra || ''}<div class="md ${md[0]}">${md[1]}</div><span class="more">자세히 보기 →</span></div>`;
   }
   function head(title, done, total, n){
@@ -1055,7 +1056,7 @@
     if(named) c = c.replace('</div>', `</div><span class="knm">${k}</span>`);   // 첫 </div> = 배지 줄 끝
     if(V61 && window.ds && ds.wpStamp){
       // [12/09 디자이너] v6.1 — 지점, 시각은 사진 아래쪽 위치 알약(관제 알림 팝업과 같은 ds.wpStamp, 번호 원은 카드 단계 색). 글 칸에는 배지, 결과, 요청 줄만
-      const lc = (c.match(/<span class="sm">([^<]*), (\d\d:\d\d)<\/span>/) || []), wp = (lc[1] || '').match(/^(WP-?\d+)\s*(.*)$/), tone = (c.match(/class="kd[^"]*\b(crit|warn)\b/) || [])[1];
+      const lc = (c.match(/<span class="sm">([^<]*), (\d\d:\d\d)<\/span>/) || []), wp = (lc[1] || '').match(/^(WP-?\d+)\s*(.*)$/), tone = /class="kd[^"]*\bis-closed\b/.test(c) ? '' : (c.match(/class="kd[^"]*\b(crit|warn)\b/) || [])[1];
       if(lc[0]){
         const pill = `<p class="ma-stamp t-caption ma-stamp6">${ds.wpStamp(wp ? wp[1] : null, wp ? wp[2] : lc[1], lc[2], tone)}</p>`;
         c = c.replace(lc[0], '').replace(/<div class="md( [^"]*)?">/, m => m + pill);
