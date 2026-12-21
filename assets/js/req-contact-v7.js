@@ -131,7 +131,7 @@
       if(ca === 'type'){ ui.ctType = i; ui.whyType = null; o.render(); focusIn('[data-ctin]'); return; }
       if(ca === 'whytype'){ ui.whyType = i; ui.ctType = null; o.render(); focusIn('[data-whyin]'); return; }
       ui.ctType = ui.whyType = null;
-      if(ca === 'res' || ca === 'fin'){ if(finish(g.R, ca, b.dataset.who)) o.save(g); o.render(); return; }   // [12/21 v7.2]
+      if(ca === 'res' || ca === 'fin'){ if(finish(g.R, ca, b.dataset.who)){ o.save(g); o.render(); if(ca === 'fin' && o.done) o.done(); } else o.render(); return; }   // [12/21 v7.2] 완료 뒤 o.done(팝오버 자동 닫기)
       if(apply(g.R, i, ca, b.dataset.who)){ settle(g.R); o.save(g); }
       o.render();
     });
@@ -146,5 +146,20 @@
       o.render();
     });
   }
-  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, finBox, finSub, finish};
+  /*
+   * [12/21 v7.2 디자이너] 팝오버에서 [조치 완료 확인] 뒤 결과를 읽을 시간만 주고 저절로 닫음 — 3초(토스트 알리기 ds.TOAST_MS 와 같은 박자).
+   *   마우스가 팝오버 위에 있으면 멈추고, 나가면 처음부터 다시 셈. 그 사이 사용자가 닫거나 다른 것을 열면(el 이 숨거나 문서에서 빠짐) 아무것도 안 함
+   */
+  function autoClose(el, cb, ms){
+    if(!el) return; ms = ms || (window.ds && window.ds.TOAST_MS) || 3000;
+    if(el._acOff) el._acOff();
+    let t = 0;
+    const off = () => { clearTimeout(t); el.removeEventListener('mouseenter', stop); el.removeEventListener('mouseleave', go); el._acOff = null; };
+    const fire = () => { off(); if(el.isConnected && !el.hidden) cb(); };
+    const go = () => { clearTimeout(t); t = setTimeout(fire, ms); };
+    const stop = () => clearTimeout(t);
+    el.addEventListener('mouseenter', stop); el.addEventListener('mouseleave', go); el._acOff = off;
+    if(!el.matches(':hover')) go();
+  }
+  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, finBox, finSub, finish, autoClose};
 })();

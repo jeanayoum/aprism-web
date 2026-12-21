@@ -1723,7 +1723,8 @@
           APRISM_CT.bind($(".ma-req-steps", reqBox7), {
             get: function () { var S = window.APRISM_ALERTS7, id = S && reqA7 && S.req.idOf(reqA7); return id ? { id: id, R: S.req.all()[id] } : null; },
             save: function (g) { selfReq = true; window.APRISM_ALERTS7.req.set(g.id, g.R); selfReq = false; render(); },
-            render: function () { drawReqA7(); }
+            render: function () { drawReqA7(); },
+            done: function () { APRISM_CT.autoClose(box, function () { maSlide(false, function () { reqReset7(); close(); }); }); }   // [12/21 v7.2] 조치 완료 확인 뒤 3초에 닫힘(올려 두면 멈춤)
           });
         }
       }

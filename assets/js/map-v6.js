@@ -3516,7 +3516,8 @@
       APRISM_CT.bind(box, {
         get: function () { var id = box._ctId; return id ? { id: id, R: S7.req.all()[id] } : null; },
         save: function (g) { S7.req.set(g.id, g.R); },
-        render: function () { if (box._ctRender) { box._ctRender(); } }
+        render: function () { if (box._ctRender) { box._ctRender(); } },
+        done: function () { APRISM_CT.autoClose(wpBox, function () { chooseWaypoint(null, "map"); }); }   // [12/21 v7.2] 조치 완료 확인 뒤 3초에 닫힘(올려 두면 멈춤)
       });
       box._ctId = idsA[0]; box._ctRender = function () { wpProgress(info, dl); };
       box.innerHTML = APRISM_CT.steps(all[idsA[0]], box._ctui);
