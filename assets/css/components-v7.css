@@ -2494,6 +2494,8 @@ html.vt-nav-run::view-transition-old(vt-status), html.vt-nav-run::view-transitio
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > [data-ca="skip"] { color: var(--text-secondary); }
 /* [12/21 v7.2] 현장 조치 중 단계 안 결과 칩 줄 + [조치 완료 확인](req-contact-v7.js finBox) — 단계 보조 줄 아래 8, 칩 줄과 버튼 사이 8 */
 :is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) :is(.rq61-res, .rq61-fin) { margin-top: var(--space-8); }
+/* [12/21 디자이너] 결과 칩은 면 있는 기본 칩(테 칩 .is-line 은 너무 옅음), 고르면 반전 면 — 줄이 바뀌면 위아래 8 */
+:is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-res { row-gap: var(--space-8) !important; }
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > [data-ca="skip"]:hover { color: var(--text-primary); }   /* [12/14] [건너뛰기]도 [기록 추가]처럼 회색 글자(파랑은 주요 행동 하나) */
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pl { margin-right: var(--space-4); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); white-space: nowrap; }   /* [12/14] 칩 줄 이름("이유 (선택)", "받은 사람") */
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > .rq61-in { flex: 1 1 120px; width: auto; min-width: 120px; }   /* [12/14] 직접 입력 = 칩 자리에서 바뀌는 작은 입력 칸(공통 .field-box.is-sm 32, 26 칸은 공통에 없음), 남은 폭 채움 */   /* [12/14 디자이너] 못 함 이유 칩 — 보조 줄 아래, [다시 연락] 위 */
