@@ -1709,6 +1709,7 @@
           '<ol class="mwp-steps is-full is-wait ma-req-steps" hidden></ol>' +   // [12/15 디자이너] A 흐름(v7.1 기본): 안전진단 상세와 같은 조치 진행 단계
           '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-secondary" data-req-close hidden>닫기</button><button type="button" class="btn btn-primary" data-req-ok>확인함</button></div>';
         $(".ma-lower", box).appendChild(reqBox7);
+        if (body.classList.contains("ver-7-2")) { $("[data-req-undo]", reqBox7).className = "btn btn-ghost is-xs rq61-undo"; }   // [12/21 v7.2 디자이너] 되돌리기 = 조치 요청 단계 줄 오른쪽 작은 버튼(안전진단 v6.2 와 같은 자리) — 사라져도 팝오버 높이가 그대로
         $("[data-req-undo]", reqBox7).addEventListener("click", function () {
           var p = reqA7;
           undoLast();

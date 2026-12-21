@@ -204,9 +204,10 @@
     const ord = ['wait', 'work', 'done'], cur = ord.indexOf(R.st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
     const nx = String(nextM).replace(/^오늘\s*/, ''), mi = +key.split('|')[0];
     const others = R.st !== 'wait' ? preList(mi, key) : [];
-    const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div>${FIN72 ? '' : `<time class="ms-t">${t || ''}</time>`}</li>`;   /* [12/21 v6.2 디자이너] 시각은 기록에만(단계 줄과 겹침) */
+    const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div>${FIN72 ? (t === 'UNDO' ? undoBtn72() : '') : `<time class="ms-t">${t || ''}</time>`}</li>`;   /* [12/21 v6.2 디자이너] 시각은 기록에만(단계 줄과 겹침) */
     const add = rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
-    const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '')   /* [12/21 v6.2 디자이너] 조치 추가는 단계를 따라다니지 않고 조치 요청 아래 한 곳(고른 조치에 더함, 더하면 연락 중으로) */
+    const undoBtn72 = () => `<button type="button" class="btn btn-ghost is-xs rq61-undo is-drain" data-rqundo="${esc61(key)}" style="--drain-at:-${Math.max(0, 5000 - (undo72.until - Date.now()))}ms">되돌리기</button>`;   // [12/21 v6.2] 다시 그려도 남은 시간부터 줄어듦
+    const steps = step('is-past', '조치 요청', FIN72 ? (undo72 && undo72.key === key && undo72.until > Date.now() ? 'UNDO' : '') : R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '')   /* [12/21 v6.2 디자이너] 조치 추가는 단계를 따라다니지 않고 조치 요청 아래 한 곳(고른 조치에 더함, 더하면 연락 중으로) */
       + step(cl(0), FIN72 ? window.APRISM_CT.lab(0, cur) : RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' && !FIN72 ? add : ''}`)
       + (FIN72   /* [12/21 v6.2] 관제사가 현장 결과를 듣고 [조치 완료 확인](req-contact-v7.js FIN, 관제 팝오버와 같은 부품) */
         ? step(cl(1), window.APRISM_CT.lab(1, cur), '', cur >= 1 ? '' : '연락이 끝나면 시작', cur === 1 ? window.APRISM_CT.finBox(R) : '')
@@ -313,12 +314,14 @@
     const SG = (window.APRISM_ALERTS7 && APRISM_ALERTS7.sug && APRISM_ALERTS7.sug(M[mi].mis, k)) || SUG[k] || ['', []];
     return window.APRISM_CT.from(SG[1], acts, st);
   }
+  let undo72 = null, undo72T = 0;   // [12/21 v6.2] 요청 직후 5초 되돌리기 {key, until}
   function reqSend(mi, k, w, info){
     const key = mi + '|' + k + '|' + w;
     REQ[key] = Object.assign({st:'wait', t:'10:17'}, info);
     if(FB){ const R = REQ[key]; R.st = 'done'; R.t3 = R.t; R.t0 = Date.now(); R.who = smsTo(mi, k, w); R.contacts = []; R.log = [];   // [12/15] B: 문자 발송과 함께 관제에서는 조치 요청 완료
       hPut(key); toast(`${reqName(key)} 조치 요청 완료, ${R.who}에게 문자 발송`, () => reqUndo(key)); return; }
     if(V61){ const R = REQ[key]; R.t0 = Date.now(); R.contacts = ctFrom(mi, k, R.acts, 'wait'); R.log = [[R.t, `조치 요청, 연락 ${R.contacts.length}곳`]];
+      if(FIN72){ undo72 = {key, until: Date.now() + 5000}; clearTimeout(undo72T); undo72T = setTimeout(() => { undo72 = null; render(); }, 5000); hPut(key); toast(`${reqName(key)} 조치 요청됨, 연락 ${R.contacts.length}곳`); return; }   // [12/21 v6.2 디자이너] 되돌리기는 토스트 대신 조치 요청 단계 줄 오른쪽(관제 팝오버와 같은 자리)
       hPut(key); toast(`${reqName(key)} 조치 요청됨, 연락 ${R.contacts.length}곳`, () => reqUndo(key)); return; }
     hPut(key);
     toast(`${reqName(key)} ${S7 ? '조치 요청됨' : '현장 조치 요청 전송됨'}`, () => reqUndo(key));
@@ -362,6 +365,7 @@
   // 되돌리기 — 요청 시각(x[4])까지 지워 '요청 전'으로
   function reqUndo(key){
     const [mi0, k, w] = key.split('|'), mi = +mi0, m = M[mi];
+    if(undo72 && undo72.key === key){ undo72 = null; clearTimeout(undo72T); }
     clearTimeout(reqT[key]); delete REQ[key];
     hPut(key);
     if(m.rs && m.rs[k]){ const it = m.rs[k].find(y => wpOf(y)===w); if(it) it[4] = undefined; sync(m, mi); }
@@ -1252,6 +1256,7 @@
       if(R61 && e.target.closest('[data-toctl]')){   // 관제가 돌아온 뒤 토스트로 이 건을 알림(main-v7-1 monitor.js)
         try { sessionStorage.setItem('aprism-sf-back', JSON.stringify({wp:dt.wp, k:dt.k, st:R61.st, next:String(R61.next || '').replace(/^오늘\s*/, ''), url:location.pathname + '?mission=' + encodeURIComponent(M[dt.mi].mis) + '&detect=' + encodeURIComponent(dt.k)})); } catch(x){ /* 저장 막힘 */ }
         return; }
+      { const ub = e.target.closest('[data-rqundo]'); if(ub){ reqUndo(ub.dataset.rqundo); return; } }   // [12/21 v6.2] 조치 요청 줄 [되돌리기]
       if(e.target.closest('[data-reqdone]')){ reqStep(dt.mi + '|' + dt.k + '|' + dt.wp, 'done'); return; }
       if(e.target.closest('[data-dret]')){ dt = {mi:dt.mi, k:dt.from.k, w:dt.from.w}; return render(); }
       if(e.target.closest('[data-dretx]')){ delete dt.from; return render(); }
