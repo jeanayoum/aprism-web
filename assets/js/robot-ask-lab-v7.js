@@ -385,7 +385,9 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   }
 
   /* ---------- 자리 — 대화형(talk), 지도 중앙 하단 카드(bottom), 지도 로봇 위 팝오버(pop, 12/08 오른쪽 패널 대신) ---------- */
-  var at = (/[?&]at=(pop|panel|bottom|talk)/.exec(location.search) || [0, "talk"])[1];
+  // [12/21 v7.2] 12/18 클라이언트 회신 "사진 + 메시지를 상단으로" — 관제 v7.2 기본 = 상단 중앙 카드(top, 중앙 하단 카드와 같은 사진 + 말 + 선택지, 자리만 지도 위 가운데). v7.1 은 대화형 그대로
+  var V72 = !!(document.body && document.body.classList.contains("ver-7-2"));
+  var at = (/[?&]at=(pop|panel|bottom|talk|top)/.exec(location.search) || [0, V72 ? "top" : "talk"])[1];
   if (at === "panel") { at = "pop"; }   // [12/08] 오른쪽 패널 안 → 로봇 위 팝오버로 바뀜(예전 주소 그대로 받음)
   document.documentElement.setAttribute("data-ask-at", at);
   var slots = {};
@@ -653,7 +655,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         '<div class="rsim-row" data-row="sim"><span class="rsim-lbl">알림</span></div>' +
         '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
           '<span class="rsim-grp is-end"><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button></span></div>' +
-        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">상단 중앙</button><button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button></span></div>';
+        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span>' + (V72 ? '<button type="button" data-at="top">상단 중앙</button>' : '<button type="button" data-at="talk">상단 중앙</button>') + '<button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button></span></div>';
       var chips = rs.querySelector(".rsim-chips"), simRow = lab.querySelector('[data-row="sim"]');
       Array.prototype.forEach.call(chips.querySelectorAll(".rsim-dsim"), function (g) { simRow.appendChild(g); });
       lab.querySelector('[data-row="state"]').appendChild(chips);
