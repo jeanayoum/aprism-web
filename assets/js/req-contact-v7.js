@@ -26,8 +26,8 @@
     if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
     if(c.st === 'fail'){   /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
       /* [12/14 디자이너] 한 줄: 이유 테 칩(.is-line, 선택 값) → [다시 연락] 버튼(행동, 이 줄 말고 할 일이 없으면 파랑) → [+ 직접 입력](누르면 칸이 줄 오른쪽 끝까지). 이유를 고르면 칩은 사라지고 [다시 연락]만 */
-      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
-        + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="Enter 저장, Esc 취소" aria-label="못 한 이유">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
+      const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
+        + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="${FIN() ? '이유, Enter 저장' : 'Enter 저장, Esc 취소'}" aria-label="못 한 이유">` : `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
       return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">못 함${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div>`}</div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
     }
     let st, act;
@@ -35,8 +35,8 @@
     else if(c.st === 'pick'){
       const ids = CT_WHO[role] || [];
       st = FIN() ? `전달한 ${esc61(role)} 직원 입력` : `전달함, ${esc61(role)}`;   /* [12/14] 고르기는 아래 칩 줄 이름 "받은 사람"이 말함. [12/21 v7.2 디자이너] 한 줄로 — 위 줄이 할 일을 말하고 칩 줄 이름표는 뺌 */
-      act = `<div class="rq61-pick ds-chips">${FIN() ? '' : '<span class="rq61-pl">받은 사람</span>'}${ids.map((id, n) => `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
-        + (FIN() ? `<span class="rq61-tail${ctType === i ? ' is-in' : ''}">` : '') + (ctType === i ? `<input class="field-box is-sm rq61-in" data-ctin="${i}" placeholder="${FIN() ? '이름, Enter 저장' : 'Enter 저장, Esc 취소'}" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip is-line" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
+      act = `<div class="rq61-pick ds-chips">${FIN() ? '' : '<span class="rq61-pl">받은 사람</span>'}${ids.map((id, n) => `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="who" data-who="${id}">${NM(id)}${n === 0 && ids.length > 1 ? '<span class="rq61-rc">최근 3회</span>' : ''}</button>`).join('')}`
+        + (FIN() ? `<span class="rq61-tail${ctType === i ? ' is-in' : ''}">` : '') + (ctType === i ? `<input class="field-box is-sm rq61-in" data-ctin="${i}" placeholder="${FIN() ? '이름, Enter 저장' : 'Enter 저장, Esc 취소'}" aria-label="받은 사람 이름">` : `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="type"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`)
         + `<button type="button" class="btn btn-ghost is-xs" data-ct="${i}" data-ca="skip">건너뛰기</button>${FIN() ? '</span>' : ''}</div>`;   /* [12/21 v7.2 디자이너] [직접 입력]과 [건너뛰기]는 한 묶음(.rq61-tail) — 줄이 바뀌어도 같이 움직임 */
     }
     else {   /* [12/14 디자이너] 내선도 [전달함] [못 함] 바로 — 화면이 전화를 걸지 않고 관제사가 책상 전화로 직접 걺. [전화 걸기] 단계를 빼고 번호를 굵게(Mono) 보여 수화기를 들고 바로 읽게. 전달함 뒤 받은 사람 고르기는 그대로 */
