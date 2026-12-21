@@ -94,6 +94,7 @@
       // [12/07 v7.1] 보고서는 v7.1 판이 없어 v7 로. [12/08] 안전진단은 v6 으로 결정 — v6.1 로
       to = to.replace(/(\/)report-v7-1\.html/, "$1report-v7.html");
       if (VER === "v7-1") { to = to.replace(/(\/)safety-v(?:6|7|7-1)\.html/, "$1safety-v6-1.html"); }
+      if (VER === "v7-2") { to = to.replace(/(\/)safety-v(?:6|7|7-1|7-2|6-1)\.html/, "$1safety-v6-2.html"); }   // [12/21] v7.2 는 안전진단 v6.2
     }
     var path = new URL(to).pathname;
     if (/\/main-v\d+(-\d+)?(-en)?\.html$/.test(path)) { toMain(to); }   // [12/07] main-v7-1 도

@@ -5,6 +5,7 @@
 ## 공통
 
 - 공통 CSS(`components-v7.css`, `ds-v7.js`)는 v7 이후 모든 버전에 적용한다(11/24 결정). 스위치가 `body.ver-7`이므로 v8 이후 화면도 body에 `ver-7`을 함께 둔다(예: `ver-7 ver-8`). 버전 전용 규칙은 그 버전 클래스(`body.ver-8`)나 화면 CSS에. v6 이하는 그대로
+- 관제 v7.2, 안전진단 v6.2(12/21, 12/18 클라이언트 회신 반영본): body 에 예전 판 표시(`ver-7-1`, `ver-6-1`)를 그대로 두고 `ver-7-2`, `ver-6-2` 를 더함 — v7.1, v6.1 규칙이 그대로 걸리고, v7.2 에서만 바뀌는 규칙은 `body.ver-7-2`, `body.ver-6-2` 에. v7.1, v6.1 은 손대지 않음. 조치 흐름은 A 만(alert-data-v7.js 가 v7.2 묶음에서 ?flow=b 를 무시)
 - v7 배지, 칩, 탭, 버튼의 값은 `assets/css/components-v7.css` 맨 위 "디자인 값" 블록(`--ds-*`) 한 곳에서 고친다. 토큰은 `assets/css/tokens.css`. 이 두 파일 밖에 같은 값을 다시 적지 않는다
 - 화면 코드의 칩과 탭은 공통 CSS 클래스를 쓴다: 칩 `.ds-chip`(묶음 `.ds-chips`, 체크형 `.is-check`), 1단 줄 탭 `.ds-tab-line > .ds-tab`, 2단 칩 탭 `.ds-tab-chip > .ds-tab`, 구간 전환 `.ds-seg > .ds-tab`(세로 `.is-vertical`). 새 칩, 탭도 이 클래스로 만든다(JS는 `assets/js/ds-v7.js`의 ds.chip, ds.tabsLine, ds.tabsChip, ds.seg)
 - 화면 코드의 배지와 태그도 공통 CSS 클래스를 쓴다(11/19 4단계, 예전 클래스 옆에 덧붙임): 배지 `.ds-badge.is-{crit|warn|ok|neutral|info|safe}`, 태그 `.is-plain`을 더함, 아이콘 `.ds-i-{dot|big|play|ok|power|check|clock|delta|none}`(위험, 주의는 삼각형, 판정 정상은 큰 점이 저절로), 운영 상태는 `ds.statusCls('run')`처럼 `assets/js/ds-v7.js` 한 곳의 표를 씀. WP 번호 원 `.ds-wp`(작은 것 `.is-s`), 층 `.ds-floor`. 아이콘은 배지 자신의 `::before`라 JS가 글자를 바꿔도 남음

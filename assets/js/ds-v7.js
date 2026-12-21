@@ -424,7 +424,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
  *   map-v6.js, building.js 보다 먼저 읽혀야 함(머리의 ds-v7.js) */
 (function () {
   "use strict";
-  if (!/(-v7-1[^\/]*|\/safety-v6-1|\/report-v7)\.html$/.test(location.pathname)) { return; }
+  if (!/(-v7-[12][^\/]*|\/safety-v6-[12]|\/report-v7)\.html$/.test(location.pathname)) { return; }
   var LQ = /[?&]lite=([01])(?![\w-])/.exec(location.search), force = null, auto = false;
   try {
     if (LQ) { sessionStorage.setItem("aprism-lite-force", LQ[1]); if (LQ[1] === "0") { localStorage.removeItem("aprism-lite-auto"); } }
@@ -825,7 +825,7 @@ window.APRISM_HIST = (function () {
   if (window.top === window && !calm() && window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
     var sr = document.createElement("script");
     sr.type = "speculationrules";
-    sr.textContent = JSON.stringify({ prerender: [{ where: { selector_matches: ".ds-gnb-item:not([aria-current='page']):is([href*='safety-v6-1.html'], [href*='report-v7.html'])" }, eagerness: "moderate" }] });
+    sr.textContent = JSON.stringify({ prerender: [{ where: { selector_matches: ".ds-gnb-item:not([aria-current='page']):is([href*='safety-v6-1.html'], [href*='safety-v6-2.html'], [href*='report-v7.html'])" }, eagerness: "moderate" }] });
     document.head.appendChild(sr);
   }
 })();

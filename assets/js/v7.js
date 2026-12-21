@@ -18,16 +18,26 @@
   var RX71 = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v[67]\.html(?=$|[?#])/;
   // [12/08] 안전진단은 v6 으로 결정(v7, v8 rejected) — v7.1 관제 화면에서 가는 안전진단은 v6.1(safety-v6-1.html)
   //   보고서 v7 도 작업판(v7.1 관제, v6.1 안전진단)과 같이 쓰므로 보고서에서 가는 안전진단도 v6.1
-  var ON71 = /-v7-1[^\/]*\.html$/.test(location.pathname) || /\/report-v7\.html$/.test(location.pathname);
+  var ON71 = /-v7-[12][^\/]*\.html$/.test(location.pathname) || /\/report-v7\.html$/.test(location.pathname);
+  /*
+   * [12/21 v7.2] 12/18 클라이언트 회신 반영본 = 관제 v7.2 + 안전진단 v6.2 + 알림센터 v7.2 + 보고서 v7 + 로그인 v2.
+   *   v7.2 화면에서는 관제 화면을 *-v7-2, 안전진단을 safety-v6-2 로 잇는다. 보고서, 로그인은 두 묶음이 같이 쓰므로
+   *   마지막에 본 묶음(sessionStorage aprism-bundle)으로 돌아가고, 기억이 없으면 최신 v7.2 로
+   */
+  var BK = "aprism-bundle", MEM = null;
+  try { MEM = sessionStorage.getItem(BK); } catch (e) { MEM = null; }
+  var V72 = /-v7-2[^\/]*\.html$/.test(location.pathname) || (/\/report-v7\.html$/.test(location.pathname) && MEM !== "v7-1");
+  if (/-v7-[12][^\/]*\.html$/.test(location.pathname)) { try { sessionStorage.setItem(BK, V72 ? "v7-2" : "v7-1"); } catch (e) { /* 저장 막힘 */ } }
   var RXSF = /(^|\/)safety-v[67]\.html(?=$|[?#])/;
   function to7(u) {
     if (typeof u !== "string") { return u; }
+    if (V72) { return u.replace(RXSF, "$1safety-v6-2.html").replace(/(^|\/)safety-v6-1\.html(?=$|[?#])/, "$1safety-v6-2.html").replace(RX, "$1$2-v7.html").replace(RX71, "$1$2-v7-2.html").replace(/(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v7-1\.html(?=$|[?#])/, "$1$2-v7-2.html"); }
     if (ON71) { u = u.replace(RXSF, "$1safety-v6-1.html"); }
     u = u.replace(RX, "$1$2-v7.html");
     return V71 ? u.replace(RX71, "$1$2-v7-1.html") : u;
   }
   window.APRISM_VER = 7;
-  window.APRISM_SUB = V71 ? "v7-1" : "v7";
+  window.APRISM_SUB = V72 ? "v7-2" : V71 ? "v7-1" : "v7";
   window.aprismHref = to7;
   var ATTRS = ["href", "src", "data-goto", "data-monitor-href", "data-modal-confirm", "action"];
   /*
