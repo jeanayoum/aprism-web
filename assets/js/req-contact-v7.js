@@ -107,7 +107,7 @@
     const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div><time class="ms-t">${t || ''}</time></li>`;
     return `<ol class="mwp-steps is-full is-${st} ct-steps">`
       + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}, 고른 조치 ${(R.how || cts).length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
-      + li(cl(0), WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
+      + li(cl(0), FIN() && cur > 0 ? '연락 완료' : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
       + (FIN()
         ? li(cl(1), WORD.work, cur > 1 ? '' : '', cur === 1 ? '' : cur > 1 ? '' : '연락이 끝나면 시작', cur === 1 ? finBox(R) : '')
           + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', finSub(R, cur, nx))
