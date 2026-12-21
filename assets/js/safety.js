@@ -215,7 +215,9 @@
           + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`));
     const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
     const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}${R.st !== 'done' ? `<time class="rq61-bt" data-el0="${(R.st === 'work' && R.tw) || R.t0 || Date.now()}">${elT((R.st === 'work' && R.tw) || R.t0)}</time>` : ''}</span>`;   // [12/10 디자이너] 경과 시간은 진행 배지 안, 지금 단계가 시작된 때부터
-    const help = R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음'
+    const help = FIN72   /* [12/21 v6.2 디자이너] 버튼 아래 글은 짧게: 닫힘, 재측정 안내는 조치 완료 단계 줄이 이미 말함 */
+      ? (R.st === 'wait' ? '돌아가도 연락 중으로 남음' : others.length ? `조치 전 ${others.length}건 남음` : '')
+      : R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음'
       : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (FIN72 ? (R.st === 'done' ? `${R.t3 || ''} 관제사 확인으로 닫힘, ${nx} 재측정에서 다시 넘으면 다시 표시` : '이 건은 현장 결과를 듣고 [조치 완료 확인]') : R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
     const main = R.st === 'wait' || (FIN72 && R.st === 'work') ? 'btn-secondary' : 'btn-accent';   // [12/21 v6.2] 현장 조치 중에는 [조치 완료 확인]이 주요 행동(파랑 하나)   // 연락 중에는 연락 줄 버튼이 주요 행동, 연락이 끝나면 아래 버튼
     return `<div class="dl ds-delta-card is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
@@ -224,7 +226,7 @@
         <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건</summary>
           <ol class="rq61-log">${log}</ol>
           ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용, Enter 저장, Esc 취소" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</details>
-      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다음 알림 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${help}</p></div></div>`;
+      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다음 알림 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div>${help ? `<p class="rq61-help">${help}</p>` : ''}</div></div>`;
   }
   // 같은 미션의 조치 전 감지(위험 먼저, 감지 순서) — [다음 알림 조치하기], 도움말 "조치 전 N건"
   function preList(mi, skip){
