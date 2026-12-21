@@ -84,6 +84,22 @@
    *   조치 요청 → 연락 중(연락 줄 [전달함] [못 함]) → 현장 조치 중 → 조치 완료(재측정 정상으로 자동). R = S7.req 기록 한 건
    */
   const WORD = {wait:'연락 중', work:'현장 조치 중', done:'조치 완료'};
+  /*
+   * [12/21 v7.2] 12/18 클라이언트 회신 "관제사가 결과와 완료 여부까지 확인" — 관제 v7.2, 안전진단 v6.2 는 재측정 자동 닫힘 대신
+   *   현장 조치 중에 관제사가 현장 결과를 듣고 결과 칩(고르지 않아도 됨) + [조치 완료 확인]으로 닫음. 닫은 뒤 다음 재측정에서 다시 넘으면 알림이 다시 표시됨. v7.1, v6.1 은 그대로
+   */
+  const FIN = () => !!(document.body && (document.body.classList.contains('ver-7-2') || document.body.classList.contains('ver-6-2')));
+  const RES = ['수리함', '부품 교체함', '이상 없음'];
+  const finBox = R => `<div class="rq61-pick rq61-res ds-chips"><span class="rq61-pl">현장 결과</span>${RES.map(r => `<button type="button" class="ds-chip is-line" data-ca="res" data-who="${r}" aria-pressed="${R.res === r}">${r}</button>`).join('')}</div>`
+    + `<div class="rq61-fin"><button type="button" class="btn btn-accent is-xs" data-ca="fin">조치 완료 확인</button></div>`;
+  const finSub = (R, cur, nx) => cur === 2 ? `관제사 확인${R.res ? `, ${esc61(R.res)}` : ''}${nx ? `, ${nx} 재측정으로 다시 확인` : ''}` : '현장 결과를 듣고 관제사가 확인';
+  // 결과 칩, [조치 완료 확인] — 바뀌었으면 true
+  function finish(R, ca, v){
+    if(!R || R.st !== 'work') return false;
+    if(ca === 'res'){ R.res = R.res === v ? '' : v; return true; }
+    if(ca === 'fin'){ R.st = 'done'; R.t3 = tNext(R); (R.log = R.log || []).push([R.t3, `조치 완료 확인${R.res ? `, ${R.res}` : ''}`]); return true; }
+    return false;
+  }
   function steps(R, ui){
     if(!R) return '';
     const st = WORD[R.st] ? R.st : 'wait', ord = ['wait', 'work', 'done'], cur = ord.indexOf(st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
@@ -92,8 +108,11 @@
     return `<ol class="mwp-steps is-full is-${st} ct-steps">`
       + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}, 고른 조치 ${(R.how || cts).length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
       + li(cl(0), WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
-      + li(cl(1), WORD.work, '', cur === 1 ? `현장에서 조치${nx ? `, ${nx} 재측정으로 확인` : ''}` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작')
-      + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx ? nx + ' ' : '다음 '}재측정이 정상이면 자동으로 닫힘`)
+      + (FIN()
+        ? li(cl(1), WORD.work, cur > 1 ? '' : '', cur === 1 ? '현장에 결과를 묻고 확인' : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? finBox(R) : '')
+          + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', finSub(R, cur, nx))
+        : li(cl(1), WORD.work, '', cur === 1 ? `현장에서 조치${nx ? `, ${nx} 재측정으로 확인` : ''}` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작')
+          + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx ? nx + ' ' : '다음 '}재측정이 정상이면 자동으로 닫힘`))
       + '</ol>';
   }
   /*
@@ -112,6 +131,7 @@
       if(ca === 'type'){ ui.ctType = i; ui.whyType = null; o.render(); focusIn('[data-ctin]'); return; }
       if(ca === 'whytype'){ ui.whyType = i; ui.ctType = null; o.render(); focusIn('[data-whyin]'); return; }
       ui.ctType = ui.whyType = null;
+      if(ca === 'res' || ca === 'fin'){ if(finish(g.R, ca, b.dataset.who)) o.save(g); o.render(); return; }   // [12/21 v7.2]
       if(apply(g.R, i, ca, b.dataset.who)){ settle(g.R); o.save(g); }
       o.render();
     });
@@ -126,5 +146,5 @@
       o.render();
     });
   }
-  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM};
+  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, finBox, finSub, finish};
 })();

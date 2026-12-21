@@ -112,6 +112,7 @@
   const RANK = {crit:3, warn:2, done:1, ok:0};
   // [12/08] v6.1(body.ver-7 ver-6-1) — 레이아웃은 v6, 공용 CSS 와 알림 데이터(사진, 조치 제안 표, 조치 요청 기록)는 v7 과 같게. V7 은 레이아웃, D7 은 데이터
   const V61 = document.body.classList.contains('ver-6-1');
+  const FIN72 = document.body.classList.contains('ver-6-2');   // [12/21 v6.2] 12/18 클라이언트 회신: 관제사가 결과를 듣고 [조치 완료 확인]으로 닫음(재측정 자동 닫힘 없음)
   const V7 = document.body.classList.contains('ver-7') && !V61;
   const D7 = V7 || V61;
   // [12/09 디자이너] v6.1 — 미션 이름 앞에 상단 탭과 같은 미션 번호(M1). 번호 표는 mission-tabs-v6.js 가 뒤에 읽혀 aprism:mission-no 때 다시 그린다
@@ -207,13 +208,16 @@
     const add = rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
     const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
       + step(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' ? add : ''}`)
-      + step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '')
-      + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`);
+      + (FIN72   /* [12/21 v6.2] 관제사가 현장 결과를 듣고 [조치 완료 확인](req-contact-v7.js FIN, 관제 팝오버와 같은 부품) */
+        ? step(cl(1), RQ_WORD.work, '', cur === 1 ? '현장에 결과를 묻고 확인' : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? window.APRISM_CT.finBox(R) + add : '')
+          + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', window.APRISM_CT.finSub(R, cur, nx))
+        : step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '')
+          + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`));
     const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
     const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, { face: true }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}${R.st !== 'done' ? `<time class="rq61-bt" data-el0="${(R.st === 'work' && R.tw) || R.t0 || Date.now()}">${elT((R.st === 'work' && R.tw) || R.t0)}</time>` : ''}</span>`;   // [12/10 디자이너] 경과 시간은 진행 배지 안, 지금 단계가 시작된 때부터
     const help = R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음'
-      : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
-    const main = R.st === 'wait' ? 'btn-secondary' : 'btn-accent';   // 연락 중에는 연락 줄 버튼이 주요 행동, 연락이 끝나면 아래 버튼
+      : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (FIN72 ? (R.st === 'done' ? `${R.t3 || ''} 관제사 확인으로 닫힘, ${nx} 재측정에서 다시 넘으면 다시 표시` : '이 건은 현장 결과를 듣고 [조치 완료 확인]') : R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
+    const main = R.st === 'wait' || (FIN72 && R.st === 'work') ? 'btn-secondary' : 'btn-accent';   // [12/21 v6.2] 현장 조치 중에는 [조치 완료 확인]이 주요 행동(파랑 하나)   // 연락 중에는 연락 줄 버튼이 주요 행동, 연락이 끝나면 아래 버튼
     return `<div class="dl ds-delta-card is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
         <p class="rq61-lead">${sug[0]}</p>
         <ol class="mwp-steps is-full is-${R.st}">${steps}</ol>
@@ -272,7 +276,7 @@
   const key7 = id => { const a = S7 && S7.list.find(x => x.id === id); if(!a) return null; const mi = M.findIndex(m => m.mis === a.mission); return mi >= 0 && M[mi].r[a.detect] ? mi + '|' + a.detect + '|' + a.wp : null; };
   function hPut(key){ if(!D7) return; const R = REQ[key], [mi, k, w] = key.split('|');
     if(S7){ const id = S7.req.find(M[+mi].mis, k, w); if(!id) return;
-      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, tw:R.tw, next:R.next} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
+      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, tw:R.tw, next:R.next, res:R.res} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
       return; }
     const l = hRead().filter(e => !hSame(e, key));
     if(R) l.push({mis:M[+mi].mis, k, wp:w, t:R.t, t2:R.t2, t3:R.t3, acts:R.acts, memo:R.memo, who:R.who, st:R.st, src:R.src || 'sf'}); hWrite(l); }
@@ -287,7 +291,7 @@
         const t = (e.t || '').slice(0, 5); seen[key] = 1; setT(mi, k, w, t);
         REQ[key] = {st:e.st || 'wait', t, t2:e.t2, t3:e.t3, acts:e.how || [], memo:e.memo || '', who:e.to || '현장 작업자', src:e.src};
         if(V61){ const R = REQ[key];   // [12/10 v6.1] 연락 줄이 없는 기록(관제에서 요청)은 고른 조치에서 만든다. 5초 자동 넘김 없음(직접 연락)
-          R.contacts = e.contacts || (FB ? [] : ctFrom(mi, k, R.acts, R.st)); R.log = e.log || (FB ? [] : [[t, `조치 요청, 연락 ${R.contacts.length}곳`]]); R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; }
+          R.contacts = e.contacts || (FB ? [] : ctFrom(mi, k, R.acts, R.st)); R.log = e.log || (FB ? [] : [[t, `조치 요청, 연락 ${R.contacts.length}곳`]]); R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; R.res = e.res; }
         else if(REQ[key].st === 'wait'){ if(!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000); }
         else if(reqT[key]){ clearTimeout(reqT[key]); delete reqT[key]; } });
       Object.keys(REQ).forEach(key => { if(seen[key]) return; const [mi0, k, w] = key.split('|'); clearTimeout(reqT[key]); delete reqT[key]; delete REQ[key]; setT(+mi0, k, w, undefined); });
@@ -328,6 +332,7 @@
   }
   // [12/10 v6.1] 연락 줄 하나의 동작 — why 못 한 이유(12/14), whytype 이유 직접 입력, call 전화 걸기(12/14 버튼 뺌, 예전에 저장된 "거는 중" 줄만), ok 전달함, fail 못 함, retry 다시 연락, who 받은 사람, type 직접 입력, skip 건너뛰기
   function ctAct(key, i, ca, who){
+    if(ca === 'res' || ca === 'fin'){ const R = REQ[key]; if(window.APRISM_CT.finish(R, ca, who)){ hPut(key); if(ca === 'fin') toast(`${reqName(key)} 조치 완료 확인됨`); } render(); return; }   // [12/21 v6.2]
     const R = REQ[key], c = R && R.contacts[i]; if(!c) return;
     const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
     if(ca === 'type'){ ctType = i; render(); const q = v.querySelector('[data-ctin]'); if(q) q.focus(); return; }
@@ -1260,7 +1265,7 @@
   // 시연 — 다른 미션에 새 위험이 들어온 상태(레일 점 깜빡임 · 새로 표시). 화면에는 단추를 두지 않고 콘솔에서 부른다(APRISM_SAFETY.fire · reset)
   //   [11/10 v7] v7 에서는 뺐다 — 관제에 없는 알림(WP-104 변압기)이라 네 화면이 같은 알림을 본다는 규칙과 어긋난다(디자이너). v6 · v5 는 그대로
   // [12/10 v6.1 Figma 3332:2601 7] 재측정 정상 → 조치 완료(시연: 콘솔 APRISM_SAFETY.remeasure() 또는 주소 ?remeasure=1). 현장 조치 중인 건만
-  function remeasure(){ Object.keys(REQ).forEach(key => { const R = REQ[key]; if(!R || R.st !== 'work') return;
+  function remeasure(){ if(FIN72) return; Object.keys(REQ).forEach(key => { const R = REQ[key]; if(!R || R.st !== 'work') return;   // [12/21 v6.2] 관제사 확인으로만 닫음
     R.st = 'done'; R.t3 = String(R.next || '오늘 14:00').replace(/^오늘\s*/, ''); (R.log = R.log || []).push([R.t3, '재측정 정상, 조치 완료']); hPut(key); toast(`${reqName(key)} 재측정 정상, 조치 완료`); }); }
   window.APRISM_SAFETY = S7 ? { reset(){ mapF = {}; init(); dt = null; render(); }, remeasure } : {
     fire(){ if(fired) return; fired = true; newSeen = false; if(scope===1) scope = 0; M[NEWR[0]].r[NEWR[1]] = NEWR[2].slice(); toasts.unshift({mi:NEWR[0], k:NEWR[1]}); render(); },
