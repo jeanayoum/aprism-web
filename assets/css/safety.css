@@ -622,6 +622,10 @@ body.ver-6-1 .sf .hist .hi.is-next > span:nth-child(2) { color: var(--text-terti
 /* [12/15 디자이너] v6.1 측정 이력 목록 = 알림센터 알림 표(공통 .ds-table-head, .ds-table-row: 줄 40, 아래 구분선, 위험, 주의 왼쪽 띠 4와 아이콘, 위험 줄 면 색). 판정 칩 칸 없음 */
 body.ver-6-1 .sf .lvB .h61-tb { display: flex; flex-direction: column; min-height: 0; margin-bottom: var(--space-12); border-radius: var(--radius-8); background-color: var(--bg-inset); overflow: hidden; }   /* 목록 면 = 관제 알림 목록 면 */
 :root[data-theme="light"] body.ver-6-1 .sf .lvB .h61-tb { background-color: var(--bg-map-chip); }
+/* [12/21 v6.2 디자이너] 라운딩 통일 — 감지 상세 판(.lvA, .lvB 4) 줄의 모서리를 4 로: 측정 이력 목록 면(8 이던 것, 판보다 커서 아래 기간 칸 4 와 어긋남), 옆에 붙은 DELTA 조치 진행 카드(--ds-delta-radius 8)와 그 버튼 줄 아래 모서리 */
+body.ver-6-2 .sf .lvB .h61-tb { border-radius: var(--radius-4); }
+body.ver-6-2 .sf .dl.ds-delta-card { border-radius: var(--radius-4) !important; }
+body.ver-6-1.ver-6-2 .sf .dl > .rq61-foot { border-radius: 0 0 var(--radius-4) var(--radius-4); }
 body.ver-6-1 .sf .lvB .h61-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 body.ver-6-1 .sf .lvB .h61-tb .h61-row { padding-left: var(--space-16) !important; padding-right: var(--space-16) !important; }   /* 좁은 판이라 알림센터 20 → 16 */
 body.ver-6-1 .sf .lvB .h61-tb .ds-table-head { padding-right: var(--space-16) !important; }

@@ -206,10 +206,10 @@
     const others = R.st !== 'wait' ? preList(mi, key) : [];
     const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div><time class="ms-t">${t || ''}</time></li>`;
     const add = rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
-    const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
-      + step(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' ? add : ''}`)
+    const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '')   /* [12/21 v6.2 디자이너] 조치 추가는 단계를 따라다니지 않고 조치 요청 아래 한 곳(고른 조치에 더함, 더하면 연락 중으로) */
+      + step(cl(0), RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' && !FIN72 ? add : ''}`)
       + (FIN72   /* [12/21 v6.2] 관제사가 현장 결과를 듣고 [조치 완료 확인](req-contact-v7.js FIN, 관제 팝오버와 같은 부품) */
-        ? step(cl(1), RQ_WORD.work, '', cur === 1 ? '현장 결과 입력' : cur > 1 ? '' : '연락이 끝나면 시작', cur === 1 ? window.APRISM_CT.finBox(R) + add : '')
+        ? step(cl(1), RQ_WORD.work, '', cur === 1 ? '현장 결과 입력' : cur > 1 ? '' : '연락이 끝나면 시작', cur === 1 ? window.APRISM_CT.finBox(R) : '')
           + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', window.APRISM_CT.finSub(R, cur, nx))
         : step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '')
           + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`));
