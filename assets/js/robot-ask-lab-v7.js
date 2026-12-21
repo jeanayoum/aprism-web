@@ -655,7 +655,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         '<div class="rsim-row" data-row="sim"><span class="rsim-lbl">알림</span></div>' +
         '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
           '<span class="rsim-grp is-end"><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button></span></div>' +
-        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span>' + (V72 ? '<button type="button" data-at="top">상단 중앙</button>' : '<button type="button" data-at="talk">상단 중앙</button>') + '<button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button></span></div>';
+        (V72 ? '' :   // [12/21 디자이너] v7.2 는 카드 자리 확정(상단 중앙 카드) — 질문 표시 줄을 뺌(주소 ?at= 로만 바꿈)
+        '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">상단 중앙</button><button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button></span></div>');
       var chips = rs.querySelector(".rsim-chips"), simRow = lab.querySelector('[data-row="sim"]');
       Array.prototype.forEach.call(chips.querySelectorAll(".rsim-dsim"), function (g) { simRow.appendChild(g); });
       lab.querySelector('[data-row="state"]').appendChild(chips);
