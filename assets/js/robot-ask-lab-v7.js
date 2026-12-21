@@ -128,6 +128,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       // 지점에서 재던 중이면 지점 바로 앞(보이지 않는 거리)에 세움 — 일시정지는 "지점 위 = 지나감"으로 세어, 재지도 못한 지점이 완료로 바뀌고 진행률이 뛰었음(7/20 → 8/20)
       var rr = window.APRISM_RR; if (wasMeasure && rr && rr.ready()) { rr.set(Math.max(0, rr.get() - rr.total() * 0.0005)); }
     }   // [12/09] 답을 기다리는 동안 로봇은 멈춤 — 상태도 일시정지로(예전엔 멈춘 채 "이동 중", "측정 중"으로 남음). 답을 고르면 act 가 그 답의 상태로
+    if (onMap && V72 && window.APRISM_MAP_FOCUS_BOT) { window.APRISM_MAP_FOCUS_BOT(); }   // [12/21 v7.2 디자이너] 질문한 로봇을 지도 가운데로(다른 곳을 보고 있었어도)
     qs.push(q);
     place();
     beep();

@@ -3321,6 +3321,12 @@
   }
   // [12/08] 로봇 질문 팝오버가 둘 자리를 못 찾으면 각도, 배율은 그대로 두고 보는 지점만 로봇으로 옮김
   window.APRISM_MAP_CENTER_BOT = function () { if (onLane && renderer) { glide(yaw, pitch, zoom, onLane.here.clone()); } };
+  // [12/21 v7.2 디자이너] 로봇 질문이 뜨면 관제사가 다른 곳(다른 층, 다른 자리)을 보고 있어도 질문한 로봇을 화면 가운데로 — 각도, 배율은 그대로, 층이 다르면 로봇 층으로 옮긴 뒤
+  window.APRISM_MAP_FOCUS_BOT = function () {
+    if (!onLane || !renderer || !onLane.here) { return; }
+    var f = onLane.floor, go = function () { if (onLane && onLane.here) { glide(yaw, pitch, zoom, onLane.here.clone(), 600); } };
+    if (f && f !== "stair" && f !== floorNow && floorOf(f)) { goFloor(f); setTimeout(go, 1300); } else { go(); }
+  };
 
   // 우측 카드에서 상태를 그대로 읽어 온다. 값을 두 군데 적어 두면 언젠가 어긋난다.
   function botFacts(card) {
