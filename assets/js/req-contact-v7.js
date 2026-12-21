@@ -89,6 +89,9 @@
    *   현장 조치 중에 관제사가 현장 결과를 듣고 결과 칩(고르지 않아도 됨) + [조치 완료 확인]으로 닫음. 닫은 뒤 다음 재측정에서 다시 넘으면 알림이 다시 표시됨. v7.1, v6.1 은 그대로
    */
   const FIN = () => !!(document.body && (document.body.classList.contains('ver-7-2') || document.body.classList.contains('ver-6-2')));
+  // [12/21 v7.2, v6.2 디자이너] 단계 이름 = 아직 전은 이름만, 지금은 ~ 중, 지나가면 ~ 완료(마지막 단계는 아직 전 '완료 확인')
+  const LAB = [['연락', '연락 중', '연락 완료'], ['현장 조치', '현장 조치 중', '현장 조치 완료'], ['완료 확인', '조치 완료', '조치 완료']];
+  const lab = (n, cur) => LAB[n][n > cur ? 0 : n === cur ? 1 : 2];
   const RES = ['수리함', '부품 교체함', '이상 없음'];
   const finBox = R => `<div class="rq61-fcard is-light-scope is-dark-scope"><b class="rq61-ft">현장 결과 입력</b><div class="rq61-pick rq61-res ds-chips">${RES.map(r => `<button type="button" class="ds-chip" data-ca="res" data-who="${r}" aria-pressed="${R.res === r}">${r}</button>`).join('')}</div>`
     + `<div class="rq61-fin"><button type="button" class="btn btn-accent is-xs" data-ca="fin">조치 완료 확인</button></div></div>`;
@@ -107,10 +110,10 @@
     const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div><time class="ms-t">${t || ''}</time></li>`;
     return `<ol class="mwp-steps is-full is-${st} ct-steps">`
       + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}, 고른 조치 ${(R.how || cts).length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
-      + li(cl(0), FIN() && cur > 0 ? '연락 완료' : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
+      + li(cl(0), FIN() ? lab(0, cur) : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
       + (FIN()
-        ? li(cl(1), WORD.work, cur > 1 ? '' : '', cur === 1 ? '' : cur > 1 ? '' : '연락이 끝나면 시작', cur === 1 ? finBox(R) : '')
-          + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', finSub(R, cur, nx))
+        ? li(cl(1), lab(1, cur), cur > 1 ? '' : '', cur === 1 ? '' : cur > 1 ? '' : '연락이 끝나면 시작', cur === 1 ? finBox(R) : '')
+          + li(cl(2), lab(2, cur), cur === 2 ? R.t3 : '', finSub(R, cur, nx))
         : li(cl(1), WORD.work, '', cur === 1 ? `현장에서 조치${nx ? `, ${nx} 재측정으로 확인` : ''}` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작')
           + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx ? nx + ' ' : '다음 '}재측정이 정상이면 자동으로 닫힘`))
       + '</ol>';
@@ -161,5 +164,5 @@
     el.addEventListener('mouseenter', stop); el.addEventListener('mouseleave', go); el._acOff = off;
     if(!el.matches(':hover')) go();
   }
-  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, finBox, finSub, finish, autoClose};
+  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, lab, finBox, finSub, finish, autoClose};
 })();
