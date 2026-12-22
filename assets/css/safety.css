@@ -862,5 +862,5 @@ body.ver-6-2 .sf .lvB .h61-tb .ds-table-row[data-sev="warning"] > .h61-v { color
 body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok { background: color-mix(in srgb, var(--color-gray-50) 18%, transparent); }
 :root[data-theme="light"] body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok { background: var(--color-gray-300); }
 body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok .ds-zone-lab { color: var(--text-primary); }
-/* [12/22 v6.2] 판정+영상 칸 라이브 배지 = 개요 머리 라이브 배지와 같은 부품, 머리 줄 오른쪽 끝 */
-body.ver-6-2 .sf .jx .jrow > .jlive { margin-left: auto; flex: none; }
+/* [12/22 v6.2] 판정+영상 칸 라이브 배지 = 개요 머리 라이브 배지와 같은 부품, 규칙 "라이브 배지는 라이브인 범위의 왼쪽 위" → 머리 줄 맨 앞(지점 번호 왼쪽) */
+body.ver-6-2 .sf .jx .jrow > .jlive { flex: none; }
