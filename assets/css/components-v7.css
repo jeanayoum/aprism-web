@@ -2523,6 +2523,11 @@ body.ver-6-2 .sf .mwp-steps > li > .rq61-undo { position: absolute; top: calc(va
 body.ver-7-2 .ma-req { position: relative; }
 body.ver-7-2 .ma-req > .ma-req-actions { position: absolute; top: calc(var(--space-2) * -1); right: var(--space-4); display: block; }
 body.ver-7-2 .ma-req > .ma-req-actions > .rq61-undo { width: auto; }
+/* [12/22 v7.2 디자이너] 조치 완료 확인 뒤 팝오버가 닫힐 때까지 남은 시간 막대(req-contact-v7.js autoClose) — 로봇 질문 .ask-done-bar 와 같은 2px 줄 */
+body.ver-7 .ct-close-bar { position: absolute; left: var(--space-8); right: var(--space-8); bottom: 0; height: 2px; background: var(--border-default); pointer-events: none; }
+body.ver-7 .ct-close-bar > i { display: block; height: 100%; background: var(--text-secondary); transform-origin: left center; }
+body.ver-7 .ct-close-bar.is-run > i { animation: ct-close-run var(--ct-close-ms, 3000ms) linear forwards; }
+@keyframes ct-close-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* [12/21 디자이너] [조치 완료 확인]은 단계 글 칸 너비만큼 쭉(이 단계에서 할 일 하나) */
 :is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-fin > .btn { width: 100%; justify-content: center; }
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > [data-ca="skip"]:hover { color: var(--text-primary); }   /* [12/14] [건너뛰기]도 [기록 추가]처럼 회색 글자(파랑은 주요 행동 하나) */
