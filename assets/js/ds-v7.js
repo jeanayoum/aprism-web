@@ -687,7 +687,7 @@ window.APRISM_HIST = (function () {
     const COL = {crit:tok('--status-critical-icon-subtle'), warn:tok('--status-warning-icon'), ok:tok('--text-tertiary'), t1:tok('--text-primary'), t2:tok('--text-secondary'), t3:tok('--text-tertiary'), track:tok('--bg-selected'), band:tok('--color-gray-500')};
     (root || document).querySelectorAll('.ds-history-graph[data-hg]').forEach(el => {
       const o = JSON.parse(decodeURIComponent(el.dataset.hg)), W = el.clientWidth, H = el.clientHeight; if(!W || !H) return;
-      const L = 44, R = 64, T = 30, B = 24, n = o.pts.length, LINE = tok('--comp-chart-series-1');
+      const L = 44, R = 64, T = 30, B = 24, n = o.pts.length, LINE = o.mono ? tok('--text-secondary') : tok('--comp-chart-series-1');   /* [12/22 안전진단 v6.2] o.mono: 선은 회색(정상은 회색, 색은 넘은 점에만), 오늘 점은 단계 색 */
       const lims = o.cnt ? [1] : o.range ? [o.range[0], o.range[1], o.c] : [o.w, o.c];
       const vs = o.pts.map(p => p[1]).concat(lims), mn = Math.min(...vs), mx = Math.max(...vs), pd = (mx - mn) * .15 || 1;
       const lo = o.cnt ? 0 : Math.max(0, mn - pd), hi = o.cnt ? 2 : mx + pd;
@@ -733,10 +733,10 @@ window.APRISM_HIST = (function () {
         // 조치 기록이 있으면 2줄 = 그때 조치, 지난 기록이면 3줄 = '눌러서 그때 영상'(글자 폭 재기가 글꼴에 따라 어긋나 같은 줄에 두지 않음)
         /* 2026-11-19 '눌러서 그때 영상' 글자 삭제(사용자 지시), 누르면 그때 영상은 그대로 */ const l2 = ac ? ac.a : '', l3 = '', w2 = ac ? mw(l2, '500 13px "SUIT Variable", SUIT, sans-serif') + 16 : 0;
         const w = Math.ceil(Math.max(12 + tw + 12 + 8 + 4 + jw + 12, 12 + w2 + 12)), bh = ac ? (l3 ? 66 : 48) : 28, bx = Math.max(L - 8, Math.min(W - R + 8 - w, px - w / 2)), by = Math.max(2, py - bh - 16), dx0 = bx + 12 + tw + 12;
-        ov.innerHTML = TIP2 ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${LINE}" stroke="#F7F8FA" stroke-width="2.5"/>` : `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w}" height="${bh}" rx="4" fill="#F7F8FA"/>` + tx(bx + 12, by + 19, 14, '#3A4150', lab, {w:600})
+        ov.innerHTML = TIP2 ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${o.mono ? (k === 'ok' ? COL.t1 : COL[k]) : LINE}" stroke="${o.mono && k === 'ok' ? '#2c3443' : '#F7F8FA'}" stroke-width="2.5"/>` : `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w}" height="${bh}" rx="4" fill="#F7F8FA"/>` + tx(bx + 12, by + 19, 14, '#3A4150', lab, {w:600})
           + `<circle cx="${(dx0 + 4).toFixed(1)}" cy="${(by + 14).toFixed(1)}" r="4" fill="${k === 'ok' ? '#8F97A5' : COL[k]}"/>` + tx(dx0 + 12, by + 19, 13, '#3A4150', jl, {w:500})
           + (ac ? tx(bx + 12, by + 39, 13, '#5A6376', l2, {w:500}) + (l3 ? tx(bx + 12, by + 57, 13, '#2F6FD0', l3, {w:600}) : '') : '')
-          + `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${LINE}" stroke="#F7F8FA" stroke-width="2.5"/>`;
+          + `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${o.mono ? (k === 'ok' ? COL.t1 : COL[k]) : LINE}" stroke="${o.mono && k === 'ok' ? '#2c3443' : '#F7F8FA'}" stroke-width="2.5"/>`;
         svg.style.cursor = 'default';
         if(TIP2) tip2(i, px, py, q, k, ac); };
       /* [12/10] 안전진단 v6.1 말풍선(HTML 판) — 예전 SVG 말풍선은 날짜와 값이 한 덩이, 판정이 끝에 작게, 조치 흐름이 긴 한 줄, 오늘 구분 없음, 기준과의 거리 없음
@@ -776,13 +776,13 @@ window.APRISM_HIST = (function () {
       // 2026-11-19 사용자: 그래프는 호버만, 클릭(그때 영상 창)과 포커스(흰 테) 없음. past()는 쓰지 않음
       svg.addEventListener('click', e => e.stopPropagation());
       // 2026-11-19 사용자: 처음엔 말풍선 없이 오늘 점만 조금 크게, 호버 때만 말풍선, 그래프 밖으로 나가면 처음 모습
-      const rest = () => { delete el.dataset.sel; if(tipEl) tipEl.hidden = true; const [px, py] = P[n - 1]; ov.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${LINE}" stroke="#F7F8FA" stroke-width="2"/>`; };
+      const rest = () => { delete el.dataset.sel; if(tipEl) tipEl.hidden = true; const [px, py] = P[n - 1], k = stOf(o.pts[n - 1][1]); ov.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${o.mono ? (k === 'ok' ? COL.t1 : COL[k]) : LINE}" stroke="${o.mono && k === 'ok' ? '#2c3443' : '#F7F8FA'}" stroke-width="2"/>`; };
       svg.addEventListener('pointerleave', rest);
       rest();
     });
   }
   function html(x, per, o){   // o.compact — 좁은 칸(안전진단 v6.1 상세): 기간 고르기를 기본 크기 구간 전환(항목 24)으로, 큰 크기(.is-l, 칸 최소 80)는 넓은 그래프용
-    const ser = series(x, per);
+    const ser = series(x, per); if(x && x.mono) ser.mono = 1;   // [12/22] 회색 선 꼴(안전진단 v6.2)은 그리기 자료에 실어 보냄
     const bar = `<div class="ds-seg${o && o.compact ? '' : ' is-l'} ds-history-range" role="group" aria-label="기간">${Object.keys(HP).map(p => `<button type="button" data-hpp="${p}" class="ds-tab${per === p ? ' on' : ''}" aria-pressed="${per === p}">${p}</button>`).join('')}</div>`;
     return `<div class="ds-history">${bar}${o && o.note ? `<span class="ds-history-note">${o.note}</span>` : ''}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div>`;
   }

@@ -565,7 +565,7 @@
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
     const H8 = V61 && window.APRISM_HIST ? (() => { const cd = COND[k], numOf = q => { const mm = String(q || '').match(/-?\d+(?:\.\d+)?/); return mm ? +mm[0] : NaN; };
-      const o = {k, wp, st: st === 'done' ? 'crit' : st, t: x[3] || '', hist: hist.slice(0, 3), todayAct: RQ ? rqLine(RQ) : st === 'done' ? RQ_DONE : '요청 전'};
+      const o = {k, wp, mono: FIN72, st: st === 'done' ? 'crit' : st, t: x[3] || '', hist: hist.slice(0, 3), todayAct: RQ ? rqLine(RQ) : st === 'done' ? RQ_DONE : '요청 전'};
       if(k === '안전감지') Object.assign(o, {g:'count', v: st === 'ok' || st === 'plan' ? 0 : 1});
       else if(k === '계기인식') Object.assign(o, {range:[.6, .8], c:.85, v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])});
       else if(cd) Object.assign(o, {w:cd[2], c:cd[3], u:cd[4], v: isNaN(numOf(x[1])) ? (cd[2] * .8) : numOf(x[1])});
