@@ -176,7 +176,7 @@
   let logEdit = null, ctType = null, whyType = null;   // 기록 추가 입력 중인 요청 열쇠, 받은 사람 직접 입력 중인 줄 번호
   // 연락 줄 하나. 할 일이 남은 줄(open)만 면, 주의 띠, 버튼으로 강조하고 끝난 줄은 글 한 줄로 낮춤. lead = 화면에서 단 하나의 주요 버튼(파랑)을 받을 줄
   // [12/15] 연락 줄은 공통 부품(req-contact-v7.js, 관제 팝오버와 같이 씀)
-  const ctRow = (c, i, lead) => window.APRISM_CT.row(c, i, lead, {ctType, whyType});
+  const ctRow = (c, i, lead, stuck) => window.APRISM_CT.row(c, i, lead, {ctType, whyType, stuck});
   /*
    * [12/10 디자이너] 조치 진행은 단계가 보이는 꼴(공통 처리 단계 .mwp-steps.is-full) — 조치 시작 → 연락 중 → 현장 조치 중 → 조치 완료.
    *   판은 반대색(흰 판) 대신 놓인 화면 색(.ds-delta-card 의 bg/raised). 지금 고를 것(연락 줄 버튼, 연락이 끝나면 아래 버튼)만 강조하고 나머지는 회색 글
@@ -208,7 +208,7 @@
     const add = rest.length && R.st !== 'done' ? `<div class="rq61-add">${FIN72 ? '' : '<span class="rq61-al">조치 추가</span>'}<div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
     const undoBtn72 = () => `<button type="button" class="btn btn-ghost is-xs rq61-undo is-drain" data-rqundo="${esc61(key)}" style="--drain-at:-${Math.max(0, 5000 - (undo72.until - Date.now()))}ms">되돌리기</button>`;   // [12/21 v6.2] 다시 그려도 남은 시간부터 줄어듦
     const steps = step('is-past', '조치 요청', FIN72 ? (undo72 && undo72.key === key && undo72.until > Date.now() && R.st === 'wait' ? 'UNDO' : '') : R.t, `${esc61(me)}${FIN72 ? '' : `, 고른 조치 ${cts.length}건`}${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '')   /* [12/21 v6.2 디자이너] 조치 추가는 단계를 따라다니지 않고 조치 요청 아래 한 곳(고른 조치에 더함, 더하면 연락 중으로) */
-      + step(cl(0), FIN72 ? window.APRISM_CT.lab(0, cur) : RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' && !FIN72 ? add : ''}`)
+      + step(cl(0), FIN72 ? window.APRISM_CT.lab(0, cur) : RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead, window.APRISM_CT.stuck && window.APRISM_CT.stuck(R))).join('')}</ol>${R.st === 'wait' && !FIN72 ? add : ''}`)
       + (FIN72   /* [12/21 v6.2] 관제사가 현장 결과를 듣고 [조치 완료 확인](req-contact-v7.js FIN, 관제 팝오버와 같은 부품) */
         ? step(cl(1), window.APRISM_CT.lab(1, cur), '', '', cur === 1 ? window.APRISM_CT.finBox(R) : '')
           + step(cl(2), window.APRISM_CT.lab(2, cur), cur === 2 ? R.t3 : '', window.APRISM_CT.finSub(R, cur, nx))

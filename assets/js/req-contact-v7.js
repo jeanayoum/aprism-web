@@ -24,11 +24,11 @@
     const btn = (ca, l, main) => `<button type="button" class="btn ${main ? 'btn-accent' : 'btn-secondary'} is-xs" data-ct="${i}" data-ca="${ca}">${l}</button>`;
     const ic = `<span class="rq61-ic i i-16" style="--i:var(${CT_IC[c.mode] || CT_IC.msg})" aria-hidden="true"></span>`;
     if(c.st === 'done') return `<li class="rq61-ct is-done">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">전달함${c.by ? `, ${esc61(c.by)}` : `, ${esc61(how)}`}</span></div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
-    if(c.st === 'fail'){   /* [12/22 v7.2 디자이너] 전달함이 없어 [다시 연락]만 남으면(lead) 할 일 줄과 같은 흰 카드, 여러 줄 중 일부만 못 함이면 끝난 줄(어두운 카드) */ /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
+    if(c.st === 'fail'){   /* [12/22 v7.2 디자이너] 남은 길이 [다시 연락]뿐이면(ui.stuck, 모든 줄이 못 함) 못 함 줄 모두 할 일 줄과 같은 흰 카드, 파랑은 첫 줄(lead) 하나. 다른 줄이 아직 연락 전이면 끝난 줄(어두운 카드) */ /* [12/14 디자이너] 못 함 뒤 줄 안에 이유 칩 — 고르면 보조 줄과 기록에 남고 칩은 사라짐, 안 골라도 [다시 연락] 그대로 */
       /* [12/14 디자이너] 한 줄: 이유 테 칩(.is-line, 선택 값) → [다시 연락] 버튼(행동, 이 줄 말고 할 일이 없으면 파랑) → [+ 직접 입력](누르면 칸이 줄 오른쪽 끝까지). 이유를 고르면 칩은 사라지고 [다시 연락]만 */
       const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
         + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="${FIN() ? '이유, Enter 저장' : 'Enter 저장, Esc 취소'}" aria-label="못 한 이유">` : `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
-      return `<li class="rq61-ct is-fail${FIN() && lead ? ' is-open is-lead is-light-scope is-dark-scope' : ''}">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${FIN() ? '<b class="rq61-failw">못 함</b>' : '못 함'}${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca is-btns">${btn('retry', '다시 연락', lead)}</div>`}</div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
+      return `<li class="rq61-ct is-fail${FIN() && ui.stuck ? ` is-open${lead ? ' is-lead' : ''} is-light-scope is-dark-scope` : ''}">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${FIN() ? '<b class="rq61-failw">못 함</b>' : '못 함'}${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca is-btns">${btn('retry', '다시 연락', lead)}</div>`}</div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
     }
     let st, act;
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
@@ -75,6 +75,8 @@
     if(i < 0) i = cts.findIndex(c => c.st === 'fail');
     return i;
   }
+  // [12/22] 남은 길이 다시 연락뿐(연락 중인데 모든 줄이 못 함) — 못 함 줄을 흰 카드로
+  const stuck = R => !!R && R.st === 'wait' && (R.contacts || []).length > 0 && R.contacts.every(c => c.st === 'fail');
   // 고른 조치 → 연락 줄(받는 곳, 수단은 조치 제안 표 셋째 칸)
   function from(rows, acts, st){
     return (acts || []).map(l => { const r = (rows || []).find(([l2]) => l2 === l) || [l, 0, '현장 작업자, 무전 2채널']; return {l, to:r[2], mode:ctMode(r[2]), st: st && st !== 'wait' ? 'done' : 'todo'}; });
@@ -110,7 +112,7 @@
     const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div>${FIN() ? '' : `<time class="ms-t">${t || ''}</time>`}</li>`;
     return `<ol class="mwp-steps is-full is-${st} ct-steps">`
       + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}${FIN() ? '' : `, 고른 조치 ${(R.how || cts).length}건`}${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
-      + li(cl(0), FIN() ? lab(0, cur) : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
+      + li(cl(0), FIN() ? lab(0, cur) : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, Object.assign({stuck: stuck(R)}, ui))).join('')}</ol>` : '')
       + (FIN()
         ? li(cl(1), lab(1, cur), cur > 1 ? '' : '', '', cur === 1 ? finBox(R) : '')
           + li(cl(2), lab(2, cur), cur === 2 ? R.t3 : '', finSub(R, cur, nx))
@@ -169,5 +171,5 @@
     el._acOff = off;
     go();
   }
-  window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, lab, finBox, finSub, finish, autoClose};
+  window.APRISM_CT = { stuck, row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, lab, finBox, finSub, finish, autoClose};
 })();
