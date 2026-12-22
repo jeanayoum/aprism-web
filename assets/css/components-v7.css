@@ -1374,6 +1374,10 @@ body.ver-7 .ds-zone-seg.is-warn .ds-zone-lab { color: var(--status-warning-text)
 body.ver-7 .ds-zone-seg.is-crit .ds-zone-lab { color: var(--status-critical-text); }
 body.ver-7 .ds-zone-seg.is-on .ds-zone-lab { color: var(--ds-zone-ink-on); }
 body.ver-7 .ds-zone-seg.is-on.is-crit .ds-zone-lab { color: var(--color-gray-0); }   /* [12/09] 빨강 면 위는 밝은 글자(노랑, 파랑 면은 짙은 글자) — 장비 셋과 같음 */
+/* [12/22] 회색 꼴 .ds-zone.is-mono: 켜진 정상 칸도 회색(정상은 회색, 색은 신호에만). 기본 파랑 그라데이션은 예전 판 그대로. 첫 쓰임 = 안전진단 v6.2 조치 완료 뒤 라이브 정상 값 */
+body.ver-7 .ds-zone.is-mono .ds-zone-seg.is-on.is-ok { background: color-mix(in srgb, var(--color-gray-50) 18%, transparent); }
+:root[data-theme="light"] body.ver-7 .ds-zone.is-mono .ds-zone-seg.is-on.is-ok { background: var(--color-gray-300); }
+body.ver-7 .ds-zone.is-mono .ds-zone-seg.is-on.is-ok .ds-zone-lab { color: var(--text-primary); }
 body.ver-7 .ds-zone-dots { flex: 1; align-self: stretch; min-width: 0; background: radial-gradient(circle, var(--ds-zone-dot) 0.9px, transparent 1.3px) left center / var(--ds-zone-dot-step) 100% repeat-x; }
 body.ver-7 .ds-zone-seg.is-on .ds-zone-dots { --ds-zone-dot: var(--ds-zone-dot-on); }
 body.ver-7 .ds-zone-ndl { position: absolute; top: calc(var(--space-4) * -1); bottom: var(--space-0); width: var(--space-8); margin-left: calc(var(--space-4) * -1); pointer-events: none; z-index: 1; filter: drop-shadow(0 0 1px var(--color-alpha-gray-950-55)); }
@@ -1422,6 +1426,9 @@ body.ver-7 .ds-limit-axis > span { position: absolute; transform: translateX(-50
  *   그래프 칸이 남은 높이를 채우고, 안의 svg 는 화면 JS 가 칸 크기에 맞춰 그림(안전진단 v8 safety-v8.js drawHG)
  *   쓰는 곳: 감지 상세 판(.ds-detail) */
 body.ver-7 .ds-history { display: flex; flex-direction: column; }
+/* [12/22] 회색 선 꼴(APRISM_HIST 의 o.mono, ds-v7.js): 선과 정상 점 색. 다크 text/secondary, 라이트 border/strong(text/secondary 는 라이트에서 거의 검정, 판 대비 약 3.2:1). 첫 쓰임 = 안전진단 v6.2 */
+body.ver-7 { --ds-hist-mono: var(--text-secondary); }
+:root[data-theme="light"] body.ver-7 { --ds-hist-mono: var(--border-strong); }
 body.ver-7 .ds-history-range { align-self: flex-start; margin: var(--space-4) var(--space-0); }
 body.ver-7 .ds-history-graph { flex: 1; min-height: 0; }
 body.ver-7 .ds-history-note { padding: var(--space-0) var(--space-8); font-size: var(--ds-type-caption-size); line-height: var(--ds-type-caption-line); color: var(--text-tertiary); }   /* [12/10] 기간 아래 정보 글(무엇을 찍었는지, 예: 지점 하루 최고값) — html(x, per, {note}) */

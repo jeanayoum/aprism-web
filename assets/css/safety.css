@@ -858,10 +858,6 @@ body.ver-6-2 .sf .lvB .h61-tb .ds-table-row.h61-row[data-sev] > .ac-stripe { dis
 body.ver-6-2 .sf .lvB .h61-tb .h61-ic { display: none; }
 body.ver-6-2 .sf .lvB .h61-tb .ds-table-row[data-sev="critical"] > .h61-v { color: var(--status-critical-text); }
 body.ver-6-2 .sf .lvB .h61-tb .ds-table-row[data-sev="warning"] > .h61-v { color: var(--status-warning-text); }
-/* [12/22 v6.2] 조치 완료 뒤 라이브 정상 값의 구간 막대: 켜진 정상 칸도 회색(정상은 회색, 색은 신호에만). 컴포넌트 기본 파랑 그라데이션 대신 */
-body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok { background: color-mix(in srgb, var(--color-gray-50) 18%, transparent); }
-:root[data-theme="light"] body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok { background: var(--color-gray-300); }
-body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok .ds-zone-lab { color: var(--text-primary); }
 /* [12/22 v6.2] 판정+영상 칸 라이브 배지 = 개요 머리 라이브 배지와 같은 부품, 규칙 "라이브 배지는 라이브인 범위의 왼쪽 위" → 판 맨 위 한 줄, 다음 줄이 지점 */
 body.ver-6-2 .sf .jx .jtop > .jlv { display: flex; align-items: center; gap: var(--space-4); align-self: flex-start; margin-bottom: calc(var(--space-8) * -1); }   /* 칸 사이 12 에서 8 을 빼 두 줄을 붙임(보이는 간격 약 12) */
 /* [12/22 v6.2 디자이너] 측정 이력 시각 칸: 날짜(10/31, 오늘)는 같은 폭 칸, 시각(HH:MM)은 한 세로선에 */
@@ -879,6 +875,3 @@ body.ver-6-2 .sf .lvB .h61-tb .h61-v { flex-basis: 40px; }
 /* [12/22 v6.2 디자이너] 순서: 지점 줄(칸 제목, 옆 칸 '측정 이력'과 같은 줄) → 구분선 → 라이브 + 측정 시각 → 결과 값. 라이브 줄은 결과 값에 붙임 */
 body.ver-6-2 .sf .jx .jtop > .jlv { margin-bottom: calc(var(--space-8) * -1); }
 body.ver-6-2 .sf .jx .jtop > .jrow { margin-top: calc(var(--space-2) * -1); }   /* 지점 이름 글을 옆 칸 '측정 이력' 제목 글과 같은 높이로(3 아래였음, 토큰 2 만큼 올림) */
-/* [12/22 v6.2] 측정 이력 그래프 회색 선(ds-v7.js APRISM_HIST o.mono): 다크 text/secondary, 라이트 border/strong(text/secondary 는 라이트에서 거의 검정이라 튐, 판 대비 약 3.2:1) */
-body.ver-6-2 { --ds-hist-mono: var(--text-secondary); }
-:root[data-theme="light"] body.ver-6-2 { --ds-hist-mono: var(--border-strong); }
