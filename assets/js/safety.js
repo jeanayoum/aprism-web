@@ -557,9 +557,9 @@
      *   넘었던 측정 사실은 측정 이력 목록과 그래프에 남음. 지금 값은 시안 값(지난 회 정상 값과 같은 셈) */
     const jv62 = !DN ? jv : (() => { const pv = k === '안전감지' ? '0' : isRange ? String((limLo + limHi) / 2) : OKV[k] || pastV(0), lvN = parseFloat(pv);   // 개요 카드, 표의 정상 값(OKV)과 같은 값. 범위 계기는 범위 가운데(정상 사진 바늘 0.70)
       const lv = k === '안전감지' ? '0명' : isNaN(lvN) ? pv : cd ? `${lvN.toFixed(decs)}${cd[4] === '%' ? '%' : cd[4]}` : `${lvN.toFixed(decs)}${vUnit}`;
-      const trk = k === '안전감지' ? (window.ds && ds.equip ? ds.equip([['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']], {label: '장비별 미착용 인원, 모두 0명'}) : '')
+      const trk = k === '안전감지' ? (window.ds && ds.equip ? ds.equip([['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']], {label: '장비별 미착용 인원, 모두 0명, 정상'}) : '')
         : zg && !isNaN(lvN) && window.ds && ds.zone ? ds.zone(Object.assign({v: lvN, st: 'ok', fmt: q => q ? q.toFixed(zd) : '0', label: `${jwhat} ${lv}, 정상`}, zg)) : '';
-      return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b><span class="jvd ok">정상</span></div>${trk}`; })();
+      return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b></div>${trk}`; })();
     const judge = V6 ? `<div class="lvA s1 jx ${DN ? 'ok is-closed is-live-ok' : st}"><div class="jtop">${FIN72 ? '<span class="lvh ds-badge is-plain ds-i-dot is-live jlive" title="영상과 센서를 실시간으로 받는 중">라이브</span>' : ''}<div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv62}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
