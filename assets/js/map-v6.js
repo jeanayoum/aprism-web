@@ -3789,6 +3789,7 @@
    * 알림은 온 쪽으로 되돌려 보내지 않는다 — 두 쪽이 서로를 끝없이 부르는 것을 막는다.
    */
   function chooseWaypoint(id, from) {
+    if (typeof wpBox !== "undefined" && wpBox && wpBox._acOff && id !== chosenWp) { wpBox._acOff(); }   // [12/22] 다른 지점을 열면 앞 지점의 닫힘 타이머를 버림
     chosenWp = id || null;
     alertSide = "";
     alertAim = !!(chosenWp && from === "panel");

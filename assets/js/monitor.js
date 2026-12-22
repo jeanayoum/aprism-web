@@ -1526,6 +1526,7 @@
     }
 
     function open(a) {
+      if (box && box._acOff) { box._acOff(); }   // [12/22] 조치 완료 뒤 닫힘 타이머는 그 알림 몫 — 다른 알림을 열면 버림
       if (V7 && reqBox7 !== undefined) { reqReset7(); }
       opening = true;
       if (a.robot !== activeRobot()) {
