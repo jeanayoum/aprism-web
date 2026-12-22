@@ -546,14 +546,21 @@
       return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}<b>${w2}</b><span>${it[2].split(' ').slice(1).join(' ')}</span></button>`; }).join('')}</div>` : '';
     const actS = RQ ? (V61 ? rqLine(RQ) : RQ_WORD[RQ.st]) : !isHit ? (st==='plan' ? '—' : '필요 없음') : st==='done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';   // 요청 시각은 x[4](data-req 가 적는다)
     const wpNm = isHit ? x[2].split(' ').slice(1).join(' ') : '', wpNo = /^WP-(\d+)/.exec(wp);
-    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), { tone: !DN && (st === 'crit' || st === 'warn') ? st : '', cls: 'jloc-wp', attrs: `role="img" aria-label="${wp}"` }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}<time class="jloc-t">${x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}${DN ? `, <b class="jloc-done"><span class="ds-meas">${RQ.t3 || ''}</span> 조치 완료</b>` : ''}</time></span>` : '';   // 발생시간은 위치 줄 오른쪽(정보 줄에서 옮김)   // [12/10 디자이너] 발생위치는 판정 머리 맨 위(아래 정보 줄에서 뺌)
+    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), { tone: !DN && (st === 'crit' || st === 'warn') ? st : '', cls: 'jloc-wp', attrs: `role="img" aria-label="${wp}"` }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}<time class="jloc-t">${DN ? '' : x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}${DN ? `<b class="jloc-done"><span class="ds-meas">${RQ.t3 || ''}</span> 조치 완료</b>` : ''}</time></span>` : '';   // 발생시간은 위치 줄 오른쪽(정보 줄에서 옮김)   // [12/10 디자이너] 발생위치는 판정 머리 맨 위(아래 정보 줄에서 뺌)
     const jinfo = [['발생위치', `${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}`, ''], [isHit ? '발생시간' : '측정 시간', x[3] || '—', ''], ['조치 상태', actS, ''], ['다음 측정', nextM, '']]
       .filter(([l]) => !(V61 && l === '발생위치')).map(([l, v, c], n) => {
         // [11/23 디자이너] v7 발생위치는 WP-nn 대신 웨이포인트 번호 원(알림 센터 · 관제 알림 목록과 같은 .ds-wp.is-s)
         const m = n === 0 && D7 && window.ds && /^WP-(\d+)\s*(.*)$/.exec(v);
         const h = m ? `<span class="sf-wpv">${window.ds.wp(parseInt(m[1], 10), { small: true, cls: 'sf-wp', attrs: `role="img" aria-label="WP-${m[1]}"` })}<span>${m[2]}</span></span>` : v;
         return `<div><span>${l}</span><b class="${c}" title="${v}">${h}</b></div>`; }).join('');
-    const judge = V6 ? `<div class="lvA s1 jx ${st}${DN ? ' is-closed' : ''}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
+    /* [12/22 v6.2 클라이언트 피드백] 판정+영상 칸은 라이브 — 조치 완료(관제사 확인) 뒤에는 조치되어 정상인 지금 값으로(값, 구간 막대, 보호구 칸, 영상 모두 정상).
+     *   넘었던 측정 사실은 측정 이력 목록과 그래프에 남음. 지금 값은 시안 값(지난 회 정상 값과 같은 셈) */
+    const jv62 = !DN ? jv : (() => { const pv = k === '안전감지' ? '0' : isRange ? String((limLo + limHi) / 2) : pastV(0), lvN = parseFloat(pv);   // 범위 계기는 범위 가운데(정상 사진 바늘 0.70 과 같은 값)
+      const lv = k === '안전감지' ? '0명' : isNaN(lvN) ? pv : cd ? `${lvN.toFixed(decs)}${cd[4] === '%' ? '%' : cd[4]}` : `${lvN.toFixed(decs)}${vUnit}`;
+      const trk = k === '안전감지' ? (window.ds && ds.equip ? ds.equip([['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']], {label: '장비별 미착용 인원, 모두 0명'}) : '')
+        : zg && !isNaN(lvN) && window.ds && ds.zone ? ds.zone(Object.assign({v: lvN, st: 'ok', fmt: q => q ? q.toFixed(zd) : '0', label: `${jwhat} ${lv}, 정상`}, zg)) : '';
+      return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b><span class="jvd ok">정상</span></div><span class="jstd">기준 ${stdK}</span>${trk}`; })();
+    const judge = V6 ? `<div class="lvA s1 jx ${DN ? 'ok is-closed is-live-ok' : st}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv62}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
@@ -583,7 +590,7 @@
     // [12/22 v6.2 클라이언트 피드백] 상세 3칸: 판정+영상(라이브라 '영상 확인' 제목 뺌, 한 판) | 측정 이력(상세 위 끝부터 아래 끝까지) | 조치 진행
     return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${V61 ? ' ds-seg dtab61' : D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
       <div class="dB${FIN72 ? ' is-3c' : ''}">${FIN72 ? `
-        <div class="dBm is-one">${judge}<div class="lvA s2">${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${media}</div></div>
+        <div class="dBm is-one">${judge}<div class="lvA s2">${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${DN ? media.replace(md[1], MD(k, 'ok', mi)[1]) : media}</div></div>
         <div class="dBc"><div class="lvB${H8 ? ' is-h61' : ''}">${histV6}${again}</div></div>` : `
         <div class="dBm">
           ${judge}
@@ -595,8 +602,8 @@
         </div>`}
         <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k, dt.mi + '|' + k + '|' + wp) : reqSide(sug, RQ, nextM)) : side}</div>
       </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}${V61 && bigD && canBig ? `<div class="modal-scrim sf-big" data-bigx="1"><div class="modal sf-big-m" role="dialog" aria-modal="true" aria-labelledby="sfBigT">
-        <div class="modal-head"><div class="modal-titles is-stacked"><h2 class="t-heading-3" id="sfBigT">${k} ${heat ? '원본과 히트맵' : '원본'}</h2><p class="t-body-2 modal-sub">${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}, ${x[3] ? x[3] + ' 측정, ' : ''}${m.robot}</p></div>
-        <button type="button" class="icon-button modal-close" data-bigd="1" aria-label="닫기"><span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span></button></div>${bigIn}</div></div>` : ''}`;
+        <div class="modal-head"><div class="modal-titles is-stacked"><h2 class="t-heading-3" id="sfBigT">${k} ${heat ? '원본과 히트맵' : '원본'}</h2><p class="t-body-2 modal-sub">${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}, ${DN ? (RQ.t3 || '') + ' 조치 완료, ' : x[3] ? x[3] + ' 측정, ' : ''}${m.robot}</p></div>
+        <button type="button" class="icon-button modal-close" data-bigd="1" aria-label="닫기"><span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span></button></div>${DN ? bigIn.split(md[1]).join(MD(k, 'ok', mi)[1]).replace(/<span class="heat"><\/span>/, '') : bigIn}</div></div>` : ''}`;
   }
   const STD = {'안전감지':'미착용 0명','누출감지':'55% 미만','온도감지':'40 ℃ 미만','계기인식':'0.60 ~ 0.80 MPa','이상음향':'19.0 미만','부분방전':'8.60 미만'};
   const SHORT = {'안전벨트 미착용 1명':'1명','안전모 미착용 1명':'1명','누출 의심 1곳':'62%','최고 48.6 ℃':'48.6','압력 편차 1건':'0.79','압력 0.86 MPa':'0.86','이상 점수 20.4':'20.4','CH1 이상 점수 9.05':'9.05','압력 0.84 MPa':'0.84','누출 의심도 81%':'81%','최고 41.8 ℃':'41.8','최고 71.2 ℃':'71.2'};
