@@ -840,7 +840,7 @@ body.ver-6-2 .sf .c1x b { font-size: var(--font-size-14); line-height: var(--fon
    폭은 예전 영상:측정 이력 비율(1.55:1) 그대로, DELTA 칸은 그리드 4칸 */
 body.ver-6.ver-6-1.ver-6-2 .sf .dB.is-3c { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) calc((100vw - 210px) / 5 + 30px); }
 body.ver-6-2 .sf .dB.is-3c > :is(.dBm, .dBc) { align-self: stretch; min-height: 0; }
-body.ver-6-2 .sf .dBm.is-one { gap: var(--space-0); border: var(--border-width-thin) solid var(--border-default); border-radius: var(--radius-card); background-color: var(--bg-raised); overflow: hidden; }
+body.ver-6-2 .sf .dBm.is-one { gap: var(--space-0); border: var(--border-width-thin) solid var(--border-default); border-radius: var(--radius-card); background-color: var(--ds-surface-panel); overflow: hidden; }
 body.ver-6-2 .sf .dBm.is-one > .lvA { border: none; border-radius: var(--radius-none); background-color: transparent; }
 body.ver-6-2 .sf .dBm.is-one > .lvA.s2 { flex: 1 1 auto; min-height: 0; padding-top: var(--space-0); }
 body.ver-6-2 .sf .dBm.is-one > .lvA.s2 .dmw:not(.two) { min-height: 0; }
@@ -877,5 +877,5 @@ body.ver-6-2 .sf .jx .jtop > .jlv { margin-bottom: calc(var(--space-8) * -1); }
 body.ver-6-2 .sf .jx .jtop > .jrow { margin-top: calc(var(--space-2) * -1); }   /* 지점 이름 글을 옆 칸 '측정 이력' 제목 글과 같은 높이로(3 아래였음, 토큰 2 만큼 올림) */
 /* [12/22 v6.2 디자이너] 상세 면 두 층: 판(세 칸) = bg/raised, 판 안의 파인 면(측정 이력 목록, 기간 탭 줄, 구간 막대 꺼진 칸) = bg/map-chip(다크 gray-900 50%)
    측정 이력 판만 bg/cell 로 한 단계 어두웠고, 목록 면은 토큰 없는 바탕색 18% 였음 */
-body.ver-6-2 .sf .dB.is-3c > .dBc > .lvB { background-color: var(--bg-raised); }
-body.ver-6-2 .sf .lvB .h61-tb, :root[data-theme="light"] body.ver-6-2 .sf .lvB .h61-tb { background-color: var(--bg-map-chip); }
+body.ver-6-2 .sf .dB.is-3c > .dBc > .lvB { background-color: var(--ds-surface-panel); }   /* 면 두 층 = 공통 디자인 값 --ds-surface-panel, --ds-surface-inset */
+body.ver-6-2 .sf .lvB .h61-tb, :root[data-theme="light"] body.ver-6-2 .sf .lvB .h61-tb { background-color: var(--ds-surface-inset); }

@@ -163,6 +163,11 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   --ds-tabline-gap: var(--space-8);               /* 글자와 건수 사이 */
   --ds-tabline-bar: 3px;                          /* 고른 탭 밑줄 */
 
+  /* 면 두 층(12/22, 안전진단 v6.2 상세에서 정함): 판(칸, 카드) / 판 안의 파인 면(목록 면, 구간 전환 줄, 구간 막대 꺼진 칸, 보호구 칸).
+     판끼리, 파인 면끼리는 같은 색. 다크 #37434E / gray-900 50%, 라이트 흰색 / #E0E5E9 */
+  --ds-surface-panel: var(--bg-raised);
+  --ds-surface-inset: var(--bg-map-chip);
+
   /* 구간 전환 */
   --ds-seg-item-h: 24px;
   --ds-seg-item-pad-x: var(--space-12);
@@ -171,7 +176,7 @@ body.ver-7, body.ds-auth {   /* body.ds-auth: 로그인 쪽 화면(안내 상자
   --ds-seg-radius: var(--radius-4);
   --ds-seg-item-radius: var(--radius-2);
   --ds-seg-font-size: var(--font-size-13);
-  /* --ds-seg-bg: var(--bg-map-chip); */
+  /* --ds-seg-bg: var(--ds-surface-inset); */
   /* --ds-seg-on-bg: var(--comp-button-secondary-bg-default); */
   /* 버튼 */
   --ds-btn-xs-h: 22px;
@@ -1361,9 +1366,9 @@ body.ver-7 .ds-sec-head.is-s > :is(small, span) { min-width: 0; overflow: hidden
  *   한쪽 기준 세 칸, 양쪽 기준(계기) 다섯 칸. 켜진 칸: 정상은 파랑 명도 그라디언트, 주의, 위험은 단계 아이콘 색 한 색(여러 색 그라디언트는 DELTA 몫이라 스터디의 연두 → 노랑을 버림). 빛 없음
  *   쓰는 곳: 안전진단 v6.1 감지 상세(안전감지 빼고 다섯 종), 얇은 꼴 .is-thin 은 관제 v7.1 알림 팝업(12/10)
  */
-body.ver-7 .ds-zone { --ds-zone-off: var(--color-alpha-gray-900-50); --ds-zone-dot: color-mix(in srgb, var(--color-gray-50) 32%, transparent); --ds-zone-dot-on: color-mix(in srgb, var(--color-gray-900) 38%, transparent); --ds-zone-ink-on: var(--color-gray-700); --ds-zone-ndl: var(--color-gray-50);
+body.ver-7 .ds-zone { --ds-zone-off: var(--ds-surface-inset); --ds-zone-dot: color-mix(in srgb, var(--color-gray-50) 32%, transparent); --ds-zone-dot-on: color-mix(in srgb, var(--color-gray-900) 38%, transparent); --ds-zone-ink-on: var(--color-gray-700); --ds-zone-ndl: var(--color-gray-50);
   position: relative; display: flex; gap: var(--ds-zone-gap); height: var(--ds-zone-h); }
-:root[data-theme="light"] body.ver-7 .ds-zone { --ds-zone-off: var(--color-gray-200); --ds-zone-dot: color-mix(in srgb, var(--color-gray-900) 22%, transparent); --ds-zone-ndl: var(--color-gray-900); }
+:root[data-theme="light"] body.ver-7 .ds-zone { --ds-zone-dot: color-mix(in srgb, var(--color-gray-900) 22%, transparent); --ds-zone-ndl: var(--color-gray-900); }
 body.ver-7 .ds-zone-seg { position: relative; display: flex; align-items: center; gap: var(--space-4); min-width: 0; padding: var(--space-0) var(--space-8); border-radius: var(--radius-2); overflow: hidden; background: var(--ds-zone-off); }
 body.ver-7 .ds-zone-seg.is-on.is-ok { background: linear-gradient(90deg, var(--color-blue-400), var(--color-blue-200)); }
 body.ver-7 .ds-zone-seg.is-on.is-warn { background: var(--status-warning-icon); }
@@ -1394,8 +1399,8 @@ body.ver-7 .ds-zone.is-thin .ds-zone-lab { line-height: var(--ds-zone-thin-h); }
  *   틀과 색은 구간 막대(.ds-zone)와 같은 값 — 꺼진 칸 면, 켜진 칸 위험 아이콘 색 한 색 + 흰 글자(빨강 면 위는 밝은 글자, 12/09). 장비착용은 주의 단계 없음(미착용 1명 이상 = 위험)
  *   쓰는 곳: 안전진단 v6.1 감지 상세 안전감지(다섯 종의 구간 막대 자리)
  */
-body.ver-7 .ds-equip { --ds-zone-off: var(--color-alpha-gray-900-50); --ds-zone-ink-on: var(--color-gray-0); display: flex; gap: var(--ds-zone-gap); }
-:root[data-theme="light"] body.ver-7 .ds-equip { --ds-zone-off: var(--color-gray-200); }
+body.ver-7 .ds-equip { --ds-zone-off: var(--ds-surface-inset); --ds-zone-ink-on: var(--color-gray-0); display: flex; gap: var(--ds-zone-gap); }
+
 body.ver-7 .ds-equip-item { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--space-4); height: var(--ds-equip-h); padding: var(--space-0) var(--space-12); border-radius: var(--radius-2); background: var(--ds-zone-off); color: var(--text-secondary);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20); font-weight: var(--font-weight-medium); white-space: nowrap; }
 body.ver-7 .ds-equip-ic { flex: none; width: var(--ds-icon-20); height: var(--ds-icon-20); background-color: currentColor; -webkit-mask: var(--eq, var(--ic-cone)) center / contain no-repeat; mask: var(--eq, var(--ic-cone)) center / contain no-repeat; }
@@ -1699,7 +1704,7 @@ body.ver-7 .ds-tab-chip > .ds-tab:focus-visible { outline: var(--border-width-st
  * 화면: 관제 지도/목록과 층, 안전진단 카드/표와 층, 전체 미션 층, 미션설정과 사전 점검 층. 가로, 세로(.is-vertical)만 다름 ---------- */
 :where(body.ver-7) .ds-seg { display: inline-flex; }
 :where(body.ver-7) .ds-seg.is-vertical { flex-direction: column; }
-body.ver-7 .ds-seg { gap: var(--ds-seg-gap) !important; padding: var(--ds-seg-pad) !important; border: 0 !important; border-radius: var(--ds-seg-radius) !important; box-shadow: none !important; background-color: var(--ds-seg-bg, var(--bg-map-chip)) !important; }
+body.ver-7 .ds-seg { gap: var(--ds-seg-gap) !important; padding: var(--ds-seg-pad) !important; border: 0 !important; border-radius: var(--ds-seg-radius) !important; box-shadow: none !important; background-color: var(--ds-seg-bg, var(--ds-surface-inset)) !important; }
 :where(body.ver-7) .ds-seg > .ds-tab { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; margin: var(--space-0); font-family: inherit; white-space: nowrap; cursor: pointer; }
 body.ver-7 .ds-seg > .ds-tab {
   height: var(--ds-seg-item-h) !important; min-height: var(--ds-seg-item-h) !important; padding: var(--space-0) var(--ds-seg-item-pad-x) !important; border: 0 !important; border-radius: var(--ds-seg-item-radius) !important; box-shadow: none !important;
