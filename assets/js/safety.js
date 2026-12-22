@@ -279,7 +279,7 @@
   const key7 = id => { const a = S7 && S7.list.find(x => x.id === id); if(!a) return null; const mi = M.findIndex(m => m.mis === a.mission); return mi >= 0 && M[mi].r[a.detect] ? mi + '|' + a.detect + '|' + a.wp : null; };
   function hPut(key){ if(!D7) return; const R = REQ[key], [mi, k, w] = key.split('|');
     if(S7){ const id = S7.req.find(M[+mi].mis, k, w); if(!id) return;
-      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, tw:R.tw, next:R.next, res:R.res} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
+      if(R) S7.req.set(id, Object.assign({t:R.t, how:R.acts, memo:R.memo, who:(window.APRISM_NAME ? APRISM_NAME('op1') : '홍길동'), to:R.who, st:R.st, t2:R.t2, t3:R.t3, src:R.src || 'sf'}, V61 && R.contacts ? {contacts:R.contacts, log:R.log, t0:R.t0, tw:R.tw, next:R.next, res:R.res, resNote:R.resNote} : {})); else S7.req.clear(id);   // [12/10 v6.1] 직접 연락 줄, 기록, 시작 시각(경과)도
       return; }
     const l = hRead().filter(e => !hSame(e, key));
     if(R) l.push({mis:M[+mi].mis, k, wp:w, t:R.t, t2:R.t2, t3:R.t3, acts:R.acts, memo:R.memo, who:R.who, st:R.st, src:R.src || 'sf'}); hWrite(l); }
@@ -294,7 +294,7 @@
         const t = (e.t || '').slice(0, 5); seen[key] = 1; setT(mi, k, w, t);
         REQ[key] = {st:e.st || 'wait', t, t2:e.t2, t3:e.t3, acts:e.how || [], memo:e.memo || '', who:e.to || '현장 작업자', src:e.src};
         if(V61){ const R = REQ[key];   // [12/10 v6.1] 연락 줄이 없는 기록(관제에서 요청)은 고른 조치에서 만든다. 5초 자동 넘김 없음(직접 연락)
-          R.contacts = e.contacts || (FB ? [] : ctFrom(mi, k, R.acts, R.st)); R.log = e.log || (FB ? [] : [[t, `조치 요청, 연락 ${R.contacts.length}곳`]]); R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; R.res = e.res; }
+          R.contacts = e.contacts || (FB ? [] : ctFrom(mi, k, R.acts, R.st)); R.log = e.log || (FB ? [] : [[t, `조치 요청, 연락 ${R.contacts.length}곳`]]); R.t0 = e.t0 || Date.now(); R.tw = e.tw; R.next = e.next; R.res = e.res; R.resNote = e.resNote; }
         else if(REQ[key].st === 'wait'){ if(!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000); }
         else if(reqT[key]){ clearTimeout(reqT[key]); delete reqT[key]; } });
       Object.keys(REQ).forEach(key => { if(seen[key]) return; const [mi0, k, w] = key.split('|'); clearTimeout(reqT[key]); delete reqT[key]; delete REQ[key]; setT(+mi0, k, w, undefined); });

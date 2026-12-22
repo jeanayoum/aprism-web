@@ -2495,7 +2495,7 @@ html.vt-nav-run::view-transition-old(vt-status), html.vt-nav-run::view-transitio
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-why > .btn { margin: var(--space-0) var(--space-4); }   /* [12/14] 칩 사이 4 + 4 = 칩과 버튼 사이 8 */
 :is(body.ver-6-1 .sf, body.ver-7-1 .ma-req, body.ver-7-1 .mwp-prog) .rq61-pick > [data-ca="skip"] { color: var(--text-secondary); }
 /* [12/21 v7.2] 현장 조치 중 단계 안 결과 칩 줄 + [조치 완료 확인](req-contact-v7.js finBox) — 단계 보조 줄 아래 8, 칩 줄과 버튼 사이 8 */
-:is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) :is(.rq61-res, .rq61-fin) { margin-top: var(--space-8); }
+:is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) :is(.rq61-res, .rq61-note, .rq61-fin) { margin-top: var(--space-8); }   /* 12/22 결과 메모 칸(.rq61-note, 공통 메모 칸 .ds-memo)도 같은 사이 */
 /* [12/21 디자이너] 결과 칩은 면 있는 기본 칩(테 칩 .is-line 은 너무 옅음), 고르면 반전 면 — 줄이 바뀌면 위아래 8 */
 :is(body.ver-6-2 .sf, body.ver-7-2 .ma-req, body.ver-7-2 .mwp-prog) .rq61-res { row-gap: var(--space-8) !important; }
 /* [12/21 디자이너] 현장 조치 중 결과 입력도 연락 중 줄(.rq61-ct.is-open)과 같은 반대색 판 + 왼쪽 노랑 막대(관제사가 할 일) */

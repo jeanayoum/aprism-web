@@ -95,14 +95,19 @@
   const LAB = [['연락', '연락 중', '연락 완료'], ['현장 조치', '현장 조치 중', '현장 조치 완료'], ['완료 확인', '조치 완료', '조치 완료']];
   const lab = (n, cur) => LAB[n][n > cur ? 0 : n === cur ? 1 : 2];
   const RES = ['수리함', '부품 교체함', '이상 없음'];
+  /* [12/22 클라이언트 피드백] 현장 결과 메모 칸 — 결과 칩 아래, 고르지 않아도 됨. 쓰는 동안은 이 파일의 초안(NOTE, 요청마다)에 두고 [조치 완료 확인] 때 R.resNote 로 저장(칩을 눌러 다시 그려도 글이 남음, 쓰는 중 저장, 다시 그리기 없음) */
+  const NOTE = {};
+  const rk = R => String(R.t || '') + '|' + (R.contacts || []).map(c => c.l).join(',');
+  const noteOf = R => { const k = rk(R); return k in NOTE ? NOTE[k] : (R.resNote || ''); };
+  document.addEventListener('input', e => { const t = e.target; if(t && t.matches && t.matches('[data-resnote]')) NOTE[t.dataset.resnote] = t.value; });
   const finBox = R => `<div class="rq61-fcard is-light-scope is-dark-scope"><b class="rq61-ft">현장 결과 입력</b><div class="rq61-pick rq61-res ds-chips">${RES.map(r => `<button type="button" class="ds-chip" data-ca="res" data-who="${r}" aria-pressed="${R.res === r}">${r}</button>`).join('')}</div>`
+    + (FIN() ? `<textarea class="ds-memo rq61-note" rows="2" data-resnote="${esc61(rk(R))}" placeholder="현장에서 들은 내용 (선택)" aria-label="현장 결과 메모">${esc61(noteOf(R))}</textarea>` : '')
     + `<div class="rq61-fin"><button type="button" class="btn btn-accent is-xs" data-ca="fin">조치 완료 확인</button></div></div>`;
-  const finSub = (R, cur, nx) => cur === 2 ? [R.res ? esc61(R.res) : '', nx ? `${nx} 재측정` : ''].filter(Boolean).join(', ') : '';   // [12/22 디자이너] 짧게: 결과, 다음 재측정. 아직 전엔 보조 글 없음
-  // 결과 칩, [조치 완료 확인] — 바뀌었으면 true
+  const finSub = (R, cur, nx) => cur === 2 ? [R.res ? esc61(R.res) : '', R.resNote ? esc61(R.resNote) : '', nx ? `${nx} 재측정` : ''].filter(Boolean).join(', ') : '';   // [12/22 디자이너] 짧게: 결과, 메모, 다음 재측정. 아직 전엔 보조 글 없음
   function finish(R, ca, v){
     if(!R || R.st !== 'work') return false;
     if(ca === 'res'){ R.res = R.res === v ? '' : v; return true; }
-    if(ca === 'fin'){ R.st = 'done'; R.t3 = tNext(R); (R.log = R.log || []).push([R.t3, `조치 완료 확인${R.res ? `, ${R.res}` : ''}`]); return true; }
+    if(ca === 'fin'){ const k = rk(R), n = String(k in NOTE ? NOTE[k] : (R.resNote || '')).trim(); delete NOTE[k]; if(n) R.resNote = n; else delete R.resNote; R.st = 'done'; R.t3 = tNext(R); (R.log = R.log || []).push([R.t3, `조치 완료 확인${R.res ? `, ${R.res}` : ''}${n ? `, ${n}` : ''}`]); return true; }
     return false;
   }
   function steps(R, ui){
