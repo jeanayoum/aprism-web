@@ -580,8 +580,11 @@
     const histV6 = t61 || (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div>${V61 ? '<div class="hist-hd" aria-hidden="true"><span>측정 시각</span><span>측정값</span><span>판정</span><span>조치</span></div>' : ''}<div class="hist${V61 ? ' ds-scroll' : ''}">${hist.map((h, n) => n===3 && RQ ? (V61 ? hiRow(h, n) : hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ))).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}${V61 && /\d:\d\d/.test(nextM) ? hiRow([nextM, '다음 측정', 'plan', ''], 4).replace('class="hi ', 'class="hi is-next ') : ''}</div>` + (V61 ? H8 : '');
     // [12/10 v6.1] 돌아가기 → 갈 곳 이름(들어온 범위: 전체 미션, M번호). 전체 미션에서 들어오면 상세 동안 상단 탭은 그 미션이라 [돌아가기]가 어디로 가는지 안 보였음
     const backTo = V61 ? (scope==='all' ? '전체 미션' : ((window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis)) || M[scope].mis)) : '';
+    // [12/22 v6.2 클라이언트 피드백] 상세 3칸: 판정+영상(라이브라 '영상 확인' 제목 뺌, 한 판) | 측정 이력(상세 위 끝부터 아래 끝까지) | 조치 진행
     return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope==='all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${V61 ? ' ds-seg dtab61' : D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>
-      <div class="dB">
+      <div class="dB${FIN72 ? ' is-3c' : ''}">${FIN72 ? `
+        <div class="dBm is-one">${judge}<div class="lvA s2">${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${media}</div></div>
+        <div class="dBc"><div class="lvB${H8 ? ' is-h61' : ''}">${histV6}${again}</div></div>` : `
         <div class="dBm">
           ${judge}
           <div class="dBr2${V6 && bigD && canBig && !V61 ? ' is-big' : ''}">
@@ -589,7 +592,7 @@
             <div class="dBc"><div class="lvB${V61 && H8 ? ' is-h61' : ''}">${V6 ? histV6 : step('재발 여부') + histHtml}${again}</div>
               ${V7 || V61 || (V6 && !lks.length) ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>
           </div>
-        </div>
+        </div>`}
         <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? (V61 ? reqSide61(sug, RQ, nextM, k, dt.mi + '|' + k + '|' + wp) : reqSide(sug, RQ, nextM)) : side}</div>
       </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}${V61 && bigD && canBig ? `<div class="modal-scrim sf-big" data-bigx="1"><div class="modal sf-big-m" role="dialog" aria-modal="true" aria-labelledby="sfBigT">
         <div class="modal-head"><div class="modal-titles is-stacked"><h2 class="t-heading-3" id="sfBigT">${k} ${heat ? '원본과 히트맵' : '원본'}</h2><p class="t-body-2 modal-sub">${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}, ${x[3] ? x[3] + ' 측정, ' : ''}${m.robot}</p></div>
