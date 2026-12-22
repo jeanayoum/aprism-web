@@ -1073,7 +1073,7 @@
         a.why.map(function (w) { return '<li class="t-body-4">' + esc(w) + '</li>'; }).join("") + '</ul>' : "") +
       '<div class="ma-checks' + (V7 ? ' ds-acts' : '') + '" role="group" aria-label="조치 내용">' + rows + '</div>' +
       '<div class="ac-dl-memo">' +
-        '<label class="t-label-2" for="ac-memo">메모 (선택)</label>' +
+        '<label class="t-label-2" for="ac-memo">' + (document.body.classList.contains("ver-7-2") ? "전할 말 (선택)" : "메모 (선택)") + '</label>' +   // [12/22 v7.2] 안전진단과 같은 이름
         '<textarea class="ma-memo-field" id="ac-memo" data-ac-memo data-ma-memo-field rows="2" maxlength="500" ' +
           'placeholder="' + (a.sug7 ? '현장에 전달할 내용' : '예) 현장 작업자 대피 확인, 안전 요원 배치 후 재가동 준비') + '">' + esc(state.memo[a.id] || "") + '</textarea>' +
       '</div>' +
