@@ -525,7 +525,7 @@
     const falling = isHit && histN.every(q => !isNaN(q)) && histN.slice(1).every((q, n) => q < histN[n]);
     const why6 = V61 ? (rising || falling ? `<span class="why1">${rising ? '최근 3회 계속 오름' : '최근 3회 계속 내림'}</span>` : '')   // [12/09 v6.1] 기준은 맨 위 줄로 옮김
       : `<span class="why1">기준 ${stdK}${rising ? ' · 최근 3회 계속 오름' : falling ? ' · 최근 3회 계속 내림' : ''}</span>`;
-    const jv = V61 ? `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}` : ''}</div><span class="jstd">기준 ${stdK}${rising ? ', 최근 3회 계속 오름' : falling ? ', 최근 3회 계속 내림' : ''}</span>${jtrk}`   // [12/10 디자이너] 기준은 결과 값 아래(맨 위 줄은 발생위치)
+    const jv = V61 ? `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}` : ''}</div>${FIN72 ? '' : `<span class="jstd">기준 ${stdK}${rising ? ', 최근 3회 계속 오름' : falling ? ', 최근 3회 계속 내림' : ''}</span>`}${jtrk}`   /* [12/22 v6.2 디자이너] 기준 줄 뺌(구간 막대, 보호구 칸, 측정 이력 그래프 기준선이 같은 말) */   // [12/10 디자이너] 기준은 결과 값 아래(맨 위 줄은 발생위치)
       : V6 && isHit
       ? `<div class="jmain"><h5>${jwhat}</h5><b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}</div>${jtrk}${!jtrk || rising || falling ? why6 : ''}`
       : `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b>${jdet}` : `<span class="why1">기준: ${stdK}</span>`}</div>${jtrk}${isHit && !jtrk ? `<span class="why1">기준: ${stdK}</span>` : ''}`;
@@ -559,7 +559,7 @@
       const lv = k === '안전감지' ? '0명' : isNaN(lvN) ? pv : cd ? `${lvN.toFixed(decs)}${cd[4] === '%' ? '%' : cd[4]}` : `${lvN.toFixed(decs)}${vUnit}`;
       const trk = k === '안전감지' ? (window.ds && ds.equip ? ds.equip([['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']], {label: '장비별 미착용 인원, 모두 0명'}) : '')
         : zg && !isNaN(lvN) && window.ds && ds.zone ? ds.zone(Object.assign({v: lvN, st: 'ok', fmt: q => q ? q.toFixed(zd) : '0', label: `${jwhat} ${lv}, 정상`}, zg)) : '';
-      return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b><span class="jvd ok">정상</span></div><span class="jstd">기준 ${stdK}</span>${trk}`; })();
+      return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b><span class="jvd ok">정상</span></div>${trk}`; })();
     const judge = V6 ? `<div class="lvA s1 jx ${DN ? 'ok is-closed is-live-ok' : st}"><div class="jtop">${FIN72 ? '<span class="lvh ds-badge is-plain ds-i-dot is-live jlive" title="영상과 센서를 실시간으로 받는 중">라이브</span>' : ''}<div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv62}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
