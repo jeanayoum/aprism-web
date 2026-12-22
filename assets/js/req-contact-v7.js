@@ -157,18 +157,17 @@
     if(!el) return; ms = ms || (window.ds && window.ds.TOAST_MS) || 3000;
     if(el._acOff) el._acOff();
     let t = 0;
-    /* [12/22 v7.2 디자이너] 닫힐 때까지 남은 시간 = 팝오버 아래 끝 줄 막대(로봇 질문 남은 시간 막대와 같은 꼴), 올려 두면 다시 가득, 나가면 처음부터 */
+    /* [12/22 v7.2 디자이너] 닫힐 때까지 남은 시간 = 팝오버 아래 끝 줄 막대(로봇 질문 남은 시간 막대와 같은 꼴), 올려 두어도 멈추지 않음(12/22) */
     let bar = el.querySelector(':scope > .ct-close-bar');
     if(!bar){ bar = document.createElement('div'); bar.className = 'ct-close-bar'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>'; el.appendChild(bar); }
     if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
     bar.style.setProperty('--ct-close-ms', ms + 'ms');
     const run = on => { bar.classList.remove('is-run'); if(on){ void bar.offsetWidth; bar.classList.add('is-run'); } };
-    const off = () => { clearTimeout(t); el.removeEventListener('mouseenter', stop); el.removeEventListener('mouseleave', go); el._acOff = null; bar.remove(); };
+    const off = () => { clearTimeout(t); el._acOff = null; bar.remove(); };
     const fire = () => { off(); if(el.isConnected && !el.hidden) cb(); };
-    const go = () => { clearTimeout(t); t = setTimeout(fire, ms); run(true); };
-    const stop = () => { clearTimeout(t); run(false); };
-    el.addEventListener('mouseenter', stop); el.addEventListener('mouseleave', go); el._acOff = off;
-    if(!el.matches(':hover')) go();
+    const go = () => { clearTimeout(t); t = setTimeout(fire, ms); run(true); };   // [12/22 디자이너] 마우스를 올려도 멈추지 않음
+    el._acOff = off;
+    go();
   }
   window.APRISM_CT = {row, apply, settle, lead, from, steps, bind, mode: ctMode, tNext, tAdd, esc: esc61, NM, FIN, lab, finBox, finSub, finish, autoClose};
 })();
