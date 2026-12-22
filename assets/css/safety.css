@@ -858,3 +858,7 @@ body.ver-6-2 .sf .lvB .h61-tb .ds-table-row.h61-row[data-sev] > .ac-stripe { dis
 body.ver-6-2 .sf .lvB .h61-tb .h61-ic { display: none; }
 body.ver-6-2 .sf .lvB .h61-tb .ds-table-row[data-sev="critical"] > .h61-v { color: var(--status-critical-text); }
 body.ver-6-2 .sf .lvB .h61-tb .ds-table-row[data-sev="warning"] > .h61-v { color: var(--status-warning-text); }
+/* [12/22 v6.2] 조치 완료 뒤 라이브 정상 값의 구간 막대: 켜진 정상 칸도 회색(정상은 회색, 색은 신호에만). 컴포넌트 기본 파랑 그라데이션 대신 */
+body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok { background: color-mix(in srgb, var(--color-gray-50) 18%, transparent); }
+:root[data-theme="light"] body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok { background: var(--color-gray-300); }
+body.ver-6-2 .sf .jx.is-live-ok .ds-zone-seg.is-on.is-ok .ds-zone-lab { color: var(--text-primary); }
