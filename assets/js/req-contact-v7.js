@@ -28,7 +28,7 @@
       /* [12/14 디자이너] 한 줄: 이유 테 칩(.is-line, 선택 값) → [다시 연락] 버튼(행동, 이 줄 말고 할 일이 없으면 파랑) → [+ 직접 입력](누르면 칸이 줄 오른쪽 끝까지). 이유를 고르면 칩은 사라지고 [다시 연락]만 */
       const why = c.why ? '' : `<div class="rq61-pick rq61-why ds-chips">${(CT_WHY[c.mode] || CT_WHY.msg).map(w => `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="why" data-who="${esc61(w)}">${esc61(w)}</button>`).join('')}${btn('retry', '다시 연락', lead)}`
         + (whyType === i ? `<input class="field-box is-sm rq61-in" data-whyin="${i}" placeholder="${FIN() ? '이유, Enter 저장' : 'Enter 저장, Esc 취소'}" aria-label="못 한 이유">` : `<button type="button" class="ds-chip${FIN() ? '' : ' is-line'}" data-ct="${i}" data-ca="whytype"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>직접 입력</button>`) + '</div>';
-      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${FIN() ? '<b class="rq61-failw">못 함</b>' : '못 함'}${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca">${btn('retry', '다시 연락', lead)}</div>`}</div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
+      return `<li class="rq61-ct is-fail">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${FIN() ? '<b class="rq61-failw">못 함</b>' : '못 함'}${c.why ? `, ${esc61(c.why)}` : ''}, ${esc61(how)}</span>${why || `<div class="rq61-ca is-btns">${btn('retry', '다시 연락', lead)}</div>`}</div>${FIN() ? '' : `<time>${c.t || ''}</time>`}</li>`;
     }
     let st, act;
     if(c.st === 'call'){ st = `${esc61(role)}, ${esc61(how)} 거는 중`; act = btn('ok', '전달함', lead) + btn('fail', '못 함'); }
@@ -43,7 +43,7 @@
       st = c.mode === 'phone' ? `${esc61(role)}, ${esc61(how).replace(/(\d[\d-]*)/, '<b class="rq61-no">$1</b>')}` : esc61(c.to);
       act = btn('ok', '전달함', lead) + btn('fail', '못 함');
     }
-    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''} is-light-scope is-dark-scope">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca">${act}</div></div></li>`;
+    return `<li class="rq61-ct is-open is-${c.st}${lead ? ' is-lead' : ''} is-light-scope is-dark-scope">${ic}<div class="rq61-cb"><span class="rq61-cl"><b>${esc61(c.l)}</b></span><span class="rq61-cs">${st}</span><div class="rq61-ca${act.indexOf('rq61-pick') < 0 ? ' is-btns' : ''}">${act}</div></div></li>`;
   }
   // 줄 하나의 동작 반영(그리기, 저장은 부르는 화면이) — ok 전달함, who 받은 사람, name 직접 입력한 이름, skip 건너뛰기, fail 못 함, why 못 한 이유, retry 다시 연락, call 거는 중(예전 기록만)
   function apply(R, i, ca, who){
