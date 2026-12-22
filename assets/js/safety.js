@@ -205,12 +205,12 @@
     const nx = String(nextM).replace(/^오늘\s*/, ''), mi = +key.split('|')[0];
     const others = R.st !== 'wait' ? preList(mi, key) : [];
     const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div>${FIN72 ? (t === 'UNDO' ? undoBtn72() : '') : `<time class="ms-t">${t || ''}</time>`}</li>`;   /* [12/21 v6.2 디자이너] 시각은 기록에만(단계 줄과 겹침) */
-    const add = rest.length && R.st !== 'done' ? `<div class="rq61-add"><span class="rq61-al">조치 추가</span><div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
+    const add = rest.length && R.st !== 'done' ? `<div class="rq61-add">${FIN72 ? '' : '<span class="rq61-al">조치 추가</span>'}<div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
     const undoBtn72 = () => `<button type="button" class="btn btn-ghost is-xs rq61-undo is-drain" data-rqundo="${esc61(key)}" style="--drain-at:-${Math.max(0, 5000 - (undo72.until - Date.now()))}ms">되돌리기</button>`;   // [12/21 v6.2] 다시 그려도 남은 시간부터 줄어듦
-    const steps = step('is-past', '조치 요청', FIN72 ? (undo72 && undo72.key === key && undo72.until > Date.now() ? 'UNDO' : '') : R.t, `${esc61(me)}, 고른 조치 ${cts.length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '')   /* [12/21 v6.2 디자이너] 조치 추가는 단계를 따라다니지 않고 조치 요청 아래 한 곳(고른 조치에 더함, 더하면 연락 중으로) */
+    const steps = step('is-past', '조치 요청', FIN72 ? (undo72 && undo72.key === key && undo72.until > Date.now() && R.st === 'wait' ? 'UNDO' : '') : R.t, `${esc61(me)}${FIN72 ? '' : `, 고른 조치 ${cts.length}건`}${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '')   /* [12/21 v6.2 디자이너] 조치 추가는 단계를 따라다니지 않고 조치 요청 아래 한 곳(고른 조치에 더함, 더하면 연락 중으로) */
       + step(cl(0), FIN72 ? window.APRISM_CT.lab(0, cur) : RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead)).join('')}</ol>${R.st === 'wait' && !FIN72 ? add : ''}`)
       + (FIN72   /* [12/21 v6.2] 관제사가 현장 결과를 듣고 [조치 완료 확인](req-contact-v7.js FIN, 관제 팝오버와 같은 부품) */
-        ? step(cl(1), window.APRISM_CT.lab(1, cur), '', cur >= 1 ? '' : '연락이 끝나면 시작', cur === 1 ? window.APRISM_CT.finBox(R) : '')
+        ? step(cl(1), window.APRISM_CT.lab(1, cur), '', '', cur === 1 ? window.APRISM_CT.finBox(R) : '')
           + step(cl(2), window.APRISM_CT.lab(2, cur), cur === 2 ? R.t3 : '', window.APRISM_CT.finSub(R, cur, nx))
         : step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '')
           + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`));
@@ -222,7 +222,7 @@
       : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (FIN72 ? (R.st === 'done' ? `${R.t3 || ''} 관제사 확인으로 닫힘, ${nx} 재측정에서 다시 넘으면 다시 표시` : '이 건은 현장 결과를 듣고 [조치 완료 확인]') : R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
     const main = R.st === 'wait' || (FIN72 && R.st === 'work') ? 'btn-secondary' : 'btn-accent';   // [12/21 v6.2] 현장 조치 중에는 [조치 완료 확인]이 주요 행동(파랑 하나)   // 연락 중에는 연락 줄 버튼이 주요 행동, 연락이 끝나면 아래 버튼
     return `<div class="dl ds-delta-card is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>
-        <p class="rq61-lead">${sug[0]}</p>
+        ${FIN72 ? '' : `<p class="rq61-lead">${sug[0]}</p>`}
         <ol class="mwp-steps is-full is-${R.st}">${steps}</ol>
         <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건</summary>
           <ol class="rq61-log">${log}</ol>

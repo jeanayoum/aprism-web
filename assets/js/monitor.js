@@ -1698,6 +1698,7 @@
       if (!R) { return; }
       var tmp = document.createElement("div"); tmp.innerHTML = APRISM_CT.steps(R, stp._ctui);
       stp.className = tmp.firstChild.className + " ma-req-steps"; stp.innerHTML = tmp.firstChild.innerHTML;
+      if (body.classList.contains("ver-7-2") && R.st !== "wait") { var ub = $("[data-req-undo]", reqBox7); if (ub) { ub.hidden = true; } }   // [12/22 v7.2] 연락이 끝나면 되돌리기 없음(5초 안이어도)
     }
     document.addEventListener("aprism:requested", function () { if (A71F && reqBox7 && !reqBox7.hidden && !selfReq) { drawReqA7(); } });
     function reqShow7(a, rec, picks) {

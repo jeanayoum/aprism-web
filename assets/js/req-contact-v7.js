@@ -95,7 +95,7 @@
   const RES = ['수리함', '부품 교체함', '이상 없음'];
   const finBox = R => `<div class="rq61-fcard is-light-scope is-dark-scope"><b class="rq61-ft">현장 결과 입력</b><div class="rq61-pick rq61-res ds-chips">${RES.map(r => `<button type="button" class="ds-chip" data-ca="res" data-who="${r}" aria-pressed="${R.res === r}">${r}</button>`).join('')}</div>`
     + `<div class="rq61-fin"><button type="button" class="btn btn-accent is-xs" data-ca="fin">조치 완료 확인</button></div></div>`;
-  const finSub = (R, cur, nx) => cur === 2 ? `관제사 확인${R.res ? `, ${esc61(R.res)}` : ''}${nx ? `, ${nx} 재측정으로 다시 확인` : ''}` : '현장 결과를 듣고 관제사가 확인';
+  const finSub = (R, cur, nx) => cur === 2 ? [R.res ? esc61(R.res) : '', nx ? `${nx} 재측정` : ''].filter(Boolean).join(', ') : '';   // [12/22 디자이너] 짧게: 결과, 다음 재측정. 아직 전엔 보조 글 없음
   // 결과 칩, [조치 완료 확인] — 바뀌었으면 true
   function finish(R, ca, v){
     if(!R || R.st !== 'work') return false;
@@ -109,10 +109,10 @@
     const cts = R.contacts || [], ld = lead(R), nx = String(R.next || '').replace(/^오늘\s*/, ''), me = R.who || NM('op1') || '홍길동';
     const li = (cls, name, t, sub, inner) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${inner || ''}</div>${FIN() ? '' : `<time class="ms-t">${t || ''}</time>`}</li>`;
     return `<ol class="mwp-steps is-full is-${st} ct-steps">`
-      + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}, 고른 조치 ${(R.how || cts).length}건${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
+      + li('is-past', '조치 요청', String(R.t || '').slice(0, 5), `${esc61(me)}${FIN() ? '' : `, 고른 조치 ${(R.how || cts).length}건`}${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`)
       + li(cl(0), FIN() ? lab(0, cur) : WORD.wait, cur > 0 ? R.t2 : '', '', cts.length ? `<ol class="rq61-cts">${cts.map((c, i) => row(c, i, i === ld, ui)).join('')}</ol>` : '')
       + (FIN()
-        ? li(cl(1), lab(1, cur), cur > 1 ? '' : '', cur === 1 ? '' : cur > 1 ? '' : '연락이 끝나면 시작', cur === 1 ? finBox(R) : '')
+        ? li(cl(1), lab(1, cur), cur > 1 ? '' : '', '', cur === 1 ? finBox(R) : '')
           + li(cl(2), lab(2, cur), cur === 2 ? R.t3 : '', finSub(R, cur, nx))
         : li(cl(1), WORD.work, '', cur === 1 ? `현장에서 조치${nx ? `, ${nx} 재측정으로 확인` : ''}` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작')
           + li(cl(2), WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx ? nx + ' ' : '다음 '}재측정이 정상이면 자동으로 닫힘`))
