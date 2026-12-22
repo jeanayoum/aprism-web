@@ -555,12 +555,12 @@
         return `<div><span>${l}</span><b class="${c}" title="${v}">${h}</b></div>`; }).join('');
     /* [12/22 v6.2 클라이언트 피드백] 판정+영상 칸은 라이브 — 조치 완료(관제사 확인) 뒤에는 조치되어 정상인 지금 값으로(값, 구간 막대, 보호구 칸, 영상 모두 정상).
      *   넘었던 측정 사실은 측정 이력 목록과 그래프에 남음. 지금 값은 시안 값(지난 회 정상 값과 같은 셈) */
-    const jv62 = !DN ? jv : (() => { const pv = k === '안전감지' ? '0' : isRange ? String((limLo + limHi) / 2) : pastV(0), lvN = parseFloat(pv);   // 범위 계기는 범위 가운데(정상 사진 바늘 0.70 과 같은 값)
+    const jv62 = !DN ? jv : (() => { const pv = k === '안전감지' ? '0' : isRange ? String((limLo + limHi) / 2) : OKV[k] || pastV(0), lvN = parseFloat(pv);   // 개요 카드, 표의 정상 값(OKV)과 같은 값. 범위 계기는 범위 가운데(정상 사진 바늘 0.70)
       const lv = k === '안전감지' ? '0명' : isNaN(lvN) ? pv : cd ? `${lvN.toFixed(decs)}${cd[4] === '%' ? '%' : cd[4]}` : `${lvN.toFixed(decs)}${vUnit}`;
       const trk = k === '안전감지' ? (window.ds && ds.equip ? ds.equip([['안전모', 0, 'helmet'], ['안전조끼', 0, 'vest'], ['안전화', 0, 'boot']], {label: '장비별 미착용 인원, 모두 0명'}) : '')
         : zg && !isNaN(lvN) && window.ds && ds.zone ? ds.zone(Object.assign({v: lvN, st: 'ok', fmt: q => q ? q.toFixed(zd) : '0', label: `${jwhat} ${lv}, 정상`}, zg)) : '';
       return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b><span class="jvd ok">정상</span></div><span class="jstd">기준 ${stdK}</span>${trk}`; })();
-    const judge = V6 ? `<div class="lvA s1 jx ${DN ? 'ok is-closed is-live-ok' : st}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv62}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
+    const judge = V6 ? `<div class="lvA s1 jx ${DN ? 'ok is-closed is-live-ok' : st}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) :`<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}${FIN72 ? '<span class="lvh ds-badge is-plain ds-i-dot is-live jlive" title="영상과 센서를 실시간으로 받는 중">라이브</span>' : ''}</div>${jv62}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>`   // [12/10 디자이너] v6.1 정보 줄 없음(발생시간 → 위치 줄, 조치 상태 → 오른쪽 칸과 측정 이력, 다음 측정 → 측정 이력 예정 줄)
       : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st==='plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
     // [11/02 v6] 측정 이력(11/02 "재발 여부" 에서 이름 바꿈 — 관제에서 익숙한 말, 반복 판단은 꼬리표가 한다) — Figma 처럼 네 줄을 다 보이고(줄 32 라 접을 만큼 길지 않다), 결론(처음 넘음 · 반복)은 머리 오른쪽 꼬리표로
     // [12/09 디자이너] v6.1 — 측정 이력은 표 대신 꺾은선 그래프(공통 .ds-history + APRISM_HIST, 안전진단 v8 과 같은 그림, 같은 데이터 규칙). 머리 줄(처음 넘음, 반복)은 그대로
@@ -631,7 +631,7 @@
     {n:'부분방전', src:'PD 센서', s:'warn', rep:'9.05', wp:'WP-06', std:'8.60 미만', memo:'CH1만 주의, CH2와 CH3은 정상 범위', c:{'WP-06':['warn','9.05']}},
   ];
   const SRC = {'안전감지':'영상','누출감지':'영상 + 열화상','온도감지':'열화상','계기인식':'영상','이상음향':'마이크','부분방전':'PD 센서'};
-  const OKV = {'안전감지':'0명','누출감지':'9%','온도감지':'31.0','계기인식':'0.71','이상음향':'7.9','부분방전':'6.4'};
+  const OKV = {'안전감지':'0명','누출감지':'9%','온도감지':'31.0','계기인식':'0.70','이상음향':'7.9','부분방전':'6.4'};
   const MEMO = {'1|온도감지':'10:15 새로 넘음, 직전 순회보다 +18.9 ℃','1|계기인식':'PG-A3 상한 초과, 계기 점검 필요','1|부분방전':'CH1만 주의, 같은 전기 계통 변압기 과열','2|누출감지':'지하 3층 순회 끝, 13:00 전까지 다시 못 잼. CCTV 사각 구간','2|온도감지':'지하 3층에서 측정, 평소보다 +6.3 ℃'};
   // [11/10 v7] 알림 데이터 한 곳의 문장 → 표 칸 짧은 값(62% · 1명은 그대로, 나머지는 숫자만 — 위 SHORT 와 같은 꼴)
   if(S7) S7.forSafety().forEach(s => { SHORT[s.cell[1]] = /%|명$/.test(s.value) ? s.value : s.value.split(' ')[0]; });
@@ -688,6 +688,7 @@
         /* [12/14 디자이너] 전체 미션 표와 같은 꼴: 경보 칸은 옅은 단계 바탕 타일 + ▲ 12 + 값 굵게 단계 글자색, 정상은 값만 회색 글, 예정은 회색 글. 칸 전체를 누름 */
         if(v[0]==='plan') return '<td class="c-k tc61 is-plan"><div class="t61b"><span class="t61-ok">예정</span></div></td>';
         const lab = `${r.n} ${WORD[v[0]] || ''} ${v[1]}, ${w}`;
+        if(FIN72 && (v[0]==='crit' || v[0]==='warn') && (REQ[i + '|' + r.n + '|' + w] || {}).st === 'done' && OKV[r.n]) return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${OKV[r.n]}" tabindex="0" role="button" aria-label="${r.n} 정상 ${OKV[r.n]}, ${w}, 조치 완료"><div class="t61b"><span class="t61-ok ds-meas">${OKV[r.n]}</span></div></td>`;   // [12/22 v6.2 클라이언트 피드백] 표도 라이브 — 조치 완료면 정상인 지금 값(카드, 상세와 같은 OKV)
         if(v[0]==='ok') return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-ok ds-meas">${v[1]}</span></div></td>`;
         return `<td class="c-k tc61 is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-v"><span class="i i-12" style="--i:var(--ic-${v[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span><span class="t61-n"><b class="ds-meas">${v[1]}</b></span></span></div></td>`; }).join('')}</tr>`).join('');
     const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k"><div class="mm61" title="${String(r.memo || '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}">${r.memo}</div></td>`).join('')}</tr>`;
@@ -731,6 +732,7 @@
           if(x[0]==='ok') return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;
           /* [12/14 디자이너] 감지 칸 = 값(크게, 단계 글자색 + ▲ 12) → 단계 색 번호 원 + 지점 이름 → 시각(+ 외 n곳), 칸 면은 옅은 단계 바탕, 칸 전체를 누름 */
           const ww = x[2].split(' ')[0], nm = x[2].slice(ww.length).trim(), v = SHORT[x[1]] || x[1];
+          if(FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' && !moreTxt(i, k)) return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상, 조치 완료"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;   // [12/22 v6.2 클라이언트 피드백] 표 칸도 라이브 — 조치 완료(다른 넘은 지점 없음)면 정상 칸
           const mm = String(v).match(/^([\d.]+)\s*(.*)$/), num = mm ? mm[1] : v, unit = (mm && mm[2]) || ((String(x[1]).match(/[\d.]+\s*(MPa|℃)/) || [])[1] || '');
           const ic = `<span class="i i-12" style="--i:var(--ic-${x[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span>`;
           return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), { small: true, tone: FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' ? '' : x[0] })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`; }).join('')}</tr>`;
@@ -1037,6 +1039,8 @@
     if(todo) KD_SEEN.add(seenK);
     const R = V7 && s !== 'done' ? REQ[mi + '|' + k + '|' + wpOf(x)] : null;   // [11/10 v7] 요청한 감지 — 칩 · 처리 줄을 진행 단계로
     const R72 = FIN72 && s !== 'done' ? REQ[mi + '|' + k + '|' + wpOf(x)] : null, cls72 = R72 && R72.st === 'done' ? ' is-closed' : '';   // [12/21 v6.2] 카드 배지 = 상세 조치 진행과 같은 단계(연락 중, 현장 조치 중, 조치 완료), 완료면 번호 회색
+    /* [12/22 v6.2 클라이언트 피드백] 카드는 라이브 — 조치 완료 뒤에는 조치되어 정상인 지금 값과 정상 사진(정상 카드 꼴 + 조치 완료 배지), 상세 판정+영상 칸과 같은 값(OKV) */
+    if(R72 && R72.st === 'done'){ const mo = MD(k, 'ok', mi); return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok is-closed" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-ok">${WORD.ok}</span>${rqBadge(R72)}</div><div class="big">${okVal(k)}</div><span class="sm">${loc}, ${R72.t3 || t}</span><div class="md ${mo[0]}">${mo[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div><span class="more">자세히 보기 →</span></div>`; }
     return `<div class="kd${D7 ? ' ds-card is-press' : ''} ${s} ${s==='done' ? 'dim' : ''}${todo ? ' is-todo' : ''}${fresh ? ' is-new' : ''}${cls72}" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span>${R ? rqBadge(R) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${s}">${WORD[s]}</span>`}${R72 ? rqBadge(R72) : V61 && rq && s !== 'done' ? rqBadge({st:'wait'}) : ''}</div>
       <div class="big">${(() => { const r6 = V6 && res6(k, x); return r6 ? `${r6[0]} ${V61 && (s==='crit' || s==='warn') ? `<b class="ds-val is-${s}">${r6[1]}</b>` : r6[1]}${r6[2] ? `<span class="kdt">${r6[2]}</span>` : ''}` : sent; })()}</div><span class="sm">${loc}, ${t}</span>${R ? `<span class="req">${rqLine(R)}</span>` : rq && !V61 ? `<span class="req">${rq} ${RQ_DONE}</span>` : ''}${V61 ? '' : extra || ''}<div class="md ${md[0]}">${md[1]}</div><span class="more">자세히 보기 →</span></div>`;
   }
