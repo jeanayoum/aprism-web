@@ -1435,6 +1435,10 @@ body.ver-7 .ds-history { display: flex; flex-direction: column; }
 body.ver-7 { --ds-hist-mono: var(--text-secondary); }
 :root[data-theme="light"] body.ver-7 { --ds-hist-mono: var(--border-strong); }
 body.ver-7 .ds-history-range { align-self: flex-start; margin: var(--space-4) var(--space-0); }
+/* [12/22] 그래프 머리 줄 .ds-history.has-head > .ds-history-head: 왼쪽 무엇을 찍었는지(note), 오른쪽 기간(항목 제 폭). 기간이 그래프에 붙어 보이게(안전진단 v6.2) */
+body.ver-7 .ds-history-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+body.ver-7 .ds-history-head > .ds-history-range { flex: none; margin: var(--space-0); align-self: auto !important; }
+body.ver-7 .ds-history-head > .ds-history-range > .ds-tab { flex: none !important; }
 body.ver-7 .ds-history-graph { flex: 1; min-height: 0; }
 body.ver-7 .ds-history-note { padding: var(--space-0) var(--space-8); font-size: var(--ds-type-caption-size); line-height: var(--ds-type-caption-line); color: var(--text-tertiary); }   /* [12/10] 기간 아래 정보 글(무엇을 찍었는지, 예: 지점 하루 최고값) — html(x, per, {note}) */
 body.ver-7 .ds-history-graph svg { display: block; }

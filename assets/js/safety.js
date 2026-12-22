@@ -572,7 +572,7 @@
       else return '';
       if(RQ) o.req = Object.assign({t: DN ? RQ.t3 : RQ.t, lab: FB ? '요청' : DN ? '완료' : '시작', next: String(nextM).replace(/^오늘\s*/, '')}, FB ? {nlab: '다음 측정'} : {});
       else if(/\d:\d\d/.test(nextM)) o.req = {nlab: '다음 측정', next: String(nextM).replace(/^오늘\s*/, '')};   // [12/10 디자이너] 조치 전에도 다음 측정 자리(정보 줄에서 옮김)   // [12/10] 그래프에 요청 시각과 다음 측정 자리
-      return `<div class="h61-g">${APRISM_HIST.html(o, histPer, {compact: true, note: histPer === '6M' ? '발생 지점 주 최고값' : '발생 지점 하루 최고값'})}</div>`;   /* [12/10 디자이너] 무엇을 찍었는지는 제목이 아니라 기간 아래 정보 글 */ })() : '';
+      return `<div class="h61-g">${APRISM_HIST.html(o, histPer, {compact: true, head: FIN72, note: histPer === '6M' ? '발생 지점 주 최고값' : '발생 지점 하루 최고값'})}</div>`;   /* [12/10 디자이너] 무엇을 찍었는지는 제목이 아니라 기간 아래 정보 글 */ })() : '';
     // [12/10 디자이너] v6.1 측정 이력 = 위 목록(v6 표, 최근 4회) + 아래 그래프(꺾은선, 기간 고르기) 둘 다. 칸은 상세 아래 끝까지 늘고 그래프가 남는 높이를 채움
     /* [12/15 디자이너] 맨 아래 예정 줄은 측정값 칸을 비우고 조치 칸에 "다음 측정 예정"(값 칸에 긴 글이 혼자 튀어 보였음)
      * [12/15 디자이너] v6.1 측정 이력 목록 = 알림센터 알림 표 줄과 같은 꼴(공통 .ds-table-head, .ds-table-row + .ac-stripe 띠, .ds-table-mark 단계 아이콘)

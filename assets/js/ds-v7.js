@@ -784,7 +784,9 @@ window.APRISM_HIST = (function () {
   function html(x, per, o){   // o.compact — 좁은 칸(안전진단 v6.1 상세): 기간 고르기를 기본 크기 구간 전환(항목 24)으로, 큰 크기(.is-l, 칸 최소 80)는 넓은 그래프용
     const ser = series(x, per); if(x && x.mono) ser.mono = 1;   // [12/22] 회색 선 꼴(안전진단 v6.2)은 그리기 자료에 실어 보냄
     const bar = `<div class="ds-seg${o && o.compact ? '' : ' is-l'} ds-history-range" role="group" aria-label="기간">${Object.keys(HP).map(p => `<button type="button" data-hpp="${p}" class="ds-tab${per === p ? ' on' : ''}" aria-pressed="${per === p}">${p}</button>`).join('')}</div>`;
-    return `<div class="ds-history">${bar}${o && o.note ? `<span class="ds-history-note">${o.note}</span>` : ''}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div>`;
+    const note = o && o.note ? `<span class="ds-history-note">${o.note}</span>` : '';
+    // [12/22] o.head — 그래프 머리 줄: 왼쪽 무엇을 찍었는지(note), 오른쪽 기간(안전진단 v6.2, 기간이 위 목록이 아니라 그래프에 붙어 보이게)
+    return `<div class="ds-history${o && o.head ? ' has-head' : ''}">${o && o.head ? `<div class="ds-history-head">${note}${bar}</div>` : bar + note}<div class="ds-history-graph" data-hg="${encodeURIComponent(JSON.stringify(ser))}"></div></div>`;
   }
   // [12/22] 테마를 바꾸면 그래프를 다시 그림(색을 그릴 때 토큰에서 읽어 SVG 에 박기 때문에, 안 그리면 예전 테마 색이 남음)
   if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('.ds-history-graph[data-hg]')) requestAnimationFrame(() => draw(document)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
