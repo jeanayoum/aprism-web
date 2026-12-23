@@ -2043,13 +2043,14 @@
     /*
      * [12/10 v7.1, 안전진단 v6.1 Figma 3332:2601 6~7] 안전진단 상세 [관제로 돌아가기]로 오면 그 건을 토스트로 한 번 알림 + [다시 보기](상세로).
      *   안전진단이 sessionStorage 'aprism-sf-back' {wp, k, st, next, url} 을 남김. 읽으면 지움
+     *   [12/23 디자이너] v7.2 는 재측정 자동 닫힘이 없어(12/18 회신, 관제사가 [조치 완료 확인]) 재측정 꼬리를 뺌
      */
     if (body.classList.contains("ver-7-1") && toast) {
       var sfBack = null;
       try { sfBack = JSON.parse(sessionStorage.getItem("aprism-sf-back") || "null"); sessionStorage.removeItem("aprism-sf-back"); } catch (e) { sfBack = null; }
       if (sfBack && sfBack.wp) {
         setTimeout(function () {
-          toastMsg.textContent = sfBack.wp + " " + sfBack.k + (sfBack.st === "done" ? " " + DONE_ST.done : sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중");
+          toastMsg.textContent = sfBack.wp + " " + sfBack.k + (sfBack.st === "done" ? " " + DONE_ST.done : sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next && !V72L ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중");
           if (undoBtn) { undoBtn.textContent = "다시 보기"; }
           toastGo = sfBack.url;
           if (window.ds && ds.toastPlace) { toast.classList.remove("is-out"); ds.toastPlace(toast); }
