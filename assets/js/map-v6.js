@@ -3525,13 +3525,12 @@
       dl.hidden = false;
     }
     if (wpRead) { wpRead.hidden = true; }
-    hits.forEach(function (a) {
-      var r = all[a.id], by = (r.contacts || []).filter(function (c) { return c.st === "done" && c.by; }).map(function (c) { return c.by; })[0];
-      var p = document.createElement("p"); p.className = "mwp-fin t-caption";
-      var ic = document.createElement("span"); ic.className = "i i-12"; ic.style.setProperty("--i", "var(--ic-check)"); ic.setAttribute("aria-hidden", "true");
-      var tx = document.createElement("span"); tx.textContent = "조치 완료 " + (r.t3 || "") + (r.res ? ", " + r.res : "") + (by ? ", " + by : "");
-      p.appendChild(ic); p.appendChild(tx); box.appendChild(p);
-    });
+    // [12/23 디자이너] 완료 줄은 한 줄 — 건수(여럿일 때)와 마지막으로 끝난 시각만. 결과, 받은 사람은 조치 완료된 알림, 알림 센터 기록에
+    var t3 = hits.map(function (a) { return all[a.id].t3 || ""; }).sort().pop();
+    var p = document.createElement("p"); p.className = "mwp-fin t-caption";
+    var ic = document.createElement("span"); ic.className = "i i-12"; ic.style.setProperty("--i", "var(--ic-check)"); ic.setAttribute("aria-hidden", "true");
+    var tx = document.createElement("span"); tx.textContent = "조치 완료 " + (hits.length > 1 ? hits.length + "건" + (t3 ? ", " : "") : "") + t3;
+    p.appendChild(ic); p.appendChild(tx); box.appendChild(p);
     box.hidden = false;
   }
   // [12/23 디자이너] v7.2 예정 지점 = "측정 예정, n곳 뒤"(우측 목록에서 지금 지점과의 거리)
