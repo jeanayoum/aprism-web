@@ -2046,6 +2046,7 @@
    */
   document.addEventListener("aprism:waypoint", function (event) {
     var d = event.detail || {};
+    if (V72L && d.from === "map" && pickedDone && pickedDone.wp !== d.id) { pickedDone = null; render(); }   // [12/23 디자이너] 지도 지점 팝오버를 닫거나 다른 지점으로 옮기면 고른 처리 기록 줄도 놓음
     if ((d.from !== "map" && d.from !== "panel") || !d.id) { return; }
     if (d.done) { return; }   // [11/06 v6] 확인된 알림을 고른 것 — 지도만 그 지점으로, 그 자리 남은 알림 쪽지는 열지 않는다
     if (d.from === "panel" && picked && picked.wp === d.id) { return; }   // 쪽지가 열리며 우측 줄을 누른 것이다 — 다시 열지 않는다
