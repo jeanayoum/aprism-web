@@ -360,6 +360,7 @@
   function inTab(a) {
     if (!DT()) { return !isDone(a); }
     if (!AC72) { return isDone(a); }
+    if (state.tab === "prog" && a.id === state.keep) { return true; }   // [12/23] 방금 조치 완료 확인한 줄은 탭을 바꿀 때까지 남김
     return isDone(a) && ((stageOf(a).st === "done") === (state.tab === "done"));
   }
   function dayOf(a) { return a.done ? a.done.day : a.day; }
@@ -375,7 +376,7 @@
   var STAGE7 = { "C-1": "done", "C-2": "wait", "C-3": "work", "C-4": "done", "C-5": "done" };
   function stageOf(a) {
     var S = window.APRISM_ALERTS7, d = a.done || {}, rq = S && d.reqId ? S.req.all()[d.reqId] : null;
-    var st = (rq && STAGE_W[rq.st] && rq.st) || (d.reqId ? "wait" : STAGE7[a.id]) || (d.day === "today" ? "wait" : "done");
+    var st = (rq && STAGE_W[rq.st] && rq.st) || (d.reqId ? "wait" : AC72 ? "done" : STAGE7[a.id]) || (d.day === "today" ? "wait" : "done");
     var to = (rq && rq.to) || (S && S.req.to ? S.req.to({ detect: a.detect }).text : "현장 작업자");
     return { st: st, word: STAGE_W[st], to: to };
   }
@@ -1105,6 +1106,29 @@
   function draft6(a) { return !!state.chosen[a.id] || !!state.memo[a.id]; }
 
   /* 조치 완료 — 머리는 미확인과 같은 위계(원 등급 배지 · 감지 이름 / 측정 항목 + 값), 아래 줄이 조치 시각 · 담당 · 소요다. */
+  /* [12/23 디자이너 v7.2] 알림 센터도 안전진단 v6.2 처럼 조치 요청 뒤 DELTA 조치 진행 카드에서 연락([전달함], [못 함], 받은 사람) → 현장 조치 중 → 결과 칩 + [조치 완료 확인]까지.
+     연락 줄, 단계는 공통 부품(req-contact-v7.js APRISM_CT), 기록은 조치 요청 한 곳(S7.req) — 관제 팝오버, 안전진단과 같은 기록. 연락 줄이 있는 기록만(예전 시안 기록은 처리 정보 그대로) */
+  function progRec(a) {
+    var S = window.APRISM_ALERTS7, d = a.done;
+    if (!AC72 || !S || !window.APRISM_CT || !d || !d.reqId) { return null; }
+    var R = S.req.all()[d.reqId];
+    return R && R.contacts ? R : null;
+  }
+  function progCard(a) {
+    var R = progRec(a);
+    return '<section class="dl ds-delta-card is-sent61 rq61 ac-prog" aria-label="DELTA 조치 진행">' +
+      '<div class="hh ds-delta-head"><span class="ds-delta-mark">' + icon("--ic-delta", 16) + '<span class="t-caption">DELTA 조치 진행</span></span></div>' +
+      window.APRISM_CT.steps(R, detail._ctui) + '</section>';
+  }
+  function bindProg() {
+    if (!AC72 || !window.APRISM_CT || detail._ctBound) { return; }
+    window.APRISM_CT.bind(detail, {
+      get: function () { var a = ALERTS.filter(function (x) { return x.id === picked(); })[0], R = a && progRec(a); return R ? { id: a.done.reqId, R: R, a: a } : null; },
+      save: function (g) { selfReq = true; window.APRISM_ALERTS7.req.set(g.id, g.R); selfReq = false; if (g.R.st === "done") { state.keep = g.a.id; } },
+      render: function () { renderCounts(); renderList(); renderDetail(); }
+    });
+  }
+
   function recordHtml6(a) {
     var d = a.done;
     var memoSec = '<section class="ac-record-section">' +
@@ -1142,7 +1166,7 @@
 
       (V7 ? "" : memoSec) +   // [11/26 디자이너] v7 은 메모를 처리 정보 아래로
 
-      '<section class="ac-record-section' + (V7 ? " ds-ad-panel" : "") + '">' +
+      (progRec(a) ? progCard(a) : '<section class="ac-record-section' + (V7 ? " ds-ad-panel" : "") + '">' +
         '<h3 class="t-caption' + (V7 ? " ds-ad-panel-head" : "") + '">처리 정보</h3>' +
         '<dl class="ac-info">' +
           // [11/26 디자이너] v7: 진행 = 단계 | 조치한 사람, 받는 사람은 한 줄 아래. 담당, 소요 줄은 뺌(소요는 위 조치 시각 옆)
@@ -1158,7 +1182,7 @@
             : infoRow("DELTA", '<span class="ac-info-delta t-body-4">' + esc(deltaLine(d.delta)) + '</span>')) +
         '</dl>' +
         (V7 ? memoSec : "") +
-      '</section>' +
+      '</section>') +
     '</div>' +
     // [11/27] v7 바닥 버튼 줄도 조치 필요와 같은 자리: [진단 상세]만(조치는 이미 요청됨)
     (V7 ? '<div class="ac-actions ds-ad-foot"><span class="ac-head-spacer"></span>' +
@@ -1216,6 +1240,19 @@
         }
         delete state.chosen[a.id];
         delete state.memo[a.id];
+        if (AC72 && window.APRISM_CT && a.done.reqId) {   // [12/23 v7.2] 연락 줄을 만들고 진행 중 탭에서 이 알림의 DELTA 조치 진행 카드로
+          var R72 = S7r.req.all()[a.id];
+          if (R72) {
+            R72.st = "wait"; R72.t0 = Date.now();
+            R72.contacts = window.APRISM_CT.from((a.acts || []).map(function (c) { return [c.t, c.delta ? 1 : 0, c.to]; }), acts, "wait");
+            R72.log = [[String(R72.t).slice(0, 5), "조치 요청, 연락 " + R72.contacts.length + "곳"]];
+            selfReq = true; S7r.req.set(a.id, R72); selfReq = false;
+          }
+          state.tab = "prog"; state.keep = null; state.picked.prog = a.id;
+          $$("[data-ac-tab]").forEach(function (t) { t.setAttribute("aria-selected", t.getAttribute("data-ac-tab") === "prog" ? "true" : "false"); });
+          refresh();
+          return;
+        }
         setPicked(null);
         refresh();
       });
@@ -1366,6 +1403,7 @@
     $$("[data-ac-tab]").forEach(function (tab) {
       tab.addEventListener("click", function () {
         state.tab = tab.getAttribute("data-ac-tab");
+        state.keep = null;
         $$("[data-ac-tab]").forEach(function (t) {
           t.setAttribute("aria-selected", t === tab ? "true" : "false");
         });
@@ -1569,5 +1607,6 @@
     $$("[data-ac-tab]").forEach(function (t) { t.setAttribute("aria-selected", t.getAttribute("data-ac-tab") === "done" ? "true" : "false"); });
   }
   renderHandover();
+  bindProg();
   refresh();
 })();

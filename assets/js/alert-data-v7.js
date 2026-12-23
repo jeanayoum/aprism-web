@@ -345,11 +345,25 @@
     var on72 = P72.test(location.pathname);
     try { on72 = on72 || (window.top !== window && P72.test(window.top.location.pathname)); } catch (e) { /* 다른 출처 */ }
     window.APRISM_FLOW = on72 ? "a" : cur === "b" ? "b" : "a";
+    window.APRISM_REQ72 = on72;
   })();
-  var KEY = "aprism-v7-requested" + (window.APRISM_FLOW === "b" ? "-b" : "");
+  /* [12/23 디자이너] v7.2 묶음은 기록을 따로(-72) — 처음 열 때 진짜 알림에 이어진 시안 요청 두 건(SEED72)으로 시작. 시안 기본 기록(doneBase)은 v7.2 에서 쓰지 않음
+     (예전 기본 기록은 알림 데이터, 요청 기록 어디에도 없어 지도 지점 팝오버가 진행 상태로 열리지 않았음). 시뮬레이션 판 "요청 기록 지우기"로 비우면 빈 채로 */
+  var KEY = "aprism-v7-requested" + (window.APRISM_REQ72 ? "-72" : window.APRISM_FLOW === "b" ? "-b" : "");
+  function seed72() {
+    var NMx = function (id, d) { return window.APRISM_NAME ? APRISM_NAME(id) : d; }, me = NMx("op1", "홍길동");
+    return {
+      "A-5": { t: "10:15:10", how: ["진동 정밀 측정 요청"], memo: "", who: me, to: "설비팀 " + NMx("fe1", "김현우"), st: "work", t2: "10:17", src: "seed",
+               contacts: [{ l: "진동 정밀 측정 요청", to: "설비팀, 내선 2310", mode: "phone", st: "done", t: "10:16", by: NMx("fe1", "김현우") + " 설비팀" }],
+               log: [["10:15", "조치 요청, 연락 1곳"], ["10:16", "진동 정밀 측정 요청 전달함, " + NMx("fe1", "김현우") + " 설비팀"], ["10:17", "연락 끝, 현장 조치 중"]] },
+      "A-6": { t: "10:14:40", how: ["부하 감소 요청"], memo: "", who: me, to: "설비팀 " + NMx("fe2", "박지훈"), st: "done", t2: "10:16", t3: "10:18", res: "수리함", src: "seed",
+               contacts: [{ l: "부하 감소 요청", to: "운전원, 내선 2201", mode: "phone", st: "done", t: "10:15", by: NMx("wk1", "운전원") + " 운전원" }],
+               log: [["10:14", "조치 요청, 연락 1곳"], ["10:15", "부하 감소 요청 전달함, " + NMx("wk1", "운전원") + " 운전원"], ["10:16", "연락 끝, 현장 조치 중"], ["10:18", "조치 완료 확인, 수리함"]] }
+    };
+  }
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function loadReq() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.day === today() && s.items ? s.items : {}; } catch (e) { return {}; }
+    try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.day === today() && s.items ? s.items : (window.APRISM_REQ72 ? seed72() : {}); } catch (e) { return {}; }
   }
   function saveReq(items) { try { localStorage.setItem(KEY, JSON.stringify({ day: today(), items: items })); } catch (e) { /* 저장 못 하면 이 화면에서만 */ } }
   function fire() { document.dispatchEvent(new CustomEvent("aprism:requested")); }
@@ -412,6 +426,7 @@
    *   화면마다 쓰는 칸만 골라 씀(관제는 요청한 사람 who, 전체 미션은 미션 이름 mission). 이름은 기준 목록(demo-base-v7.js) 번호
    */
   function doneBase() {
+    if (window.APRISM_REQ72) { return []; }   // [12/23] v7.2 는 진짜 요청 기록(SEED72)만
     var to = "설비팀 " + (window.APRISM_NAME ? APRISM_NAME("fe2") : "박지훈"), me = window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동", m1 = window.APRISM_MISSION ? APRISM_MISSION("m1") : "정기 순회 점검";
     var fb = window.APRISM_FLOW === "b" && document.body && document.body.classList.contains("ver-7-1");   // [12/15] B 흐름은 요청하면 바로 조치 요청 완료, 결과(res) 없음
     return [
