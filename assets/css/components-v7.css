@@ -2588,8 +2588,8 @@ body.ver-7-1 .mwp-steps.is-full.ct-steps .ms-l { padding-right: var(--space-48);
 body.ver-7-2 .ah-prog-n { white-space: nowrap; margin-right: auto; }   /* 제목 바로 옆, 알림 센터 링크는 오른쪽 끝 그대로 */
 body.ver-7-2 .ah-prog-n[hidden] { display: none; }
 /* [12/23 디자이너] 진행 중 줄 = 이름(왼쪽) + 건수(오른쪽, 아래 조치 완료된 알림 줄과 같은 .done-count 태그), 선 없음, 누르지 않음.
- *   목록이 넘쳐 아래로 밀리면 목록 아래 끝에 붙어 남음(sticky) — 진행 중이 있다는 것이 늘 보임. 면 = 목록 상자 면(--ds-surface-inset 반투명)을 판 면(bg/frame) 위에 겹친 불투명 색 */
-body.ver-7-2 .ah-prog-sep { position: sticky; bottom: var(--space-0); z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-8) var(--space-16); color: var(--text-tertiary); background: linear-gradient(var(--ds-surface-inset), var(--ds-surface-inset)), var(--bg-frame); }
+ *   목록이 넘쳐 아래로 밀리면 목록 아래 끝에 붙어 남음(sticky) — 진행 중이 있다는 것이 늘 보임. 면 = 판 바탕 bg/frame */
+body.ver-7-2 .ah-prog-sep { position: sticky; bottom: var(--space-0); z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-8) var(--space-16); color: var(--text-tertiary); background: var(--bg-frame); }   /* [12/23 디자이너] 면 = 판 바탕(아래 조치 완료된 알림 줄과 같은 바탕) — 목록이 조치 필요 덩이 / 진행 중 머리 / 진행 중 줄로 끊겨 읽힘 */
 body.ver-7-2 .done-item.is-prog .done-stage { --ds-i-color: var(--text-secondary); }
 /* [12/23 디자이너] 지도 번호: 진행 단계 = 번호 원 테두리(map-v6.js is-prog). 연락 중 = 흐린 테, 현장 조치 중 = 오른쪽 반만 밝은 테(.rr-pin-arc, 위 오른쪽 두 변을 45도 돌림), 완료 = 전체 밝은 테 */
 body.ver-7-2 { --ds-pin-prog-dim: rgb(158 168 187 / 45%); }
