@@ -2602,9 +2602,9 @@ body.ver-7-2 :is(.ah-item, .done-item):is(:hover, :focus-visible) .ds-floor { ba
 body.ver-7-2 :is(.ah-item, .done-item):is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"], .is-selected) .ds-floor { background-color: var(--color-gray-500) !important; color: var(--text-primary) !important; }
 :root[data-theme="light"] body.ver-7-2 :is(.ah-item, .done-item):is(:hover, :focus-visible, [aria-pressed="true"], [aria-current="true"], [aria-selected="true"], .is-selected) .ds-floor { background-color: var(--color-gray-200) !important; color: var(--text-tertiary) !important; }
 body.ver-7-2 .done-item:is(:hover, :focus-visible, [aria-pressed="true"]) .done-st:has(.done-req)::before { border-left-color: var(--text-tertiary) !important; border-bottom-color: var(--text-tertiary) !important; }
-/* [12/23 디자이너 v7.2] 진행 중 줄(monitor.js is-p72): 1줄 = 단계 아이콘 16 + 제목(+ 올리면 시각). 2줄 기본 = 층 + 받은 곳(굵게) + 단계, 올리거나 고르면 = 가지 └ + 요청: + 오른쪽 [진단 상세](조치 필요 알림 줄과 같은 꼴) */
+/* [12/23 디자이너 v7.2] 진행 중 줄(monitor.js is-p72): 1줄 = 단계 아이콘 16 + 제목 14/20(조치 필요 알림 제목과 같은 크기, 색은 회색 그대로, 12/23)(+ 올리면 시각). 2줄 기본 = 층 + 받은 곳(굵게) + 단계, 올리거나 고르면 = 가지 └ + 요청: + 오른쪽 [진단 상세](조치 필요 알림 줄과 같은 꼴) */
 body.ver-7-2 .done-item.is-p72 .done-title { display: flex; align-items: center; gap: var(--space-4); }
-body.ver-7-2 .done-item.is-p72 .done-title > .t-label-2 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ver-7-2 .done-item.is-p72 .done-title > .t-label-2 { font-size: var(--font-size-14) !important; line-height: var(--font-line-height-20) !important; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ver-7-2 .done-item.is-p72 .done-p72-ic { flex: none; width: var(--ds-icon-16); height: var(--ds-icon-16); background: var(--ds-i-color); -webkit-mask: var(--ds-i) center / contain no-repeat; mask: var(--ds-i) center / contain no-repeat; }
 body.ver-7-2 .done-item.is-p72 .done-title > .done-time { display: none; margin-left: auto; flex: none; }
 body.ver-7-2 .done-item.is-p72 .done-p72-line { position: relative; display: flex; align-items: center; min-width: 0; }
