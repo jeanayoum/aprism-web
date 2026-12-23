@@ -102,11 +102,12 @@
   document.addEventListener('input', e => { const t = e.target; if(t && t.matches && t.matches('[data-resnote]')) NOTE[t.dataset.resnote] = t.value; });
   const finBox = R => `<div class="rq61-fcard is-light-scope is-dark-scope"><b class="rq61-ft">현장 결과 입력</b><div class="rq61-pick rq61-res ds-chips">${RES.map(r => `<button type="button" class="ds-chip" data-ca="res" data-who="${r}" aria-pressed="${R.res === r}">${r}</button>`).join('')}</div>`
     + (FIN() ? `<textarea class="ds-memo rq61-note" rows="2" data-resnote="${esc61(rk(R))}" placeholder="현장에서 들은 내용 (선택)" aria-label="현장 결과 메모">${esc61(noteOf(R))}</textarea>` : '')
-    + `<div class="rq61-fin"><button type="button" class="btn btn-accent is-xs" data-ca="fin">조치 완료 확인</button></div></div>`;
+    + `<div class="rq61-fin"><button type="button" class="btn btn-accent is-xs" data-ca="fin"${FIN() && !R.res ? ' disabled' : ''}>조치 완료 확인</button></div></div>`;
   const finSub = (R, cur, nx) => cur === 2 ? [R.res ? esc61(R.res) : '', R.resNote ? esc61(R.resNote) : '', nx ? `${nx} 재측정` : ''].filter(Boolean).join(', ') : '';   // [12/22 디자이너] 짧게: 결과, 메모, 다음 재측정. 아직 전엔 보조 글 없음
   function finish(R, ca, v){
     if(!R || R.st !== 'work') return false;
     if(ca === 'res'){ R.res = R.res === v ? '' : v; return true; }
+    if(ca === 'fin' && FIN() && !R.res) return false;   // [12/23 디자이너] v7.2, v6.2: 결과 칩을 하나 골라야 완료(건을 닫는 동작이라 결과가 빈 기록 막음, 이상 없음이 있어 막히지 않음), 메모는 선택, 보조 문구 없음
     if(ca === 'fin'){ const k = rk(R), n = String(k in NOTE ? NOTE[k] : (R.resNote || '')).trim(); delete NOTE[k]; if(n) R.resNote = n; else delete R.resNote; R.st = 'done'; R.t3 = tNext(R); (R.log = R.log || []).push([R.t3, `조치 완료 확인${R.res ? `, ${R.res}` : ''}${n ? `, ${n}` : ''}`]); return true; }
     return false;
   }
