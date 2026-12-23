@@ -438,6 +438,9 @@
 
   window.APRISM_ALERTS7 = {
     doneBase: doneBase,
+    // [12/23] 조치 완료 뒤 정상인 지금 값(시안 값) — 안전진단 라이브 칸(safety.js OKV)과 관제 지도 지점 팝오버가 같이 읽음
+    okv: { '안전감지': '0명', '누출감지': '9%', '온도감지': '31.0', '계기인식': '0.70', '이상음향': '7.9', '부분방전': '6.4' },
+    oku: { '온도감지': ' ℃', '계기인식': ' MPa' },
     robotLabel: robotLabel,
     list: ALERTS,
     img: img7,

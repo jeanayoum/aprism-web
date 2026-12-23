@@ -3512,6 +3512,36 @@
    *   기록은 조치 요청 한 곳(alert-data-v7.js S7.req) — 이 로봇 · 이 지점의 알림 중 요청된 것. 없으면 예전 칸 그대로
    */
   var WP_ST = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
+  function wpFin(box, hits, all, info, dl) {
+    var S7 = window.APRISM_ALERTS7, okv = S7.okv || {}, oku = S7.oku || {};
+    box.classList.add("is-fin");
+    box.textContent = "";
+    if (dl) {
+      var rows = hits.map(function (a) { return [a.label, okv[a.detect] ? okv[a.detect] + (oku[a.detect] || "") : "정상"]; });
+      var tm = info.time ? String(info.time).split(/\s*·\s*/) : null;
+      rows.push(["측정 시각", tm ? tm[0] + (tm[1] ? " (" + tm[1] + ")" : "") : String(hits[0].time || "").slice(0, 5)]);
+      dl.textContent = "";
+      rows.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); t.textContent = r[0]; v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl.appendChild(d); });
+      dl.hidden = false;
+    }
+    if (wpRead) { wpRead.hidden = true; }
+    hits.forEach(function (a) {
+      var r = all[a.id], by = (r.contacts || []).filter(function (c) { return c.st === "done" && c.by; }).map(function (c) { return c.by; })[0];
+      var p = document.createElement("p"); p.className = "mwp-fin t-caption";
+      var ic = document.createElement("span"); ic.className = "i i-12"; ic.style.setProperty("--i", "var(--ic-check)"); ic.setAttribute("aria-hidden", "true");
+      var tx = document.createElement("span"); tx.textContent = "조치 완료 " + (r.t3 || "") + (r.res ? ", " + r.res : "") + (by ? ", " + by : "");
+      p.appendChild(ic); p.appendChild(tx); box.appendChild(p);
+    });
+    box.hidden = false;
+  }
+  // [12/23 디자이너] v7.2 예정 지점 = "측정 예정, n곳 뒤"(우측 목록에서 지금 지점과의 거리)
+  function wpAhead(id) {
+    var items = Array.prototype.slice.call(document.querySelectorAll("[data-timeline] .timeline-item[data-waypoint]"));
+    var run = items.filter(function (el) { return el.classList.contains("is-running"); })[0];
+    var me = items.filter(function (el) { return el.getAttribute("data-waypoint") === id; })[0];
+    var n = run && me ? items.indexOf(me) - items.indexOf(run) : 0;
+    return n > 0 ? "측정 예정, " + n + "곳 뒤" : "측정 예정";
+  }
   function wpProgress(info, dl) {
     var box = wpBox.querySelector(".mwp-prog");
     var S7 = window.APRISM_ALERTS7, all = S7 ? S7.req.all() : {}, rb = +activeRobot();
@@ -3522,6 +3552,13 @@
     // [12/15 디자이너] A 흐름(v7.1 기본): 지점 팝오버도 관제 알림 팝오버, 안전진단과 같은 네 단계 + 연락 줄(공통 req-contact-v7.js). 조치 요청된 알림 줄을 누르면 여기서 이어서 기록
     if (document.body.classList.contains("ver-7-1") && window.APRISM_FLOW !== "b" && window.APRISM_CT) {
       var idsA = hits.map(function (a) { return a.id; });
+      // [12/23 디자이너] v7.2 조치 완료만 남은 지점 = 지나간 지점과 같은 꼴(정상인 지금 값 + 측정 시각) + 회색 완료 한 줄, 번호 원 위에 뜸
+      if (V72MA) {
+        var open72 = idsA.filter(function (id) { return all[id].st !== "done"; });
+        if (!open72.length) { wpFin(box, hits, all, info, dl); return; }
+        idsA = open72;
+      }
+      box.classList.remove("is-fin");
       APRISM_CT.bind(box, {
         get: function () { var id = box._ctId; return id ? { id: id, R: S7.req.all()[id] } : null; },
         save: function (g) { S7.req.set(g.id, g.R); },
@@ -3597,7 +3634,7 @@
         var meas6 = !!(runRow && runRow.querySelector(".rr-note.is-measure"));
         var core6 = info.tone === "safe" ? ""   // [11/06 디자이너] 정상은 따로 말하지 않는다 — 지도에 세모가 없으면 정상이다. 측정값 목록만
           : /current|next|active|running/.test(info.tone) ? (meas6 ? "측정 항목 확인 중" : "로봇이 오는 중")
-          : info.kind === "upcoming" || info.tone === "upcoming" ? "아직 가지 않은 자리입니다." : (info.read || "");
+          : info.kind === "upcoming" || info.tone === "upcoming" ? (V72MA ? wpAhead(info.id) : "아직 가지 않은 자리입니다.") : (info.read || "");
         wpRead.textContent = core6;
         wpRead.hidden = !core6;
         /*
@@ -3666,7 +3703,7 @@
      *   번호 원이 팝오버 뒤에 가려지면 한 번만 지도를 옮겨 지점을 칸 가운데로
      */
     var progEl = V72MA && wpBox.querySelector(".mwp-prog");
-    var dock = !!(progEl && !progEl.hidden);
+    var dock = !!(progEl && !progEl.hidden && !progEl.classList.contains("is-fin"));
     wpBox.classList.toggle("is-dock", dock);
     if (dock) {
       var rm = v7Room(c.width, c.height);
