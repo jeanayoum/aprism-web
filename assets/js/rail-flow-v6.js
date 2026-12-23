@@ -35,6 +35,7 @@
       top = mid(pd || a) - 5; bottom = mid(run.querySelector(".rail-dot") || b);   // 위 끝은 점과 같은 중심의 반원(.rail-flow 둥근 위 모서리 5)
     }
     var cx = rb.left + rb.width / 2 - host.left + tl.scrollLeft;
+    if (document.body.classList.contains("ver-7-2")) { cx -= tl.clientLeft; top -= tl.clientTop; bottom -= tl.clientTop; }   // [12/23] 자리 기준은 목록 테 안쪽 — 테 1 만큼 오른쪽, 아래로 어긋나 왼쪽 끝에 1px 계단이 보였음
     write();
     if (flow.parentNode !== tl) { tl.appendChild(flow); }
     flow.hidden = false;

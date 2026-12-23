@@ -2613,13 +2613,12 @@ body:is(.ver-7-2, .ver-6-2) :is(.ds-badge.is-progress, .done-stage).is-work { --
 /* [12/23 디자이너 v7.2] 웨이포인트 목록 지금 가는 길 — 빛(흐르는 빛 rail-flow-v6.js, 바깥 번짐)이 지나온 점 중심 ~ 지금 고리 중심까지. 표식은 빛 위(z 2)
    표식 자리 반 칸: 예전 각진 반 칸 파랑을 빼고 둥근 끝 띠(::before)로 — 지나온 점 쪽은 점과 같은 중심의 반원 끝(번짐은 점 둘레만), 지금 고리 쪽은 번짐을 고리 중심에서 자름(고리 밑으로 새지 않게) */
 body.ver-7-2 [data-timeline] .rail-mark { z-index: 2; }
-:root[data-theme] body.ver-7-2.v2-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark { background: var(--rail-dots), linear-gradient(var(--rail-past), var(--rail-past)) center / 10px 50% no-repeat; background-position: center var(--dy, 0px), center top; }
+:root[data-theme] body.ver-7-2.v2-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark { background: linear-gradient(var(--rail-past), var(--rail-past)) center top / 10px 50% no-repeat; }
+/* [12/23] 지나온 점의 점선 무늬는 위 반(점 위)만 — 아래 반은 빛 경로 자리라 무늬가 빛 위에 비쳤음. 표식과 같은 위 끝에서 시작해 --dy 위상 그대로 */
+:root[data-theme] body.ver-7-2.v2-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; z-index: -1; background: var(--rail-dots); pointer-events: none; }
 :root[data-theme] body.ver-7-2.v2-2 [data-timeline] .timeline-item.is-running .rail-mark { background: linear-gradient(var(--rail-ahead), var(--rail-ahead)) center bottom / 10px 50% no-repeat; }
-body.ver-7-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before,
-body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { content: ""; position: absolute; left: 7px; width: 10px; z-index: -1; background-color: var(--status-info-icon); box-shadow: var(--rail-glow); pointer-events: none; }
-body.ver-7-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before { top: calc(50% - 5px); bottom: 0; border-radius: 5px 5px 0 0; }
-body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { top: 0; height: 50%; clip-path: inset(-12px -12px 0 -12px); }
-body.ver-7-2 [data-timeline] .rail-flow { border-radius: 5px 5px 0 0; }
+/* [12/23 디자이너] 두 끝 점의 파란 띠(.rail-mark::before)는 뺌 — 점 층(z 2) 위라 빛 경로(.rail-flow, z 1)를 덮었음. 바탕과 번짐은 빛 경로 판 자신이 맡음 */
+body.ver-7-2 [data-timeline] .rail-flow { border-radius: 5px 5px 0 0; background-color: var(--status-info-icon); box-shadow: var(--rail-glow); clip-path: inset(-12px -12px 0 -12px); }   /* [12/23] 파란 바탕 + 번짐은 빛 경로 판 자신이(흐르는 흰 빛 ::before 가 그 위로), 번짐은 고리 중심에서 자름 */
 
 /* [12/23 디자이너] 관제 v7.2 조치 중 지점 팝오버(.map-wp + .mwp-prog) = 알림 팝오버와 같은 왼쪽 아래 고정 자리(map-v6.js placeWp .is-dock)
  * 꼬리 없음, 높이는 Delta 아래 + 8 까지(--mwp-max), 넘치면 처리 칸(.mwp-prog)만 공통 떠 있는 막대로 스크롤, 머리는 남음 */
