@@ -3363,7 +3363,7 @@
     // [11/06 디자이너] 지점은 글(WP-07) 대신 지도에 그려진 그 번호 원 — 지도 핀 머리의 색 · 테를 그대로 옮겨 와 지도와 바로 맞춰 본다
     var pinOf = function (wp) {
       var n = parseInt(String(wp).replace(/\D+/g, ""), 10), h = !isNaN(n) && document.querySelector('.rr-pin-head[data-n="' + n + '"]');
-      return h ? '<span class="mbt-pin' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" role="img" aria-label="' + esc(wp) + '" data-n="' + n + '" style="' + esc(h.getAttribute("style") || "") + '"></span>' : esc(wp);
+      return h ? '<span class="mbt-pin' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" role="img" aria-label="' + (V72MA ? n + "번" : esc(wp)) + '" data-n="' + n + '" style="' + esc(h.getAttribute("style") || "") + '"></span>' : esc(wp);
     };
     var arrow = '<span class="mbt-arrow" aria-hidden="true">→</span>';
     var route = !to ? "" : measuring ? pinOf(to) + '<span class="mbt-meta">' + (en ? "Measuring" : "측정 중") + "</span>"
@@ -3643,11 +3643,11 @@
       // [11/06 디자이너] 꼬리표(예정 · 정상 · 주의 …)는 남긴다 — 로봇 · 설비 팝오버의 [로봇] · [설비] 꼬리표와 같은 자리. 번호 원은 이름 앞에
       var pin6 = wpBox.querySelector(".map-wp-pin");
       if (!pin6) { pin6 = document.createElement("span"); pin6.className = "mbt-pin map-wp-pin" + (document.body.classList.contains("ver-7") ? " ds-wp" : ""); pin6.setAttribute("role", "img"); wpName.parentNode.insertBefore(pin6, wpName); }
-      pin6.setAttribute("data-n", String(n6)); pin6.setAttribute("aria-label", info.id);
+      pin6.setAttribute("data-n", String(n6)); pin6.setAttribute("aria-label", V72MA ? n6 + "번" : info.id);
       pin6.setAttribute("style", ph6 ? (ph6.getAttribute("style") || "") : "");
       pin6.classList.toggle("is-plain", !ph6);
       wpName.textContent = nm6;
-      wpBox.setAttribute("aria-label", "웨이포인트 " + info.id + " " + nm6 + ", " + (WP_WORD[info.tone] || "예정"));   // 꼬리표를 감춰도(v6.css) 낭독기는 종류 · 상태를 읽는다
+      wpBox.setAttribute("aria-label", (V72MA ? (parseInt((/\d+/.exec(info.id) || [0])[0], 10) + "번") : "웨이포인트 " + info.id) + " " + nm6 + ", " + (WP_WORD[info.tone] || "예정"));   // 꼬리표를 감춰도(v6.css) 낭독기는 종류 · 상태를 읽는다
       var more6 = wpBox.querySelector("[data-map-wp-more]"); if (more6) { more6.hidden = true; }
       /*
        * [11/06 디자이너] 세 팝오버 한 차례 — 헤더(꼬리표 · 주체) → 핵심 한 줄 → 상세 목록. 결과는 한 줄 나열이 아니라 설비 팝오버처럼 줄 목록(이름 칸 + 값 왼쪽 정렬).

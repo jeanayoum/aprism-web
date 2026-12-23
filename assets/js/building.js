@@ -418,7 +418,7 @@
       var wpPin = el("span", "mbt-pin is-plain ah-wp-pin" + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : ""));   // [11/19 v7] WP 번호 원 16
       wpPin.setAttribute("data-n", String(parseInt(wpNo[1], 10)));
       wpPin.setAttribute("role", "img");
-      wpPin.setAttribute("aria-label", "WP-" + wpNo[1]);
+      wpPin.setAttribute("aria-label", document.body.classList.contains("ver-7-2") ? parseInt(wpNo[1], 10) + "번" : "WP-" + wpNo[1]);   // [12/23] v7.2 낭독 이름 번호 글
       where.appendChild(wpPin);
     }
     var wp = /WP-\d+.*$/.exec(a.where);   // 위치는 웨이포인트만(10/19, 메인 v2.2 와 같다)

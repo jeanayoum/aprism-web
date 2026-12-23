@@ -527,7 +527,7 @@
   function placeHtml(a, placeCls) {
     return (V6 && a.floor ? '<span class="floor-tag' + (document.body.classList.contains("ver-7") ? " ds-floor" : "") + '">' + esc(a.floor) + '</span>' : "") +
       // [11/23 디자이너] v7 은 WP-nn 대신 웨이포인트 번호 원(관제 알림 목록과 같은 .ds-wp.is-s)
-      (V7 && window.ds && /\d+/.test(a.wp || "") ? window.ds.wp(parseInt(/\d+/.exec(a.wp)[0], 10), { small: true, cls: "ac-wp", attrs: 'role="img" aria-label="' + esc(a.wp) + '"' })
+      (V7 && window.ds && /\d+/.test(a.wp || "") ? window.ds.wp(parseInt(/\d+/.exec(a.wp)[0], 10), { small: true, cls: "ac-wp", attrs: 'role="img" aria-label="' + (AC72 ? parseInt(/\d+/.exec(a.wp)[0], 10) + "번" : esc(a.wp)) + '"' })
         : '<span class="ac-wp ac-mono-label">' + esc(a.wp) + '</span>') +
       '<span class="' + placeCls + ' t-body-4">' + esc(a.place) + '</span>';
   }

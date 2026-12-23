@@ -112,7 +112,10 @@
   const RANK = {crit:3, warn:2, done:1, ok:0};
   // [12/08] v6.1(body.ver-7 ver-6-1) — 레이아웃은 v6, 공용 CSS 와 알림 데이터(사진, 조치 제안 표, 조치 요청 기록)는 v7 과 같게. V7 은 레이아웃, D7 은 데이터
   const V61 = document.body.classList.contains('ver-6-1');
-  const FIN72 = document.body.classList.contains('ver-6-2');   // [12/21 v6.2] 12/18 클라이언트 회신: 관제사가 결과를 듣고 [조치 완료 확인]으로 닫음(재측정 자동 닫힘 없음)
+  const FIN72 = document.body.classList.contains('ver-6-2');
+  /* [12/23 디자이너] v6.2 화면 글에서 WP-nn 대신 번호 원 + 지점 이름. 글만 들어가는 자리(마우스 설명, 낭독 이름)는 "7번 고소 작업 발판" */
+  const wpT = (i, w) => { const n = (String(w || '').match(/\d+/) || [])[0]; if(!n) return w; const nm = i == null ? '' : wpName61(i, w); return `${+n}번${nm ? ' ' + nm : ''}`; };
+  const wpIn = s => String(s || '').replace(/WP-(\d+)\s*/g, (a, n) => (window.ds ? window.ds.wp(+n, { small: true }) : `${+n}번`) + ' ');   // [12/21 v6.2] 12/18 클라이언트 회신: 관제사가 결과를 듣고 [조치 완료 확인]으로 닫음(재측정 자동 닫힘 없음)
   const V7 = document.body.classList.contains('ver-7') && !V61;
   const D7 = V7 || V61;
   // [12/09 디자이너] v6.1 — 미션 이름 앞에 상단 탭과 같은 미션 번호(M1). 번호 표는 mission-tabs-v6.js 가 뒤에 읽혀 aprism:mission-no 때 다시 그린다
@@ -543,10 +546,10 @@
     const DN = FIN72 && RQ && RQ.st === 'done';   // [12/21 v6.2 디자이너] 조치 완료 = 측정 사실(값, 판정)은 남기고 끄는 힘만 낮춤: 번호 회색, 판정 면 → 테, 이력 줄 면 뺌
     // [11/10 v7] 넘은 지점이 둘 이상이면(목록 카드 '위험 1 외 1곳') 판정 카드 머리 오른쪽에 지점 고르기 — 상세가 한 곳만 보여 나머지를 찾을 수 없었다
     const spots = V7 && its.length > 1 ? `<div class="jsp" role="group" aria-label="기준을 넘은 지점 ${its.length}곳">${its.map(it => { const w2 = wpOf(it), on = w2===wp, R2 = REQ[dt.mi + '|' + k + '|' + w2];
-      return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}<b>${w2}</b><span>${it[2].split(' ').slice(1).join(' ')}</span></button>`; }).join('')}</div>` : '';
+      return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}${FIN72 && window.ds ? window.ds.wp(+(String(w2).match(/\d+/) || [0])[0], { small: true }) : `<b>${w2}</b>`}<span>${it[2].split(' ').slice(1).join(' ')}</span></button>`; }).join('')}</div>` : '';
     const actS = RQ ? (V61 ? rqLine(RQ) : RQ_WORD[RQ.st]) : !isHit ? (st==='plan' ? '—' : '필요 없음') : st==='done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';   // 요청 시각은 x[4](data-req 가 적는다)
     const wpNm = isHit ? x[2].split(' ').slice(1).join(' ') : '', wpNo = /^WP-(\d+)/.exec(wp);
-    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), { tone: !DN && (st === 'crit' || st === 'warn') ? st : '', cls: 'jloc-wp', attrs: `role="img" aria-label="${wp}"` }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}${FIN72 ? '' : `<time class="jloc-t">${DN ? '' : x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}</time>`}</span>` : '';   // 발생시간은 위치 줄 오른쪽(정보 줄에서 옮김)   // [12/10 디자이너] 발생위치는 판정 머리 맨 위(아래 정보 줄에서 뺌)
+    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), { tone: !DN && (st === 'crit' || st === 'warn') ? st : '', cls: 'jloc-wp', attrs: `role="img" aria-label="${FIN72 ? wpT(dt.mi, wp) : wp}"` }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}${FIN72 ? '' : `<time class="jloc-t">${DN ? '' : x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}</time>`}</span>` : '';   // 발생시간은 위치 줄 오른쪽(정보 줄에서 옮김)   // [12/10 디자이너] 발생위치는 판정 머리 맨 위(아래 정보 줄에서 뺌)
     const jinfo = [['발생위치', `${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}`, ''], [isHit ? '발생시간' : '측정 시간', x[3] || '—', ''], ['조치 상태', actS, ''], ['다음 측정', nextM, '']]
       .filter(([l]) => !(V61 && l === '발생위치')).map(([l, v, c], n) => {
         // [11/23 디자이너] v7 발생위치는 WP-nn 대신 웨이포인트 번호 원(알림 센터 · 관제 알림 목록과 같은 .ds-wp.is-s)
@@ -682,16 +685,16 @@
     const ic = k => window.ds && ds.detectIcon ? ds.detectIcon(k) : '';
     /* [12/14 디자이너] 열 머리 판정 뱃지는 뺌(칸 타일이 이미 단계를 말함, 전체 미션 표와 같은 꼴). 판정 안 하는 열만 기준 자리에 회색 글 */
     const head = `<tr><th class="c-wp">지점</th><th class="c-t">측정 시각</th>${rows.map(r => `<th class="c-k r-${r.s}"><span class="kh"><b>${ic(r.n)}${r.n}</b></span><small>${r.s==='na' ? NAW[r.na] : r.std}</small></th>`).join('')}</tr>`;
-    const body = sp.map(([w, t, , pl]) => `<tr class="${w===now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp">${window.ds ? `<span class="cw61">${ds.wp(+(String(w).match(/\d+/) || [0])[0], { small: true })}<span>${nm[w] || w}</span></span>` : `<b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}`}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => { const v = r.c[w];
+    const body = sp.map(([w, t, , pl]) => `<tr class="${w===now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp">${window.ds ? `<span class="cw61">${ds.wp(+(String(w).match(/\d+/) || [0])[0], { small: true })}<span>${FIN72 ? (nm[w] || '') : (nm[w] || w)}</span></span>` : `<b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}`}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => { const v = r.c[w];
         if(r.s==='na') return '<td class="c-k na"></td>';
         if(!v) return '<td class="c-k"><i class="nil"></i></td>';
         /* [12/14 디자이너] 전체 미션 표와 같은 꼴: 경보 칸은 옅은 단계 바탕 타일 + ▲ 12 + 값 굵게 단계 글자색, 정상은 값만 회색 글, 예정은 회색 글. 칸 전체를 누름 */
         if(v[0]==='plan') return '<td class="c-k tc61 is-plan"><div class="t61b"><span class="t61-ok">예정</span></div></td>';
-        const lab = `${r.n} ${WORD[v[0]] || ''} ${v[1]}, ${w}`;
-        if(FIN72 && (v[0]==='crit' || v[0]==='warn') && (REQ[i + '|' + r.n + '|' + w] || {}).st === 'done' && OKV[r.n]) return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${OKV[r.n]}" tabindex="0" role="button" aria-label="${r.n} 정상 ${OKV[r.n]}, ${w}, 조치 완료"><div class="t61b"><span class="t61-ok ds-meas">${OKV[r.n]}</span></div></td>`;   // [12/22 v6.2 클라이언트 피드백] 표도 라이브 — 조치 완료면 정상인 지금 값(카드, 상세와 같은 OKV)
+        const lab = `${r.n} ${WORD[v[0]] || ''} ${v[1]}, ${FIN72 ? wpT(i, w) : w}`;
+        if(FIN72 && (v[0]==='crit' || v[0]==='warn') && (REQ[i + '|' + r.n + '|' + w] || {}).st === 'done' && OKV[r.n]) return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${OKV[r.n]}" tabindex="0" role="button" aria-label="${r.n} 정상 ${OKV[r.n]}, ${FIN72 ? wpT(i, w) : w}, 조치 완료"><div class="t61b"><span class="t61-ok ds-meas">${OKV[r.n]}</span></div></td>`;   // [12/22 v6.2 클라이언트 피드백] 표도 라이브 — 조치 완료면 정상인 지금 값(카드, 상세와 같은 OKV)
         if(v[0]==='ok') return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-ok ds-meas">${v[1]}</span></div></td>`;
         return `<td class="c-k tc61 is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-v"><span class="i i-12" style="--i:var(--ic-${v[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span><span class="t61-n"><b class="ds-meas">${v[1]}</b></span></span></div></td>`; }).join('')}</tr>`).join('');
-    const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k"><div class="mm61" title="${String(r.memo || '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}">${r.memo}</div></td>`).join('')}</tr>`;
+    const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k"><div class="mm61" title="${String(r.memo || '').replace(/<[^>]*>/g, '').replace(/WP-(\d+)/g, (a, n) => FIN72 ? `${+n}번` : a).replace(/"/g, '&quot;')}">${FIN72 ? wpIn(r.memo) : r.memo}</div></td>`).join('')}</tr>`;
     /* [12/14 디자이너] DELTA 메모 줄은 머리 바로 아래(판정 → 왜 → 지점 값 순서). 고정은 안 함, 칸 글은 두 줄까지(넘치면 … + 올리면 전체) */
     return `<div class="ewrap is-t61"><table class="mx2">${head}${memo}${body}</table></div>`;
   }
@@ -718,7 +721,7 @@
      안전진단 v6.1 지도 판 아래 요약 맨 위 — 지금(로봇이 마지막으로 지난 지점) / 다음(첫 예정 지점 + 예정 시각). 카드, 표 어느 보기에서도 같은 자리 */
   function atLine61(i){
     const m = M[i], sp = eData(i).sp || [], nw = nowOf(i), nx = sp.find(p => p[3]);
-    const pt = w => `${ds.wp(wpNo(w), { small: true })}<span class="sfx-an">${wpName61(i, w) || w}</span>`;
+    const pt = w => `${ds.wp(wpNo(w), { small: true })}<span class="sfx-an">${wpName61(i, w) || (FIN72 ? '' : w)}</span>`;
     if(m.done >= m.total || !nw) return `<div class="sfx-at"><span class="sfx-ar"><span class="k">지금</span><span class="sfx-an">순회 끝</span></span></div>`;
     return `<div class="sfx-at"><span class="sfx-ar"><span class="k">지금</span>${pt(nw)}</span>${nx ? `<span class="sfx-ar"><span class="k">다음</span>${pt(nx[0])}<span class="sfx-atm">${nx[1]}</span></span>` : ''}</div>`;
   }
@@ -735,7 +738,7 @@
           if(FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' && !moreTxt(i, k)) return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상, 조치 완료"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;   // [12/22 v6.2 클라이언트 피드백] 표 칸도 라이브 — 조치 완료(다른 넘은 지점 없음)면 정상 칸
           const mm = String(v).match(/^([\d.]+)\s*(.*)$/), num = mm ? mm[1] : v, unit = (mm && mm[2]) || ((String(x[1]).match(/[\d.]+\s*(MPa|℃)/) || [])[1] || '');
           const ic = `<span class="i i-12" style="--i:var(--ic-${x[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span>`;
-          return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), { small: true, tone: FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' ? '' : x[0] })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`; }).join('')}</tr>`;
+          return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${FIN72 ? wpT(i, ww) : ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), { small: true, tone: FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' ? '' : x[0] })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`; }).join('')}</tr>`;
   }
   function tableAll(){
     // 행 = 층(미션), 열 = 감지 6종. 카드 전체 보기와 같은 축
@@ -850,7 +853,7 @@
       else if(s2==='done') mk = `<circle r="${u(3)}" class="mk-d" fill="none" stroke-width="${u(1.4)}"/>`;
       else mk = `<circle r="${u(2.4)}" class="mk-o"/>`;
       const nm = HQ ? '' : sel===w ? `<circle class="mk-sel" r="${u(6.5)}" fill="none" stroke-width="${u(1.4)}"/><text class="wpn" x="${q.x > 420 ? -u(9) : u(9)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(-7)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : big ? `<text class="wpn" x="${u(7)}" y="${u(-6)}" font-size="${u(11)}" stroke-width="${u(3)}">${w}</text>` : '';
-      g += `<g class="wpm" data-w="${w}" data-ks="${ksOf(w)}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${w}, ${s2==='plan' ? '예정' : WORD[s2]}</title><circle r="${u(9)}" fill="transparent"/><circle class="hlr" r="${u(8)}" fill="none" stroke-width="${u(2.4)}"/>${sel && sel !== w ? `<text class="wpn hlr" x="${q.x > 420 ? -u(10) : u(10)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(4)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : ''}${mk}${nm}</g>`; });
+      g += `<g class="wpm" data-w="${w}" data-ks="${ksOf(w)}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${FIN72 ? wpT(i, w) : w}, ${s2==='plan' ? '예정' : WORD[s2]}</title><circle r="${u(9)}" fill="transparent"/><circle class="hlr" r="${u(8)}" fill="none" stroke-width="${u(2.4)}"/>${sel && sel !== w ? `<text class="wpn hlr" x="${q.x > 420 ? -u(10) : u(10)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(4)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : ''}${mk}${nm}</g>`; });
     if(sR !== null){ const q = pos2(L, sR);
       g += rich
         ? `<g class="rbx" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${(q.ang * 180 / Math.PI).toFixed(1)})"><title>${m.robot} 이동 중</title>${robotTop(m, u)}</g>`
@@ -862,7 +865,7 @@
           const right = q.x < 420, down = q.y < 260;
           const x0 = right ? q.x + gap : q.x - gap - tw, y0 = down ? q.y + gap * .4 : q.y - gap * .4 - th;
           const cx = right ? x0 : x0 + tw, cy = down ? y0 + r2 : y0 + th - r2;
-          g += `<g class="thb" data-thumb="1" role="button" tabindex="0" aria-label="${sel} 영상 확인으로"><title>${sel} 영상 확인 보기</title>`
+          g += `<g class="thb" data-thumb="1" role="button" tabindex="0" aria-label="${FIN72 ? wpT(i, sel) : sel} 영상 확인으로"><title>${FIN72 ? wpT(i, sel) : sel} 영상 확인 보기</title>`
             + `<line class="thl" x1="${q.x.toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke-width="${u(1.4)}"/>`
             + `<clipPath id="m2clip${i}"><rect x="${(x0 + bd).toFixed(1)}" y="${(y0 + bd).toFixed(1)}" width="${(tw - bd * 2).toFixed(1)}" height="${(th - bd * 2).toFixed(1)}" rx="${(r2 - bd).toFixed(1)}"/></clipPath>`
             + `<rect class="thf" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${tw}" height="${th}" rx="${r2}" filter="url(#m2sh)"/>`
@@ -1268,7 +1271,7 @@
         dt = {mi:dt.mi, k:nx.k, w:nx.w}; render();
         toast(`${from.k} ${RQ_WORD[R61.st]}, 다음 조치 전: ${nx.k}(${WORD[nx.s]})`, () => { dt = from; render(); }, `${from.k} 보기`); return; }
       if(R61 && e.target.closest('[data-toctl]')){   // 관제가 돌아온 뒤 토스트로 이 건을 알림(main-v7-1 monitor.js)
-        try { sessionStorage.setItem('aprism-sf-back', JSON.stringify({wp:dt.wp, k:dt.k, st:R61.st, next:String(R61.next || '').replace(/^오늘\s*/, ''), url:location.pathname + '?mission=' + encodeURIComponent(M[dt.mi].mis) + '&detect=' + encodeURIComponent(dt.k)})); } catch(x){ /* 저장 막힘 */ }
+        try { sessionStorage.setItem('aprism-sf-back', JSON.stringify({wp:dt.wp, nm:wpName61(dt.mi, dt.wp), k:dt.k, st:R61.st, next:String(R61.next || '').replace(/^오늘\s*/, ''), url:location.pathname + '?mission=' + encodeURIComponent(M[dt.mi].mis) + '&detect=' + encodeURIComponent(dt.k)})); } catch(x){ /* 저장 막힘 */ }
         return; }
       { const ub = e.target.closest('[data-rqundo]'); if(ub){ reqUndo(ub.dataset.rqundo); return; } }   // [12/21 v6.2] 조치 요청 줄 [되돌리기]
       if(e.target.closest('[data-reqdone]')){ reqStep(dt.mi + '|' + dt.k + '|' + dt.wp, 'done'); return; }

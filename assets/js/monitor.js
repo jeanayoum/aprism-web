@@ -646,7 +646,7 @@
       var wpPin = el("span", "mbt-pin is-plain ah-wp-pin" + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : ""));   // [11/19 v7] WP 번호 원 16
       wpPin.setAttribute("data-n", String(parseInt(wpNo[1], 10)));
       wpPin.setAttribute("role", "img");
-      wpPin.setAttribute("aria-label", "WP-" + wpNo[1]);
+      wpPin.setAttribute("aria-label", V72L ? parseInt(wpNo[1], 10) + "번" : "WP-" + wpNo[1]);   // [12/23] v7.2 낭독 이름도 번호 글(WP-nn 안 씀)
       where.appendChild(wpPin);
     }
     // v2.2 — 위치는 웨이포인트만 "WP-nn 웨이포인트명"(10/19 디자이너). 로봇 · 설비 단위 앞말은 뺀다.
@@ -2050,7 +2050,14 @@
       try { sfBack = JSON.parse(sessionStorage.getItem("aprism-sf-back") || "null"); sessionStorage.removeItem("aprism-sf-back"); } catch (e) { sfBack = null; }
       if (sfBack && sfBack.wp) {
         setTimeout(function () {
-          toastMsg.textContent = sfBack.wp + " " + sfBack.k + (sfBack.st === "done" ? " " + DONE_ST.done : sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next && !V72L ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중");
+          var wpLead = sfBack.wp;
+          if (V72L) {   // [12/23 디자이너] v7.2 = 번호 원 + 지점 이름(WP-nn 글 대신)
+            var wn = /\d+/.exec(sfBack.wp || ""); toastMsg.textContent = "";
+            if (wn && window.ds && ds.wp) { toastMsg.insertAdjacentHTML("beforeend", ds.wp(parseInt(wn[0], 10), { small: true })); }
+            wpLead = (sfBack.nm ? " " + sfBack.nm : (wn ? "" : sfBack.wp));
+          }
+          if (!V72L) { toastMsg.textContent = ""; }
+          toastMsg.appendChild(document.createTextNode(wpLead + " " + sfBack.k + (sfBack.st === "done" ? " " + DONE_ST.done : sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next && !V72L ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중")));
           if (undoBtn) { undoBtn.textContent = "다시 보기"; }
           toastGo = sfBack.url;
           if (window.ds && ds.toastPlace) { toast.classList.remove("is-out"); ds.toastPlace(toast); }

@@ -107,7 +107,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
     var num = parseInt(String(n == null ? '' : n).replace(/\D+/g, ''), 10), pin = '';
     if (!isNaN(num)) {
       var ph = tone ? null : document.querySelector('.rr-pin-head[data-n="' + num + '"]'), st = ph && ph.getAttribute('style');
-      pin = '<span class="mbt-pin ds-wp' + (tone ? ' is-' + tone : ph ? '' : ' is-plain') + '" data-n="' + num + '" role="img" aria-label="WP-' + (num < 10 ? '0' : '') + num + '"' + (st ? ' style="' + esc(st) + '"' : '') + '></span>';
+      pin = '<span class="mbt-pin ds-wp' + (tone ? ' is-' + tone : ph ? '' : ' is-plain') + '" data-n="' + num + '" role="img" aria-label="' + (document.body.classList.contains('ver-7-2') || document.body.classList.contains('ver-6-2') ? num + '번' : 'WP-' + (num < 10 ? '0' : '') + num) + '"' + (st ? ' style="' + esc(st) + '"' : '') + '></span>';
     }
     return pin + '<span class="ma-st-place">' + esc(place) + '</span><span class="ma-st-time num">' + esc(time) + '</span>';
   }

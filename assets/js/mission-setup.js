@@ -218,9 +218,9 @@
         '<span class="check-ord' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" title="방문 순서">' + (yes ? nth : "") + "</span>" +
         '<span class="check-text">' + w.text + "</span>" +
         '<span class="check-skip t-caption">건너뜀</span>' +
-        '<button type="button" class="check-act" data-mp-locate aria-label="' + id +
+        '<button type="button" class="check-act" data-mp-locate aria-label="' + (document.body.classList.contains("ver-7-2") ? w.text : id) +
           ' 지도에서 보기" title="지도에서 보기">' + ICON_PIN + "</button>" +
-        '<button type="button" class="check-act check-grip" data-mp-grip aria-label="' + id +
+        '<button type="button" class="check-act check-grip" data-mp-grip aria-label="' + (document.body.classList.contains("ver-7-2") ? w.text : id) +
           ' 순서 바꾸기. 위아래 화살표로 옮깁니다" title="끌어서 순서 바꾸기">' + ICON_GRIP + "</button>" +
         '<span class="check-box">' + ICON_CHECK + "</span>" +
         "</div>";
