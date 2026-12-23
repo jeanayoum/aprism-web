@@ -5113,7 +5113,7 @@
         if (was && w.info.prog) {   // [12/23 v7.2 디자이너] 진행 단계 = 번호 원 테두리 자체를 3분의 1씩: 연락 중 1/3, 현장 조치 중 2/3(완료 = 한 바퀴 밝은 테, 위 was). 붙이는 기호 없음
           el.classList.add("is-prog", "is-prog-" + w.info.prog);
           head.style.borderColor = head.style.background || "var(--ds-pin-prog-dim)";   // [12/23 디자이너] 채워지지 않은 테 = 머리 바탕색(흐린 테 대신)
-          if (w.info.prog === "work" || w.info.prog === "wait") { var pg = document.createElement("span");   /* [12/23 디자이너] 연락 중 1/3, 현장 조치 중 2/3(CSS --arc-deg) */ pg.className = "rr-pin-arc"; pg.setAttribute("aria-hidden", "true"); pg.style.setProperty("--arc", col); head.appendChild(pg); }
+          if (w.info.prog === "work" || w.info.prog === "wait") { var pg = document.createElementNS("http://www.w3.org/2000/svg", "svg");   /* [12/23 디자이너] 연락 중 1/3, 현장 조치 중 2/3(CSS stroke-dasharray, 1배율 계단 없게 SVG 원 선) */ pg.setAttribute("class", "rr-pin-arc"); pg.setAttribute("aria-hidden", "true"); var pc = document.createElementNS("http://www.w3.org/2000/svg", "circle"); pc.setAttribute("pathLength", "3"); pg.appendChild(pc); pg.style.setProperty("--arc", col); head.appendChild(pg); }
         }
         if (w.off) { el.hidden = true; }
         w.pinEl = el;
