@@ -3457,6 +3457,8 @@
   // [11/10 v7 디자이너] 알림 팝오버 = 지도 아래쪽 고정 카드 — 위쪽 · 세로선 안을 거쳐 아래쪽으로 정했다.
   //   로봇 · 설비 팝오버는 대상 위로 열려 위쪽을 쓰고, Delta 는 왼쪽 위다 — 아래쪽은 그들과 부딪히지 않는 "처리할 것" 자리
   var V7MA = document.body.classList.contains("ver-7");
+  var V72MA = document.body.classList.contains("ver-7-2");   // [12/23] 조치 중 지점 팝오버도 왼쪽 아래 고정(placeWp)
+  var wpPanned = null;   // [12/23] 고정 팝오버 뒤에 가린 지점을 한 번 옮긴 지점 id
   /*
    * [11/10 v7] 고정 카드의 자리 — 가로는 지도 칸 왼쪽 끝 ~ 지도 도구 왼쪽의 한가운데(알림을 바꿔도 늘 같은 자리),
    * 아래 끝은 우측 패널 아래 여백과 같은 줄(시안의 시뮬레이션 막대가 떠 있으면 그 위). 위 끝(top)은 Delta 위 끝 — 카메라 보정이 쓴다.
@@ -3658,6 +3660,37 @@
 
     if (showAlert) { placeAlert(x, y, c.width, c.height); return; }
 
+    /*
+     * [12/23 디자이너] v7.2 조치 중(연락 중, 현장 조치 중, 조치 완료) 지점 팝오버 = 알림 팝오버와 같은 왼쪽 아래 자리.
+     *   왼쪽 끝 = Delta 왼쪽 끝, 아래 끝 = 우측 패널 아래 끝, 위로는 Delta 아래 + 8 까지(넘치면 처리 칸 안에서 스크롤). 꼬리 없음
+     *   번호 원이 팝오버 뒤에 가려지면 한 번만 지도를 옮겨 지점을 칸 가운데로
+     */
+    var progEl = V72MA && wpBox.querySelector(".mwp-prog");
+    var dock = !!(progEl && !progEl.hidden);
+    wpBox.classList.toggle("is-dock", dock);
+    if (dock) {
+      var rm = v7Room(c.width, c.height);
+      var hb0 = hit.getBoundingClientRect(), op = wpBox.offsetParent ? wpBox.offsetParent.getBoundingClientRect() : hb0, opEl = wpBox.offsetParent;
+      wpBox.style.setProperty("--mwp-max", Math.floor(rm.floor - rm.below) + "px");
+      if (!progEl.classList.contains("ds-scroll")) { progEl.classList.add("ds-scroll"); if (window.ds && ds.scrollThumb) { ds.scrollThumb(progEl); } }
+      var dEl = document.querySelector(".delta3.is-open") || document.querySelector(".delta3 .delta3-card") || document.querySelector(".delta3");
+      var dRect = dEl && dEl.getClientRects().length ? dEl.getBoundingClientRect() : null;
+      var dx = (dRect ? dRect.left : hb0.left + rm.left) - op.left - (opEl ? opEl.clientLeft : 0);
+      var dh = wpBox.offsetHeight, dw = wpBox.offsetWidth;
+      var dy = rm.floor - dh + (hb0.top - op.top);
+      wpBox.style.setProperty("--x", snapPx(dx));
+      wpBox.style.setProperty("--y", snapPx(dy));
+      // 번호 원(점 위 약 40)이 팝오버 가로, 세로 범위에 들어가면 지도를 옮긴다 — 지점마다 한 번
+      var px = x + (hb0.left - op.left), py = y + (hb0.top - op.top);
+      if (wpPanned !== chosenWp && !alertAim && !trip && !floorBusy && px > dx - 24 && px < dx + dw + 24 && py > dy - 8 && py - 48 < dy + dh) {
+        wpPanned = chosenWp;
+        var z0 = zoom;
+        setFocusWorld(found.spot);
+        glide(yaw, pitch, z0, aimAt(found.spot, z0));
+      }
+      return;
+    }
+
     var half = wpBox.offsetWidth / 2 || 88;
     var tall = wpBox.offsetHeight + 12 || 96;
     x = Math.min(c.width - half - 8, Math.max(half + 8, x));
@@ -3791,6 +3824,7 @@
    */
   function chooseWaypoint(id, from) {
     if (typeof wpBox !== "undefined" && wpBox && wpBox._acOff && id !== chosenWp) { wpBox._acOff(); }   // [12/22] 다른 지점을 열면 앞 지점의 닫힘 타이머를 버림
+    if ((id || null) !== chosenWp) { wpPanned = null; }
     chosenWp = id || null;
     alertSide = "";
     alertAim = !!(chosenWp && from === "panel");

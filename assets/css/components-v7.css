@@ -2618,3 +2618,10 @@ body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { cont
 body.ver-7-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before { top: calc(50% - 5px); bottom: 0; border-radius: 5px 5px 0 0; }
 body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { top: 0; height: 50%; clip-path: inset(-12px -12px 0 -12px); }
 body.ver-7-2 [data-timeline] .rail-flow { border-radius: 5px 5px 0 0; }
+
+/* [12/23 디자이너] 관제 v7.2 조치 중 지점 팝오버(.map-wp + .mwp-prog) = 알림 팝오버와 같은 왼쪽 아래 고정 자리(map-v6.js placeWp .is-dock)
+ * 꼬리 없음, 높이는 Delta 아래 + 8 까지(--mwp-max), 넘치면 처리 칸(.mwp-prog)만 공통 떠 있는 막대로 스크롤, 머리는 남음 */
+body.ver-7-2 .map-wp.is-dock { transform: none; max-height: var(--mwp-max, none); }
+body.ver-7-2 .map-wp.is-dock::after { display: none; }
+body.ver-7-2 .map-wp.is-dock > * { flex: none; }
+body.ver-7-2 .map-wp.is-dock > .mwp-prog { flex: 0 1 auto; min-height: var(--space-0); overflow-y: auto; }
