@@ -2606,6 +2606,8 @@ body.ver-7-2 .done-item:is(:hover, :focus-visible, [aria-pressed="true"]) .done-
 body.ver-7-2 .done-item.is-p72 .done-title { display: flex; align-items: center; gap: var(--space-4); }
 body.ver-7-2 .done-item.is-p72 .done-title > .t-label-2 { font-size: var(--font-size-14) !important; line-height: var(--font-line-height-20) !important; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ver-7-2 .done-item.is-p72 .done-p72-ic { flex: none; width: var(--ds-icon-16); height: var(--ds-icon-16); background: var(--ds-i-color); -webkit-mask: var(--ds-i) center / contain no-repeat; mask: var(--ds-i) center / contain no-repeat; }
+/* 시각 보정(12/23): 1/3, 2/3 원은 상자의 96%까지 칠해 위험, 주의, 체크(83%)보다 커 보임 → 그림만 14 로, 상자 16 그대로 */
+body.ver-7-2 .done-item.is-p72 .done-p72-ic:is(.is-wait, .is-work) { -webkit-mask-size: 14px; mask-size: 14px; }
 body.ver-7-2 .done-item.is-p72 .done-title > .done-time { display: none; margin-left: auto; flex: none; }
 body.ver-7-2 .done-item.is-p72 .done-p72-line { position: relative; display: flex; align-items: center; min-width: 0; }
 body.ver-7-2 .done-item.is-p72 .done-p72-def { display: flex; align-items: center; gap: var(--space-4); min-width: 0; white-space: nowrap; }
