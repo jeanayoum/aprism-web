@@ -768,8 +768,13 @@
         var ln7 = el("span", "done-how done-p72-line t-caption"), def7 = el("span", "done-p72-def");
         var fl7 = (a7 && a7.floor) || d.floor;
         if (fl7) { def7.appendChild(el("span", "floor-tag num ds-floor", fl7)); }
-        def7.appendChild(el("span", "done-p72-to", (rq && rq.to) || d.to || "현장 작업자"));
-        def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
+        if (st === "wait") {   // [12/23 디자이너] 연락 중은 아직 받은 사람이 없음 — 받는 곳 대신 남은 연락 수(전달함이 아닌 줄)
+          var left7 = rq && rq.contacts && rq.contacts.length ? rq.contacts.filter(function (c) { return c.st !== "done"; }).length : acts7.length;
+          def7.appendChild(el("span", "done-p72-st", DONE_ST[st] + (left7 ? ", " + left7 + "곳 남음" : "")));
+        } else {
+          def7.appendChild(el("span", "done-p72-to", (rq && rq.to) || d.to || "현장 작업자"));
+          def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
+        }
         ln7.appendChild(def7);
         if (acts7.length) { ln7.appendChild(el("span", "done-p72-req", "요청: " + acts7[0] + (acts7.length > 1 ? " 외 " + (acts7.length - 1) + "건" : ""))); }
         node.appendChild(head); node.appendChild(ln7);
