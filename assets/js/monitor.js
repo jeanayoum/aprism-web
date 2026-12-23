@@ -936,8 +936,10 @@
 
     list.textContent = "";
     shown.forEach(function (a) { list.appendChild(item(a)); });
-    var act7 = V72L ? DONE.filter(function (d) { return stOf7(d) !== "done"; }) : [];   // [12/23 v7.2] 진행 중
-    var fin7 = V72L ? DONE.filter(function (d) { return stOf7(d) === "done"; }) : DONE;
+    // [12/23 디자이너] v7.2 진행 중, 조치 완료도 고른 미션 것만(다른 미션 요청이 섞여 누르면 이 미션 지도의 같은 번호 지점이 열렸음)
+    var here7 = function (d) { if (!scoped) { return true; } var a7 = alertOfReq(d.reqId); return !a7 || missionOf(a7) === mission; };
+    var act7 = V72L ? DONE.filter(function (d) { return stOf7(d) !== "done" && here7(d); }) : [];   // [12/23 v7.2] 진행 중
+    var fin7 = V72L ? DONE.filter(function (d) { return stOf7(d) === "done" && here7(d); }) : DONE;
     // [11/23 디자이너 · 정의서 지도-01 Q2] 층 버튼 알림 점 — 이 미션 알림 중 그 층의 가장 높은 단계(위험 빨강 · 주의 노랑). 로봇 파란 점보다 먼저(components-v7.css)
     if (V7Q) {
       Array.prototype.forEach.call(document.querySelectorAll("[data-map-floor]"), function (btn) {
