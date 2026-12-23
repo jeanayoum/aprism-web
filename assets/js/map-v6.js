@@ -5110,10 +5110,10 @@
         else if (document.body.classList.contains("ver-7")) { head.style.background = C.bg; head.style.borderColor = "var(--pin-plain)"; head.style.color = "var(--text-secondary)"; el.style.setProperty("--pin", "var(--pin-plain)"); }   // [11/10 v7 디자이너] 기본 핀 테 = 층 꼬리표 바탕보다 한 단계 밝은 회색(v7.css --pin-plain), 막대도 같은 색, 숫자 = 보조 글자색
         else { head.style.background = C.bg; head.style.borderColor = light ? "rgb(11 14 19 / 24%)" : "#AFB7C8"; head.style.color = light ? "#494E54" : "#E4E8EF"; }
         el.appendChild(head);
-        if (was && w.info.prog) {   // [12/23 v7.2 디자이너] 진행 단계 = 번호 원 테두리 자체: 연락 중 흐린 테, 현장 조치 중 오른쪽 반만 밝은 테(완료 = 전체 밝은 테, 위 was). 붙이는 기호 없음
+        if (was && w.info.prog) {   // [12/23 v7.2 디자이너] 진행 단계 = 번호 원 테두리 자체를 3분의 1씩: 연락 중 1/3, 현장 조치 중 2/3(완료 = 한 바퀴 밝은 테, 위 was). 붙이는 기호 없음
           el.classList.add("is-prog", "is-prog-" + w.info.prog);
           head.style.borderColor = head.style.background || "var(--ds-pin-prog-dim)";   // [12/23 디자이너] 채워지지 않은 테 = 머리 바탕색(흐린 테 대신)
-          if (w.info.prog === "work") { var pg = document.createElement("span"); pg.className = "rr-pin-arc"; pg.setAttribute("aria-hidden", "true"); pg.style.setProperty("--arc", col); head.appendChild(pg); }
+          if (w.info.prog === "work" || w.info.prog === "wait") { var pg = document.createElement("span");   /* [12/23 디자이너] 연락 중 1/3, 현장 조치 중 2/3(CSS --arc-deg) */ pg.className = "rr-pin-arc"; pg.setAttribute("aria-hidden", "true"); pg.style.setProperty("--arc", col); head.appendChild(pg); }
         }
         if (w.off) { el.hidden = true; }
         w.pinEl = el;
