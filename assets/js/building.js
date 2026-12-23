@@ -164,7 +164,7 @@
     DONE[0].time = "10:19:10";
   }
   // [11/23 디자이너] v7 — 조치 요청된 알림을 미션 관제(monitor.js V7Q)와 같은 꼴로: 기본 기록도 같은 두 건, 줄 아래 진행 단계 + 받는 사람
-  var DONE_ST = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
+  var DONE_ST = { wait: document.body.classList.contains("ver-7-1") || document.body.classList.contains("ver-7-2") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
   if (V7B) {
     // [11/26] 기본 기록 두 건은 알림 데이터 한 곳(alert-data-v7.js doneBase). 전체 미션은 요청한 사람 칸을 쓰지 않음
     DONE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function (d) { delete d.who; return d; }) : [];
@@ -533,6 +533,18 @@
       em.textContent = filter === "critical" ? "위험 알림이 없어요" : filter === "warning" ? "주의 알림이 없어요" : "조치가 필요한 알림이 없어요";
       list.appendChild(em);
     }
+    // [12/23 디자이너 v7.2] 미션 관제와 같은 나눔(monitor.js V72L) — 진행 중(연락 중, 현장 조치 중)은 조치 필요 알림 아래쪽, 아래 목록은 조치 완료만
+    var V72B = V7B && document.body.classList.contains("ver-7-2");
+    var stOf = function (d) { var rq = d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null; return (rq && DONE_ST[rq.st] && rq.st) || d.st || "wait"; };
+    var act = V72B ? DONE.filter(function (d) { return stOf(d) !== "done"; }) : [];
+    var fin = V72B ? DONE.filter(function (d) { return stOf(d) === "done"; }) : DONE;
+    if (act.length) {
+      var sep = el("div", "ah-prog-sep t-caption", "진행 중"); sep.setAttribute("role", "presentation"); list.appendChild(sep);
+      act.forEach(function (d) { var n = doneRow(d); n.classList.add("is-prog"); list.appendChild(n); });
+    }
+    var progN = $("[data-ah-prog]");
+    if (V72B && !progN) { var ttl = $("#ah-title"); if (ttl) { progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none"); progN.setAttribute("data-ah-prog", ""); ttl.parentNode.insertBefore(progN, ttl.nextSibling); } }
+    if (progN) { progN.hidden = !act.length; progN.textContent = act.length ? "진행 중 " + act.length : ""; }
 
     var counts = { all: all.length, critical: 0, warning: 0 };
     all.forEach(function (a) { counts[a.sev] += 1; });
@@ -558,9 +570,9 @@
 
     var done = $("[data-done-list]");
     done.textContent = "";
-    DONE.forEach(function (d) { done.appendChild(doneRow(d)); });
+    fin.forEach(function (d) { done.appendChild(doneRow(d)); });
     var dc = $("[data-done-count]");
-    if (dc) { dc.textContent = DONE.length + "건"; }
+    if (dc) { dc.textContent = fin.length + "건"; }
   }
 
   $$("[data-ah-filter]").forEach(function (b) {

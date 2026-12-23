@@ -346,14 +346,22 @@
     period: "전체 기간",
     sort: "위험 우선",
     sev: { all: true, critical: false, warning: false },
-    picked: { open: null, done: null },
+    picked: { open: null, done: null, prog: null },
     chosen: {},
     memo: {},
     handover: true
   };
 
   function isDone(a) { return !!a.done; }
-  function inTab(a) { return state.tab === "done" ? isDone(a) : !isDone(a); }
+  /* [12/23 디자이너 v7.2] 탭 셋 = 조치 필요 알림 / 진행 중(연락 중, 현장 조치 중) / 조치 완료된 알림 — 관제 목록(안 끝난 것 / 끝난 것)과 같은 나눔.
+     진행 중 탭은 조치 요청된 줄 꼴(doneRow) 그대로, 인수인계 요약은 조치 완료 탭에만 */
+  var AC72 = document.body.classList.contains("ver-7-2");
+  function DT() { return state.tab === "done" || state.tab === "prog"; }
+  function inTab(a) {
+    if (!DT()) { return !isDone(a); }
+    if (!AC72) { return isDone(a); }
+    return isDone(a) && ((stageOf(a).st === "done") === (state.tab === "done"));
+  }
   function dayOf(a) { return a.done ? a.done.day : a.day; }
   function picked() { return state.picked[state.tab]; }
   function setPicked(id) { state.picked[state.tab] = id; }
@@ -363,7 +371,7 @@
    *   관제 조치 요청된 알림과 같은 단계(현장 응답 대기 · 현장 조치 중 · 조치 완료)와 받는 사람을 보인다.
    *   단계는 요청 기록(S7.req)이 먼저, 없으면 시안 값(오늘 5건은 관제 기록과 같게), 지난 날은 조치 완료
    */
-  var STAGE_W = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
+  var STAGE_W = { wait: document.body.classList.contains("ver-7-1") || document.body.classList.contains("ver-7-2") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
   var STAGE7 = { "C-1": "done", "C-2": "wait", "C-3": "work", "C-4": "done", "C-5": "done" };
   function stageOf(a) {
     var S = window.APRISM_ALERTS7, d = a.done || {}, rq = S && d.reqId ? S.req.all()[d.reqId] : null;
@@ -408,7 +416,7 @@
     });
     // 조치 완료는 조치한 날짜로 먼저 묶고 그 안에서 정렬한다. 미확인은 날짜 구분 없이 한 줄기다.
     list.sort(function (a, b) {
-      if (state.tab === "done") {
+      if (DT()) {
         var d = dayRank(b) - dayRank(a);
         if (d) { return d; }
       }
@@ -456,7 +464,7 @@
     // [11/23 v7] 정렬 단추는 열 머리 오른쪽 끝 칸에 산다 — 머리를 다시 그리기 전에 떼었다가 다시 붙인다(누름 처리는 그대로)
     var sortBox = null;   // [11/23 7차] v7 정렬은 거르기 줄로 옮겼다 — 열 머리 칸에 넣지 않음(아래 코드는 꺼 둠)
     if (sortBox && sortBox.parentNode) { sortBox.parentNode.removeChild(sortBox); }
-    colHead.innerHTML = state.tab === "done" && V7
+    colHead.innerHTML = DT() && V7
       // [11/26 디자이너] v7 조치 요청된 알림 열: 원 등급 | 알림 | 조치 내용 | 진행상황 | 발생 | 조치 | 담당. 체크 칸 뺌, 조치 시각은 발생 옆 같은 글자
       // [11/26 디자이너] 조치 필요 탭과 같은 자리에서 시작: (아이콘 자리 빈칸 16) 발생 | 조치 | 위험도 | 알림 | 조치 내용 | 진행상황 … 담당
       ? '<span class="ac-dc-check" aria-hidden="true"></span>' +   // 체크는 뺐지만 자리(16)는 빈칸 — 조치 필요 탭 단계 아이콘 자리와 같음
@@ -467,7 +475,7 @@
         '<span class="ac-dc-acts" role="columnheader">조치 내용</span>' +
         '<span class="ac-dc-stage" role="columnheader">진행상황</span>' +
         '<span class="ac-dc-who" role="columnheader">담당</span>'
-      : state.tab === "done"
+      : DT()
       ? '<span class="ac-dc-check" role="columnheader"><span class="ac-sr">상태</span></span>' +
         '<span class="ac-dc-time" role="columnheader">조치</span>' +
         '<span class="ac-dc-body" role="columnheader">' + (V7 ? "알림" : "알림 · 조치 내용") + '</span>' +
@@ -483,7 +491,7 @@
     // [11/27 디자이너 "칸 높이 일정하게"] v7 두 탭 머리는 공통 표 머리(.ds-table-head), 첫 칸은 상태 칸(.ds-table-mark)
     if (V7) { colHead.classList.add("ds-table-head"); if (colHead.firstElementChild) { colHead.firstElementChild.classList.add("ds-table-mark"); } }
     if (sortBox) {
-      var cell = $(state.tab === "done" ? ".ac-dc-sort" : ".ac-c-act", colHead);
+      var cell = $(DT() ? ".ac-dc-sort" : ".ac-c-act", colHead);
       cell.appendChild(sortBox);
       sortBox.hidden = false;
     }
@@ -627,7 +635,7 @@
     var day = null;
     rows.forEach(function (a) {
       // 조치 완료는 날짜가 바뀌는 자리마다 날짜 머리가 들어간다(Figma Date 1202:16048).
-      if (state.tab === "done" && dayOf(a) !== day) {
+      if (DT() && dayOf(a) !== day) {
         day = dayOf(a);
         var n = rows.filter(function (x) { return dayOf(x) === day; }).length;
         html += '<div class="ac-date-row' + (V7 ? " ds-table-group" : "") + '" role="row">' +
@@ -635,7 +643,7 @@
           '<span class="ac-date-count ac-mono" role="gridcell">' + n + '</span>' +
         '</div>';
       }
-      html += state.tab === "done" ? doneRow(a, a.id === picked()) : openRow(a, a.id === picked());
+      html += DT() ? doneRow(a, a.id === picked()) : openRow(a, a.id === picked());
     });
     list.innerHTML = html;
 
@@ -669,7 +677,7 @@
     var f = filtersOn(), word;
     if (f.more) { word = "조건에 맞는 알림이 없어요"; }
     else if (f.sev) { word = state.sev.critical ? "위험 알림이 없어요" : "주의 알림이 없어요"; }
-    else { word = state.tab === "done" ? "조치 요청된 알림이 없어요" : "조치가 필요한 알림이 없어요"; }
+    else { word = state.tab === "prog" ? "진행 중인 알림이 없어요" : DT() ? (AC72 ? "조치 완료된 알림이 없어요" : "조치 요청된 알림이 없어요") : "조치가 필요한 알림이 없어요"; }
     return '<div class="ac-empty ac-empty7" role="status"><p class="t-body-3">' + word + '</p>' +
       (f.sev || f.more ? '<button type="button" class="btn btn-secondary is-xs" data-ac-clear>필터 해제</button>' : "") + '</div>';
   }
@@ -1254,13 +1262,18 @@
     var openBadge = $("[data-ac-open-badge]");   // [11/18 v7] 제목 옆 건수 배지는 v7에서 뺐다. 없으면 건너뜀
     if (openBadge) { openBadge.textContent = (document.body.classList.contains("ver-7") ? "조치 필요 " : "미확인 ") + open + "건"; }   // [11/11 v7] 용어 통일 — 조치 필요
     $("[data-ac-count-open]").textContent = open + "건";
+    if (AC72) {   // [12/23 v7.2] 진행 중 / 조치 완료 건수 나눔
+      var pg = ALERTS.filter(function (a) { return isDone(a) && stageOf(a).st !== "done"; }).length;
+      var pc = $("[data-ac-count-prog]"); if (pc) { pc.textContent = pg + "건"; }
+      closed -= pg;
+    }
     $("[data-ac-count-done]").textContent = closed + "건";
 
     // 탭 옆 배지는 그 탭의 단계별 건수다.
     var bc = $("[data-ac-badge-crit]"), bw = $("[data-ac-badge-warn]");   // [11/23 v7] 탭 줄 배지는 v7에서 뺐다. 없으면 건너뜀
-    if (bc) { bc.textContent = "위험 " + (state.tab === "done" ? doneCrit : openCrit); }
-    var hb = document.querySelector(".ac-head-badges"); if (hb) { hb.classList.toggle("is-done-tab", state.tab === "done"); }   // [11/20 v7] 끝난 일 건수는 회색
-    if (bw) { bw.textContent = "주의 " + (state.tab === "done" ? doneWarn : openWarn); }
+    if (bc) { bc.textContent = "위험 " + (DT() ? doneCrit : openCrit); }
+    var hb = document.querySelector(".ac-head-badges"); if (hb) { hb.classList.toggle("is-done-tab", DT()); }   // [11/20 v7] 끝난 일 건수는 회색
+    if (bw) { bw.textContent = "주의 " + (DT() ? doneWarn : openWarn); }
 
     // 등급 필터는 두 탭을 합친 전체 건수다.
     // [11/23 v7 디자이너] v7 은 지금 탭의 건수 — 관제 등급 칩처럼 "지금 보는 목록"의 수(탭 줄 배지를 대신한다)

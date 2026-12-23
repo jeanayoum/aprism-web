@@ -2581,7 +2581,8 @@
         tone: item.getAttribute("data-wp-alert") ||
           (kind === "completed" ? (item.getAttribute("data-wp-result") || "safe") : kind),
         name: title ? title.textContent : "",
-        was: item.hasAttribute("data-wp-cleared"),   // [11/05] 해결한 알림이 있던 지점 — 번호를 회색으로 남긴다(rrPins)
+        was: item.hasAttribute("data-wp-cleared"),
+        prog: item.getAttribute("data-wp-prog") || "",   // [12/23 v7.2] 진행 중(연락 중 wait, 현장 조치 중 work) — 회색 번호에 진행 기호   // [11/05] 해결한 알림이 있던 지점 — 번호를 회색으로 남긴다(rrPins)
         // 측정 요약은 목록에 그리지 않는다. 값만 속성에 있고, 보여 주는 곳은 지도 쪽지다.
         read: item.getAttribute("data-wp-read") || "",
         // 시각 · 소요 — v2.2 타임라인은 지난 칸의 시각을 감추므로 쪽지가 말한다(10/19).
@@ -4982,7 +4983,7 @@
       }
       rrToneWas[w.id] = w.info.tone;
     });
-    var key = wpSpots.map(function (w) { return w.id + w.info.tone + (w.info.was ? "w" : "") + (rrOk[w.id] > now ? "k" : "") + (w.buried ? "b" : "") + (w.off ? "x" : ""); }).join(",") + rrM(onLane) + light + blue;
+    var key = wpSpots.map(function (w) { return w.id + w.info.tone + (w.info.was ? "w" + (w.info.prog || "") : "") + (rrOk[w.id] > now ? "k" : "") + (w.buried ? "b" : "") + (w.off ? "x" : ""); }).join(",") + rrM(onLane) + light + blue;
     // 지점 목록은 시점이 바뀔 때마다 새로 깔린다(layWaypoints) — 새 목록에 핀이 안 붙어 있으면 다시 만든다(예전엔 처음 자리에 멈춰 있었다)
     if (key !== rrPinKey || wpSpots.some(function (w) { return !w.pinEl; })) {
       rrPinKey = key; rrPinBox.textContent = "";
@@ -5013,6 +5014,7 @@
         else if (document.body.classList.contains("ver-7")) { head.style.background = C.bg; head.style.borderColor = "var(--pin-plain)"; head.style.color = "var(--text-secondary)"; el.style.setProperty("--pin", "var(--pin-plain)"); }   // [11/10 v7 디자이너] 기본 핀 테 = 층 꼬리표 바탕보다 한 단계 밝은 회색(v7.css --pin-plain), 막대도 같은 색, 숫자 = 보조 글자색
         else { head.style.background = C.bg; head.style.borderColor = light ? "rgb(11 14 19 / 24%)" : "#AFB7C8"; head.style.color = light ? "#494E54" : "#E4E8EF"; }
         el.appendChild(head);
+        if (was && w.info.prog) { el.classList.add("is-prog"); var pg = document.createElement("span"); pg.className = "rr-pin-prog is-" + w.info.prog; pg.setAttribute("aria-hidden", "true"); head.appendChild(pg); }   // [12/23 v7.2] 진행 기호(components-v7.css)
         if (w.off) { el.hidden = true; }
         w.pinEl = el;
         rrPinBox.appendChild(el);

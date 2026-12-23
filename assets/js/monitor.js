@@ -482,7 +482,11 @@
    */
   var V7Q = body.classList.contains("ver-7") && document.documentElement.lang !== "en";
   var DONE_ST = { wait: "현장 응답 대기", work: "현장 조치 중", done: "조치 완료" };
-  if (body.classList.contains("ver-7-1")) { DONE_ST.wait = "연락 중"; }
+  if (body.classList.contains("ver-7-1") || body.classList.contains("ver-7-2")) { DONE_ST.wait = "연락 중"; }   // [12/23] v7.2 도 조치 흐름 단계 이름(연락 중)
+  /* [12/23 디자이너 v7.2] 알림 목록 = 안 끝난 것 / 끝난 것. 조치 필요 알림 아래쪽에 진행 중(연락 중, 현장 조치 중) 줄, 아래 목록은 조치 완료된 알림만.
+     건수, 필터, Delta, 엣지 글로우는 처리 안 된 알림만 셈(진행 중은 머리 줄 "진행 중 n"). 지도 지점은 회색 + 진행 기호(map-v6.js is-prog) */
+  var V72L = body.classList.contains("ver-7-2");
+  function stOf7(d) { var rq = d && d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null; return (rq && DONE_ST[rq.st] && rq.st) || (d && d.st) || "wait"; }
   var FLOW_B = body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b";   // [12/15 디자이너] 제안용 B 흐름(alert-data-v7.js): 요청하면 문자 발송과 함께 바로 조치 요청 완료
   if (FLOW_B) { DONE_ST.done = "조치 요청 완료"; }
   var A71F = body.classList.contains("ver-7-1") && !FLOW_B;   // [12/15] A 흐름(v7.1 기본)
@@ -746,7 +750,8 @@
       var line = el("span", "done-how done-stage t-caption is-" + st);
       // [11/23 디자이너] 조치 완료면 결과를 쉼표로 이어 붙인다(조치 완료, 정상) — 결과는 조치 완료 기록(res)에서, 없으면 단계만
       var res = st === "done" ? ((rq && rq.res) || d.res || "") : "";
-      var nxt = st === "work" && rq && rq.next && body.classList.contains("ver-7-1") ? String(rq.next).replace(/^오늘\s*/, "") + " 재측정으로 확인" : "";   // [12/10] 완료는 재측정으로만
+      var nxt = st === "work" && rq && rq.next && body.classList.contains("ver-7-1") ? String(rq.next).replace(/^오늘\s*/, "") + " 재측정으로 확인" : "";
+      if (V72L && st === "work" && rq && rq.next) { nxt = String(rq.next).replace(/^오늘\s*/, "") + " 재측정"; }   // [12/23 v7.2] 진행 줄: 다음 재측정 시각   // [12/10] 완료는 재측정으로만
       var stw = el("span", "done-st"); stw.appendChild(el("span", "done-st-t", DONE_ST[st] + (res ? ", " + res : "") + (nxt ? ", " + nxt : ""))); line.appendChild(stw);
       line.appendChild(el("span", null, (rq && rq.to) || d.to || "현장 작업자"));
       // [11/23 디자이너] 요청한 조치 — 마우스를 올리거나 고를 때만 셋째 줄(v6 처럼 평소엔 짧게). 여러 개면 첫 조치 외 n건
@@ -884,6 +889,8 @@
 
     list.textContent = "";
     shown.forEach(function (a) { list.appendChild(item(a)); });
+    var act7 = V72L ? DONE.filter(function (d) { return stOf7(d) !== "done"; }) : [];   // [12/23 v7.2] 진행 중
+    var fin7 = V72L ? DONE.filter(function (d) { return stOf7(d) === "done"; }) : DONE;
     // [11/23 디자이너 · 정의서 지도-01 Q2] 층 버튼 알림 점 — 이 미션 알림 중 그 층의 가장 높은 단계(위험 빨강 · 주의 노랑). 로봇 파란 점보다 먼저(components-v7.css)
     if (V7Q) {
       Array.prototype.forEach.call(document.querySelectorAll("[data-map-floor]"), function (btn) {
@@ -902,6 +909,15 @@
       em.setAttribute("role", "status");
       list.appendChild(em);
     }
+    if (act7.length) {   // [12/23 v7.2] 처리 안 된 알림 아래 구분선 + 진행 중 줄(회색, 누르면 지도 지점 팝오버가 진행 상태로)
+      var sep = el("div", "ah-prog-sep t-caption", "진행 중");
+      sep.setAttribute("role", "presentation");
+      list.appendChild(sep);
+      act7.forEach(function (d) { var n = doneItem(d); n.classList.add("is-prog"); list.appendChild(n); d.fresh = false; });
+    }
+    var progN = $("[data-ah-prog]");
+    if (V72L && !progN) { var ttl = $("#ah-title"); if (ttl) { progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none"); progN.setAttribute("data-ah-prog", ""); ttl.parentNode.insertBefore(progN, ttl.nextSibling); } }   // 제목 옆, 아래 목록 건수 배지와 같은 꼴
+    if (progN) { progN.hidden = !act7.length; progN.textContent = act7.length ? "진행 중 " + act7.length : ""; }
     $("[data-ah-count='all']").textContent = mine.length;
     $("[data-ah-count='critical']").textContent = crit;
     $("[data-ah-count='warning']").textContent = warn;
@@ -915,7 +931,7 @@
     document.dispatchEvent(new CustomEvent("aprism:floor-counts", { detail: window.APRISM_FLOOR_COUNTS }));
 
     doneList.textContent = "";
-    DONE.forEach(function (d) {
+    fin7.forEach(function (d) {
       doneList.appendChild(doneItem(d));
       /*
        * 한 번 빛나면 끝이다. fresh 를 켜 둔 채로 두었더니, 이 목록은 알림을 고를 때마다
@@ -925,7 +941,7 @@
        */
       d.fresh = false;
     });
-    doneCount.textContent = DONE.length + "건";
+    doneCount.textContent = fin7.length + "건";
     // 다시 그리면 내용 길이가 바뀌어 스크롤 자리도 바뀔 수 있다 — 그림자를 다시 맞춘다.
     $$(".ah-box").forEach(shade);
 
@@ -962,9 +978,16 @@
     });
     var was = {};   // [11/05] 해결한 알림이 있던 지점 — 지도 번호가 회색으로 남는다(map-v6.js)
     cleared.forEach(function (a) { if (a.robot === robot && a.wp) { was[a.wp] = true; } });
+    var prog = {};   // [12/23 v7.2] 진행 중(연락 중, 현장 조치 중)인 지점 — 지도 회색 번호에 진행 기호(map-v6.js)
+    if (V72L && window.APRISM_ALERTS7) {
+      var RA = window.APRISM_ALERTS7.req.all();
+      cleared.forEach(function (a) { if (a.robot === robot && a.wp) { var id = window.APRISM_ALERTS7.req.idOf(a), r = id && RA[id]; if (r && r.st !== "done") { prog[a.wp] = r.st || "wait"; } } });
+      DONE.forEach(function (d) { if (!d.reqId && d.wp && d.st && d.st !== "done") { was[d.wp] = true; prog[d.wp] = d.st; } });
+    }
     $$("[data-waypoint]", rail).forEach(function (node) {
       var sev = hits[node.getAttribute("data-waypoint")];
       if (!sev && was[node.getAttribute("data-waypoint")]) { node.setAttribute("data-wp-cleared", ""); } else { node.removeAttribute("data-wp-cleared"); }
+      if (!sev && prog[node.getAttribute("data-waypoint")]) { node.setAttribute("data-wp-prog", prog[node.getAttribute("data-waypoint")]); } else { node.removeAttribute("data-wp-prog"); }
       if (sev) { node.setAttribute("data-wp-alert", WP_ALERT[sev]); } else { node.removeAttribute("data-wp-alert"); }
       var done = node.getAttribute("data-wp-state") === "completed";
       if (done) { node.setAttribute("data-wp-result", sev ? WP_ALERT[sev] : "safe"); }
@@ -1869,7 +1892,7 @@
         commit(a, rec, true);
         // [11/23 디자이너 · 정의서 관제화면-04 Q2] 토스트 없이 — 접혀 있으면 건수 배지가 튀고 머리가 잠깐 밝아진다(v3 착지와 같은 것)
         var ds = doneList.closest("[data-done-sec]");
-        if (ds && ds.classList.contains("is-folded") && !slow.matches) {
+        if (ds && ds.classList.contains("is-folded") && !slow.matches && !V72L) {
           ds.classList.remove("is-landed"); void ds.offsetWidth; ds.classList.add("is-landed");
           setTimeout(function () { ds.classList.remove("is-landed"); }, 700);
         }
