@@ -2639,3 +2639,7 @@ body.ver-7-2 .rr-pin.is-prog .rr-pin-head::before { display: none; }
 body.ver-7-2 .rr-pin.is-point .rr-pin-head { animation-name: rr-point-72 !important; }
 @media (prefers-reduced-motion: reduce) { body.ver-7-2 .rr-pin.is-point .rr-pin-head { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 45%, transparent) !important; } }
 :root[data-lite] body.ver-7-2 .rr-pin.is-point .rr-pin-head { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 45%, transparent) !important; }
+/* [12/23 디자이너] 관제 v7.2 지점 팝오버 줄 이름 앞 감지 아이콘 12 + 사이 4, 이름과 같은 회색(map-v6.js wpDtFill). 아이콘 없는 줄은 빈 12 자리 */
+body.ver-7-2 .map-wp .mbt-wp-rows dt.has-ic { display: flex; align-items: center; gap: var(--space-4); }
+body.ver-7-2 .map-wp .mbt-wp-rows dt.has-ic > .i { flex: none; background-color: currentColor; }
+body.ver-7-2 .map-wp .mbt-wp-rows dt.has-ic > .mwp-ic-gap { background: none; }

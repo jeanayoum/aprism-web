@@ -3526,6 +3526,14 @@
     if (/이상음향|이상 점수/.test(l)) { return ["이상음향", val]; }
     return [l, val];
   }
+  // [12/23 디자이너] v7.2 줄 이름 앞 감지 아이콘 12(회색, 안전진단 칸 제목과 같은 그림). 아이콘 없는 줄(측정 시각, 진동 등)은 12 자리를 비워 이름 왼쪽 끝을 맞춤
+  function wpDtFill(t, name) {
+    t.textContent = name;
+    if (!V72MA) { return; }
+    var ic = /^(안전감지|누출감지|온도감지|계기인식|이상음향|부분방전)$/.test(name) && window.ds && ds.detectIcon ? ds.detectIcon(name, 12) : "";
+    t.insertAdjacentHTML("afterbegin", ic || '<span class="i i-12 mwp-ic-gap" aria-hidden="true"></span>');
+    t.classList.add("has-ic");
+  }
   function wpFin(box, hits, all, info, dl) {
     var S7 = window.APRISM_ALERTS7, okv = S7.okv || {}, oku = S7.oku || {};
     box.classList.add("is-fin");
@@ -3535,7 +3543,7 @@
       var tm = info.time ? String(info.time).split(/\s*·\s*/) : null;
       rows.push(["측정 시각", tm ? tm[0] + (tm[1] ? " (" + tm[1] + ")" : "") : String(hits[0].time || "").slice(0, 5)]);
       dl.textContent = "";
-      rows.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); t.textContent = r[0]; v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl.appendChild(d); });
+      rows.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); wpDtFill(t, r[0]); v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl.appendChild(d); });
       dl.hidden = false;
     }
     if (wpRead) { wpRead.hidden = true; }
@@ -3679,7 +3687,7 @@
         var dl6 = wpBox.querySelector(".mbt-wp-rows");
         if (!dl6) { dl6 = document.createElement("dl"); dl6.className = "map-card-rows mbt-wp-rows"; wpRead.parentNode.insertBefore(dl6, wpRead.nextSibling); }
         dl6.textContent = "";
-        rows6.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); t.textContent = r[0]; v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl6.appendChild(d); });
+        rows6.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); wpDtFill(t, r[0]); v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl6.appendChild(d); });
         dl6.hidden = !rows6.length;
         var tEl = wpBox.querySelector("[data-map-wp-time]"); if (tEl) { tEl.hidden = true; }
         if (V7MA) { wpProgress(info, dl6); }
