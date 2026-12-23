@@ -324,7 +324,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
   'use strict';
   if (!document.timeline) { return; }
   // 이 파일은 <head> 에서 읽힌다 — body 가 아직 없으니 판정은 일이 생길 때 한다.
-  var NAMES = { 'edge-pulse': 1, 'kd-beat': 1, 'rr-point': 1, 'bld-ring': 1 };
+  var NAMES = { 'edge-pulse': 1, 'kd-beat': 1, 'rr-point': 1, 'rr-point-72': 1, 'bld-ring': 1 };   // [12/23] rr-point-72 = v7.2 고른 번호 원(흰 테 없음)
   function on() { return document.body && document.body.classList.contains('ver-7'); }
   function beatMs() {
     var v = getComputedStyle(document.body).getPropertyValue('--ds-alert-beat').trim();
