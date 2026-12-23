@@ -5086,7 +5086,7 @@
         el.appendChild(head);
         if (was && w.info.prog) {   // [12/23 v7.2 디자이너] 진행 단계 = 번호 원 테두리 자체: 연락 중 흐린 테, 현장 조치 중 오른쪽 반만 밝은 테(완료 = 전체 밝은 테, 위 was). 붙이는 기호 없음
           el.classList.add("is-prog", "is-prog-" + w.info.prog);
-          head.style.borderColor = "var(--ds-pin-prog-dim)";
+          head.style.borderColor = head.style.background || "var(--ds-pin-prog-dim)";   // [12/23 디자이너] 채워지지 않은 테 = 머리 바탕색(흐린 테 대신)
           if (w.info.prog === "work") { var pg = document.createElement("span"); pg.className = "rr-pin-arc"; pg.setAttribute("aria-hidden", "true"); pg.style.setProperty("--arc", col); head.appendChild(pg); }
         }
         if (w.off) { el.hidden = true; }
