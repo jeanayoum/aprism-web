@@ -760,7 +760,7 @@
     if (V7Q) {   // [11/23 Q3] 진행 단계 · 받는 사람 — 단계는 요청 기록(S7.req)을 따른다
       var rq = d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null;
       var st = (rq && DONE_ST[rq.st] && rq.st) || d.st || "wait";
-      if (V72L && st !== "done") {   // [12/23 디자이너 v7.2] 진행 중 줄: 기본 = 받은 곳이 무엇을 하는지(층, 받은 곳, 단계), 올림 = 관제사가 무엇을 요청했는지(가지 └ + 요청:, 오른쪽 [진단 상세]). 단계 아이콘은 제목 앞에 늘
+      if (V72L) {   // [12/23 디자이너 v7.2] 진행 중 줄과 조치 완료 줄(아래 done): 기본 = 받은 곳이 무엇을 하는지(층, 받은 곳, 단계), 올림 = 관제사가 무엇을 요청했는지(가지 └ + 요청:, 오른쪽 [진단 상세]). 단계 아이콘은 제목 앞에 늘
         var a7 = alertOfReq(d.reqId), acts7 = rq && rq.how && rq.how.length ? rq.how : String(d.how || "").split(/\s*·\s*/).filter(Boolean);
         node.classList.add("is-p72");
         var ic7 = el("span", "done-stage is-" + st + " done-p72-ic"); ic7.setAttribute("aria-hidden", "true");
@@ -780,10 +780,12 @@
           var js7 = lc7 >= 0xAC00 && lc7 <= 0xD7A3 && (lc7 - 0xAC00) % 28 ? "이" : "가";   // [12/23 디자이너] 받은 곳 뒤 조사(받침 있으면 이, 없거나 한글이 아니면 가) — "설비팀 김현우가 현장 조치 중"
           var toEl7 = el("span", "done-p72-to", to7); toEl7.appendChild(el("span", "done-p72-js", js7));
           def7.appendChild(toEl7);
-          def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
+          var res7 = st === "done" ? ((rq && rq.res) || d.res || "") : "";   // [12/23 디자이너] 조치 완료 = 받은 곳이 무엇을 했는지 "설비팀 김현우가 수리함", 이상 없음만 문장으로 "이상 없음 확인함"
+          def7.appendChild(el("span", "done-p72-st", st === "done" ? (res7 === "이상 없음" ? "이상 없음 확인함" : (res7 || DONE_ST.done)) : DONE_ST[st]));
         }
         ln7.appendChild(def7);
         if (acts7.length) { ln7.appendChild(el("span", "done-p72-req", "요청: " + acts7[0] + (acts7.length > 1 ? " 외 " + (acts7.length - 1) + "건" : ""))); }
+        if (st === "done") { ln7.appendChild(el("span", "done-p72-who", (rq && rq.who) || d.who || "")); }   // [12/23 디자이너] 조치 완료 줄 올림 = 오른쪽 끝 요청한 관제사
         node.appendChild(head); node.appendChild(ln7);
         node._a7 = a7;
         return node;

@@ -2613,12 +2613,16 @@ body.ver-7-2 .done-item.is-p72 .done-p72-to { flex: none; font-weight: var(--fon
 body.ver-7-2 .done-item.is-p72 .done-p72-js { font-weight: var(--font-weight-regular); color: var(--text-tertiary); }   /* 조사는 보통 굵기, 뒤 단계 글과 같은 색 */
 body.ver-7-2 .done-item.is-p72 .done-p72-st { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-tertiary); }
 body.ver-7-2 .done-item.is-p72 .done-p72-req { display: none; position: relative; min-width: 0; padding-left: calc(var(--ds-icon-16) + var(--space-4)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
-body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72[aria-pressed="true"]) .done-p72-line::before { content: ""; position: absolute; left: calc(var(--ds-icon-16) / 2); top: calc((var(--space-8) + var(--space-2)) * -1); bottom: 50%; width: var(--space-8); border-left: var(--border-width-thin) solid var(--text-tertiary); border-bottom: var(--border-width-thin) solid var(--text-tertiary); border-bottom-left-radius: var(--radius-4); }
-body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72[aria-pressed="true"]) .done-title > .done-time { display: inline; }
-body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72[aria-pressed="true"]) .done-p72-def { display: none; }
-body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72[aria-pressed="true"]) .done-p72-req { display: block; }
+body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72:is(:hover, :focus-visible, [aria-pressed="true"])) .done-p72-line::before { content: ""; position: absolute; left: calc(var(--ds-icon-16) / 2); top: calc((var(--space-8) + var(--space-2)) * -1); bottom: 50%; width: var(--space-8); border-left: var(--border-width-thin) solid var(--text-tertiary); border-bottom: var(--border-width-thin) solid var(--text-tertiary); border-bottom-left-radius: var(--radius-4); }
+body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72:is(:hover, :focus-visible, [aria-pressed="true"])) .done-title > .done-time { display: inline; }
+body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72:is(:hover, :focus-visible, [aria-pressed="true"])) .done-p72-def { display: none; }
+body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72:is(:hover, :focus-visible, [aria-pressed="true"])) .done-p72-req { display: block; }
 body.ver-7-2 .ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72 .done-p72-line { padding-right: calc(var(--space-64) + var(--space-24)); }   /* [진단 상세] 자리(조치 필요 알림 줄 88 과 같음) */
 body.ver-7-2 .ah-p72-row:hover > .done-item.is-p72:not([aria-pressed="true"]) { background-color: var(--state-hover) !important; }   /* [진단 상세]에 올라가도 줄 올림 그대로 */
+/* [12/23 디자이너] 조치 완료 줄(is-p72.is-done): 아이콘 = 체크 회색, 올리면 오른쪽 끝 요청한 관제사 */
+body.ver-7-2 .done-item.is-p72 .done-p72-req { flex: 1 1 auto; }
+body.ver-7-2 .done-item.is-p72 .done-p72-who { display: none; flex: none; margin-left: auto; padding-left: var(--space-8); color: var(--text-secondary); white-space: nowrap; }
+body.ver-7-2 .done-item.is-p72:is(:hover, :focus-visible, [aria-pressed="true"]) .done-p72-who { display: inline; }
 body.ver-7-2 .ah-p72-row > .ah-report { display: none; }
 body.ver-7-2 .ah-p72-row:is(:hover, :focus-within) > .ah-report { display: inline-flex; }
 body.ver-7-2 .ah-p72-row .ah-report-label { display: inline; }
