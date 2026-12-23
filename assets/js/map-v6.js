@@ -3512,12 +3512,26 @@
    *   기록은 조치 요청 한 곳(alert-data-v7.js S7.req) — 이 로봇 · 이 지점의 알림 중 요청된 것. 없으면 예전 칸 그대로
    */
   var WP_ST = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
+  /*
+   * [12/23 디자이너] v7.2 지점 팝오버 줄 이름 = 안전진단 감지 이름(안전감지, 누출감지, 온도감지, 계기인식, 이상음향, 부분방전).
+   *   경로 데이터의 측정 이름을 감지 이름으로. 안전감지 값은 "미착용 n명". 감지 6종에 없는 이름(진동 등)은 그대로
+   */
+  function wpDetRow(label, val) {
+    var l = String(label || "").trim();
+    if (/미착용/.test(l)) { return ["안전감지", "미착용 " + val]; }
+    if (/^CH\d|부분방전|PRPD/.test(l)) { return ["부분방전", val]; }
+    if (/누출/.test(l)) { return ["누출감지", val]; }
+    if (/온도|^최고$/.test(l)) { return ["온도감지", val]; }
+    if (/압력|차압|토출|계기/.test(l)) { return ["계기인식", val]; }
+    if (/이상음향|이상 점수/.test(l)) { return ["이상음향", val]; }
+    return [l, val];
+  }
   function wpFin(box, hits, all, info, dl) {
     var S7 = window.APRISM_ALERTS7, okv = S7.okv || {}, oku = S7.oku || {};
     box.classList.add("is-fin");
     box.textContent = "";
     if (dl) {
-      var rows = hits.map(function (a) { return [a.label, okv[a.detect] ? okv[a.detect] + (oku[a.detect] || "") : "정상"]; });
+      var rows = hits.map(function (a) { var v = okv[a.detect] ? okv[a.detect] + (oku[a.detect] || "") : "정상"; return [a.detect, a.detect === "안전감지" ? "미착용 " + v : v]; });
       var tm = info.time ? String(info.time).split(/\s*·\s*/) : null;
       rows.push(["측정 시각", tm ? tm[0] + (tm[1] ? " (" + tm[1] + ")" : "") : String(hits[0].time || "").slice(0, 5)]);
       dl.textContent = "";
@@ -3658,7 +3672,7 @@
         if (info.tone === "safe") {
           String(info.read || "").split(/\s*·\s*/).forEach(function (part) {
             var m = /^(.*?)\s*(-?\d[\d.,]*\s*\S*)$/.exec(part.trim());
-            if (m && m[1]) { rows6.push([m[1], m[2]]); }
+            if (m && m[1]) { rows6.push(V72MA ? wpDetRow(m[1], m[2]) : [m[1], m[2]]); }
           });
           if (info.time) { var tm = String(info.time).split(/\s*·\s*/); rows6.push(["측정 시각", tm[0] + (tm[1] ? " (" + tm[1] + ")" : "")]); }
         }
