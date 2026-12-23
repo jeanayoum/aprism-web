@@ -30,6 +30,10 @@
     var host = hb, ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     var pd = prev.querySelector(".rail-dot"), top = (pd ? pd.getBoundingClientRect().bottom : ra.top + ra.height / 2) - host.top + tl.scrollTop,   // [11/03] 지나온 표식(세모 · 점) 아랫변에서 시작 — 빛이 표식 위로 지나지 않게
       bottom = (run.querySelector(".rail-dot") || b).getBoundingClientRect().top - host.top + tl.scrollTop;   // 고리 윗변에서 끝 — 고리 안으로 빛이 새지 않게
+    if (document.body.classList.contains("ver-7-2")) {   // [12/23 디자이너 v7.2] 빛이 지나온 점 중심 ~ 지금 고리 중심까지(원 가장자리에서 잘려 보였음). 표식은 빛 위(components-v7.css .rail-mark z 2)
+      var mid = function (el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2 - host.top + tl.scrollTop; };
+      top = mid(pd || a); bottom = mid(run.querySelector(".rail-dot") || b);
+    }
     var cx = rb.left + rb.width / 2 - host.left + tl.scrollLeft;
     write();
     if (flow.parentNode !== tl) { tl.appendChild(flow); }
