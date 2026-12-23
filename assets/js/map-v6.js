@@ -3526,11 +3526,12 @@
     if (/이상음향|이상 점수/.test(l)) { return ["이상음향", val]; }
     return [l, val];
   }
-  // [12/23 디자이너] v7.2 줄 이름 앞 감지 아이콘 12(회색, 안전진단 칸 제목과 같은 그림). 아이콘 없는 줄(측정 시각, 진동 등)은 12 자리를 비워 이름 왼쪽 끝을 맞춤
+  // [12/23 디자이너] v7.2 줄 이름 앞 감지 아이콘 12(회색, 안전진단 칸 제목과 같은 그림). 측정 시각은 채운 시계, 아이콘 없는 줄(진동 등)은 12 자리를 비워 이름 왼쪽 끝을 맞춤
   function wpDtFill(t, name) {
     t.textContent = name;
     if (!V72MA) { return; }
     var ic = /^(안전감지|누출감지|온도감지|계기인식|이상음향|부분방전)$/.test(name) && window.ds && ds.detectIcon ? ds.detectIcon(name, 12) : "";
+    if (name === "측정 시각") { ic = '<span class="i i-12" style="--i:var(--ic-clock)" aria-hidden="true"></span>'; }   // [12/23 디자이너] 측정 시각 = 채운 시계 12
     t.insertAdjacentHTML("afterbegin", ic || '<span class="i i-12 mwp-ic-gap" aria-hidden="true"></span>');
     t.classList.add("has-ic");
   }
