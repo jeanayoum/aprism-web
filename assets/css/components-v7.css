@@ -2608,9 +2608,13 @@ body.ver-7-2 .ac-prog { display: flex; flex-direction: column; gap: var(--space-
 /* [12/23 디자이너] 단계 아이콘 = 지도 번호 원과 같은 꼴: 연락 중 빈 원, 현장 조치 중 반쯤 찬 원(오른쪽 반), 조치 완료 체크. 회색, 움직임 없음(목록 신호색은 위험, 주의만). v7.2 묶음 */
 body:is(.ver-7-2, .ver-6-2) :is(.ds-badge.is-progress, .done-stage).is-wait { --ds-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); --ds-i-color: var(--text-secondary); }
 body:is(.ver-7-2, .ver-6-2) :is(.ds-badge.is-progress, .done-stage).is-work { --ds-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M6 1a5 5 0 0 1 0 10z' fill='%23000'/%3E%3C/svg%3E"); --ds-i-color: var(--text-secondary); }
-/* [12/23 디자이너 v7.2] 웨이포인트 목록 지금 가는 길 — 빛(흐르는 빛 rail-flow-v6.js, 바깥 번짐)이 지나온 점 중심 ~ 지금 고리 중심까지. 표식 자리 반 칸에도 같은 번짐 띠, 표식은 빛 위 */
+/* [12/23 디자이너 v7.2] 웨이포인트 목록 지금 가는 길 — 빛(흐르는 빛 rail-flow-v6.js, 바깥 번짐)이 지나온 점 중심 ~ 지금 고리 중심까지. 표식은 빛 위(z 2)
+   표식 자리 반 칸: 예전 각진 반 칸 파랑을 빼고 둥근 끝 띠(::before)로 — 지나온 점 쪽은 점과 같은 중심의 반원 끝(번짐은 점 둘레만), 지금 고리 쪽은 번짐을 고리 중심에서 자름(고리 밑으로 새지 않게) */
 body.ver-7-2 [data-timeline] .rail-mark { z-index: 2; }
+:root[data-theme] body.ver-7-2.v2-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark { background: var(--rail-dots), linear-gradient(var(--rail-past), var(--rail-past)) center / 10px 50% no-repeat; background-position: center var(--dy, 0px), center top; }
+:root[data-theme] body.ver-7-2.v2-2 [data-timeline] .timeline-item.is-running .rail-mark { background: linear-gradient(var(--rail-ahead), var(--rail-ahead)) center bottom / 10px 50% no-repeat; }
 body.ver-7-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before,
-body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { content: ""; position: absolute; left: 7px; width: 10px; height: 50%; z-index: -1; background-color: var(--status-info-icon); box-shadow: var(--rail-glow); pointer-events: none; }
-body.ver-7-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before { bottom: 0; }
-body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { top: 0; }
+body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { content: ""; position: absolute; left: 7px; width: 10px; z-index: -1; background-color: var(--status-info-icon); box-shadow: var(--rail-glow); pointer-events: none; }
+body.ver-7-2 [data-timeline] .timeline-item.is-done:has(+ .timeline-item.is-running) .rail-mark::before { top: calc(50% - 5px); bottom: 0; border-radius: 5px 5px 0 0; }
+body.ver-7-2 [data-timeline] .timeline-item.is-running .rail-mark::before { top: 0; height: 50%; clip-path: inset(-12px -12px 0 -12px); }
+body.ver-7-2 [data-timeline] .rail-flow { border-radius: 5px 5px 0 0; }

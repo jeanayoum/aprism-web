@@ -32,7 +32,7 @@
       bottom = (run.querySelector(".rail-dot") || b).getBoundingClientRect().top - host.top + tl.scrollTop;   // 고리 윗변에서 끝 — 고리 안으로 빛이 새지 않게
     if (document.body.classList.contains("ver-7-2")) {   // [12/23 디자이너 v7.2] 빛이 지나온 점 중심 ~ 지금 고리 중심까지(원 가장자리에서 잘려 보였음). 표식은 빛 위(components-v7.css .rail-mark z 2)
       var mid = function (el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2 - host.top + tl.scrollTop; };
-      top = mid(pd || a); bottom = mid(run.querySelector(".rail-dot") || b);
+      top = mid(pd || a) - 5; bottom = mid(run.querySelector(".rail-dot") || b);   // 위 끝은 점과 같은 중심의 반원(.rail-flow 둥근 위 모서리 5)
     }
     var cx = rb.left + rb.width / 2 - host.left + tl.scrollLeft;
     write();
