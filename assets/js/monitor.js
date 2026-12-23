@@ -910,14 +910,15 @@
       list.appendChild(em);
     }
     if (act7.length) {   // [12/23 v7.2] 처리 안 된 알림 아래 구분선 + 진행 중 줄(회색, 누르면 지도 지점 팝오버가 진행 상태로)
-      var sep = el("div", "ah-prog-sep t-caption", "진행 중");
+      var sep = el("div", "ah-prog-sep t-caption");
+      sep.innerHTML = '<span>진행 중</span><span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num">' + act7.length + '건</span></span>';   // [12/23 디자이너] 이름 왼쪽 + 건수 오른쪽(아래 조치 완료된 알림 줄과 같은 태그), 선 없음, 목록이 넘치면 아래 끝에 붙어 남음
       sep.setAttribute("role", "presentation");
       list.appendChild(sep);
       act7.forEach(function (d) { var n = doneItem(d); n.classList.add("is-prog"); list.appendChild(n); d.fresh = false; });
     }
     var progN = $("[data-ah-prog]");
     if (V72L && !progN) { var ttl = $("#ah-title"); if (ttl) { progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none"); progN.setAttribute("data-ah-prog", ""); ttl.parentNode.insertBefore(progN, ttl.nextSibling); } }   // 제목 옆, 아래 목록 건수 배지와 같은 꼴
-    if (progN) { progN.hidden = !act7.length; progN.textContent = act7.length ? "진행 중 " + act7.length : ""; }
+    if (progN) { progN.hidden = true; }   // [12/23 디자이너] 제목 옆 배지는 뺌 — 건수는 목록 안 진행 중 줄 오른쪽
     $("[data-ah-count='all']").textContent = mine.length;
     $("[data-ah-count='critical']").textContent = crit;
     $("[data-ah-count='warning']").textContent = warn;

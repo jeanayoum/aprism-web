@@ -539,12 +539,14 @@
     var act = V72B ? DONE.filter(function (d) { return stOf(d) !== "done"; }) : [];
     var fin = V72B ? DONE.filter(function (d) { return stOf(d) === "done"; }) : DONE;
     if (act.length) {
-      var sep = el("div", "ah-prog-sep t-caption", "진행 중"); sep.setAttribute("role", "presentation"); list.appendChild(sep);
+      var sep = el("div", "ah-prog-sep t-caption");
+      sep.innerHTML = '<span>진행 중</span><span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num">' + act.length + '건</span></span>';   // [12/23 디자이너] 이름 왼쪽 + 건수 오른쪽(아래 조치 완료된 알림 줄과 같은 태그), 선 없음, 목록이 넘치면 아래 끝에 붙어 남음
+      sep.setAttribute("role", "presentation"); list.appendChild(sep);
       act.forEach(function (d) { var n = doneRow(d); n.classList.add("is-prog"); list.appendChild(n); });
     }
     var progN = $("[data-ah-prog]");
     if (V72B && !progN) { var ttl = $("#ah-title"); if (ttl) { progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none"); progN.setAttribute("data-ah-prog", ""); ttl.parentNode.insertBefore(progN, ttl.nextSibling); } }
-    if (progN) { progN.hidden = !act.length; progN.textContent = act.length ? "진행 중 " + act.length : ""; }
+    if (progN) { progN.hidden = true; }   // [12/23 디자이너] 제목 옆 배지는 뺌 — 건수는 목록 안 진행 중 줄 오른쪽
 
     var counts = { all: all.length, critical: 0, warning: 0 };
     all.forEach(function (a) { counts[a.sev] += 1; });
