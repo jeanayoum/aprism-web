@@ -768,9 +768,13 @@
         var ln7 = el("span", "done-how done-p72-line t-caption"), def7 = el("span", "done-p72-def");
         var fl7 = (a7 && a7.floor) || d.floor;
         if (fl7) { def7.appendChild(el("span", "floor-tag num ds-floor", fl7)); }
-        if (st === "wait") {   // [12/23 디자이너] 연락 중은 아직 받은 사람이 없음 — 받는 곳 대신 남은 연락 수(전달함이 아닌 줄)
-          var left7 = rq && rq.contacts && rq.contacts.length ? rq.contacts.filter(function (c) { return c.st !== "done"; }).length : acts7.length;
-          def7.appendChild(el("span", "done-p72-st", DONE_ST[st] + (left7 ? ", " + left7 + "곳 남음" : "")));
+        if (st === "wait") {   // [12/23 디자이너] 연락 중 = 받을 곳에 조사 "에" — "설비팀에 연락 중"(아직 전달 전, 받은 사람은 연락 뒤에 정해질 수 있어 팀 이름), 여러 곳이면 "설비팀 외 1건에 연락 중"
+          var tg7 = [];
+          ((rq && rq.contacts) || []).forEach(function (c) { if (c.st === "done") { return; } var t0 = String(c.to || "").split(",")[0].trim(); if (t0 && tg7.indexOf(t0) < 0) { tg7.push(t0); } });
+          if (!tg7.length) { tg7.push(String((rq && rq.to) || d.to || "현장 작업자").split(" ")[0]); }
+          var tgEl7 = el("span", "done-p72-to", tg7[0]); tgEl7.appendChild(el("span", "done-p72-js", (tg7.length > 1 ? " 외 " + (tg7.length - 1) + "건" : "") + "에"));
+          def7.appendChild(tgEl7);
+          def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
         } else {
           var to7 = (rq && rq.to) || d.to || "현장 작업자", lc7 = to7.charCodeAt(to7.length - 1);
           var js7 = lc7 >= 0xAC00 && lc7 <= 0xD7A3 && (lc7 - 0xAC00) % 28 ? "이" : "가";   // [12/23 디자이너] 받은 곳 뒤 조사(받침 있으면 이, 없거나 한글이 아니면 가) — "설비팀 김현우가 현장 조치 중"
