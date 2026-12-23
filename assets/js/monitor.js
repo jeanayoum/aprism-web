@@ -697,6 +697,14 @@
     node.removeAttribute("role");
     // 평소엔 아이콘만, 그 줄에 올라가면 글자가 붙는다 — 알림마다 반복돼 글자까지 늘 서 있으면 목록이 시끄럽다.
     // v5(10/30) — 안전진단(safety-v5.html)으로 간다. 이 알림의 미션 · 감지 종류를 주소에 실어 그 카드의 자세히 보기를 바로 연다.
+    var report = mkReport(a);
+    row.appendChild(node);
+    row.appendChild(report);
+    return row;
+  }
+
+  // [12/23] [진단 상세] 버튼 — 조치 필요 알림 줄과 v7.2 진행 중 줄이 같이 씀
+  function mkReport(a) {
     var v5 = body.classList.contains("ver-5"), report;
     if (v5) {
       report = el("a", "btn btn-ghost is-xs ah-report");
@@ -715,9 +723,14 @@
     report.setAttribute("aria-label", (body.classList.contains("ver-6") ? "진단 상세" : "안전진단"));
     report.appendChild(icon("shield"));
     report.appendChild(el("span", "ah-report-label", (body.classList.contains("ver-6") ? "진단 상세" : "안전진단")));
-    row.appendChild(node);
-    row.appendChild(report);
-    return row;
+    return report;
+  }
+  // [12/23 v7.2] 요청 기록 번호 → 알림(층, 미션, 감지 종류를 읽으려고)
+  function alertOfReq(id) {
+    var S = window.APRISM_ALERTS7; if (!S || !id) { return null; }
+    var all = [CRITICAL].concat(WARNINGS, R01_MORE, ROUTE_ALERTS);
+    for (var i = 0; i < all.length; i++) { if (all[i] && S.req.idOf(all[i]) === id) { return all[i]; } }
+    return null;
   }
 
   function doneItem(d) {
@@ -747,6 +760,22 @@
     if (V7Q) {   // [11/23 Q3] 진행 단계 · 받는 사람 — 단계는 요청 기록(S7.req)을 따른다
       var rq = d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null;
       var st = (rq && DONE_ST[rq.st] && rq.st) || d.st || "wait";
+      if (V72L && st !== "done") {   // [12/23 디자이너 v7.2] 진행 중 줄: 기본 = 받은 곳이 무엇을 하는지(층, 받은 곳, 단계), 올림 = 관제사가 무엇을 요청했는지(가지 └ + 요청:, 오른쪽 [진단 상세]). 단계 아이콘은 제목 앞에 늘
+        var a7 = alertOfReq(d.reqId), acts7 = rq && rq.how && rq.how.length ? rq.how : String(d.how || "").split(/\s*·\s*/).filter(Boolean);
+        node.classList.add("is-p72");
+        var ic7 = el("span", "done-stage is-" + st + " done-p72-ic"); ic7.setAttribute("aria-hidden", "true");
+        head.insertBefore(ic7, head.firstChild);
+        var ln7 = el("span", "done-how done-p72-line t-caption"), def7 = el("span", "done-p72-def");
+        var fl7 = (a7 && a7.floor) || d.floor;
+        if (fl7) { def7.appendChild(el("span", "floor-tag num ds-floor", fl7)); }
+        def7.appendChild(el("span", "done-p72-to", (rq && rq.to) || d.to || "현장 작업자"));
+        def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
+        ln7.appendChild(def7);
+        if (acts7.length) { ln7.appendChild(el("span", "done-p72-req", "요청: " + acts7[0] + (acts7.length > 1 ? " 외 " + (acts7.length - 1) + "건" : ""))); }
+        node.appendChild(head); node.appendChild(ln7);
+        node._a7 = a7;
+        return node;
+      }
       var line = el("span", "done-how done-stage t-caption is-" + st);
       // [11/23 디자이너] 조치 완료면 결과를 쉼표로 이어 붙인다(조치 완료, 정상) — 결과는 조치 완료 기록(res)에서, 없으면 단계만
       var res = st === "done" ? ((rq && rq.res) || d.res || "") : "";
@@ -914,7 +943,12 @@
       sep.innerHTML = '<span>진행 중</span><span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num">' + act7.length + '건</span></span>';   // [12/23 디자이너] 이름 왼쪽 + 건수 오른쪽(아래 조치 완료된 알림 줄과 같은 태그), 선 없음, 목록이 넘치면 아래 끝에 붙어 남음
       sep.setAttribute("role", "presentation");
       list.appendChild(sep);
-      act7.forEach(function (d) { var n = doneItem(d); n.classList.add("is-prog"); list.appendChild(n); d.fresh = false; });
+      act7.forEach(function (d) {
+        var n = doneItem(d); n.classList.add("is-prog"); d.fresh = false;
+        if (!n._a7) { list.appendChild(n); return; }
+        var row7 = el("div", "ah-row ah-p72-row"); row7.setAttribute("role", "listitem"); n.removeAttribute("role");   // [12/23] 조치 필요 알림 줄처럼 [진단 상세]를 줄 옆에(버튼 안 버튼 불가)
+        row7.appendChild(n); row7.appendChild(mkReport(n._a7)); list.appendChild(row7);
+      });
     }
     var progN = $("[data-ah-prog]");
     if (V72L && !progN) { var ttl = $("#ah-title"); if (ttl) { progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none"); progN.setAttribute("data-ah-prog", ""); ttl.parentNode.insertBefore(progN, ttl.nextSibling); } }   // 제목 옆, 아래 목록 건수 배지와 같은 꼴
