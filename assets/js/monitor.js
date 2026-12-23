@@ -741,7 +741,11 @@
       node.type = "button";
       node.setAttribute("aria-pressed", d === pickedDone ? "true" : "false");
       node.addEventListener("click", function () {
-        if (pickedDone === d) { pickedDone = null; render(); return; }
+        if (pickedDone === d) {
+          pickedDone = null;
+          if (V72L) { document.dispatchEvent(new CustomEvent("aprism:waypoint", { detail: { id: null, from: "panel", done: true } })); }   // [12/23 디자이너] 고른 줄을 다시 눌러 놓으면 지도 지점 팝오버도 닫음
+          render(); return;
+        }
         note.close();
         pickedDone = d;
         if (d.wp) { document.dispatchEvent(new CustomEvent("aprism:waypoint", { detail: { id: d.wp, from: "panel", done: true } })); }
