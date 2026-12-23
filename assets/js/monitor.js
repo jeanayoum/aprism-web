@@ -772,7 +772,10 @@
           var left7 = rq && rq.contacts && rq.contacts.length ? rq.contacts.filter(function (c) { return c.st !== "done"; }).length : acts7.length;
           def7.appendChild(el("span", "done-p72-st", DONE_ST[st] + (left7 ? ", " + left7 + "곳 남음" : "")));
         } else {
-          def7.appendChild(el("span", "done-p72-to", (rq && rq.to) || d.to || "현장 작업자"));
+          var to7 = (rq && rq.to) || d.to || "현장 작업자", lc7 = to7.charCodeAt(to7.length - 1);
+          var js7 = lc7 >= 0xAC00 && lc7 <= 0xD7A3 && (lc7 - 0xAC00) % 28 ? "이" : "가";   // [12/23 디자이너] 받은 곳 뒤 조사(받침 있으면 이, 없거나 한글이 아니면 가) — "설비팀 김현우가 현장 조치 중"
+          var toEl7 = el("span", "done-p72-to", to7); toEl7.appendChild(el("span", "done-p72-js", js7));
+          def7.appendChild(toEl7);
           def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
         }
         ln7.appendChild(def7);

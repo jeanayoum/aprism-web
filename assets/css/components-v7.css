@@ -2607,6 +2607,7 @@ body.ver-7-2 .done-item.is-p72 .done-title > .done-time { display: none; margin-
 body.ver-7-2 .done-item.is-p72 .done-p72-line { position: relative; display: flex; align-items: center; min-width: 0; }
 body.ver-7-2 .done-item.is-p72 .done-p72-def { display: flex; align-items: center; gap: var(--space-4); min-width: 0; white-space: nowrap; }
 body.ver-7-2 .done-item.is-p72 .done-p72-to { flex: none; font-weight: var(--font-weight-bold); color: var(--text-secondary); }
+body.ver-7-2 .done-item.is-p72 .done-p72-js { font-weight: var(--font-weight-regular); color: var(--text-tertiary); }   /* 조사는 보통 굵기, 뒤 단계 글과 같은 색 */
 body.ver-7-2 .done-item.is-p72 .done-p72-st { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-tertiary); }
 body.ver-7-2 .done-item.is-p72 .done-p72-req { display: none; position: relative; min-width: 0; padding-left: calc(var(--ds-icon-16) + var(--space-4)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
 body.ver-7-2 :is(.ah-p72-row:is(:hover, :focus-within) > .done-item.is-p72, .done-item.is-p72[aria-pressed="true"]) .done-p72-line::before { content: ""; position: absolute; left: calc(var(--ds-icon-16) / 2); top: calc((var(--space-8) + var(--space-2)) * -1); bottom: 50%; width: var(--space-8); border-left: var(--border-width-thin) solid var(--text-tertiary); border-bottom: var(--border-width-thin) solid var(--text-tertiary); border-bottom-left-radius: var(--radius-4); }
