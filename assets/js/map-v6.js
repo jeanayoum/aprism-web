@@ -3531,7 +3531,7 @@
     t.textContent = name;
     if (!V72MA) { return; }
     var ic = /^(안전감지|누출감지|온도감지|계기인식|이상음향|부분방전)$/.test(name) && window.ds && ds.detectIcon ? ds.detectIcon(name, 12) : "";
-    if (name === "측정 시각") { ic = '<span class="i i-12" style="--i:var(--ic-clock)" aria-hidden="true"></span>'; }   // [12/23 디자이너] 측정 시각 = 채운 시계 12
+    if (name === "측정 시각") { ic = '<span class="i i-12" style="--i:var(--ic-clock-12, var(--ic-clock))" aria-hidden="true"></span>'; }   // [12/23 디자이너] 측정 시각 = 채운 시계 12(바늘 굵은 꼴, components-v7.css)
     t.insertAdjacentHTML("afterbegin", ic || '<span class="i i-12 mwp-ic-gap" aria-hidden="true"></span>');
     t.classList.add("has-ic");
   }
