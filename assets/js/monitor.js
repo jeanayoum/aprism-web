@@ -780,7 +780,18 @@
           def7.appendChild(tgEl7);
           def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
         } else {
-          var to7 = (rq && rq.to) || d.to || "현장 작업자", lc7 = to7.charCodeAt(to7.length - 1);
+          // [12/23 디자이너] 받은 곳 = 전달함으로 끝난 연락 줄에서: 받은 사람을 고른 줄의 이름(직함 빼고) 먼저, 없으면 첫 받는 곳 이름, 두 곳 이상이면 "정민호 외 1건이"
+          var got7 = [], nm7 = "";
+          ((rq && rq.contacts) || []).forEach(function (c) {
+            if (c.st !== "done") { return; }
+            var r0 = String(c.to || "").split(",")[0].trim(), by0 = String(c.by || "").trim();
+            var n0 = by0 && by0 !== r0 ? (by0.slice(-r0.length) === r0 && r0 ? by0.slice(0, by0.length - r0.length) : by0.split(" ")[0]).trim() : "";
+            var k0 = n0 || r0; if (k0 && got7.indexOf(k0) < 0) { got7.push(k0); }
+            if (n0 && !nm7) { nm7 = n0; }
+          });
+          var to7 = nm7 || got7[0] || (rq && rq.to) || d.to || "현장 작업자";
+          if (got7.length > 1) { to7 += " 외 " + (got7.length - 1) + "건"; }
+          var lc7 = to7.charCodeAt(to7.length - 1);
           var js7 = lc7 >= 0xAC00 && lc7 <= 0xD7A3 && (lc7 - 0xAC00) % 28 ? "이" : "가";   // [12/23 디자이너] 받은 곳 뒤 조사(받침 있으면 이, 없거나 한글이 아니면 가) — "설비팀 김현우가 현장 조치 중"
           var toEl7 = el("span", "done-p72-to", to7); toEl7.appendChild(el("span", "done-p72-js", js7));
           def7.appendChild(toEl7);
