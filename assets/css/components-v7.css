@@ -1053,6 +1053,7 @@ body.ver-7 :is(.ds-list-item, .ds-act) { box-sizing: border-box !important; gap:
 :root[data-theme="light"] body.ver-7 { --ds-list-raised-bg: var(--bg-raised); }
 /* 떠 있는 줄: 관제, 전체 미션 왼쪽 조치 필요 알림 목록(처리 완료 칸 제외). 라이트에서 회색 판 위 흰 줄로 떠 보이게(예전 v6 흰 면을 토큰으로). 올림, 고름 면은 위에 덮음 */
 body.ver-7 .context-panel .ah-sec:not(.done-sec) .ds-list-item { background-color: var(--ds-list-raised-bg) !important; }
+body.ver-7-2 .context-panel .ah-sec:not(.done-sec) .ds-list-item:is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"], .is-selected):is(*, :hover) { background-color: var(--bg-selected) !important; }   /* [12/23 디자이너] 고른 줄은 올려도 고름 면. 위 떠 있는 줄 규칙이 고름 면(bg/selected)보다 앞서 골라도 면이 안 바뀌던 것 */
 body.ver-7 :is(.ds-list-item.is-s, .ds-act) { min-height: var(--ds-list-s-h) !important; padding: var(--space-4) var(--space-8) !important; align-items: center; }
 body.ver-7 .ds-list-item.is-m { min-height: var(--ds-list-m-h) !important; padding: var(--space-8) var(--ds-list-pad-x) !important; align-items: center; }
 body.ver-7 .ds-list-item.is-l { padding: var(--space-12) var(--ds-list-pad-x) !important; }
