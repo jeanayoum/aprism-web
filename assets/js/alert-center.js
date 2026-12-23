@@ -1048,7 +1048,7 @@
         '<p class="ac-draft t-caption" data-ac-draft' + (draft6(a) ? "" : " hidden") + '>임시저장된 상태</p>' +
         // 관제 팝오버와 같은 두 버튼 — [진단 상세](보조 · 무채색)는 고른 조치 · 메모를 안전진단 상세로 넘긴다(morph-v6.js 가 [data-ma-more] 를 본다)
         '<a class="btn btn-secondary is-md" href="' + esc(safetyHref(a)) + '" data-ma-more title="안전진단에서 이 알림의 감지 결과 보기" style="text-decoration:none">진단 상세</a>' +
-        '<button type="button" class="btn btn-accent is-md" data-ac-done' + (chosenOf(a).length ? "" : " disabled") + '>조치 요청</button>' +
+        (AC72 ? "" : '<button type="button" class="btn btn-accent is-md" data-ac-done' + (chosenOf(a).length ? "" : " disabled") + '>조치 요청</button>') +   // [12/23 v7.2] [조치 요청]은 DELTA 카드 안
       '</div>';
   }
 
@@ -1062,13 +1062,26 @@
     var rows = a.acts.slice().sort(function (x, y) { return (y.delta ? 1 : 0) - (x.delta ? 1 : 0); }).map(function (c) {
       var on = chosen.indexOf(c.t) > -1;
       // [11/20 v7] 조치 목록 한 줄은 ds.act (공통 CSS). 누름 처리는 예전 이름(.ma-check, data-act)을 그대로 봄
-      if (V7 && window.ds) { return window.ds.act(esc(c.t), { on: on, ai: !!c.delta, cls: 'ma-check', boxCls: 'ma-check-box', textCls: 'ma-check-label', attrs: 'data-act="' + esc(c.t) + '"' }); }
+      if (V7 && window.ds) { return window.ds.act(esc(c.t), { on: on, ai: !!c.delta, sub: AC72 && c.to ? esc(c.to) : "", cls: 'ma-check', boxCls: 'ma-check-box', textCls: 'ma-check-label', attrs: 'data-act="' + esc(c.t) + '"' }); }
       return '<button type="button" class="ma-check" role="checkbox" data-act="' + esc(c.t) + '" aria-checked="' + (on ? "true" : "false") + '">' +
         '<span class="ma-check-box"><span class="i" style="--i:var(--ic-check)" aria-hidden="true"></span></span>' +
         '<span class="ma-check-label">' + esc(c.t) + '</span>' +
         (c.delta ? '<span class="ma-check-tag' + (document.body.classList.contains("ver-7") ? " ds-badge is-neutral ds-i-delta" : "") + '">AI 추천</span>' : "") +
       '</button>';
     }).join("");
+    /* [12/23 디자이너 v7.2] 안전진단 v6.2 DELTA 조치 제안 카드와 같게: 판은 놓인 화면 색, 조치 목록만 반대색 판, 받는 곳 보조 줄,
+       전할 말 칸(연락할 때 전할 말), [조치 요청]과 도움말이 카드 안(아래 버튼 줄엔 [진단 상세]만) */
+    if (AC72) {
+      return '<section class="ac-dl ds-delta-card is-ac72" aria-labelledby="ac-dl-label">' +
+        '<div class="ac-dl-head ds-delta-head"><span class="ac-dl-mark ds-delta-mark">' + icon("--ic-delta", 16) + '<span class="t-caption" id="ac-dl-label">DELTA 조치 제안</span></span></div>' +
+        '<p class="ac-dl-lead ds-delta-lead">' + esc(a.lead) + '</p>' +
+        '<div class="ma-checks ds-acts is-light-scope is-dark-scope" role="group" aria-label="조치 내용">' + rows + '</div>' +
+        '<label class="ac-dl-mm" for="ac-memo">전할 말 (선택)</label>' +
+        '<textarea class="ma-memo-field ds-memo" id="ac-memo" data-ac-memo data-ma-memo-field rows="2" maxlength="500" placeholder="연락할 때 전할 말, 기록에 남음">' + esc(state.memo[a.id] || "") + '</textarea>' +
+        '<div class="ac-dl-foot"><button type="button" class="btn btn-accent is-md" data-ac-done' + (chosen.length ? "" : " disabled") + '>조치 요청</button>' +
+        '<p class="ac-dl-help">누르면 고른 조치가 연락 목록이 됨, 내선 번호는 연락 줄에 표시</p></div>' +
+      '</section>';
+    }
     return '<section class="ac-dl is-light-scope is-dark-scope' + (V7 ? ' ds-delta-card' : '') + '" aria-labelledby="ac-dl-label">' +
       '<div class="ac-dl-head' + (V7 ? ' ds-delta-head' : '') + '">' +
         '<span class="ac-dl-mark' + (V7 ? ' ds-delta-mark' : '') + '">' + icon("--ic-delta", 16) + '<span class="t-caption" id="ac-dl-label">DELTA 조치 제안</span></span>' +

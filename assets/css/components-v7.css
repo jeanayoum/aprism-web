@@ -2594,3 +2594,11 @@ body.ver-7-2 .done-item.is-prog .done-stage { --ds-i-color: var(--text-secondary
 body.ver-7-2 .rr-pin-prog { position: absolute; top: -4px; right: -5px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--text-secondary); background: var(--bg-raised); pointer-events: none; }
 body.ver-7-2 .rr-pin-prog.is-work { background: conic-gradient(var(--text-secondary) 0 50%, var(--bg-raised) 0); }
 body.ver-7-2 .ah-head h2 { flex: none; }
+/* [12/23 디자이너 v7.2] 알림 센터 DELTA 조치 제안 카드 = 안전진단 v6.2 카드와 같은 모양(alert-center.js AC72): 판 = 화면 면(--ds-surface-panel), 라운드 4, 조치 목록만 반대색 판,
+   전할 말 라벨 12/18 tertiary, [조치 요청] 가득 + 도움말 12/18 tertiary 가운데 */
+body.ver-7-2 .ac-dl.is-ac72 { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-12); border: none; border-radius: var(--radius-4) !important; background-color: var(--ds-surface-panel); color: var(--text-primary); }
+body.ver-7-2 .ac-dl.is-ac72 .ds-delta-lead { margin: var(--space-0); color: var(--text-primary); }
+body.ver-7-2 .ac-dl.is-ac72 .ac-dl-mm { margin-bottom: calc(var(--space-8) * -1); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); }
+body.ver-7-2 .ac-dl.is-ac72 .ds-memo { width: 100%; box-sizing: border-box; resize: vertical; }
+body.ver-7-2 .ac-dl.is-ac72 .ac-dl-foot > .btn { width: 100%; justify-content: center; }
+body.ver-7-2 .ac-dl.is-ac72 .ac-dl-help { margin: var(--space-8) var(--space-0) var(--space-0); font-size: var(--font-size-12); line-height: var(--font-line-height-18); color: var(--text-tertiary); text-align: center; }
