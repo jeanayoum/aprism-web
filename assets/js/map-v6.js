@@ -3554,8 +3554,11 @@
       // [12/23 디자이너] v7.2 조치 완료만 남은 지점 = 지나간 지점과 같은 꼴(정상인 지금 값 + 측정 시각) + 회색 완료 한 줄, 번호 원 위에 뜸
       if (V72MA) {
         var open72 = idsA.filter(function (id) { return all[id].st !== "done"; });
-        if (!open72.length) { wpFin(box, hits, all, info, dl); return; }
+        // [12/23 디자이너] 이 팝오버에서 차례대로 진행해 방금 완료한 건은 왼쪽 아래에 단계째 남아 있다가 닫힘(알림 팝오버와 같음). 다시 열면 번호 원 위 짧은 꼴
+        if (!open72.length && box._liveWp === info.id && box._ctId && all[box._ctId]) { open72 = [box._ctId]; }
+        if (!open72.length) { box._liveWp = null; wpFin(box, hits, all, info, dl); return; }
         idsA = open72;
+        box._liveWp = info.id;
       }
       box.classList.remove("is-fin");
       APRISM_CT.bind(box, {
@@ -3860,7 +3863,7 @@
    */
   function chooseWaypoint(id, from) {
     if (typeof wpBox !== "undefined" && wpBox && wpBox._acOff && id !== chosenWp) { wpBox._acOff(); }   // [12/22] 다른 지점을 열면 앞 지점의 닫힘 타이머를 버림
-    if ((id || null) !== chosenWp) { wpPanned = null; }
+    if ((id || null) !== chosenWp) { wpPanned = null; var pb0 = wpBox && wpBox.querySelector(".mwp-prog"); if (pb0) { pb0._liveWp = null; } }   // [12/23] 닫거나 다른 지점이면 '방금 진행한 건' 표시를 버림
     chosenWp = id || null;
     alertSide = "";
     alertAim = !!(chosenWp && from === "panel");
