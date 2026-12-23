@@ -633,6 +633,16 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
   // [12/08] v7.1 관제(main-v7-1)에도 실음 — 실험 판 대신 지도 아래 상태 선택판(.rsim, route-sim.js)에 "로봇 질문" 줄로 합침(디자이너)
   var LAB = /lab-robot-ask/.test(location.pathname);
   if (LAB) { document.documentElement.setAttribute("data-ask-lab", ""); }
+  // 지도 효과, 그림자는 처음 세울 때 정해지므로 저장값을 바꾸고 다시 불러옴(관제 껍데기 안에서는 주소 바꾼 것이 안 남아 저장값을 씀). 이 탭을 닫을 때까지 다른 화면에도 그대로
+  function setLite(on) {
+    try {
+      sessionStorage.setItem("aprism-lite-force", on ? "1" : "0");
+      if (!on) { localStorage.removeItem("aprism-lite-auto"); }   // 이 기기 "느린 PC" 기록도 지움
+    } catch (e) { return; }
+    var u = new URL(location.href); u.searchParams.delete("lite"); history.replaceState(history.state, "", u.href);   // 주소의 lite 가 저장값을 덮지 않게
+    location.reload();
+  }
+  window.addEventListener("aprism:lite", function () { var b = lab && lab.querySelector('[data-lab="lite"]'); if (b) { b.setAttribute("aria-pressed", "true"); } });   // 느린 PC 에서 저절로 켜질 때
   function build() {
     var rs = LAB ? null : document.querySelector(".rsim");
     if (!LAB && !rs) { setTimeout(build, 300); return; }   // 상태 선택판이 먼저 생겨야 함
@@ -656,6 +666,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
         '<div class="rsim-row" data-row="sim"><span class="rsim-lbl">알림</span></div>' +
         '<div class="rsim-row"><span class="rsim-lbl">로봇 질문</span><span class="rsim-grp">' + K + '<button type="button" data-lab="clear" hidden>충전 60% 도달</button></span>' +
           '<span class="rsim-grp is-end"><button type="button" data-lab="sound" aria-pressed="false">소리</button><button type="button" data-lab="log">조치 이력 0</button></span></div>' +
+        // [12/23 디자이너] 가벼운 모드 켜고 끄기 — 주소 ?lite=1, ?lite=0 과 같음(ds-v7.js)
+        (V72 ? '<div class="rsim-row"><span class="rsim-lbl">화면</span><span class="rsim-grp"><button type="button" data-lab="lite" aria-pressed="' + !!window.APRISM_LITE + '" title="누르면 화면을 다시 불러옴">가벼운 모드</button></span></div>' : '') +
         (V72 ? '' :   // [12/21 디자이너] v7.2 는 카드 자리 확정(상단 중앙 카드) — 질문 표시 줄을 뺌(주소 ?at= 로만 바꿈)
         '<div class="rsim-row"><span class="rsim-lbl">질문 표시</span><span class="rsim-grp"><span class="rsim-sub">카드 자리</span><button type="button" data-at="talk">상단 중앙</button><button type="button" data-at="bottom">중앙 하단</button><button type="button" data-at="pop">팝오버</button></span></div>');
       var chips = rs.querySelector(".rsim-chips"), simRow = lab.querySelector('[data-row="sim"]');
@@ -683,6 +695,7 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       var l = b.dataset.lab;
       if (l === "other") { ask(kinds[oi % 3], others[oi % 3], false); oi += 1; }
       else if (l === "clear") { clear(); }
+      else if (l === "lite") { setLite(!window.APRISM_LITE); }
       else if (l === "sound") { soundOn = !soundOn; b.setAttribute("aria-pressed", String(soundOn)); }
       else if (l === "log") { logBox.hidden = !logBox.hidden; }
     });
