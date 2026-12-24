@@ -650,7 +650,8 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
       sessionStorage.setItem("aprism-lite-force", on ? "1" : "0");
       if (!on) { localStorage.removeItem("aprism-lite-auto"); }   // 이 기기 "느린 PC" 기록도 지움
     } catch (e) { return; }
-    var u = new URL(location.href); u.searchParams.delete("lite"); history.replaceState(history.state, "", u.href);   // 주소의 lite 가 저장값을 덮지 않게
+    var qs2 = location.search.slice(1).split("&").filter(function (p) { return p && !/^lite(=|$)/.test(p); }).join("&");   // 주소의 lite 가 저장값을 덮지 않게. 나머지 값은 글자 그대로 둠(URLSearchParams 는 쉼표, 콜론을 %2C 로 바꿔 fxset 을 못 읽게 함)
+    history.replaceState(history.state, "", location.pathname + (qs2 ? "?" + qs2 : "") + location.hash);
     location.reload();
   }
   window.addEventListener("aprism:lite", function () { var b = lab && lab.querySelector('[data-lab="lite"]'); if (b) { b.setAttribute("aria-pressed", "true"); } });   // 느린 PC 에서 저절로 켜질 때
