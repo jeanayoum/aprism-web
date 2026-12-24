@@ -53,7 +53,7 @@
   if (/[?&]fx=off/.test(window.location.search)) { S.on = false; }   // ?fx=off — 효과 없이 연다(전후 비교 · 느린 PC)
   if (/[?&]lite=1/.test(window.location.search) || window.APRISM_LITE === true) { S.on = false; }   // [12/02] ?lite=1 가벼운 버전도 효과 끔(배율 1 은 map-v6.js)
   // ?fxset=tone:ACES,envAmt:0.2 — 값을 주소로 넘긴다. 마음에 드는 조합을 링크 하나로 나눌 수 있다.
-  ((window.location.search.match(/[?&]fxset=([^&]+)/) || [])[1] || "").split(",").forEach(function (kv) {
+  decodeURIComponent((window.location.search.match(/[?&]fxset=([^&]+)/) || [])[1] || "").split(",").forEach(function (kv) {   // [12/24] 먼저 풀고 나눔(%2C 로 바뀐 주소도 읽음)
     var p = decodeURIComponent(kv).split(":");
     if (!(p[0] in S)) { return; }
     S[p[0]] = typeof S[p[0]] === "number" ? +p[1] : typeof S[p[0]] === "boolean" ? p[1] === "1" || p[1] === "true" : p[1];
