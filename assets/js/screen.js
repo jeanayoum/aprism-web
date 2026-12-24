@@ -1563,7 +1563,8 @@ window.APRISM_TEXT = (function () {
       drawer.hidden = false;
       current = index;
       if (closeButton) {
-        closeButton.focus();
+        // [12/24 디자이너 v7.2] 서랍은 마우스(더블클릭, 우클릭)로만 열림 → 닫기에 포커스는 주되 파란 포커스 테는 키보드로 옮길 때만
+        closeButton.focus(document.body.classList.contains("ver-7-2") ? { focusVisible: false } : undefined);
       }
     }
 

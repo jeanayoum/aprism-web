@@ -414,7 +414,9 @@
     // [10/30] 안전감지(안전모 · 안전벨트 착용)는 히트맵 칸이 없다 — 원본만 크게
     const md = MD(k, st, mi), canBig = !md[1].includes('canvas'), heat = k !== '안전감지';
     // [12/10 디자이너] v6.1 [원본 크게]는 칸을 넓히지 않고 팝업(모달)으로 — 상세 배치는 그대로
-    const bigIn = `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}</div>`;
+    // [12/24 디자이너] v6.2 원본, 히트맵 꼬리표 = 지도 위 배지(.ds-badge.is-onmap.is-strong)
+    const DLAB = FIN72 ? 'dlab ds-badge is-onmap is-strong' : 'dlab';
+    const bigIn = `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="${DLAB}">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="${DLAB}">히트맵</span></div>` : ''}</div>`;
     const media = bigD && canBig && !V61 ? `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}<button type="button" class="bigb on" data-bigd="1">원본 크게 끄기</button></div>`
       : `<div class="dmw"><div class="md ${md[0]}">${md[1]}</div>${canBig ? `<button type="button" class="bigb" data-bigd="1">${heat ? '원본과 히트맵 크게' : '원본 크게'}</button>` : ''}</div>`;
     const cd = COND[k], num = parseFloat(SHORT[x[1]] || x[1]);
