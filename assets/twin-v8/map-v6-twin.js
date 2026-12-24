@@ -911,6 +911,17 @@
       });
     });
   }
+  // [12/24] 그림자는 바뀔 때만 굽는데(map-fx-twin.js) 원래 덩이만 보고 정해, 늦게 도착한 트윈 지도와 층 바꾸기를 놓쳤음 → 보이는 층이 바뀌면 다시 구움
+  var twinShSig = "";
+  function twinShadow() {
+    var s = Object.keys(twinFloors).filter(function (f) { return (floorFade[f] || 0) > 0.5; }).join() + "|" + twinClearSig;
+    if (s === twinShSig || !renderer) { return; }
+    twinShSig = s; renderer.shadowMap.needsUpdate = true;
+    Object.keys(twinFloors).forEach(function (f) {   // 옅어지는 층은 그림자를 드리우지 않음(B3 설비 그림자가 B4 바닥에 남지 않게)
+      var on = (floorFade[f] || 0) > 0.5;
+      twinFloors[f].g.traverse(function (o) { if (!o.isMesh) { return; } if (o.userData.twinCast === undefined) { o.userData.twinCast = o.castShadow; } o.castShadow = on && o.userData.twinCast; });
+    });
+  }
   function twinMapPaint() {
     if (TWIN_ROOM) { twinRoomBtnFloor(); }
     Object.keys(twinFloors).forEach(function (fid) {
@@ -923,6 +934,7 @@
         m.opacity = m.userData.twinOp * v; m.depthWrite = v > 0.95 && !m.userData.twinTr && m.colorWrite;
       });
     });
+    twinShadow();
   }
   function twinSlot() {
     if (!TWIN || !GltfCls) { return null; }
