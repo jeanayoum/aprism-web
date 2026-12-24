@@ -411,8 +411,19 @@ function oname(k, id) { var o = KIND[k].opts.filter(function (x) { return x.id =
     var slot = slotFor(at); if (!slot) { return; }
     var q = front(), show = q && q.st !== "wait" && !(at === "pop" && q.closed) ? q : null;
     if (show && show.el.parentNode !== slot) { slot.insertBefore(show.el, slot.firstChild); }
-    Array.prototype.forEach.call(slot.querySelectorAll(".ask"), function (e) { if (!show || e !== show.el) { slot.removeChild(e); } });
-    slot.hidden = !show;
+    // [12/24 디자이너 v7.2] 상단 카드는 닫힐 때 위로 올라가며 사라짐(떠 있는 판 나가기 --ds-motion-exit), 들어올 땐 지도 위 끝 바깥에서 내려옴(CSS ask-drop)
+    var LIFT = V72 && at === "top" && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (show && show.el._lv) { show.el._lv = 0; show.el.classList.remove("is-leave"); }
+    Array.prototype.forEach.call(slot.querySelectorAll(".ask"), function (e) {
+      if (show && e === show.el) { return; }
+      if (!LIFT) { slot.removeChild(e); return; }
+      if (e._lv) { return; }
+      var tk = e._lv = Date.now();
+      e.classList.add("is-leave");
+      var ms = parseFloat(getComputedStyle(document.body).getPropertyValue("--ds-motion-exit")) || 300;
+      setTimeout(function () { if (e._lv !== tk) { return; } e._lv = 0; e.classList.remove("is-leave"); if (e.parentNode === slot) { slot.removeChild(e); } slot.hidden = !slot.querySelector(".ask"); }, ms);
+    });
+    slot.hidden = !show && !slot.querySelector(".ask.is-leave");
     if (at === "bottom" && !LAB) {   // v7.1 — 지도 아래 상태 선택판(fixed)에 가리지 않게 그 위로
       var rsb = document.querySelector(".rsim"), off = "", sx = "";
       if (rsb && !rsb.classList.contains("is-folded")) {
