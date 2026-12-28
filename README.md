@@ -13,18 +13,21 @@ GitHub Pages로 배포해 여러 사람이 브라우저에서 바로 확인할 �
 
 배포 주소: https://jeanayoum.github.io/aprism-web/ (화면 목록 인덱스, 여기서 시작)
 
-지금 작업판은 **v7** 이다.
+지금 최신 한 벌(12/28)은 **관제 v8 + 안전진단 v6.2 + 보고서 v7 + 로그인 v2** 다. 판 번호는 화면마다 따로 쓴다.
 
 | 화면 | 주소 |
 |---|---|
-| 통합 관제 메인 | [main-v7](https://jeanayoum.github.io/aprism-web/screens/main-v7.html) |
-| 전체 층 현황 | [building-v7](https://jeanayoum.github.io/aprism-web/screens/building-v7.html) |
-| 관제 | [control-v7](https://jeanayoum.github.io/aprism-web/screens/control-v7.html) |
-| 안전진단 | [safety-v7](https://jeanayoum.github.io/aprism-web/screens/safety-v7.html) |
+| 로그인 | [login-v2](https://jeanayoum.github.io/aprism-web/screens/login-v2.html) |
+| 관제(껍데기) | [control-v8](https://jeanayoum.github.io/aprism-web/screens/control-v8.html) |
+| 통합 순회 현황 | [building-v8](https://jeanayoum.github.io/aprism-web/screens/building-v8.html) |
+| 미션 설정 | [mission-setup-v8](https://jeanayoum.github.io/aprism-web/screens/mission-setup-v8.html) |
+| 사전 점검 | [mission-precheck-v8](https://jeanayoum.github.io/aprism-web/screens/mission-precheck-v8.html) |
+| 미션 관제 | [main-v8](https://jeanayoum.github.io/aprism-web/screens/main-v8.html) |
+| 알림 센터 | [alert-center-v8](https://jeanayoum.github.io/aprism-web/screens/alert-center-v8.html) |
+| 안전진단 | [safety-v6-2](https://jeanayoum.github.io/aprism-web/screens/safety-v6-2.html) |
 | 보고서 | [report-v7](https://jeanayoum.github.io/aprism-web/screens/report-v7.html) |
-| 알림 센터 | [alert-center-v7](https://jeanayoum.github.io/aprism-web/screens/alert-center-v7.html) |
-| 미션 설정 | [mission-setup-v7](https://jeanayoum.github.io/aprism-web/screens/mission-setup-v7.html) |
-| 사전 점검 | [mission-precheck-v7](https://jeanayoum.github.io/aprism-web/screens/mission-precheck-v7.html) |
+
+개발 인계판(최신 한 벌만, 주석 뺌): https://jeanayoum.github.io/aprism-web/handoff/
 
 ## 폴더 구조
 
@@ -55,8 +58,8 @@ aprism-web/
 이름은 `화면-판.html` 이다.
 
 - `-v8`: 관제 최신판(여섯 장, 12/28~). 미션 관제 지도는 디지털 트윈
-- `-v7`, `-v7-1`, `-v7-2`: 멈춘 판. 보고서만 `report-v7` 이 최신
-- `safety-v8-*`: 안전진단 시안(`safety-v8-a`, `safety-v8-b`, 비교판 `safety-v8-study`)
+- `-v7`, `-v7-1`, `-v7-2`: 멈춘 판. 보고서만 `report-v7` 이 최신. `-v7-1` 은 조치 흐름 A/B 제안판(12/15)
+- `safety-v6-2`: 안전진단 최신판(12/21). `safety-v6-1` 은 조치 흐름 A/B 제안판, `safety-v7` 과 `safety-v8-*`(`-a`, `-b`, 비교판 `-study`)는 12/08 rejected 시안
 - `-v6`: 멈춘 판. `-v6-en` 은 영문판(v6 한글판에서 생성)
 - 판 표시가 없거나 `-v2` ~ `-v5`, `sian-*`: 대부분 archive/ 로 넘겨 주는 이동 페이지(제목 "이동"). 로그인, 스플래시, 비밀번호 변경은 그대로 쓰는 화면
 - `*-notes.html`: 퍼블리싱 노트
@@ -70,7 +73,7 @@ aprism-web/
 | `main-v8`, `assets/twin-v8/` | 저장소 밖 로컬 폴더 `prompt-test-twin` | 그 폴더의 `tools/publish.mjs` |
 | `assets/js/safety-v8-study.js`(v8 GUI 스터디의 카드 그림) | `lab-detect-graphs-v8.html` | `tools/build-safety-v8-study.py` |
 | `*-en` (영문판) | 한글판 `splash`, `login`, `*-v6` | `tools/build-en.mjs` |
-| `handoff/` | v7 화면 | `tools/build-handoff.mjs` |
+| `handoff/` | 최신 한 벌(관제 v8, 안전진단 v6.2, 보고서 v7, 로그인 v2) | `tools/build-handoff.mjs` → `tools/export-handoff-data.mjs` |
 
 ## 자주 쓰는 도구
 
@@ -146,7 +149,7 @@ Figma 쪽 같은 값은 `Grid / Content 12` · `Grid / Base 4` 스타일입니�
 
 ## 작업 규칙
 
-- 색상은 `assets/css/base.css`의 semantic 토큰을 사용하고 raw hex를 컴포넌트에 직접 넣지 않습니다.
+- 색상은 `assets/css/tokens.css`의 semantic 토큰을 사용하고 raw hex를 컴포넌트에 직접 넣지 않습니다.
 - 화면을 나누는 폭은 그리드에서 가져옵니다 — `.col-*` 로 쓰고 px 를 직접 적지 않습니다.
 - Figma 에서 내보낸 파일은 **`assets/source/` 에 그냥 둡니다.** 쓸 때 제자리로 옮깁니다
   (아이콘 → `assets/icons/`, 그림 → `assets/img/`, 자리표시자 → `assets/figma/`,
