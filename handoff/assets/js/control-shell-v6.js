@@ -1,12 +1,12 @@
 (function() {
   "use strict";
   var EN = /-en\.html$/.test(location.pathname);
-  var VER = (/control-(v\d+)/.exec(location.pathname) || [ , "v6" ])[1];
+  var VER = (/control-(v\d+(?:-\d+)?)(?:-en)?\.html/.exec(location.pathname) || [ , "v6" ])[1];
   var SELF = "control-" + VER + (EN ? "-en" : "") + ".html";
   var BLD = "building-" + VER + (EN ? "-en" : "") + ".html";
   var MAIN = "main-" + VER + (EN ? "-en" : "") + ".html";
   var q = location.search;
-  var keep = (q.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || []).map(function(s) {
+  var keep = (q.match(/[?&](theme|palette|delta|glow|lite|flow)=[\w-]+/g) || []).map(function(s) {
     return s.slice(1);
   });
   function src(page, extra) {
@@ -17,7 +17,7 @@
   var mission = (/[?&]mission=([^&#]+)/.exec(q) || [])[1];
   var floor = (/[?&]floor=(B\d+)/.exec(q) || [])[1];
   var startMain = !!mission && !/[?&]view=building/.test(q);
-  var LAST = "aprism-v7-last-view", REMEMBER = VER === "v7" && !EN;
+  var LAST = "aprism-v7-last-view", REMEMBER = /^v[78]/.test(VER) && !EN;
   if (REMEMBER && /[?&]view=last/.test(q)) {
     var seen = null;
     try {
@@ -28,8 +28,16 @@
       startMain = true;
     }
   }
-  bld.src = src(BLD);
-  main.src = src(MAIN, mission ? [ "mission=" + mission ].concat(floor ? [ "floor=" + floor ] : []) : []);
+  var mainSrc = src(MAIN, mission ? [ "mission=" + mission ].concat(floor ? [ "floor=" + floor ] : []) : []);
+  var first = startMain ? main : bld, second = startMain ? bld : main, secondSrc = startMain ? src(BLD) : mainSrc;
+  first.src = startMain ? mainSrc : src(BLD);
+  first.addEventListener("load", function() {
+    if (!second.getAttribute("src")) {
+      second.src = secondSrc;
+    }
+  }, {
+    once: true
+  });
   function show(which) {
     bld.classList.toggle("is-on", which === "building");
     main.classList.toggle("is-on", which === "main");
@@ -40,6 +48,9 @@
     } catch (e) {}
     try {
       on.contentWindow.dispatchEvent(new Event("resize"));
+    } catch (e) {}
+    try {
+      on.contentWindow.dispatchEvent(new Event("aprism:shown"));
     } catch (e) {}
   }
   function setUrl(extra) {
@@ -106,11 +117,18 @@
   function route(to) {
     if (VER !== "v6" && !EN) {
       to = to.replace(/(\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html/, "$1$2-" + VER + ".html");
+      to = to.replace(/(\/)report-v(?:7-1|8)\.html/, "$1report-v7.html");
+      if (VER === "v7-1") {
+        to = to.replace(/(\/)safety-v(?:6|7|7-1)\.html/, "$1safety-v6-1.html");
+      }
+      if (VER === "v7-2" || VER === "v8") {
+        to = to.replace(/(\/)safety-v(?:6|7|7-1|7-2|6-1|8)\.html/, "$1safety-v6-2.html");
+      }
     }
     var path = new URL(to).pathname;
-    if (/\/main-v\d+(-en)?\.html$/.test(path)) {
+    if (/\/main-v\d+(-\d+)?(-en)?\.html$/.test(path)) {
       toMain(to);
-    } else if (/\/building-v\d+(-en)?\.html$/.test(path)) {
+    } else if (/\/building-v\d+(-\d+)?(-en)?\.html$/.test(path)) {
       toBuilding();
     } else {
       location.href = to;

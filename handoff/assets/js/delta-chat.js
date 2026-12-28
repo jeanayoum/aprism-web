@@ -116,9 +116,9 @@
     var n = count();
     if (/위험|NG|터빈|압력|조치/.test(q)) {
       return {
-        text: document.body.classList.contains("ver-6") ? "WP-04 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계") + "의 압력이 0.86 MPa 로 정상 범위(0.60 ~ 0.80)를 0.06 넘었어요. 최근 3회 측정이 잇달아 올랐습니다. 현장 점검부터 요청하는 것을 권해요." : "지하발전소 B3 터빈 2 의 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계") + "(WP-04)에서 Spiral Casing 압력이 90 으로 기준 87 을 넘었어요. 최근 3회 측정이 잇달아 올랐습니다. 현장 무전으로 작업을 멈추고 점검을 요청하는 것을 권해요.",
+        text: document.body.classList.contains("ver-6") ? (document.body.classList.contains("ver-7-2") ? "4번 " : "WP-04 ") + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계") + "의 압력이 0.86 MPa 로 정상 범위(0.60 ~ 0.80)를 0.06 넘었어요. 최근 3회 측정이 잇달아 올랐습니다. 현장 점검부터 요청하는 것을 권해요." : "지하발전소 B3 터빈 2 의 " + (window.APRISM_PLACE ? APRISM_PLACE("pl01") : "N₂ 배관 압력계") + "(WP-04)에서 Spiral Casing 압력이 90 으로 기준 87 을 넘었어요. 최근 3회 측정이 잇달아 올랐습니다. 현장 무전으로 작업을 멈추고 점검을 요청하는 것을 권해요.",
         chips: [ {
-          label: "WP-04 지도에서 보기",
+          label: document.body.classList.contains("ver-7-2") ? "지도에서 보기" : "WP-04 지도에서 보기",
           go: true,
           act: openCritical
         }, {

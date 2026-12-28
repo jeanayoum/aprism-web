@@ -26,7 +26,7 @@
     } catch (e) {}
   }
   var askedFloor = (/[?&]floor=(B\d+)/.exec(location.search) || [])[1] || null;
-  var keep = (location.search.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || []).map(function(q) {
+  var keep = (location.search.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || []).map(function(q) {
     return q.slice(1);
   }).join("&");
   if (keep) {
@@ -183,6 +183,9 @@
   }
   function apply(m, keepRobot) {
     current = m;
+    if (document.body.classList.contains("ver-7-1")) {
+      nameSlot.removeAttribute("data-base");
+    }
     nameSlot.textContent = m || "배정된 미션 없음";
     var shown = cards.filter(function(card) {
       var on = missionOf(card) === m;
@@ -229,8 +232,8 @@
       floorBtn.click();
     }
     buildMenu();
-    Array.prototype.forEach.call(document.querySelectorAll(".gnb-item[href^='./safety-v5.html'], .gnb-item[href^='./safety-v6.html']"), function(a) {
-      var sf = document.body.classList.contains("ver-6") ? "./safety-v6.html" : "./safety-v5.html";
+    Array.prototype.forEach.call(document.querySelectorAll(".gnb-item[href^='./safety-v5.html'], .gnb-item[href^='./safety-v6.html'], .gnb-item[href^='./safety-v6-1.html'], .gnb-item[href^='./safety-v6-2.html']"), function(a) {
+      var sf = /^\.\/safety-v6-2\.html/.test(a.getAttribute("href")) ? "./safety-v6-2.html" : /^\.\/safety-v6-1\.html/.test(a.getAttribute("href")) ? "./safety-v6-1.html" : document.body.classList.contains("ver-6") ? "./safety-v6.html" : "./safety-v5.html";
       a.href = m ? sf + "?mission=" + encodeURIComponent(m) : sf + "#all";
     });
     document.dispatchEvent(new CustomEvent("aprism:scope", {

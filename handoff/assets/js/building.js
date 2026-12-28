@@ -1,5 +1,11 @@
 (function() {
   "use strict";
+  if (typeof window.APRISM_LITE !== "boolean") {
+    window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
+  }
+  if (window.APRISM_LITE) {
+    document.documentElement.setAttribute("data-lite", "1");
+  }
   var body = document.body;
   if (!body.classList.contains("is-building")) {
     return;
@@ -390,9 +396,9 @@
     DONE[0].time = "10:19:10";
   }
   var DONE_ST = {
-    wait: "현장 응답 대기",
+    wait: document.body.classList.contains("ver-7-1") || document.body.classList.contains("ver-7-2") ? "연락 중" : "현장 응답 대기",
     work: "현장 조치 중",
-    done: "조치 완료"
+    done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료"
   };
   if (V7B) {
     DONE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function(d) {
@@ -501,7 +507,7 @@
     return !scopeMission || MISSION_FLOORS[scopeMission].indexOf(f) >= 0;
   }
   function allUrl() {
-    var keep = (location.search.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || []).map(function(s) {
+    var keep = (location.search.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || []).map(function(s) {
       return s.slice(1);
     });
     return (document.body.classList.contains("ver-6") ? "building-v6.html" : document.body.classList.contains("ver-5") ? "building-v5.html" : "building-v3.html") + (keep.length ? "?" + keep.join("&") : "");
@@ -593,7 +599,7 @@
     return best;
   }
   function mainUrl(mission, floor) {
-    var keep = (location.search.match(/[?&](theme|palette|delta|glow)=[\w-]+/g) || []).map(function(s) {
+    var keep = (location.search.match(/[?&](theme|palette|delta|glow|lite)=[\w-]+/g) || []).map(function(s) {
       return s.slice(1);
     });
     keep.push("mission=" + encodeURIComponent(mission));
@@ -732,7 +738,7 @@
       var wpPin = el("span", "mbt-pin is-plain ah-wp-pin" + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : ""));
       wpPin.setAttribute("data-n", String(parseInt(wpNo[1], 10)));
       wpPin.setAttribute("role", "img");
-      wpPin.setAttribute("aria-label", "WP-" + wpNo[1]);
+      wpPin.setAttribute("aria-label", document.body.classList.contains("ver-7-2") ? parseInt(wpNo[1], 10) + "번" : "WP-" + wpNo[1]);
       where.appendChild(wpPin);
     }
     var wp = /WP-\d+.*$/.exec(a.where);
@@ -805,7 +811,7 @@
     node.setAttribute("role", "listitem");
     var head = el("span", "done-title");
     head.appendChild(el("span", "t-label-2", window.APRISM_ALERT6 ? window.APRISM_ALERT6.title(d.title) : d.title));
-    head.appendChild(el("span", "t-caption num" + (V6 ? " done-time" : ""), d.time));
+    head.appendChild(el("span", "t-caption num" + (V6 ? " done-time" : ""), document.body.classList.contains("ver-7-2") ? String(d.time || "").replace(/^(\d{1,2}:\d{2}):\d{2}$/, "$1") : d.time));
     if (V7B) {
       var rq = d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null;
       var st = rq && DONE_ST[rq.st] && rq.st || d.st || "wait";
@@ -865,6 +871,40 @@
       em.textContent = filter === "critical" ? "위험 알림이 없어요" : filter === "warning" ? "주의 알림이 없어요" : "조치가 필요한 알림이 없어요";
       list.appendChild(em);
     }
+    var V72B = V7B && document.body.classList.contains("ver-7-2");
+    var stOf = function(d) {
+      var rq = d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null;
+      return rq && DONE_ST[rq.st] && rq.st || d.st || "wait";
+    };
+    var act = V72B ? DONE.filter(function(d) {
+      return stOf(d) !== "done";
+    }) : [];
+    var fin = V72B ? DONE.filter(function(d) {
+      return stOf(d) === "done";
+    }) : DONE;
+    if (act.length) {
+      var sep = el("div", "ah-prog-sep t-caption");
+      sep.innerHTML = '<span>진행 중</span><span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num">' + act.length + '건</span></span>';
+      sep.setAttribute("role", "presentation");
+      list.appendChild(sep);
+      act.forEach(function(d) {
+        var n = doneRow(d);
+        n.classList.add("is-prog");
+        list.appendChild(n);
+      });
+    }
+    var progN = $("[data-ah-prog]");
+    if (V72B && !progN) {
+      var ttl = $("#ah-title");
+      if (ttl) {
+        progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none");
+        progN.setAttribute("data-ah-prog", "");
+        ttl.parentNode.insertBefore(progN, ttl.nextSibling);
+      }
+    }
+    if (progN) {
+      progN.hidden = true;
+    }
     var counts = {
       all: all.length,
       critical: 0,
@@ -905,12 +945,12 @@
     });
     var done = $("[data-done-list]");
     done.textContent = "";
-    DONE.forEach(function(d) {
+    fin.forEach(function(d) {
       done.appendChild(doneRow(d));
     });
     var dc = $("[data-done-count]");
     if (dc) {
-      dc.textContent = DONE.length + "건";
+      dc.textContent = fin.length + "건";
     }
   }
   $$("[data-ah-filter]").forEach(function(b) {
@@ -1088,8 +1128,15 @@
     node.setAttribute("aria-label", rname(r) + " · " + FNAME[r.floor] + " · " + (r.mission ? r.mission + " · " : "") + r.now);
     var head = el("span", "bld-rc2-head");
     head.appendChild(el("span", "bld-rc2-name", rname(r)));
+    var rno = r.mission && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(r.mission);
     if (r.mission) {
-      head.appendChild(el("span", "bld-rc2-mission t-caption", r.mission));
+      var rm = el("span", "bld-rc2-mission t-caption");
+      if (rno) {
+        rm.appendChild(el("span", "ds-mno", rno));
+        rm.appendChild(document.createTextNode(" "));
+      }
+      rm.appendChild(document.createTextNode(r.mission));
+      head.appendChild(rm);
     }
     node.appendChild(head);
     var vit = el("span", "bld-rc2-vitals");
@@ -1875,6 +1922,7 @@
   }
   document.addEventListener("aprism:mission-no", function() {
     renderLeft();
+    renderRight();
   });
   var view = $(".map-view");
   var canvas = $("[data-bld-scene]");
@@ -2001,7 +2049,7 @@
       antialias: true,
       alpha: true
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(window.APRISM_LITE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     scene = new THREE.Scene;
     camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -4000, 4000);
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x0b0e16, 1.5));
@@ -2431,7 +2479,88 @@
     camera.lookAt(tmpC);
     camera.updateProjectionMatrix();
   }
+  function bgHidden() {
+    try {
+      var f = window.frameElement;
+      return !!(f && /^v-(building|main)$/.test(f.id) && !f.classList.contains("is-on"));
+    } catch (e) {
+      return false;
+    }
+  }
+  var liteAt = -1;
+  var slow = {
+    t0: 0,
+    iv: [],
+    at: 0,
+    done: false
+  };
+  function slowWatch(t, d) {
+    if (slow.done || document.hidden) {
+      return;
+    }
+    if (!slow.t0) {
+      slow.t0 = t;
+    }
+    if (t - slow.t0 < 3000 || !d || d > 400) {
+      return;
+    }
+    if (!slow.iv.length) {
+      slow.at = t;
+    }
+    slow.iv.push(d);
+    if (slow.iv.length < 60 && !(slow.iv.length >= 20 && t - slow.at > 4000)) {
+      return;
+    }
+    var s = slow.iv.slice().sort(function(a, b) {
+      return a - b;
+    });
+    slow.done = true;
+    if (s[s.length >> 1] > 20) {
+      window.APRISM_LITE_ON();
+    }
+  }
+  window.addEventListener("aprism:lite", function() {
+    if (window.APRISM_BLD_FX) {
+      window.APRISM_BLD_FX.S.on = false;
+    }
+    if (renderer) {
+      renderer.setPixelRatio(1);
+      resize();
+    }
+  });
+  var hzIv = [], hzPrev = 0, halfCap = 0;
   function frame(now) {
+    if (bgHidden()) {
+      liteAt = -1;
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (now && hzIv.length < 30) {
+      if (hzPrev && now - hzPrev < 100) {
+        hzIv.push(now - hzPrev);
+      }
+      hzPrev = now;
+      if (hzIv.length === 30) {
+        var hs = hzIv.slice().sort(function(a, b) {
+          return a - b;
+        }), hm = hs[15];
+        if (hm < 12) {
+          halfCap = hm * 2;
+          document.documentElement.setAttribute("data-map-cap", "half");
+        }
+      }
+    }
+    var cap = window.APRISM_LITE ? 1000 / 30 : halfCap;
+    if (cap && now && liteAt >= 0 && now - liteAt < cap - 4) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (now && !window.APRISM_LITE && window.APRISM_LITE_ON) {
+      slowWatch(now, liteAt >= 0 ? now - liteAt : 0);
+    }
+    if (now) {
+      liteAt = now;
+    }
     step(now || performance.now());
     if (fx) {
       fx.step(now || performance.now());

@@ -1,6 +1,6 @@
-// 인계판 견본 데이터 — v7 화면이 실제로 쓰는 시연 값을 정의서 공통-03(데이터 · 갱신)의 필드 꼴로 handoff/data/*.json 에 내보낸다.
+// 인계판 견본 데이터 — 최신 화면(관제 v8)이 실제로 쓰는 시연 값을 정의서 공통-03(데이터 · 갱신)의 필드 꼴로 handoff/data/*.json 에 내보낸다.
 //   화면은 지금처럼 JS 안의 값을 쓴다. 이 파일들은 "서버는 이런 꼴로 보내 주세요"를 보여 주는 견본일 뿐이라 화면에 영향이 없다.
-//   값은 인계판 화면을 Chrome 헤드리스로 열어 그대로 읽는다(판마다 덮어쓰는 값까지 v7 기준).
+//   값은 인계판 화면을 Chrome 헤드리스로 열어 그대로 읽는다(판마다 덮어쓰는 값까지 최신판 기준).
 //
 //   실행   node tools/build-handoff.mjs && node tools/export-handoff-data.mjs && python tools/stamp-assets.py
 import { spawn } from "node:child_process";
@@ -36,7 +36,7 @@ const bsrc = fs.readFileSync(path.join(H, "assets/js/building.js"), "utf8").spli
 const stop = bsrc.findIndex(l => /^\s*var BADGE\s*=/.test(l));
 if (stop < 0) { fail("building.js 에서 var BADGE 줄을 못 찾았어요"); }
 await send("Debugger.setBreakpointByUrl", { urlRegex: ".*/handoff/assets/js/building\\.js.*", lineNumber: stop });
-send("Page.navigate", { url: url("building-v7.html") });
+send("Page.navigate", { url: url("building-v8.html") });
 for (let i = 0; i < 150 && !paused; i++) { await sleep(100); }
 if (!paused) { fail("building.js 에서 멈추지 못했어요"); }
 const bld = JSON.parse((await send("Debugger.evaluateOnCallFrame", { callFrameId: paused.callFrames[0].callFrameId, expression: "JSON.stringify({ROBOTS:ROBOTS,MISSION_FLOORS:MISSION_FLOORS})", returnByValue: true })).result.result.value);
@@ -44,10 +44,10 @@ await send("Debugger.resume"); await send("Debugger.disable");
 await sleep(7000);
 
 // ── 2. 알림 · 조치 제안 — alert-data-v7.js 가 밖에 내놓은 값
-const al = JSON.parse(await ev(`JSON.stringify((()=>{const A=window.APRISM_ALERTS7; return {list:A.list.map(a=>Object.assign({},a,{img:A.img(a.detect)})), sug:[...new Set(A.list.map(a=>a.mission+'|'+a.detect))].concat(['기타|안전감지','기타|누출감지','기타|온도감지','기타|계기인식','기타|이상음향','기타|부분방전']).map(k=>{const [m,d]=k.split('|');return {mission:m,detect:d,s:A.sug(m,d)};})};})())`));
+const al = JSON.parse(await ev(`JSON.stringify((()=>{const A=window.APRISM_ALERTS7; return {req:A.req.all(), list:A.list.map(a=>Object.assign({},a,{img:A.img(a.detect)})), sug:[...new Set(A.list.map(a=>a.mission+'|'+a.detect))].concat(['기타|안전감지','기타|누출감지','기타|온도감지','기타|계기인식','기타|이상음향','기타|부분방전']).map(k=>{const [m,d]=k.split('|');return {mission:m,detect:d,s:A.sug(m,d)};})};})())`));
 
 // ── 3. 미션 지점 목록 — 미션 설정 화면의 점검항목 줄
-await send("Page.navigate", { url: url("mission-setup-v7.html") });
+await send("Page.navigate", { url: url("mission-setup-v8.html") });
 await sleep(6000);
 const setup = JSON.parse(await ev(`JSON.stringify({mission:(document.querySelector('[data-mission-name], .t-title-2')||{}).textContent||'', rows:[...document.querySelectorAll('.check-row[data-wp]')].map((r,i)=>({order:i+1,id:r.getAttribute('data-wp'),name:(r.querySelector('.check-text')||{}).textContent||'',dwell:+r.getAttribute('data-dwell')||0}))})`));
 ws.close(); chrome.kill();
@@ -112,18 +112,24 @@ const missions = Object.keys(bld.MISSION_FLOORS).map(m => {
   return out;
 });
 
-const a1 = alerts[0], s1 = suggestions.find(s => s.key.detectType === a1.detectType && (s.key.missionId === a1.missionId || s.key.missionId === "*"));
-const actionRequests = [{
-  alertId: a1.id,
-  actions: [s1.actions.find(x => x.aiRecommended).label],
-  memo: "",
+// 조치 요청 — 시안이 처음 열 때 넣어 두는 요청 기록(현장 조치 중 1건, 조치 완료 1건)을 정의서 꼴로. 단계는 연락 중 → 현장 조치 중 → 조치 완료
+const STAGE = { wait: "contact", work: "work", done: "done" };
+const CH = { radio: "radio", phone: "extension", msg: "messenger" };
+const CST = { todo: "todo", call: "todo", pick: "todo", done: "delivered", fail: "failed" };
+const RES = { "수리함": "repaired", "부품 교체함": "replaced", "이상 없음": "no_issue" };
+const at = t => t ? `${DAY}T${t.length === 5 ? t + ":00" : t}+09:00` : null;
+const actionRequests = Object.entries(al.req || {}).map(([id, r]) => ({
+  alertId: id,
+  actions: r.how || [],
+  memo: r.memo || "",
   requester: { name: "(로그인한 관제사 이름)", role: "관제사" },
-  recipient: s1.actions.find(x => x.aiRecommended).recipient,
-  requestedAt: `${DAY}T10:24:10+09:00`,
-  stage: "wait",
-  stageHistory: [{ stage: "wait", at: `${DAY}T10:24:10+09:00` }],
-  result: null,
-}];
+  requestedAt: at(r.t),
+  stage: STAGE[r.st] || r.st,
+  contacts: (r.contacts || []).map(c => ({ action: c.l, recipient: splitTo(c.to), channel: CH[c.mode] || c.mode, status: CST[c.st] || c.st, at: at(c.t), receivedBy: c.by || null, failReason: c.why || null })),
+  stageHistory: [{ stage: "contact", at: at(r.t) }].concat(r.t2 ? [{ stage: "work", at: at(r.t2) }] : [], r.t3 ? [{ stage: "done", at: at(r.t3) }] : []),
+  result: r.st === "done" ? { type: RES[r.res] || r.res || null, label: r.res || null, note: r.resNote || "", confirmedAt: at(r.t3) } : null,
+  history: (r.log || []).map(([t, text]) => ({ at: at(t), text })),
+}));
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-vt-nav data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   
-  <script src="../assets/js/demo-base-v7.js?v=ee53bd21"></script>
-  <script src="../assets/js/v7.js?v=da9a63a9"></script>
+  <script src="../assets/js/demo-base-v7.js?v=0bf7c168"></script>
+  <script src="../assets/js/v7.js?v=57bb4e76"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>v7 사전 점검 — APRISM</title>
-  <meta name="description" content="APRISM 통합 관제 메인 · 사전 점검 — v2.2 플로우의 둘째 단계. 끝나면 v2.2 통합 관제 메인으로 넘어간다" />
+  <title>v8 미션 설정 — APRISM</title>
+  <meta name="description" content="APRISM 통합 관제 메인 · 미션 설정 — v2.2 플로우의 첫 단계. 끝나면 v2.2 통합 관제 메인으로 넘어간다" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css" />
@@ -25,20 +25,22 @@
   <link rel="stylesheet" href="../assets/css/tokens.css?v=22bec66d" />
   <link rel="stylesheet" href="../assets/css/app-shell.css?v=bfed5c13" />
   <link rel="stylesheet" href="../assets/css/map-overlays.css?v=70275a94" />
-  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=87bf1d03" />
-  <link rel="stylesheet" href="../assets/css/text-parts.css?v=d6fa4e15" />
+  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=f901f17c" />
+  <link rel="stylesheet" href="../assets/css/text-parts.css?v=5a0ef2b4" />
   <link rel="stylesheet" href="../assets/css/sian.css?v=85f05983" />
   
   <link rel="stylesheet" href="../assets/css/v3.css?v=ce9ec033" />
   
-  <link rel="stylesheet" href="../assets/css/v5.css?v=4a552ac8" />
+  <link rel="stylesheet" href="../assets/css/v5.css?v=1d98a2cf" />
   
-  <link rel="stylesheet" href="../assets/css/v6.css?v=aa7991ac" />
-  <link rel="stylesheet" href="../assets/css/v7.css?v=f9aaece5" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=769e6c3d" />
-  <script src="../assets/js/ds-v7.js?v=3e78334f"></script>
+  <link rel="stylesheet" href="../assets/css/v6.css?v=f8c6daf7" />
+  <link rel="stylesheet" href="../assets/css/v7.css?v=d0e1af47" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=923a421c" />
   
-  <link rel="stylesheet" href="../assets/css/route-rules.css?v=21b76f94" />
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="../assets/js/ds-v7.js?v=716352d1"></script>
+  
+  <link rel="stylesheet" href="../assets/css/route-rules.css?v=7431cde8" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -54,7 +56,7 @@
 </style>
 </head>
 
-<body class="sian sian-1 v2-2 ver-3 ver-5 ver-6 ver-7" data-stage="precheck" data-stage-start="precheck" data-monitor-href="./control-v6.html" data-stage-hold="precheck" data-level="normal">
+<body class="sian sian-1 v2-2 ver-3 ver-5 ver-6 ver-7 ver-7-1 ver-7-2 ver-8" data-stage="setup" data-stage-start="setup" data-monitor-href="./control-v6.html" data-level="normal">
 
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -234,20 +236,11 @@
                                   <input type="text" class="field-box is-readonly" value="정기 순회 점검" aria-label="미션 이름" readonly />
                                 </label>
 
-                                <div class="field">
-                                  <span class="field-label" id="mp-lbl-site">대상 설비</span>
-                                  <div class="field-select" data-select>
-                                    <button type="button" class="field-box is-select" data-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-labelledby="mp-lbl-site">
-                                      <span data-select-value data-base="area.a2">터빈 2 / Unit 03</span>
-                                      <span class="i i-20" style="--i:var(--ic-chevron-down)" aria-hidden="true"></span>
-                                    </button>
-                                    <ul class="field-menu" role="listbox" aria-label="대상 설비" hidden>
-                                      <li class="field-option" role="option" data-base="area.a1">터빈 1 / Unit 01</li>
-                                      <li class="field-option" role="option" aria-selected="true" data-base="area.a2">터빈 2 / Unit 03</li>
-                                      <li class="field-option" role="option" data-base="area.a3">터빈 3 / Unit 05</li>
-                                    </ul>
-                                  </div>
-                                </div>
+                                <label class="field">
+                                  
+                                  <span class="field-label">대상 설비</span>
+                                  <input type="text" class="field-box is-readonly" value="터빈 2 / Unit 03" aria-label="대상 설비" readonly data-mp-site data-base="area.a2" />
+                                </label>
 
                                 <div class="field">
                                   <span class="field-label" id="mp-lbl-robot">실행 로봇</span>
@@ -1123,7 +1116,7 @@
                           <div class="rd-body">
 
                             <div class="rd-cam">
-                              <span class="rd-live"><span class="rd-live-dot" aria-hidden="true"></span>LIVE, 카메라</span>
+                              <span class="rd-live ds-badge is-onmap is-strong ds-i-dot is-live">라이브</span>
                             </div>
 
                             <div class="inline-notice ds-notice is-warning" data-rd-notice hidden role="status">
@@ -1157,6 +1150,29 @@
         </div>
       </main>
 
+    </div>
+  </div>
+</div>
+
+<button type="button" hidden data-modal-open="discard" data-discard-open></button>
+<div class="modal-scrim" data-modal="discard" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true"
+       aria-labelledby="m-discard-title" aria-describedby="m-discard-desc">
+    <div class="modal-head">
+      <div class="modal-titles">
+        <h2 class="t-heading-3" id="m-discard-title">바꾼 설정을 버릴까요?</h2>
+      </div>
+      <button type="button" class="icon-button modal-close" data-modal-dismiss aria-label="닫기">
+        <span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body" id="m-discard-desc">
+      
+      <p class="t-body-2 modal-desc-1">바꾼 설정은 저장되지 않아요. <span data-discard-to data-josa>미션으로</span> 이동할까요?</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn is-md btn-secondary" data-modal-dismiss>계속 작성</button>
+      <button type="button" class="btn is-md btn-danger" data-modal-confirm="">버리고 이동</button>
     </div>
   </div>
 </div>
@@ -1634,19 +1650,19 @@
   </div>
 </div>
 
-<script src="../assets/js/theme.js?v=52be0b2d"></script>
-<script src="../assets/js/prism-orb.js?v=1f3a1fc8"></script>
-<script src="../assets/js/screen.js?v=b179a300"></script>
-<script src="../assets/js/map-model.js?v=34aadd3f"></script>
+<script src="../assets/js/theme.js?v=8dcdd9d2"></script>
+<script src="../assets/js/prism-orb.js?v=f0aefd34"></script>
+<script src="../assets/js/screen.js?v=80a573a4"></script>
+<script src="../assets/js/map-model.js?v=98d68a22"></script>
 
-<script src="../assets/js/map-fx-v6.js?v=a38a3483"></script>
-<script src="../assets/js/map-v6.js?v=a98da1ae"></script>
-<script src="../assets/js/count-up-v7.js?v=f178217c"></script>
-<script src="../assets/js/robot-spot.js?v=5772acc1"></script>
-<script src="../assets/js/sian.js?v=4b903d8f"></script>
+<script src="../assets/js/map-fx-v6.js?v=b190ded9"></script>
+<script src="../assets/js/map-v6.js?v=f2e7bdb5"></script>
+<script src="../assets/js/count-up-v7.js?v=e1640692"></script>
+<script src="../assets/js/robot-spot.js?v=ac755b2c"></script>
+<script src="../assets/js/sian.js?v=9844fdd3"></script>
 
-<script src="../assets/js/mission-setup.js?v=df0f1e14"></script>
-<script src="../assets/js/grid-overlay.js?v=11492724"></script>
-<script src="../assets/js/setup-tabs-v6.js?v=5d0f0697"></script>
+<script src="../assets/js/mission-setup.js?v=30ec292d"></script>
+<script src="../assets/js/grid-overlay.js?v=e7506005"></script>
+<script src="../assets/js/setup-tabs-v6.js?v=7ae286a7"></script>
 </body>
 </html>

@@ -259,6 +259,7 @@
   var floorY = 0;
   var THREE = null;
   var merge = null;
+  var GltfCls = null;
   var Fat = null;
   var Bvh = null;
   var tally = 0;
@@ -299,6 +300,96 @@
   }
   var fx = null;
   var tickAt = -1, tickTail = 0;
+  var GOV = {
+    cap: 0,
+    auto: true,
+    t0: 0,
+    prev: 0,
+    iv: [],
+    ivAt: 0
+  };
+  if (typeof window.APRISM_LITE !== "boolean") {
+    window.APRISM_LITE = /[?&]lite=1/.test(window.location.search);
+  }
+  if (window.APRISM_LITE) {
+    document.documentElement.setAttribute("data-lite", "1");
+  }
+  (function() {
+    var m = /[?&]fpscap=(\d+)/.exec(window.location.search);
+    if (m) {
+      GOV.auto = false;
+      GOV.cap = +m[1] > 0 ? 1000 / +m[1] : 0;
+    } else if (window.APRISM_LITE) {
+      GOV.auto = false;
+      GOV.cap = 1000 / 30;
+    }
+  })();
+  function govWatch(t) {
+    if (!GOV.auto) {
+      return;
+    }
+    if (bgHidden() || document.hidden) {
+      GOV.prev = 0;
+      return;
+    }
+    if (!GOV.t0) {
+      GOV.t0 = t;
+    }
+    var d = GOV.prev ? t - GOV.prev : 0;
+    GOV.prev = t;
+    if (t - GOV.t0 < 3000 || !d || d > 400) {
+      return;
+    }
+    if (!GOV.iv.length) {
+      GOV.ivAt = t;
+    }
+    GOV.iv.push(d);
+    if (GOV.iv.length < 60 && !(GOV.iv.length >= 20 && t - GOV.ivAt > 4000)) {
+      return;
+    }
+    var s = GOV.iv.slice().sort(function(a, b) {
+      return a - b;
+    }), mid = s[s.length >> 1];
+    GOV.mid = Math.round(mid);
+    GOV.iv = [];
+    if (mid > 20) {
+      GOV.cap = 1000 / 30;
+      GOV.auto = false;
+      document.documentElement.setAttribute("data-map-cap", "30");
+      if (window.APRISM_LITE_ON) {
+        window.APRISM_LITE_ON();
+      }
+    } else if (mid < 12) {
+      GOV.cap = mid * 2;
+      GOV.auto = false;
+      document.documentElement.setAttribute("data-map-cap", "half");
+    }
+  }
+  window.addEventListener("aprism:lite", function() {
+    GOV.auto = false;
+    GOV.cap = 1000 / 30;
+    if (!renderer) {
+      return;
+    }
+    if (fx && fx.lite) {
+      fx.lite();
+    }
+    renderer.setPixelRatio(1);
+    if (renderer.shadowMap.enabled) {
+      renderer.shadowMap.enabled = false;
+      if (scene) {
+        scene.traverse(function(o) {
+          if (!o.material) {
+            return;
+          }
+          (Array.isArray(o.material) ? o.material : [ o.material ]).forEach(function(m) {
+            m.needsUpdate = true;
+          });
+        });
+      }
+    }
+    frame();
+  });
   function frameTick(t) {
     if (t === tickAt) {
       if (!tickTail) {
@@ -309,15 +400,320 @@
       }
       return;
     }
+    if (GOV.cap && tickAt >= 0 && t - tickAt < GOV.cap - 4) {
+      if (!tickTail) {
+        tickTail = window.requestAnimationFrame(function(t2) {
+          tickTail = 0;
+          frameTick(t2);
+        });
+      }
+      return;
+    }
+    govWatch(t);
     tickAt = t;
+    GOV.n = (GOV.n || 0) + 1;
+    frame();
+  }
+  window.APRISM_MAP_GOV = GOV;
+  var boxMemo = null, inFrame = false;
+  function boxes() {
+    if (boxMemo) {
+      return boxMemo;
+    }
+    var r = {
+      v: view.getBoundingClientRect(),
+      c: hit.getBoundingClientRect(),
+      W: hit.clientWidth,
+      H: hit.clientHeight
+    };
+    if (inFrame) {
+      boxMemo = r;
+    }
+    return r;
+  }
+  var TWIN = window.APRISM_TWIN_SLOT || null, twinGroup = null;
+  function cutHeights(h) {
+    var n = 0;
+    meshes.forEach(function(it) {
+      if (it.key !== "wall" && it.key !== "equipment" && it.key !== "stairs") {
+        return;
+      }
+      var g = it.mesh.geometry, d = deckOf(it.floor), bb = g.boundingBox;
+      if (!bb || bb.min.y - d > 0.3 / NAV.unit) {
+        return;
+      }
+      var top = bb.max.y - d, cap = h / NAV.unit;
+      if (top <= cap) {
+        return;
+      }
+      var m = (new THREE.Matrix4).makeTranslation(0, d, 0).multiply((new THREE.Matrix4).makeScale(1, cap / top, 1)).multiply((new THREE.Matrix4).makeTranslation(0, -d, 0));
+      g.applyMatrix4(m);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      it.mesh.children.forEach(function(c) {
+        if (c.geometry) {
+          c.geometry.applyMatrix4(m);
+          c.geometry.computeBoundingSphere();
+        }
+      });
+      if (Bvh && g.computeBoundsTree) {
+        g.computeBoundsTree();
+      }
+      it.center = g.boundingBox.getCenter(new THREE.Vector3);
+      n += 1;
+    });
+    return n;
+  }
+  function liftHeights(k) {
+    meshes.forEach(function(it) {
+      if (it.key !== "wall" && it.key !== "equipment" && it.key !== "stairs") {
+        return;
+      }
+      var g = it.mesh.geometry, d = deckOf(it.floor), bb = g.boundingBox;
+      if (!bb || bb.min.y - d > 0.3 / NAV.unit) {
+        return;
+      }
+      var m = (new THREE.Matrix4).makeTranslation(0, d, 0).multiply((new THREE.Matrix4).makeScale(1, k, 1)).multiply((new THREE.Matrix4).makeTranslation(0, -d, 0));
+      g.applyMatrix4(m);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      it.mesh.children.forEach(function(c) {
+        if (c.geometry) {
+          c.geometry.applyMatrix4(m);
+          c.geometry.computeBoundingSphere();
+        }
+      });
+      if (Bvh && g.computeBoundsTree) {
+        g.computeBoundsTree();
+      }
+      it.center = g.boundingBox.getCenter(new THREE.Vector3);
+    });
+  }
+  function twinSlot() {
+    if (!TWIN || !GltfCls) {
+      return null;
+    }
+    if (TWIN.cutH) {
+      cutHeights(TWIN.cutH);
+    }
+    if (TWIN.mapScale && TWIN.mapScale !== 1 && TWIN.liftMap) {
+      liftHeights(TWIN.mapScale);
+    }
+    var z = TWIN.zone, pad = 0.6, hide = new Set, u = new THREE.Box3;
+    meshes.forEach(function(it) {
+      if (it.key !== "equipment" || it.floor !== TWIN.floor) {
+        return;
+      }
+      var c = toPlan(it.center);
+      var byName = TWIN.hideTitles && TWIN.hideTitles.indexOf(it.title) >= 0;
+      if (!byName && (!z || c.X < z.X - pad || c.X > z.X + z.W + pad || c.Y < z.Y - pad || c.Y > z.Y + z.H + pad)) {
+        return;
+      }
+      hide.add(it);
+      it.mat.visible = false;
+      it.edgeMat.visible = false;
+      it.mesh.castShadow = false;
+      it.title = TWIN.title || it.title;
+      u.union(it.mesh.geometry.boundingBox);
+    });
+    var mid = hide.size ? u.getCenter(new THREE.Vector3) : z ? toWorld(z.X + z.W / 2, z.Y + z.H / 2, TWIN.floor) : new THREE.Vector3;
+    if (!TWIN.glb) {
+      return hide.size ? hide : null;
+    }
+    var room = TWIN.room || [ 8, 6 ], s = (TWIN.mapScale || 1) / NAV.unit;
+    Promise.all([ (new GltfCls).loadAsync(TWIN.glb), (new THREE.TextureLoader).loadAsync(TWIN.ao) ]).then(function(res) {
+      var gl = res[0], tex = res[1];
+      tex.flipY = false;
+      tex.colorSpace = THREE.NoColorSpace;
+      gl.scene.updateMatrixWorld(true);
+      if (TWIN.parts) {
+        twinParts(gl, tex, s);
+        return;
+      }
+      var buckets = {};
+      gl.scene.traverse(function(o) {
+        if (!o.isMesh) {
+          return;
+        }
+        var k = o.material.name;
+        if (!buckets[k]) {
+          buckets[k] = {
+            mat: o.material,
+            geos: []
+          };
+        }
+        var g = o.geometry.clone();
+        g.applyMatrix4(o.matrixWorld);
+        buckets[k].geos.push(g);
+      });
+      var inner = new THREE.Group, fl = null;
+      gl.scene.traverse(function(o) {
+        if (!fl && o.isMesh && /^room__floor/.test(o.name)) {
+          fl = (new THREE.Box3).setFromObject(o).getCenter(new THREE.Vector3);
+        }
+      });
+      if (fl) {
+        inner.position.set(-fl.x, 0, -fl.z);
+      } else {
+        inner.position.set(-room[0] / 2, 0, room[1] / 2);
+      }
+      Object.keys(buckets).forEach(function(k) {
+        if (k === "wall" && TWIN.noWalls) {
+          return;
+        }
+        var mat = buckets[k].mat.clone();
+        mat.aoMap = tex;
+        mat.aoMapIntensity = 1;
+        if (TWIN.tone) {
+          mat.color.multiplyScalar(TWIN.tone);
+        }
+        var m = new THREE.Mesh(merge(buckets[k].geos, false), mat);
+        if (k === "wall") {
+          m.scale.y = (TWIN.cutH || (TWIN.storeyH || 4.0)) / 1.25;
+        }
+        m.receiveShadow = true;
+        inner.add(m);
+      });
+      twinGroup = new THREE.Group;
+      twinGroup.add(inner);
+      twinGroup.scale.setScalar(s);
+      twinGroup.rotation.y = THREE.MathUtils.degToRad(TWIN.rot || 0);
+      twinGroup.position.set(mid.x, deckOf(TWIN.floor) + 0.004 * s, mid.z);
+      scene.add(twinGroup);
+      if (TWIN.focus && target) {
+        target.copy(twinGroup.position);
+        zoom = TWIN.focus;
+      }
+      window.APRISM_MAP_CHASE = chaseSet;
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && chase.want) {
+          chaseSet(false);
+        }
+      });
+      frame();
+    }).catch(function(e) {
+      console.warn("[트윈 구역] 못 불러옴", e);
+    });
+    return hide;
+  }
+  function twinParts(gl, tex, s) {
+    twinGroup = new THREE.Group;
+    TWIN.parts.forEach(function(pt) {
+      var bk = {};
+      gl.scene.traverse(function(o) {
+        if (!o.isMesh) {
+          return;
+        }
+        var id = null, n = o;
+        while (n && !id) {
+          var mm = /^(m\d+)(__|$)/.exec(n.name || "");
+          if (mm) {
+            id = mm[1];
+          }
+          n = n.parent;
+        }
+        if (!id || pt.ids.indexOf(id) < 0) {
+          return;
+        }
+        var k = o.material.name;
+        if (!bk[k]) {
+          bk[k] = {
+            mat: o.material,
+            geos: []
+          };
+        }
+        var g = o.geometry.clone();
+        g.applyMatrix4(o.matrixWorld);
+        bk[k].geos.push(g);
+      });
+      var inner = new THREE.Group, box = new THREE.Box3;
+      Object.keys(bk).forEach(function(k) {
+        var mat = bk[k].mat.clone();
+        mat.aoMap = tex;
+        mat.aoMapIntensity = 1;
+        if (TWIN.tone) {
+          mat.color.multiplyScalar(TWIN.tone);
+        }
+        var m = new THREE.Mesh(merge(bk[k].geos, false), mat);
+        m.receiveShadow = true;
+        m.geometry.computeBoundingBox();
+        box.union(m.geometry.boundingBox);
+        inner.add(m);
+      });
+      if (box.isEmpty()) {
+        return;
+      }
+      var c = box.getCenter(new THREE.Vector3);
+      inner.position.set(-c.x, -box.min.y, -c.z);
+      var g = new THREE.Group;
+      g.add(inner);
+      g.scale.setScalar(s);
+      g.rotation.y = THREE.MathUtils.degToRad(pt.rot || 0);
+      var w = toWorld(pt.at[0], pt.at[1], TWIN.floor);
+      g.position.set(w.x, deckOf(TWIN.floor) + 0.004 * s, w.z);
+      twinGroup.add(g);
+    });
+    scene.add(twinGroup);
+    if (TWIN.focus && target && twinGroup.children[0]) {
+      target.copy(twinGroup.children[0].position);
+      zoom = TWIN.focus;
+    }
+    window.APRISM_MAP_CHASE = chaseSet;
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && chase.want) {
+        chaseSet(false);
+      }
+    });
     frame();
   }
   var sizeW = 0, sizeH = 0, sizePr = 0;
+  var obsW = 0, obsH = 0;
+  if (view && window.ResizeObserver) {
+    new ResizeObserver(function() {
+      obsW = view.clientWidth;
+      obsH = view.clientHeight;
+    }).observe(view);
+  }
+  function bgHidden() {
+    try {
+      var f = window.frameElement;
+      return !!(f && /^v-(building|main)$/.test(f.id) && !f.classList.contains("is-on"));
+    } catch (e) {
+      return false;
+    }
+  }
+  var bgMissed = false;
+  window.addEventListener("aprism:shown", function() {
+    if (bgMissed) {
+      bgMissed = false;
+      frame();
+    }
+  });
   function frame() {
+    if (bgHidden()) {
+      bgMissed = true;
+      return;
+    }
+    if (window.APRISM_OFF && window.APRISM_OFF.map) {
+      return;
+    }
+    if (inFrame) {
+      return frameBody();
+    }
+    inFrame = true;
+    boxMemo = null;
+    try {
+      frameBody();
+    } finally {
+      inFrame = false;
+      boxMemo = null;
+    }
+  }
+  function frameBody() {
     if (!renderer) {
       return;
     }
-    var w = view.clientWidth, h = view.clientHeight;
+    var w = obsW || view.clientWidth, h = obsH || view.clientHeight;
     if (!w || !h) {
       return;
     }
@@ -349,8 +745,14 @@
     travelSync();
     rrRibbons();
     rrHalo();
+    if (twinGroup) {
+      twinGroup.visible = floorNow === TWIN.floor;
+    }
     if (!(fx && fx.render(w, h))) {
       renderer.render(scene, camera);
+    }
+    if (window.APRISM_GLASS) {
+      window.APRISM_GLASS.tick(canvas, view, renderer);
     }
     rrDog();
     placeCard();
@@ -376,19 +778,165 @@
     camera.far = eye + span * 5;
     camera.updateProjectionMatrix();
     var s = baseSize / zoom / h;
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;
+    var c = boxes().c;
     var dx = c.left + c.width / 2 - (v.left + v.width / 2);
     var dy = c.top + c.height / 2 - (v.top + v.height / 2);
     var look = target.clone().addScaledVector(right, -dx * s).addScaledVector(upOnGround, dy * s);
     camera.position.copy(look).addScaledVector(dirV, eye);
     camera.up.copy(upOnGround);
     camera.lookAt(look);
+    if (chase.amt > 0 || chase.want > 0) {
+      chaseApply(look);
+    }
     camera.updateMatrixWorld();
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   }
+  var CH_E0 = Math.atan2(2.4, 4.2), CH_R0 = Math.sqrt(4.2 * 4.2 + 2.4 * 2.4), CH_IDLE = 4000;
+  var chase = {
+    want: 0,
+    amt: 0,
+    t: 0,
+    dir: null,
+    look: null,
+    kick: 0,
+    oy: 0,
+    op: CH_E0,
+    od: 1,
+    touchAt: 0,
+    walked: 0,
+    lastHere: null,
+    north: false,
+    ui: null
+  };
+  function chaseKick() {
+    if (chase.kick) {
+      return;
+    }
+    chase.kick = 1;
+    (function step() {
+      frame();
+      if (Math.abs(chase.amt - chase.want) > 0.001) {
+        requestAnimationFrame(step);
+      } else {
+        chase.kick = 0;
+      }
+    })();
+  }
+  function chaseSet(on) {
+    if (!TWIN) {
+      return;
+    }
+    if (on && !chase.want) {
+      chase.oy = 0;
+      chase.op = CH_E0;
+      chase.touchAt = 0;
+    }
+    chase.want = on ? 1 : 0;
+    chase.t = performance.now();
+    document.documentElement.toggleAttribute("data-map-chase", !!on);
+    chaseUi();
+    chaseKick();
+  }
+  function chaseNudge(dy, dp, kd) {
+    chase.oy += dy;
+    chase.op = Math.min(80 * Math.PI / 180, Math.max(4 * Math.PI / 180, chase.op + dp));
+    chase.od = Math.min(4, Math.max(0.5, chase.od * kd));
+    chase.touchAt = performance.now();
+    chase.walked = 0;
+    chaseUi();
+    chaseKick();
+  }
+  function chaseReset() {
+    chase.oy = 0;
+    chase.op = CH_E0;
+    chase.od = 1;
+    chase.touchAt = 0;
+    chaseUi();
+    chaseKick();
+  }
+  function chaseUi() {
+    if (!chase.ui) {
+      var st = document.createElement("style");
+      st.textContent = ".map-chase-ui { position: absolute; left: 50%; top: var(--space-16, 16px); transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: var(--space-16, 16px); font-size: var(--font-size-12, 12px); line-height: var(--font-line-height-18, 18px); color: var(--text-secondary, #9ea8bb); text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.6); white-space: nowrap; }" + "html[data-map-chase] .map-chase-ui { display: flex; }" + ".map-chase-ui button { padding: var(--space-4, 4px) 0; border: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; }" + ".map-chase-ui button:hover { color: var(--text-primary, #fff); }" + ".map-chase-ui button[aria-pressed=true] { color: var(--text-primary, #fff); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }" + ".map-chase-ui [data-cv=back] { color: var(--text-primary, #fff); }" + ".map-chase-ui .map-chase-sep { width: 1px; height: 12px; background: currentColor; opacity: .4; }";
+      document.head.appendChild(st);
+      var ui = document.createElement("div");
+      ui.className = "map-chase-ui";
+      ui.innerHTML = '<button type="button" data-cv="head">진행 방향</button><button type="button" data-cv="north">지도 방향</button>' + '<span class="map-chase-sep"></span><span data-cv="hint">끌어서 둘러보기, 휠로 거리 조절</span>' + '<button type="button" data-cv="back" hidden>다시 따라가기</button>';
+      ui.addEventListener("click", function(e) {
+        var b = e.target.closest("[data-cv]"), k = b && b.getAttribute("data-cv");
+        if (k === "head" || k === "north") {
+          chase.north = k === "north";
+          chase.oy = 0;
+          chaseUi();
+          chaseKick();
+        }
+        if (k === "back") {
+          chaseReset();
+        }
+      });
+      hit.appendChild(ui);
+      chase.ui = ui;
+    }
+    var off = Math.abs(chase.oy) > 0.01 || Math.abs(chase.op - CH_E0) > 0.01 || Math.abs(chase.od - 1) > 0.01;
+    chase.ui.querySelector("[data-cv=head]").setAttribute("aria-pressed", String(!chase.north));
+    chase.ui.querySelector("[data-cv=north]").setAttribute("aria-pressed", String(chase.north));
+    chase.ui.querySelector("[data-cv=back]").hidden = !off;
+    chase.ui.querySelector("[data-cv=hint]").hidden = off;
+  }
+  function chaseApply(lookN) {
+    var now = performance.now(), dt = Math.min(100, now - (chase.last || now));
+    chase.last = now;
+    chase.amt = Math.max(0, Math.min(1, chase.amt + (chase.want ? 1 : -1) * dt / 900));
+    var a = chase.amt * chase.amt * (3 - 2 * chase.amt);
+    if (!onLane || !onLane.here || a <= 0) {
+      return;
+    }
+    var u = (TWIN && TWIN.mapScale || 1) / NAV.unit, here = onLane.here;
+    var tgt = new THREE.Vector3(onLane.ahead.x - here.x, 0, onLane.ahead.z - here.z);
+    if (tgt.lengthSq() < 1e-8) {
+      tgt.copy(chase.dir || new THREE.Vector3(0, 0, -1));
+    }
+    tgt.normalize();
+    chase.dir = chase.dir ? chase.dir.lerp(tgt, 0.12).normalize() : tgt.clone();
+    if (chase.lastHere && chase.lastHere.distanceToSquared(here) > 1e-8) {
+      chase.walkAt = now;
+    }
+    chase.lastHere = here.clone();
+    var walking = chase.walkAt && now - chase.walkAt < 800;
+    if (chase.touchAt && walking && !down.length) {
+      chase.walked += dt;
+    }
+    if (chase.touchAt && chase.walked > CH_IDLE) {
+      var kk = 1 - Math.exp(-dt / 400);
+      chase.oy = Math.atan2(Math.sin(chase.oy), Math.cos(chase.oy));
+      chase.oy += (0 - chase.oy) * kk;
+      chase.op += (CH_E0 - chase.op) * kk;
+      if (Math.abs(chase.oy) < 0.003 && Math.abs(chase.op - CH_E0) < 0.003) {
+        chase.oy = 0;
+        chase.op = CH_E0;
+        chase.touchAt = 0;
+        chase.walked = 0;
+        chaseUi();
+      }
+    }
+    var d = chase.north ? new THREE.Vector3(upOnGround.x, 0, upOnGround.z).normalize() : chase.dir;
+    d = d.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), chase.oy);
+    var R = CH_R0 * chase.od * u, ce = Math.cos(chase.op);
+    var pos = here.clone().addScaledVector(d, -R * ce);
+    pos.y = here.y + R * Math.sin(chase.op);
+    var look = here.clone().addScaledVector(d, 3 * u * chase.od * ce / Math.cos(CH_E0));
+    look.y = here.y + 0.4 * u;
+    camera.position.lerp(pos, a);
+    var L = lookN.clone().lerp(look, a);
+    camera.up.lerp(new THREE.Vector3(0, 1, 0), a).normalize();
+    camera.fov = camera.fov + (50 - camera.fov) * a;
+    camera.near = Math.min(camera.near, 0.05 * u + (camera.near - 0.05 * u) * (1 - a));
+    camera.updateProjectionMatrix();
+    camera.lookAt(L);
+  }
   function perPixel() {
-    var h = view.clientHeight || 1;
+    var h = sizeH || view.clientHeight || 1;
     return baseSize / zoom / h;
   }
   function clamp() {
@@ -398,6 +946,10 @@
     target.z = Math.min(home.z + reach, Math.max(home.z - reach, target.z));
   }
   function zoomAt(next, px, py) {
+    if (chase.want) {
+      chaseNudge(0, 0, zoom / Math.max(1e-6, next));
+      return;
+    }
     next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
     if (next === zoom) {
       return;
@@ -477,7 +1029,7 @@
     hit.classList.toggle("is-panning", mode === "slide" || mode === "pinch");
   }
   hit.addEventListener("pointerdown", function(event) {
-    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note")) {
+    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .map-chase-ui, .talk, .ask-card, button, a, input")) {
       return;
     }
     if (event.button > 2) {
@@ -544,6 +1096,10 @@
     }
     var dx = event.clientX - fromX;
     var dy = event.clientY - fromY;
+    if (chase.want && (mode === "turn" || mode === "slide")) {
+      chaseNudge(dx * TURN, dy * TURN, 1);
+      return;
+    }
     if (mode === "slide") {
       var s = perPixel();
       target.addScaledVector(right, -dx * s);
@@ -592,7 +1148,7 @@
     if (down.length || !renderer) {
       return;
     }
-    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note")) {
+    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .map-chase-ui, .talk, .ask-card, button, a, input")) {
       hit.classList.remove("is-picking");
       return;
     }
@@ -1328,8 +1884,8 @@
     }
     var b = picked.mesh.geometry.boundingBox;
     var spot = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2).project(camera);
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;
+    var c = boxes().c;
     var x = (spot.x * 0.5 + 0.5) * v.width + v.left - c.left;
     var y = (-spot.y * 0.5 + 0.5) * v.height + v.top - c.top;
     var half = card.offsetWidth / 2 || 84;
@@ -1685,7 +2241,8 @@
     return fanArt;
   }
   function viewFan(bot, here, dx, dz) {
-    var reach = span * FAN_REACH;
+    var TS = window.APRISM_TWIN_SLOT;
+    var reach = TS && TS.fanReachM ? TS.fanReachM * (TS.mapScale || 1) / NAV.unit : span * FAN_REACH;
     var steps = 28;
     var pos = [ 0, 0, 0 ], uv = [ 0.5, 0.5 ], idx = [];
     var i, a, x, z;
@@ -1876,7 +2433,7 @@
   var _fsQ = null, _fsM = null, _fsP = null, _fsS = null;
   function floorPx(spot) {
     var d = camera.position.distanceTo(spot);
-    return 2 * d * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1) / (view.clientHeight || 1);
+    return 2 * d * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1) / (sizeH || view.clientHeight || 1);
   }
   function floorPlate(spots, color, tex, sizePx, order, opacity) {
     var geo = new THREE.PlaneGeometry(1, 1);
@@ -1997,6 +2554,7 @@
         tone: item.getAttribute("data-wp-alert") || (kind === "completed" ? item.getAttribute("data-wp-result") || "safe" : kind),
         name: title ? title.textContent : "",
         was: item.hasAttribute("data-wp-cleared"),
+        prog: item.getAttribute("data-wp-prog") || "",
         read: item.getAttribute("data-wp-read") || "",
         time: item.getAttribute("data-wp-time") || ""
       };
@@ -2555,6 +3113,20 @@
   }
   var dog3 = null;
   var DOG_PX = 46;
+  function dogSz() {
+    var h = sizeH || view.clientHeight || 1, mark = DOG_PX * baseSize / h;
+    var T = window.APRISM_TWIN_SLOT;
+    if (!T || !T.realRobot) {
+      return mark;
+    }
+    var r1 = (T.mapScale || 1) / NAV.unit;
+    if (chase.amt > 0) {
+      var a0 = chase.amt;
+      return r1 * a0 + Math.min(mark, Math.max(r1, DOG_PX * (baseSize / zoom) / h)) * (1 - a0);
+    }
+    var real = r1, keep = DOG_PX * (baseSize / zoom) / h;
+    return Math.min(mark, Math.max(real, keep));
+  }
   var DOG_MOTION = {
     run: "walk",
     alert: "idle",
@@ -2574,7 +3146,8 @@
     alert: 0xff383c,
     estop: 0xff383c,
     return: 0x9ea8bb,
-    pause: 0xffb020
+    pause: 0xffb020,
+    wait: 0x9ea8bb
   };
   var HALO_PAUSE = 0xffb020, HALO_TRACK = "#1F3328", MAP3D_HOME = 0x8894aa;
   var HALO_BREATH = 1800;
@@ -2732,7 +3305,7 @@
       halo.front.material.opacity = Math.min(1, ov.front);
       halo.ring.material.opacity = Math.min(1, ov.ring);
       halo.front.rotation.y = ov.sway || 0;
-      var osz = DOG_PX * baseSize / (view.clientHeight || 1);
+      var osz = dogSz();
       halo.g.position.set(onLane.here.x, onLane.here.y + span * 0.0006, onLane.here.z);
       halo.g.scale.setScalar(osz * HALO_R * halo.size * 2 * (ov.scale || 1));
       var odx = onLane.ahead.x - onLane.here.x, odz = onLane.ahead.z - onLane.here.z;
@@ -2759,6 +3332,9 @@
     halo.ring.material.opacity = 1;
     var walk = DOG_MOTION[st] === "walk", now = performance.now();
     var tint = HALO_TINT[st] || HALO_GX;
+    if (st === "pause" && botBox && botBox.hasAttribute("data-ask-wait")) {
+      tint = HALO_TINT.wait;
+    }
     halo.base.material.color.setHex(tint);
     halo.front.material.color.setHex(tint);
     halo.duo.material.color.setHex(tint);
@@ -2767,7 +3343,7 @@
     var look = st === "inspect" && !rrReduce;
     halo.front.rotation.y = look ? Math.sin(now / 650) * 0.42 : 0;
     halo.front.material.opacity = look ? 0.45 + 0.55 * (0.5 - 0.5 * Math.cos(now / HALO_BREATH * Math.PI * 2)) : arc4 && walk && !rrReduce ? 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(now / 2400 * Math.PI * 2)) : 1;
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);
+    var sz = dogSz();
     halo.g.position.set(onLane.here.x, onLane.here.y + span * 0.0006, onLane.here.z);
     halo.g.scale.setScalar(sz * HALO_R * halo.size * 2 * (robotKind(onLane.id) === "wheel" ? 0.9 : 1));
     var dx = onLane.ahead.x - onLane.here.x, dz = onLane.ahead.z - onLane.here.z;
@@ -2824,7 +3400,7 @@
     if (dx * dx + dz * dz > 1e-10) {
       g.rotation.y = Math.atan2(dx, dz) + Math.PI;
     }
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);
+    var sz = dogSz();
     g.scale.setScalar(sz);
     var st = botBox && botBox.getAttribute("data-rr") || "run";
     dog3.freeze = st === "lost";
@@ -2894,6 +3470,7 @@
       });
     });
   }
+  var HEAD_BOX = null;
   function placeBot() {
     if (!botBox || !onLane || botBox.hidden) {
       return;
@@ -2903,8 +3480,8 @@
     if (away) {
       return;
     }
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;
+    var c = boxes().c;
     var a = onLane.here.clone().project(camera);
     var b = onLane.ahead.clone().project(camera);
     var ax = (a.x * 0.5 + 0.5) * v.width + v.left - c.left;
@@ -2919,7 +3496,53 @@
     botBox.style.setProperty("--x", snapPx(ax));
     botBox.style.setProperty("--y", snapPx(ay));
     botBox.style.setProperty("--bot-zoom", Math.min(2.8, Math.max(1, Math.pow(zoom, 0.7))).toFixed(2));
+    var hr = dogSz() * HALO_R * 1.1, rx = 0, ry = 0;
+    [ [ hr, 0 ], [ -hr, 0 ], [ 0, hr ], [ 0, -hr ] ].forEach(function(o) {
+      var p = onLane.here.clone();
+      p.x += o[0];
+      p.z += o[1];
+      p.project(camera);
+      var px = (p.x * 0.5 + 0.5) * v.width + v.left - c.left, py = (-p.y * 0.5 + 0.5) * v.height + v.top - c.top;
+      rx = Math.max(rx, Math.abs(px - ax));
+      ry = Math.max(ry, Math.abs(py - ay));
+    });
+    if (dog3 && dog3.cur && dog3.cur.group && dog3.turn && dog3.turn.visible) {
+      if (!HEAD_BOX) {
+        HEAD_BOX = new THREE.Box3;
+      }
+      HEAD_BOX.setFromObject(dog3.cur.group);
+      if (isFinite(HEAD_BOX.max.y)) {
+        var tp = onLane.here.clone();
+        tp.y = HEAD_BOX.max.y;
+        tp.project(camera);
+        var head = Math.max(0, ay - ((-tp.y * 0.5 + 0.5) * v.height + v.top - c.top));
+        botBox.style.setProperty("--bot-head", head.toFixed(1) + "px");
+      }
+    }
+    botBox.style.setProperty("--bot-rx", rx.toFixed(0));
+    botBox.style.setProperty("--bot-ry", ry.toFixed(0));
   }
+  window.APRISM_MAP_CENTER_BOT = function() {
+    if (onLane && renderer) {
+      glide(yaw, pitch, zoom, onLane.here.clone());
+    }
+  };
+  window.APRISM_MAP_FOCUS_BOT = function() {
+    if (!onLane || !renderer || !onLane.here) {
+      return;
+    }
+    var f = onLane.floor, go = function() {
+      if (onLane && onLane.here) {
+        glide(yaw, pitch, zoom, onLane.here.clone(), 600);
+      }
+    };
+    if (f && f !== "stair" && f !== floorNow && floorOf(f)) {
+      goFloor(f);
+      setTimeout(go, 1300);
+    } else {
+      go();
+    }
+  };
   function botFacts(card) {
     var out = [];
     Array.prototype.forEach.call(card.querySelectorAll(".robot-row"), function(row) {
@@ -2955,7 +3578,7 @@
     };
     var pinOf = function(wp) {
       var n = parseInt(String(wp).replace(/\D+/g, ""), 10), h = !isNaN(n) && document.querySelector('.rr-pin-head[data-n="' + n + '"]');
-      return h ? '<span class="mbt-pin' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" role="img" aria-label="' + esc(wp) + '" data-n="' + n + '" style="' + esc(h.getAttribute("style") || "") + '"></span>' : esc(wp);
+      return h ? '<span class="mbt-pin' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" role="img" aria-label="' + (V72MA ? n + "번" : esc(wp)) + '" data-n="' + n + '" style="' + esc(h.getAttribute("style") || "") + '"></span>' : esc(wp);
     };
     var arrow = '<span class="mbt-arrow" aria-hidden="true">→</span>';
     var route = !to ? "" : measuring ? pinOf(to) + '<span class="mbt-meta">' + (en ? "Measuring" : "측정 중") + "</span>" : (from ? pinOf(from) + arrow : "") + pinOf(to) + (eta && eta.textContent.trim() ? '<span class="mbt-meta">' + esc(eta.textContent.trim()) + "</span>" : "");
@@ -2975,11 +3598,19 @@
       var tone = (ban.parentNode.className.match(/rr-tone-\S+/) || [ "" ])[0], is = (ban.parentNode.className.match(/(^|\s)is-\S+/) || [ "" ])[0].trim();
       html += '<p class="mbt-act rr-banner ' + is + " " + tone + '">' + ban.outerHTML + "</p>";
       var why = left && left.textContent.trim();
-      if (why) {
-        html += '<p class="mbt-sub">' + esc(why) + "</p>";
-      }
       if (route && !/is-(done|lost|estop)/.test(is)) {
-        html += '<p class="mbt-sub mbt-route num">' + route + "</p>";
+        var etaT = eta && eta.textContent.trim(), mv = why && !en && /^(.+?)(으로|로) 이동 중$/.exec(why), meta = why;
+        if (measuring) {
+          meta = en ? "Measuring" : "측정 중";
+        } else if (mv) {
+          meta = mv[1] + "까지" + (etaT ? " " + etaT.replace(/\s*남음$/, "") : "");
+        } else if (!why) {
+          meta = etaT;
+        }
+        var metaHtml = mv ? '<span class="mbt-to">' + esc(mv[1]) + "</span>" + esc(meta.slice(mv[1].length)) : esc(meta || "");
+        html += '<p class="mbt-sub mbt-route num">' + (measuring ? pinOf(to) : (from ? pinOf(from) + arrow : "") + pinOf(to)) + (meta ? '<span class="mbt-meta" title="' + esc(meta) + '">' + metaHtml + "</span>" : "") + "</p>";
+      } else if (why) {
+        html += '<p class="mbt-sub">' + esc(why) + "</p>";
       }
     } else {
       if (ttl) {
@@ -3064,6 +3695,8 @@
   var wpRead = wpBox && wpBox.querySelector("[data-map-wp-read]");
   var alertBox = document.querySelector("[data-map-alert]");
   var V7MA = document.body.classList.contains("ver-7");
+  var V72MA = document.body.classList.contains("ver-7-2");
+  var wpPanned = null;
   function v7Room(W, H) {
     var box = hit.getBoundingClientRect();
     var toolsEl = document.querySelector(".map-canvas > .map-tools"), deltaEl = document.querySelector(".delta3");
@@ -3081,10 +3714,11 @@
     }
     var gap = pr ? Math.max(0, box.bottom - pr.bottom) : 16;
     var floor = H - gap;
-    if (sr && !simEl.classList.contains("is-folded")) {
+    var edge = chat7 && pr ? Math.max(8, Math.round(pr.top - box.top)) : 16;
+    var colL = dr ? Math.max(8, dr.left - box.left) : edge, colR = colL + (alertBox && alertBox.offsetWidth || 320);
+    if (sr && !simEl.classList.contains("is-folded") && sr.left - box.left < colR + 8 && sr.right - box.left > colL) {
       floor = Math.min(floor, sr.top - box.top - 8);
     }
-    var edge = chat7 && pr ? Math.max(8, Math.round(pr.top - box.top)) : 16;
     return {
       center: right / 2,
       top: dr ? Math.max(8, dr.top - box.top) : edge,
@@ -3109,10 +3743,96 @@
     upcoming: "예정"
   };
   var WP_ST = {
-    wait: "현장 응답 대기",
+    wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기",
     work: "현장 조치 중",
-    done: "조치 완료"
+    done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료"
   };
+  function wpDetRow(label, val) {
+    var l = String(label || "").trim();
+    if (/미착용/.test(l)) {
+      return [ "안전감지", "미착용 " + val ];
+    }
+    if (/^CH\d|부분방전|PRPD/.test(l)) {
+      return [ "부분방전", val ];
+    }
+    if (/누출/.test(l)) {
+      return [ "누출감지", val ];
+    }
+    if (/온도|^최고$/.test(l)) {
+      return [ "온도감지", val ];
+    }
+    if (/압력|차압|토출|계기/.test(l)) {
+      return [ "계기인식", val ];
+    }
+    if (/이상음향|이상 점수/.test(l)) {
+      return [ "이상음향", val ];
+    }
+    return [ l, val ];
+  }
+  function wpDtFill(t, name) {
+    t.textContent = name;
+    if (!V72MA) {
+      return;
+    }
+    var ic = /^(안전감지|누출감지|온도감지|계기인식|이상음향|부분방전)$/.test(name) && window.ds && ds.detectIcon ? ds.detectIcon(name, 12) : "";
+    if (name === "측정 시각") {
+      ic = '<span class="i i-12" style="--i:var(--ic-clock)" aria-hidden="true"></span>';
+    }
+    t.insertAdjacentHTML("afterbegin", ic || '<span class="i i-12 mwp-ic-gap" aria-hidden="true"></span>');
+    t.classList.add("has-ic");
+  }
+  function wpFin(box, hits, all, info, dl) {
+    var S7 = window.APRISM_ALERTS7, okv = S7.okv || {}, oku = S7.oku || {};
+    box.classList.add("is-fin");
+    box.textContent = "";
+    if (dl) {
+      var rows = hits.map(function(a) {
+        var v = okv[a.detect] ? okv[a.detect] + (oku[a.detect] || "") : "정상";
+        return [ a.detect, a.detect === "안전감지" ? "미착용 " + v : v ];
+      });
+      var tm = info.time ? String(info.time).split(/\s*·\s*/) : null;
+      rows.push([ "측정 시각", tm ? tm[0] + (tm[1] ? " (" + tm[1] + ")" : "") : String(hits[0].time || "").slice(0, 5) ]);
+      dl.textContent = "";
+      rows.forEach(function(r) {
+        var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd");
+        wpDtFill(t, r[0]);
+        v.textContent = r[1];
+        d.appendChild(t);
+        d.appendChild(v);
+        dl.appendChild(d);
+      });
+      dl.hidden = false;
+    }
+    if (wpRead) {
+      wpRead.hidden = true;
+    }
+    var t3 = hits.map(function(a) {
+      return all[a.id].t3 || "";
+    }).sort().pop();
+    var p = document.createElement("p");
+    p.className = "mwp-fin t-caption";
+    var ic = document.createElement("span");
+    ic.className = "i i-12";
+    ic.style.setProperty("--i", "var(--ic-check)");
+    ic.setAttribute("aria-hidden", "true");
+    var tx = document.createElement("span");
+    tx.textContent = "조치 완료 " + (hits.length > 1 ? hits.length + "건" + (t3 ? ", " : "") : "") + t3;
+    p.appendChild(ic);
+    p.appendChild(tx);
+    box.appendChild(p);
+    box.hidden = false;
+  }
+  function wpAhead(id) {
+    var items = Array.prototype.slice.call(document.querySelectorAll("[data-timeline] .timeline-item[data-waypoint]"));
+    var run = items.filter(function(el) {
+      return el.classList.contains("is-running");
+    })[0];
+    var me = items.filter(function(el) {
+      return el.getAttribute("data-waypoint") === id;
+    })[0];
+    var n = run && me ? items.indexOf(me) - items.indexOf(run) : 0;
+    return n > 0 ? "측정 예정, " + n + "곳 뒤" : "측정 예정";
+  }
   function wpProgress(info, dl) {
     var box = wpBox.querySelector(".mwp-prog");
     var S7 = window.APRISM_ALERTS7, all = S7 ? S7.req.all() : {}, rb = +activeRobot();
@@ -3131,6 +3851,62 @@
       wpBox.appendChild(box);
     }
     box.textContent = "";
+    if (document.body.classList.contains("ver-7-1") && window.APRISM_FLOW !== "b" && window.APRISM_CT) {
+      var idsA = hits.map(function(a) {
+        return a.id;
+      });
+      if (V72MA) {
+        var open72 = idsA.filter(function(id) {
+          return all[id].st !== "done";
+        });
+        if (!open72.length && box._liveWp === info.id && box._ctId && all[box._ctId]) {
+          open72 = [ box._ctId ];
+        }
+        if (!open72.length) {
+          box._liveWp = null;
+          wpFin(box, hits, all, info, dl);
+          return;
+        }
+        idsA = open72;
+        box._liveWp = info.id;
+      }
+      box.classList.remove("is-fin");
+      APRISM_CT.bind(box, {
+        get: function() {
+          var id = box._ctId;
+          return id ? {
+            id: id,
+            R: S7.req.all()[id]
+          } : null;
+        },
+        save: function(g) {
+          S7.req.set(g.id, g.R);
+        },
+        render: function() {
+          if (box._ctRender) {
+            box._ctRender();
+          }
+        },
+        done: function() {
+          APRISM_CT.autoClose(wpBox, function() {
+            chooseWaypoint(null, "map");
+          });
+        }
+      });
+      box._ctId = idsA[0];
+      box._ctRender = function() {
+        wpProgress(info, dl);
+      };
+      box.innerHTML = APRISM_CT.steps(all[idsA[0]], box._ctui);
+      box.hidden = false;
+      if (wpRead) {
+        wpRead.hidden = true;
+      }
+      if (dl) {
+        dl.hidden = true;
+      }
+      return;
+    }
     hits.forEach(function(a) {
       var r = all[a.id], st = WP_ST[r.st] ? r.st : "wait";
       var vd = window.APRISM_VERDICT && window.APRISM_VERDICT(a.detect, a.value) || "기준 위반";
@@ -3212,11 +3988,11 @@
         wpName.parentNode.insertBefore(pin6, wpName);
       }
       pin6.setAttribute("data-n", String(n6));
-      pin6.setAttribute("aria-label", info.id);
+      pin6.setAttribute("aria-label", V72MA ? n6 + "번" : info.id);
       pin6.setAttribute("style", ph6 ? ph6.getAttribute("style") || "" : "");
       pin6.classList.toggle("is-plain", !ph6);
       wpName.textContent = nm6;
-      wpBox.setAttribute("aria-label", "웨이포인트 " + info.id + " " + nm6 + ", " + (WP_WORD[info.tone] || "예정"));
+      wpBox.setAttribute("aria-label", (V72MA ? parseInt((/\d+/.exec(info.id) || [ 0 ])[0], 10) + "번" : "웨이포인트 " + info.id) + " " + nm6 + ", " + (WP_WORD[info.tone] || "예정"));
       var more6 = wpBox.querySelector("[data-map-wp-more]");
       if (more6) {
         more6.hidden = true;
@@ -3224,7 +4000,7 @@
       if (wpRead) {
         var runRow = document.querySelector('[data-timeline] .timeline-item[data-waypoint="' + info.id + '"]');
         var meas6 = !!(runRow && runRow.querySelector(".rr-note.is-measure"));
-        var core6 = info.tone === "safe" ? "" : /current|next|active|running/.test(info.tone) ? meas6 ? "측정 항목 확인 중" : "로봇이 오는 중" : info.kind === "upcoming" || info.tone === "upcoming" ? "아직 가지 않은 자리입니다." : info.read || "";
+        var core6 = info.tone === "safe" ? "" : /current|next|active|running/.test(info.tone) ? meas6 ? "측정 항목 확인 중" : "로봇이 오는 중" : info.kind === "upcoming" || info.tone === "upcoming" ? V72MA ? wpAhead(info.id) : "아직 가지 않은 자리입니다." : info.read || "";
         wpRead.textContent = core6;
         wpRead.hidden = !core6;
         clearInterval(wpEtaTimer);
@@ -3256,7 +4032,7 @@
           String(info.read || "").split(/\s*·\s*/).forEach(function(part) {
             var m = /^(.*?)\s*(-?\d[\d.,]*\s*\S*)$/.exec(part.trim());
             if (m && m[1]) {
-              rows6.push([ m[1], m[2] ]);
+              rows6.push(V72MA ? wpDetRow(m[1], m[2]) : [ m[1], m[2] ]);
             }
           });
           if (info.time) {
@@ -3273,7 +4049,7 @@
         dl6.textContent = "";
         rows6.forEach(function(r) {
           var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd");
-          t.textContent = r[0];
+          wpDtFill(t, r[0]);
           v.textContent = r[1];
           d.appendChild(t);
           d.appendChild(v);
@@ -3319,12 +4095,41 @@
       return;
     }
     var p = found.spot.clone().project(camera);
-    var v = view.getBoundingClientRect();
-    var c = hit.getBoundingClientRect();
+    var v = boxes().v;
+    var c = boxes().c;
     var x = (p.x * 0.5 + 0.5) * v.width + v.left - c.left;
     var y = (-p.y * 0.5 + 0.5) * v.height + v.top - c.top;
     if (showAlert) {
       placeAlert(x, y, c.width, c.height);
+      return;
+    }
+    var progEl = V72MA && wpBox.querySelector(".mwp-prog");
+    var dock = !!(progEl && !progEl.hidden && !progEl.classList.contains("is-fin"));
+    wpBox.classList.toggle("is-dock", dock);
+    if (dock) {
+      var rm = v7Room(c.width, c.height);
+      var hb0 = hit.getBoundingClientRect(), op = wpBox.offsetParent ? wpBox.offsetParent.getBoundingClientRect() : hb0, opEl = wpBox.offsetParent;
+      wpBox.style.setProperty("--mwp-max", Math.floor(rm.floor - rm.below) + "px");
+      if (!progEl.classList.contains("ds-scroll")) {
+        progEl.classList.add("ds-scroll");
+        if (window.ds && ds.scrollThumb) {
+          ds.scrollThumb(progEl);
+        }
+      }
+      var dEl = document.querySelector(".delta3.is-open") || document.querySelector(".delta3 .delta3-card") || document.querySelector(".delta3");
+      var dRect = dEl && dEl.getClientRects().length ? dEl.getBoundingClientRect() : null;
+      var dx = (dRect ? dRect.left : hb0.left + rm.left) - op.left - (opEl ? opEl.clientLeft : 0);
+      var dh = wpBox.offsetHeight, dw = wpBox.offsetWidth;
+      var dy = rm.floor - dh + (hb0.top - op.top);
+      wpBox.style.setProperty("--x", snapPx(dx));
+      wpBox.style.setProperty("--y", snapPx(dy));
+      var px = x + (hb0.left - op.left), py = y + (hb0.top - op.top);
+      if (wpPanned !== chosenWp && !alertAim && !trip && !floorBusy && px > dx - 24 && px < dx + dw + 24 && py > dy - 8 && py - 48 < dy + dh) {
+        wpPanned = chosenWp;
+        var z0 = zoom;
+        setFocusWorld(found.spot);
+        glide(yaw, pitch, z0, aimAt(found.spot, z0));
+      }
       return;
     }
     var half = wpBox.offsetWidth / 2 || 88;
@@ -3419,6 +4224,16 @@
     return spot.clone().addScaledVector(upOnGround, lift * s);
   }
   function chooseWaypoint(id, from) {
+    if (typeof wpBox !== "undefined" && wpBox && wpBox._acOff && id !== chosenWp) {
+      wpBox._acOff();
+    }
+    if ((id || null) !== chosenWp) {
+      wpPanned = null;
+      var pb0 = wpBox && wpBox.querySelector(".mwp-prog");
+      if (pb0) {
+        pb0._liveWp = null;
+      }
+    }
     chosenWp = id || null;
     alertSide = "";
     alertAim = !!(chosenWp && from === "panel");
@@ -4024,7 +4839,9 @@
     mode: "run",
     s: null,
     lane: null,
-    at: 0
+    at: 0,
+    keep: null,
+    back: false
   };
   var rrMoved = [];
   function rrNeutral() {
@@ -4420,7 +5237,7 @@
       ln.fanEdge.renderOrder = 1;
       ln.fan.add(ln.fanEdge);
     }
-    var fanHex = robotKind(ln.id) === "spot" ? m === "alert" ? 0xff383c : m === "pause" ? HALO_PAUSE : m === "return" ? HALO_TINT["return"] : HALO_GX : m === "pause" ? RR_GRAY : m === "return" ? rrNeutral() : blue;
+    var fanHex = robotKind(ln.id) === "spot" ? m === "alert" ? 0xff383c : m === "pause" ? botBox && botBox.hasAttribute("data-ask-wait") ? HALO_TINT.wait : HALO_PAUSE : m === "return" ? HALO_TINT["return"] : HALO_GX : m === "pause" ? RR_GRAY : m === "return" ? rrNeutral() : blue;
     if (ln.fanEdge) {
       var fo = rrGhostMats.filter(function(o) {
         return o.fan === ln.fan;
@@ -4436,6 +5253,9 @@
     if (botBox) {
       var was = botBox.getAttribute("data-rr");
       botBox.setAttribute("data-rr", m);
+      if (document.body.getAttribute("data-bot-rr") !== m) {
+        document.body.setAttribute("data-bot-rr", m);
+      }
       if (was !== m && (was === "done" || m === "done")) {
         setTimeout(function() {
           document.dispatchEvent(new CustomEvent("aprism:rr-mode", {
@@ -4477,25 +5297,33 @@
     if (!layer) {
       return;
     }
-    var r = hit.getBoundingClientRect();
+    var keepIn = inFrame;
+    inFrame = true;
+    boxMemo = null;
+    try {
+      rrReturnDash(ln, t, layer, A, drawn);
+    } finally {
+      inFrame = keepIn;
+      boxMemo = null;
+    }
+  }
+  function rrReturnDash(ln, t, layer, A, drawn) {
+    var r = boxes().c;
     layer.setAttribute("viewBox", "0 0 " + Math.max(1, r.width) + " " + Math.max(1, r.height));
-    layer.textContent = "";
     var ppx = perPixel(), z = 1.3, dash = ppx * 8 * z, period = ppx * 14 * z;
     var off = rrReduce ? 0 : t / 1000 * ppx * 31 * z % period;
-    var col = isLight() ? "#eef0f3" : "#0a0f18", wdt = (3 * z).toFixed(1);
+    var col = isLight() ? "#eef0f3" : "#0a0f18", wdt = (3 * z).toFixed(1), ds = [];
     for (var d = off; d < drawn - dash * 0.5; d += period) {
       var m0 = A - d, m1 = Math.max(A - drawn, m0 - dash), pts = [];
       for (var q = 0; q <= 3; q += 1) {
         var P = onCanvas(alongRoute(ln.turns, ln.mile, m0 + (m1 - m0) * q / 3));
         pts.push(P.x.toFixed(1) + " " + P.y.toFixed(1));
       }
-      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", "M" + pts.join(" L"));
-      path.setAttribute("stroke", col);
-      path.setAttribute("stroke-width", wdt);
-      path.setAttribute("stroke-linecap", "butt");
-      path.setAttribute("opacity", "0.7");
-      layer.appendChild(path);
+      ds.push("M" + pts.join(" L"));
+    }
+    var html = ds.length ? '<path d="' + ds.join(" ") + '" stroke="' + col + '" stroke-width="' + wdt + '" stroke-linecap="butt" fill="none" opacity="0.7"/>' : "";
+    if (layer.innerHTML !== html) {
+      layer.innerHTML = html;
     }
   }
   function rrPlace(ln, s, dir) {
@@ -4512,7 +5340,7 @@
     ln.ahead.copy(ahead);
     var done = ln.parts[0];
     if (done && done.geometry && RRS.mode !== "return") {
-      done.geometry.setPositions(rrFlat(rrBetween(ln, 0, Math.max(s, 1e-4))));
+      done.geometry.setPositions(rrFlat(rrBetween(ln, 0, Math.max(s, RRS.keep || 0, 1e-4))));
       done.computeLineDistances();
     }
     rrSplit(ln, s);
@@ -4554,9 +5382,9 @@
         mile: miles[i]
       };
     });
-    var nextId = null, best = Infinity, atId = null;
+    var nextId = null, best = Infinity, atId = null, sk = RRS.keep != null ? Math.max(s, RRS.keep) : s;
     list.forEach(function(w) {
-      if (w.mile > s + eps && w.mile < best) {
+      if (w.mile > sk + eps && w.mile < best) {
         best = w.mile;
         nextId = w.id;
       }
@@ -4565,6 +5393,14 @@
       }
     });
     var lastDone = null, lastMile = -1, runItem = null, lastSpot = null;
+    var holdId = null;
+    if (m === "pause" && atId) {
+      list.forEach(function(w) {
+        if (w.id === atId && w.mile >= s - span * 0.0001) {
+          holdId = w.id;
+        }
+      });
+    }
     list.forEach(function(w) {
       var item = rail.querySelector('[data-waypoint="' + w.id + '"]');
       if (!item) {
@@ -4573,11 +5409,11 @@
       var st;
       if (m === "done") {
         st = "done";
-      } else if (m === "inspect" && w.id === atId) {
+      } else if (m === "inspect" && w.id === atId || w.id === holdId) {
         st = "running";
-      } else if (w.mile <= s + eps) {
+      } else if (w.mile <= sk + eps) {
         st = "done";
-      } else if (w.id === nextId && m !== "return" && m !== "lost" && !(m === "inspect" && atId)) {
+      } else if (w.id === nextId && m !== "return" && m !== "lost" && !(m === "inspect" && atId) && !holdId) {
         st = "running";
       } else {
         st = "pending";
@@ -5151,7 +5987,7 @@
       }
       RRS.lane = ln.id;
       RRS.s = Math.max(0, Math.min(ln.total, s));
-      rrPlace(ln, RRS.s, RRS.mode === "return" ? -1 : 1);
+      rrPlace(ln, RRS.s, RRS.mode === "return" || RRS.back ? -1 : 1);
       rrPlanSoon();
       rrApply(ln);
       rrSyncRail(ln, RRS.s);
@@ -5164,11 +6000,21 @@
       RRS.mode = m;
       this.set(this.get());
     },
+    keep: function(v) {
+      RRS.keep = v == null ? null : v;
+      this.set(this.get());
+    },
+    back: function(on) {
+      RRS.back = !!on;
+      this.set(this.get());
+    },
     reset: function() {
       RRS.mode = "run";
       RRS.s = null;
       RRS.lane = null;
       RRS.at = performance.now();
+      RRS.keep = null;
+      RRS.back = false;
       rrMoved.splice(0).forEach(function(ln) {
         ln.rr.s = ln.rrHome;
         rrPlace(ln, ln.rr.s, 1);
@@ -5179,6 +6025,7 @@
         }
         if (botBox && botBox.getAttribute("data-rr") === "done" && onLane && !onLane.bot.ended) {
           botBox.setAttribute("data-rr", "run");
+          document.body.setAttribute("data-bot-rr", "run");
           document.dispatchEvent(new CustomEvent("aprism:rr-mode", {
             detail: {
               mode: "run"
@@ -5204,6 +6051,7 @@
     }
   };
   var rrDockBox = null, rrPulse = null, rrAlertId = null, rrNumBox = null, rrNumKey = "";
+  var V7PIN = document.body.classList.contains("ver-7");
   var rrPinBox = null, rrPinKey = "", rrBadge = {}, rrFadeSig = "", rrFadeT = 0;
   var rrOk = {}, rrToneWas = {}, RR_OK_MS = 1400;
   var RR_LABEL_ZOOM = 1.35, rrLabBox = null, rrLabKey = "";
@@ -5324,7 +6172,7 @@
       rrToneWas[w.id] = w.info.tone;
     });
     var key = wpSpots.map(function(w) {
-      return w.id + w.info.tone + (w.info.was ? "w" : "") + (rrOk[w.id] > now ? "k" : "") + (w.buried ? "b" : "") + (w.off ? "x" : "");
+      return w.id + w.info.tone + (w.info.was ? "w" + (w.info.prog || "") : "") + (rrOk[w.id] > now ? "k" : "") + (w.buried ? "b" : "") + (w.off ? "x" : "");
     }).join(",") + rrM(onLane) + light + blue;
     if (key !== rrPinKey || wpSpots.some(function(w) {
       return !w.pinEl;
@@ -5346,9 +6194,10 @@
         head.className = "rr-pin-head";
         head.setAttribute("data-n", String(w.no));
         if (ok) {
-          head.style.background = "#34C759";
-          head.style.borderColor = C.bg;
-          head.style.color = "#0A0F18";
+          head.style.background = C.bg;
+          head.style.borderColor = "#34C759";
+          head.style.color = light ? "#0E7258" : "#34C759";
+          el.style.setProperty("--pin", "#34C759");
           el.style.animationDelay = -Math.round(now - (rrOk[w.id] - RR_OK_MS)) + "ms";
         } else if (was && document.body.classList.contains("ver-7")) {
           head.style.background = light ? "#FFFFFF" : "#0A0F18";
@@ -5362,6 +6211,7 @@
           head.style.background = col;
           head.style.borderColor = "#FFFFFF";
           head.style.color = "#FFFFFF";
+          el.style.setProperty("--pin", "#FFFFFF");
         } else if (next) {
           head.style.background = "#FFFFFF";
           head.style.borderColor = col;
@@ -5389,6 +6239,20 @@
           head.style.color = light ? "#494E54" : "#E4E8EF";
         }
         el.appendChild(head);
+        if (was && w.info.prog) {
+          el.classList.add("is-prog", "is-prog-" + w.info.prog);
+          head.style.borderColor = head.style.background || "var(--ds-pin-prog-dim)";
+          if (w.info.prog === "work" || w.info.prog === "wait") {
+            var pg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            pg.setAttribute("class", "rr-pin-arc");
+            pg.setAttribute("aria-hidden", "true");
+            var pc = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            pc.setAttribute("pathLength", "3");
+            pg.appendChild(pc);
+            pg.style.setProperty("--arc", col);
+            head.appendChild(pg);
+          }
+        }
         if (w.off) {
           el.hidden = true;
         }
@@ -5411,6 +6275,10 @@
       if (vis) {
         put(w.pinEl, w.spot);
         rrPinEdge(w, pz);
+        if (V7PIN) {
+          var hb = onLane.here, atb = !!(hb && botBox && !botBox.hidden && (!onLane.floor || onLane.floor === "stair" || onLane.floor === floorNow) && Math.hypot(w.spot.x - hb.x, w.spot.z - hb.z) < dogSz() * HALO_R * 1.1);
+          w.pinEl.classList.toggle("is-atbot", atb);
+        }
         var quiet = w.pinEl.classList.contains("is-quiet"), hot = w.id === rrHotId;
         if (RR.thin === "on" && !w.pinEl.classList.contains("is-alert") && (!quiet || hot)) {
           var q = onCanvas(w.spot);
@@ -5439,7 +6307,7 @@
     });
   }
   function rrPinEdge(w, pz) {
-    var el = w.pinEl, q = onCanvas(w.spot), W = hit.clientWidth, H = hit.clientHeight, m = 4;
+    var el = w.pinEl, q = onCanvas(w.spot), W = boxes().W, H = boxes().H, m = 4;
     el.style.removeProperty("--hx");
     el.style.removeProperty("--stem");
     el.classList.remove("is-low");
@@ -5732,10 +6600,10 @@
     if (!spot) {
       return;
     }
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);
+    var sz = dogSz();
     mesh.position.set(spot.x, spot.y + span * 0.0005, spot.z);
     mesh.scale.setScalar(sz * HALO_R * 0.8 * alertRingG.size * 2);
-    mesh.material.opacity = rrReduce ? 1 : 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(performance.now() / 1600 * Math.PI * 2));
+    mesh.material.opacity = rrReduce || window.APRISM_LITE ? 1 : 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(performance.now() / 1600 * Math.PI * 2));
   }
   function rrDock() {
     var ln = onLane;
@@ -5848,7 +6716,7 @@
     if (!show) {
       return;
     }
-    var sz = DOG_PX * baseSize / (view.clientHeight || 1);
+    var sz = dogSz();
     mesh.position.set(ln.dock.x, ln.dock.y + span * 0.0005, ln.dock.z);
     mesh.scale.setScalar(sz * HALO_R * 1.35);
     var nx = ln.turns && ln.turns[1] ? ln.turns[1] : null;
@@ -6688,18 +7556,18 @@
           value: 0
         },
         uHole: {
-          value: new THREE.Vector4
+          value: [ new THREE.Vector4, new THREE.Vector4, new THREE.Vector4, new THREE.Vector4 ]
         }
       };
     }
     var u = stairHole[fid];
-    var hole = slab ? "if (uHoleOn > 0.5 && vMaskXZ.x > uHole.x && vMaskXZ.x < uHole.z && vMaskXZ.y > uHole.y && vMaskXZ.y < uHole.w) { discard; }\n" : "";
+    var hole = slab ? "for (int i = 0; i < 4; i++) { if (float(i) < uHoleOn && vMaskXZ.x > uHole[i].x && vMaskXZ.x < uHole[i].z && vMaskXZ.y > uHole[i].y && vMaskXZ.y < uHole[i].w) { discard; } }\n" : "";
     return function(shader) {
       Object.keys(u).forEach(function(k) {
         shader.uniforms[k] = u[k];
       });
       shader.vertexShader = "varying vec2 vMaskXZ;\n" + shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vMaskXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
-      shader.fragmentShader = "uniform float uHoleOn;\nuniform vec4 uHole;\nvarying vec2 vMaskXZ;\n" + shader.fragmentShader.replace("#include <premultiplied_alpha_fragment>", hole + "#include <premultiplied_alpha_fragment>");
+      shader.fragmentShader = "uniform float uHoleOn;\nuniform vec4 uHole[4];\nvarying vec2 vMaskXZ;\n" + shader.fragmentShader.replace("#include <premultiplied_alpha_fragment>", hole + "#include <premultiplied_alpha_fragment>");
     };
   }
   var stairLinks = [];
@@ -6911,12 +7779,15 @@
         });
       }
     });
+    var manyHoles = document.body.classList.contains("ver-7-1");
     stairLinks.forEach(function(link) {
       var u = stairHole[link.upper];
-      if (u) {
-        u.uHoleOn.value = 1;
-        u.uHole.value.set(link.rect[0], link.rect[1], link.rect[2], link.rect[3]);
+      if (!u) {
+        return;
       }
+      var i = manyHoles ? Math.min(u.uHoleOn.value, 3) : 0;
+      u.uHole.value[i].set(link.rect[0], link.rect[1], link.rect[2], link.rect[3]);
+      u.uHoleOn.value = manyHoles ? Math.min(u.uHoleOn.value + 1, 4) : 1;
     });
   }
   function stairTo(px, py) {
@@ -7163,7 +8034,7 @@
     return travDom;
   }
   function onCanvas(world) {
-    var v = view.getBoundingClientRect(), c = hit.getBoundingClientRect();
+    var R = boxes(), v = R.v, c = R.c;
     var a = world.clone().project(camera);
     return {
       x: (a.x * 0.5 + 0.5) * v.width + v.left - c.left,
@@ -7235,6 +8106,41 @@
       }, hold);
     }
   }
+  var STAIR_KEEP = document.body.classList.contains("ver-7-1");
+  function stairLow() {
+    if (!trav || trav.lowPart !== undefined) {
+      return trav && trav.lowPart;
+    }
+    trav.lowPart = null;
+    var S = trav.segs[1], objs = (trav.flight.items || []).map(function(it) {
+      return it.mesh;
+    }).filter(Boolean);
+    if (!S || !objs.length) {
+      return null;
+    }
+    var rc = new THREE.Raycaster, down = new THREE.Vector3(0, -1, 0), lift = span * 0.005, pts = [];
+    S.pts.forEach(function(q) {
+      rc.set(new THREE.Vector3(q.x, q.y + span, q.z), down);
+      var hit = rc.intersectObjects(objs, false)[0];
+      if (hit) {
+        pts.push(new THREE.Vector3(q.x, hit.point.y + lift, q.z));
+      }
+    });
+    if (pts.length < 2) {
+      return null;
+    }
+    pts.push(trav.segs[2].pts[0].clone());
+    var part = lanePart(pts, S.s0, trav.lane.bot, "stair-low"), blue = trav.lane.bot.left;
+    rrStyle(part.done, blue, 0.8, 2);
+    rrForm(part.done, true);
+    rrStyle(part.left, blue, rrAheadA(), 4);
+    rrForm(part.left, false);
+    part.done.visible = part.left.visible = false;
+    scene.add(part.done);
+    scene.add(part.left);
+    trav.lowPart = part;
+    return part;
+  }
   function travelSync() {
     if (!trav) {
       return;
@@ -7245,10 +8151,19 @@
     var both = trav.onStairs;
     trav.segs.forEach(function(part) {
       var stairOn = trav.phase === "walk" || trav.phase === "stair" || trav.phase === "dwell";
-      var on = tracked && (part.floor === "stair" ? stairOn : part.floor === floorNow);
+      var on = tracked && (part.floor === "stair" ? STAIR_KEEP ? floorNow === trav.up || stairOn && floorNow !== trav.low : stairOn : part.floor === floorNow);
       part.done.visible = on;
       part.left.visible = on;
     });
+    var sl = STAIR_KEEP && tracked && floorNow === trav.low ? stairLow() : null;
+    if (trav.lowPart) {
+      var slOn = !!sl;
+      trav.lowPart.done.visible = slOn;
+      trav.lowPart.left.visible = slOn;
+      if (slOn) {
+        showPart(trav.lowPart, trav.s);
+      }
+    }
     trav.fan.visible = tracked && (trav.floor === floorNow || trav.floor === "stair" || both);
     if (tracked) {
       wpMarks.forEach(function(m) {
@@ -7441,6 +8356,10 @@
     trav.lane.parts.forEach(function(p) {
       scene.remove(p);
     });
+    if (trav.lowPart) {
+      scene.remove(trav.lowPart.done);
+      scene.remove(trav.lowPart.left);
+    }
     lanes[CROSS_ID] = trav.backup;
     if (travDom) {
       travDom.pill.hidden = travDom.badge.hidden = travDom.chip.hidden = true;
@@ -7654,6 +8573,15 @@
         }
       }
     });
+    if (TWIN && TWIN.block && fid === TWIN.floor) {
+      TWIN.block.forEach(function(b) {
+        for (var rr = Math.max(0, Math.floor(b[1] / r)); rr <= Math.min(ch - 1, Math.floor(b[3] / r)); rr += 1) {
+          for (var cc = Math.max(0, Math.floor(b[0] / r)); cc <= Math.min(cw - 1, Math.floor(b[2] / r)); cc += 1) {
+            solid[rr * cw + cc] = 1;
+          }
+        }
+      });
+    }
     for (var c = 0; c < cw; c += 1) {
       solid[c] = 1;
       solid[(ch - 1) * cw + c] = 1;
@@ -7753,10 +8681,45 @@
     return [ i0, j0 ];
   }
   var DIRS = [ [ 1, 0 ], [ 1, 1 ], [ 0, 1 ], [ -1, 1 ], [ -1, 0 ], [ -1, -1 ], [ 0, -1 ], [ 1, -1 ] ];
+  var AS = {
+    size: 0,
+    cost: null,
+    from: null,
+    stamp: null,
+    gen: 0
+  };
+  function freeGrid(nav, need) {
+    var memo = nav.freeBy || (nav.freeBy = {});
+    if (memo[need]) {
+      return memo[need];
+    }
+    var ni = nav.ni, nj = nav.nj, fg = new Uint8Array(ni * nj);
+    for (var j = 0; j < nj; j += 1) {
+      for (var i = 0; i < ni; i += 1) {
+        fg[j * ni + i] = clearAt(nav, i, j) >= need ? 1 : 0;
+      }
+    }
+    return memo[need] = fg;
+  }
   function astar(nav, s, g, need) {
     var ni = nav.ni, nj = nav.nj, N = ni * nj;
-    var cost = new Float32Array(N * 9).fill(Infinity);
-    var from = new Int32Array(N * 9).fill(-1);
+    if (AS.size < N * 9) {
+      AS.size = N * 9;
+      AS.cost = new Float32Array(AS.size);
+      AS.from = new Int32Array(AS.size);
+      AS.stamp = new Uint32Array(AS.size);
+      AS.gen = 0;
+    }
+    AS.gen += 1;
+    if (AS.gen === 0xffffffff) {
+      AS.stamp.fill(0);
+      AS.gen = 1;
+    }
+    var cost = AS.cost, from = AS.from, stamp = AS.stamp, gen = AS.gen;
+    function costOf(st) {
+      return stamp[st] === gen ? cost[st] : Infinity;
+    }
+    var fg = freeGrid(nav, need);
     var heapF = [], heapS = [];
     function push(f, st) {
       heapF.push(f);
@@ -7809,11 +8772,13 @@
       return NAV.cell * (Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy));
     }
     var free = function(i, j) {
-      return i >= 0 && j >= 0 && i < ni && j < nj && clearAt(nav, i, j) >= need;
+      return i >= 0 && j >= 0 && i < ni && j < nj && fg[j * ni + i] === 1;
     };
     var TURN = [ 0, NAV.turn45, NAV.turn90, NAV.turn135, Infinity ];
     var st0 = (s[1] * ni + s[0]) * 9 + 8;
     cost[st0] = 0;
+    from[st0] = -1;
+    stamp[st0] = gen;
     push(h(s[0], s[1]), st0);
     var goal = -1, guard = 0;
     while (heapF.length && guard < 4e6) {
@@ -7843,9 +8808,10 @@
         }
         var nst = (jj * ni + ii) * 9 + k;
         var nc = base + NAV.cell * (k & 1 ? Math.SQRT2 : 1) + turn;
-        if (nc < cost[nst]) {
+        if (nc < costOf(nst)) {
           cost[nst] = nc;
           from[nst] = st;
+          stamp[nst] = gen;
           push(nc + h(ii, jj), nst);
         }
       }
@@ -7876,7 +8842,7 @@
     out.push(nodes[nodes.length - 1]);
     return out;
   }
-  var ROUTE_MEMO = "aprism-v6-route|" + (window.APRISM_MAP_GLB ? window.APRISM_MAP_GLB.length : 0) + "|" + JSON.stringify(NAV) + "|";
+  var ROUTE_MEMO = "aprism-v6-route|" + (window.APRISM_MAP_GLB ? window.APRISM_MAP_GLB.length : 0) + "|" + JSON.stringify(NAV) + "|" + (TWIN && TWIN.block ? JSON.stringify(TWIN.block) + "|" : "");
   function planChain(fid, pts, closed, names) {
     var key = ROUTE_MEMO + fid + "|" + (closed ? 1 : 0) + "|" + pts.map(function(P) {
       return P.X.toFixed(3) + "," + P.Y.toFixed(3);
@@ -7968,7 +8934,7 @@
     for (var n = 1; n <= count; n += 1) {
       names.push("WP-" + ("0" + n).slice(-2));
     }
-    var wps = ROBOT_WPS[id];
+    var wps = ROBOT_WPS[id] || TWIN && TWIN.wps && TWIN.wps[bot.name] || null;
     if (!wps) {
       var seed = planChain(fid, [ dock ].concat(bot.stops.map(frac)), true, null);
       var mi = [ 0 ];
@@ -8540,6 +9506,7 @@
     HALO_TINT.alert = HALO_TINT.estop = hx("halo-alert", HALO_TINT.alert);
     HALO_TINT["return"] = hx("halo-return", HALO_TINT["return"]);
     HALO_PAUSE = HALO_TINT.pause = hx("halo-pause", HALO_PAUSE);
+    HALO_TINT.wait = hx("halo-wait", HALO_TINT.wait);
     HALO_TRACK = css(hx("halo-track", 0x1f3328));
     MAP3D_HOME = hx("home", MAP3D_HOME);
     probe.remove();
@@ -8636,15 +9603,42 @@
     fitV = across(upOnGround, fitSize);
     fitBase();
     camera = new THREE.PerspectiveCamera(10, 1, 1, span * 40);
-    renderer = new THREE.WebGLRenderer({
+    var PERF = window.APRISM_PERF || {};
+    var glOpts = {
       canvas: canvas,
       antialias: true,
-      alpha: true,
+      alpha: !PERF.opaque,
+      powerPreference: PERF.power ? "high-performance" : "default",
       preserveDrawingBuffer: canvas.hasAttribute("data-map-keep")
-    });
-    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, THEMED ? 2 : 1), 2));
-    renderer.setClearAlpha(0);
-    renderer.shadowMap.enabled = true;
+    };
+    if (PERF.opaque) {
+      glOpts.context = canvas.getContext("webgl2", {
+        alpha: false,
+        antialias: true,
+        depth: true,
+        stencil: true,
+        powerPreference: glOpts.powerPreference,
+        preserveDrawingBuffer: glOpts.preserveDrawingBuffer
+      });
+    }
+    renderer = new THREE.WebGLRenderer(glOpts);
+    if (PERF.opaque) {
+      var bgEl = view, bgC = "";
+      while (bgEl && bgEl !== document.documentElement) {
+        bgC = getComputedStyle(bgEl).backgroundColor;
+        if (bgC && bgC !== "transparent" && !/rgba\(.*,\s*0\)$/.test(bgC)) {
+          break;
+        }
+        bgC = "";
+        bgEl = bgEl.parentElement;
+      }
+      renderer.setClearColor(new THREE.Color(bgC || getComputedStyle(document.body).backgroundColor || "#070a10"), 1);
+    }
+    renderer.setPixelRatio(window.APRISM_LITE ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, THEMED ? 2 : 1), 2));
+    if (!PERF.opaque) {
+      renderer.setClearAlpha(0);
+    }
+    renderer.shadowMap.enabled = !window.APRISM_LITE;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -8659,6 +9653,7 @@
     cam.near = span * 0.2;
     cam.far = span * 4;
     cam.updateProjectionMatrix();
+    var twinOut = twinSlot();
     if (window.APRISM_MAP_FX) {
       fx = window.APRISM_MAP_FX;
       fx.init({
@@ -8668,9 +9663,11 @@
         camera: camera,
         view: view,
         key: key,
-        meshes: meshes,
+        meshes: twinOut ? meshes.filter(function(it) {
+          return !twinOut.has(it);
+        }) : meshes,
         span: span,
-        box: box,
+        box: TWIN && TWIN.liftMap ? (new THREE.Box3).setFromObject(model) : box,
         isLight: isLight,
         redraw: frame
       });
@@ -8712,6 +9709,7 @@
         return r;
       };
     })();
+    GltfCls = mods[1].GLTFLoader;
     var loader = new mods[1].GLTFLoader;
     loader.parse(decode(window.APRISM_MAP_GLB), "", function(gltf) {
       start(mods[0], mods[2], gltf);

@@ -1,15 +1,24 @@
 <!DOCTYPE html>
 
-<html lang="ko" data-theme="dark" data-delta="glass" data-glow="top">
+<html lang="ko" data-vt-nav data-theme="dark" data-delta="glass" data-glow="top">
 <head>
+  
+  <script>/* [트윈 맵] 트윈 색감 그대로 — 지도 효과의 빛 번짐, 비네트, 주변 반사를 끄고 노출 1(map-fx-v6.js 가 주소의 fxset 을 읽음) */
+    if (!/[?&]fxset=/.test(location.search)) { history.replaceState(null, "", location.pathname + (location.search ? location.search + "&" : "?") + "fxset=bloom:0,vignette:0,env:0,exposure:1" + location.hash); }</script>
   <meta charset="UTF-8" />
   
-  <script src="../assets/js/demo-base-v7.js?v=ee53bd21"></script>
-  <script src="../assets/js/v7.js?v=da9a63a9"></script>
+  <script>
+    /* [12/08] 로봇 응답 실험실(lab-robot-ask-v7)에서 고친 경로와 지도-로봇 비율만 가져옴(설비 모델은 뺌, 디자이너)
+     *   wps = Robot 01 웨이포인트 고정, block = 경로가 피해 가는 자리(실험실 설비 자리, 경로 모양을 같게), mapScale 3 + liftMap = 지도를 실제 로봇 크기에 맞춰 키움,
+     *   realRobot = 확대하면 로봇 실제 크기, fanReachM = 시야 4 m, cutH = 벽 단면 3 m */
+    window.APRISM_TWIN_SLOT = { floor: "B4", room3d: { glb: "../assets/twin-v8/room/room-map.glb", real: "../assets/twin-v8/room/", at: [20.45, 57.2], tone: 0, hide: ["B4-보일러-1_z", "B4-제어반-3_z", "B4-펌프-1_z", "B4_crate_28_10", "B4_crate_28_11", "B4_crate_29_5", "B4-냉각수탱크-1_eq", "B4-냉각수탱크-1_eqDark"], lift: [{ name: "B4_floor_paint_32", x: 1.4, y: -0.5, Y: 1.2 }], pick: { from: [14, 47, 34, 56], move: [6.2, 0.8] }, railCut: [36, 43, 54.5, 70.6], floor: { zone: [14.7, 41.4, 56.6, 77.4], bake: [14.7, 41.2, 56.8, 77.65], clean: [24, 40.2, 30, 41.6], erase: [[13.2, 46.4, 34.8, 57], [18, 62.2, 30, 70.4]], copy: [{ from: [23.5, 57, 28.6, 59], to: [13.2, 57, 18.3, 59] }, { from: [16.7, 62.2, 17.9, 70.4], to: [18, 62.2, 20.4, 70.4] }], eraseAo: [[38, 44.9, 53.8, 69.8], [13.2, 47, 38, 57], [17.6, 61, 36.4, 67]], pads: [[20.4, 48.9, 38.8, 57.2], [20.4, 62, 38.8, 67.1], [42.3, 47.5, 51.2, 69]], names: [["펌프", 19.9, 52.4], ["보일러", 19.9, 65], ["냉각수 탱크", 46, 73]] } }, detour: [{ from: [53.5, 66], to: [40.5, 64.5], via: [[53.5, 71], [40.5, 71]] }], block: /[?&]room=old/.test(location.search) ? [[14.4, 46.6, 18.4, 55.5], [19.3, 47.8, 22.7, 55.2], [23.9, 48.6, 29.3, 55.6], [29.2, 49.2, 33.6, 55.2], [19.4, 62.5, 28.6, 68.0]] : [[20.4, 48.9, 38.8, 57.2], [20.4, 62.0, 38.8, 67.1], [42.2, 47.4, 51.2, 69.1]], wps: { "Robot 01": [[25.5, 40], [8, 40.5], [3.5, 25], [3.5, 17], [3.5, 34.5], [7.5, 51], [17.5, 59], [33.5, 59], [17, 63], [11, 78], [11, 96], [18, 107], [36, 107], [40, 107], [22, 107], [10.5, 97], [10.5, 79], [10.5, 61], [10.5, 43], [25.5, 40]] }, mapScale: 3, dropMat: ["bollard"], liftMap: true, realRobot: true, fanReachM: 4, cutH: 3, mapGlb: "../assets/twin-v8/map.glb", mapTone: 1, twinLight: true };
+  </script>
+  <script src="../assets/js/demo-base-v7.js?v=0bf7c168"></script>
+  <script src="../assets/js/v7.js?v=57bb4e76"></script>
   
-  <script src="../assets/js/alert-data-v7.js?v=34239894"></script>
+  <script src="../assets/js/alert-data-v7.js?v=1dd4951d"></script><script src="../assets/js/req-contact-v7.js?v=429fdbc2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delta 챗봇형, v7, 통합 관제 메인 — APRISM</title>
+  <title>v8 통합 관제 메인 — APRISM</title>
   <meta name="description" content="v2.2 — 화면 전체가 미션 하나를 본다. 최신 알림 · 로봇 패널 · 지도 층이 상단 미션 고르기를 따른다" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,22 +36,23 @@
   <link rel="stylesheet" href="../assets/css/tokens.css?v=22bec66d" />
   <link rel="stylesheet" href="../assets/css/app-shell.css?v=bfed5c13" />
   <link rel="stylesheet" href="../assets/css/map-overlays.css?v=70275a94" />
-  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=87bf1d03" />
-  <link rel="stylesheet" href="../assets/css/text-parts.css?v=d6fa4e15" />
+  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=f901f17c" />
+  <link rel="stylesheet" href="../assets/css/text-parts.css?v=5a0ef2b4" />
   <link rel="stylesheet" href="../assets/css/monitor.css?v=777b69a4" />
-  <link rel="stylesheet" href="../assets/css/palette-neutral.css?v=5195d725" />
+  <link rel="stylesheet" href="../assets/css/palette-neutral.css?v=54f6df91" />
   <link rel="stylesheet" href="../assets/css/delta-v3.css?v=8039c4fd" />
   
   <link rel="stylesheet" href="../assets/css/v3.css?v=ce9ec033" />
   
-  <link rel="stylesheet" href="../assets/css/v5.css?v=4a552ac8" />
+  <link rel="stylesheet" href="../assets/css/v5.css?v=1d98a2cf" />
   
-  <link rel="stylesheet" href="../assets/css/v6.css?v=aa7991ac" />
-  <link rel="stylesheet" href="../assets/css/v7.css?v=f9aaece5" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=769e6c3d" />
-  <script src="../assets/js/ds-v7.js?v=3e78334f"></script>
+  <link rel="stylesheet" href="../assets/css/v6.css?v=f8c6daf7" />
+  <link rel="stylesheet" href="../assets/css/v7.css?v=d0e1af47" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=923a421c" />
+  <script src="../assets/js/ds-v7.js?v=716352d1"></script>
   
-  <link rel="stylesheet" href="../assets/css/route-rules.css?v=21b76f94" />
+  <link rel="stylesheet" href="../assets/css/route-rules.css?v=7431cde8" />
+  <link rel="stylesheet" href="../assets/css/robot-ask-lab-v7.css?v=445d2999" />   
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -57,12 +67,19 @@
     h1, h2, h3, p { margin: 0; }
 </style>
   
+  <style>body.ver-7 [data-map-robot][aria-pressed="true"] { color: var(--status-info-icon); }</style>   
   <style>@view-transition { navigation: auto; }</style>
-  <script src="../assets/js/rail-flow-v6.js?v=f80ef85d"></script>
-  <script src="../assets/js/morph-v6.js?v=4a357dfd"></script>
+  <script src="../assets/js/rail-flow-v6.js?v=056c9b37"></script>
+  <script src="../assets/js/morph-v6.js?v=4321fe9b"></script>
+  <style>
+    :root { --ic-view-top: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2.5L20.5 7.25L12 12L3.5 7.25Z' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M3.5 11V16.75L12 21.5L20.5 16.75V11M12 16V21.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .map-tools-sep { display: block; align-self: center; width: 20px; height: 1px; flex: none; background: var(--border-divider); }
+    .map-tools-sep[hidden] { display: none; }
+    html body.ver-7 .ds-maptools .icon-button[aria-pressed="true"] { color: var(--status-info-icon) !important; }
+</style>
 </head>
 
-<body class="v2 v3 v2-2 ver-3 ver-5 ver-6 ver-7 d3-chat" data-level="critical" data-delta-copy="brief" data-mission-scope data-route-rules>
+<body class="v2 v3 v2-2 ver-3 ver-5 ver-6 ver-7 ver-7-1 ver-7-2 ver-8" data-level="critical" data-delta-copy="brief" data-mission-scope data-route-rules>
 
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -255,10 +272,10 @@
           <section class="ah-sec done-sec" aria-labelledby="done-title" data-done-sec>
             <div class="done-head" data-done-head>
               
-              <h3 class="t-title-2" id="done-title">조치 요청된 알림</h3>
+              <h3 class="t-title-2" id="done-title">조치 완료된 알림</h3>
               <span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num" data-done-count>0건</span></span>
               <button type="button" class="done-fold" data-done-fold
-                      aria-expanded="true" aria-controls="done-box" aria-label="조치 요청된 알림 접기">
+                      aria-expanded="true" aria-controls="done-box" aria-label="조치 완료된 알림 접기">
                 <span class="i i-16" aria-hidden="true" style="--i:var(--ic-chevron-down)"></span>
               </button>
             </div>
@@ -360,18 +377,15 @@
                   <span class="i i-20" style="--i:var(--ic-zoom-out)"></span>
                 </button>
                 
-                <button type="button" class="icon-button" data-map-robot aria-label="로봇 위치로" title="로봇 위치로">
-                  <span class="i i-20" style="--i:var(--ic-robot-locate)"></span>
-                </button>
+                <span class="map-tools-sep" role="separator"></span>
                 <button type="button" class="icon-button" data-map-track aria-label="전체 보기" title="전체 보기">
                   <span class="i i-20" style="--i:var(--ic-fit-screen)"></span>
                 </button>
-                
-                <button type="button" class="icon-button map-dim" data-map-top data-map-dim aria-label="2D로 보기" title="2D로 보기" aria-pressed="false">
-                  <span class="map-dim-txt t-label-1">2D</span>
+                <button type="button" class="icon-button map-dim" data-map-over aria-label="위에서 보기" title="위에서 보기" aria-pressed="false">
+                  <span class="i i-20" style="--i:var(--ic-view-top)"></span>
                 </button>
-                <button type="button" class="icon-button map-dim" data-map-3d aria-label="3D로 보기" title="3D로 보기" aria-pressed="true">
-                  <span class="map-dim-txt t-label-1">3D</span>
+                <button type="button" class="icon-button" data-map-robot aria-label="로봇 시점" title="로봇 시점" aria-pressed="false">
+                  <span class="i i-20" style="--i:var(--ic-robot-locate)"></span>
                 </button>
                 </div>
                 <div class="map-tools-box is-floors">
@@ -452,8 +466,8 @@
                       </div>
                       <div class="ma-memo" data-ma-memo>
                         <div class="ma-memo-row">
-                          <span class="t-label-2" id="ma-memo-label">메모 (선택)</span>
-                          <button type="button" class="icon-button is-xs" data-ma-memo-btn aria-expanded="false" aria-controls="ma-memo-field" aria-label="메모 펼치기">
+                          <span class="t-label-2" id="ma-memo-label">전할 말 (선택)</span>
+                          <button type="button" class="icon-button is-xs" data-ma-memo-btn aria-expanded="false" aria-controls="ma-memo-field" aria-label="전할 말 펼치기">
                             <span class="i i-16" style="--i:var(--ic-chevron-down)" aria-hidden="true"></span>
                           </button>
                         </div>
@@ -1038,7 +1052,7 @@
               <div class="rd-body">
 
                 <div class="rd-cam">
-                  <span class="rd-live"><span class="rd-live-dot" aria-hidden="true"></span>LIVE, 카메라</span>
+                  <span class="rd-live ds-badge is-onmap is-strong ds-i-dot is-live">라이브</span>
                 </div>
 
                 <div class="inline-notice ds-notice is-warning" data-rd-notice hidden role="status">
@@ -1084,7 +1098,7 @@
 
     <div class="modal-head">
       <div class="modal-titles">
-        <h2 class="t-heading-3" id="m-estop-title"><span data-modal-robot data-base="robot.r01">Robot 01</span><span data-modal-particle>을</span> 중지하시겠습니까?</h2>
+        <h2 class="t-heading-3" id="m-estop-title"><span data-modal-robot data-base="robot.r01">Robot 01</span><span data-modal-particle>을</span> 긴급정지할까요?</h2>
       </div>
       <button type="button" class="icon-button modal-close" data-modal-dismiss aria-label="닫기">
         <span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span>
@@ -1092,7 +1106,7 @@
     </div>
 
     <div class="modal-body" id="m-estop-desc">
-      <p class="t-body-2 modal-desc-1">긴급중지시 로봇의 즉시 모터 전원이 차단됩니다. 미션 재개시 시스템 관리자의 로봇 자세 / 안전 점검 확인이 필요합니다.</p>
+      <p class="t-body-2 modal-desc-1">로봇 모터 전원이 바로 끊겨요. 미션을 다시 시작하려면 시스템 관리자가 로봇 자세와 안전을 점검해야 해요.</p>
     </div>
 
     <div class="modal-foot">
@@ -1109,7 +1123,7 @@
 
     <div class="modal-head">
       <div class="modal-titles">
-        <h2 class="t-heading-3" id="m-recall-title">로봇 <span data-modal-robot>R-01</span>을 자동복귀 하시겠습니까?</h2>
+        <h2 class="t-heading-3" id="m-recall-title"><span data-modal-robot>R-01</span><span data-modal-particle>을</span> 자동복귀할까요?</h2>
       </div>
       <button type="button" class="icon-button modal-close" data-modal-dismiss aria-label="닫기">
         <span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span>
@@ -1117,7 +1131,7 @@
     </div>
 
     <div class="modal-body" id="m-recall-desc">
-      <p class="t-body-2 modal-desc-1">확인 시 진행 중인 미션이 즉시 중단되고 로봇이 시작지점(도킹 스테이션)으로 복귀합니다. 복귀 중에는 자동복귀 버튼이 비활성화됩니다.</p>
+      <p class="t-body-2 modal-desc-1">진행 중인 미션을 바로 멈추고 로봇이 도크로 돌아가요. 돌아가는 동안에는 자동복귀 버튼을 쓸 수 없어요.</p>
     </div>
 
     <div class="modal-foot">
@@ -1134,7 +1148,7 @@
     <div class="modal-head">
       <div class="modal-titles is-stacked">
         <h2 class="t-heading-3" id="m-robots-title">로봇 선택</h2>
-        <p class="t-body-2 modal-sub">연결된 로봇 11대, 이름으로 검색해 선택합니다</p>
+        <p class="t-body-2 modal-sub">연결된 로봇 11대, 이름이나 상태로 찾아 골라요</p>
       </div>
       <button type="button" class="icon-button modal-close" data-modal-dismiss aria-label="닫기">
         <span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span>
@@ -1565,38 +1579,42 @@
   </div>
 </div>
 
-<script src="../assets/js/delta-form.js?v=808b7941"></script>
-<script src="../assets/js/theme.js?v=52be0b2d"></script>
-<script src="../assets/js/prism-orb.js?v=1f3a1fc8"></script>
-<script src="../assets/js/screen.js?v=b179a300"></script>
-<script src="../assets/js/map-model.js?v=34aadd3f"></script>
+<script src="../assets/js/delta-form.js?v=1efa7f63"></script>
+<script src="../assets/js/theme.js?v=8dcdd9d2"></script>
+<script src="../assets/js/prism-orb.js?v=f0aefd34"></script>
+<script src="../assets/js/screen.js?v=80a573a4"></script>
+<script src="../assets/js/map-model.js?v=98d68a22"></script>
 
-<script src="../assets/js/map-fx-v6.js?v=a38a3483"></script>
-<script src="../assets/js/mini-routes.js?v=e59a0105"></script>
-<script src="../assets/js/mini-plan.js?v=1da26d49"></script>
-<script src="../assets/js/map-v6.js?v=a98da1ae"></script>
-<script src="../assets/js/count-up-v7.js?v=f178217c"></script>
+<script src="../assets/twin-v8/map-fx-twin.js?v=5987e0ff"></script>
+<script src="../assets/js/mini-routes.js?v=5caa2399"></script>
+<script src="../assets/js/mini-plan.js?v=105c6ac9"></script>
+<script src="../assets/twin-v8/map-v6-twin.js?v=869eb696"></script>
+<script src="../assets/js/count-up-v7.js?v=e1640692"></script>
 
-<script src="../assets/js/robot-spot.js?v=5772acc1"></script>
-<script src="../assets/js/robot-2d.js?v=326b1cd8"></script>
-<script src="../assets/js/ah-sort.js?v=30e6bdad"></script>
-<script src="../assets/js/alert-text-v6.js?v=8816ceed"></script>
-<script src="../assets/js/verdict-v6.js?v=8df13f94"></script>
-<script src="../assets/js/monitor.js?v=921900d6"></script>
-<script src="../assets/js/mission-scope.js?v=8cc7e215"></script>
+<script src="../assets/js/robot-spot.js?v=ac755b2c"></script>
 
-<script src="../assets/js/mission-tabs-v6.js?v=5bd076db"></script>
-<script src="../assets/js/mission-done-v6.js?v=2e4d200f"></script>
-<script src="../assets/js/delta-pulse.js?v=6dc5b2de"></script>
-<script src="../assets/js/delta-answer-v6.js?v=3c13c6db"></script>
-<script src="../assets/js/delta-chat.js?v=c8b17e04"></script>
-<script src="../assets/js/delta-v3.js?v=7a78c578"></script>
-<script src="../assets/js/delta-resize.js?v=d7529b14"></script>
-<script src="../assets/js/ma-insight-v7.js?v=5261667b"></script>
-<script src="../assets/js/delta-chatbot-v7.js?v=e384b368"></script>
-<script src="../assets/js/grid-overlay.js?v=11492724"></script>
-<script src="../assets/js/v3-panel.js?v=8bcae51e"></script>
+<script src="../assets/twin-v8/robot-motion.js?v=5f7cdefd"></script>
+<script src="../assets/twin-v8/robot-opus-map.js?v=27d92937"></script>
+<script src="../assets/twin-v8/prism-marker.js?v=4c5d6450"></script>
+<script src="../assets/js/robot-2d.js?v=a1ecbe5f"></script>
+<script src="../assets/js/ah-sort.js?v=db330198"></script>
+<script src="../assets/js/alert-text-v6.js?v=30392706"></script>
+<script src="../assets/js/verdict-v6.js?v=0e4eaaf8"></script>
+<script src="../assets/js/monitor.js?v=0bde762a"></script>
+<script src="../assets/js/mission-scope.js?v=39a9d350"></script>
 
-<script src="../assets/js/route-sim.js?v=56edcc2d"></script>
+<script src="../assets/js/mission-tabs-v6.js?v=a8191672"></script>
+<script src="../assets/js/mission-done-v6.js?v=7c646cf7"></script>
+<script src="../assets/js/delta-pulse.js?v=ce2c555e"></script>
+<script src="../assets/js/delta-answer-v6.js?v=130c800f"></script>
+<script src="../assets/js/delta-chat.js?v=7c53b8b9"></script>
+<script src="../assets/js/delta-v3.js?v=d22036ee"></script>
+<script src="../assets/js/delta-resize.js?v=919a8ad0"></script>
+<script src="../assets/js/grid-overlay.js?v=e7506005"></script>
+<script src="../assets/js/v3-panel.js?v=ee21e7bc"></script>
+
+<script src="../assets/js/route-sim.js?v=acdbebb8"></script>
+<script src="../assets/js/report-modal-v7.js?v=542032f1"></script>
+<script src="../assets/js/robot-ask-lab-v7.js?v=7e468971"></script>
 </body>
 </html>

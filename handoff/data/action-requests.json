@@ -2,28 +2,121 @@
   "_note": "시안 견본 — 정의서 공통-03 꼴. 실제 값은 서버가 보냄",
   "items": [
     {
-      "alertId": "A-1",
+      "alertId": "A-5",
       "actions": [
-        "계기 교정 요청"
+        "진동 정밀 측정 요청"
       ],
       "memo": "",
       "requester": {
         "name": "(로그인한 관제사 이름)",
         "role": "관제사"
       },
-      "recipient": {
-        "team": "계측팀",
-        "contact": "내선 2420"
-      },
-      "requestedAt": "2026-11-02T10:24:10+09:00",
-      "stage": "wait",
-      "stageHistory": [
+      "requestedAt": "2026-11-02T10:15:10+09:00",
+      "stage": "work",
+      "contacts": [
         {
-          "stage": "wait",
-          "at": "2026-11-02T10:24:10+09:00"
+          "action": "진동 정밀 측정 요청",
+          "recipient": {
+            "team": "설비팀",
+            "contact": "내선 2310"
+          },
+          "channel": "extension",
+          "status": "delivered",
+          "at": "2026-11-02T10:16:00+09:00",
+          "receivedBy": "김현우 설비팀",
+          "failReason": null
         }
       ],
-      "result": null
+      "stageHistory": [
+        {
+          "stage": "contact",
+          "at": "2026-11-02T10:15:10+09:00"
+        },
+        {
+          "stage": "work",
+          "at": "2026-11-02T10:17:00+09:00"
+        }
+      ],
+      "result": null,
+      "history": [
+        {
+          "at": "2026-11-02T10:15:00+09:00",
+          "text": "조치 요청, 연락 1곳"
+        },
+        {
+          "at": "2026-11-02T10:16:00+09:00",
+          "text": "진동 정밀 측정 요청 전달함, 김현우 설비팀"
+        },
+        {
+          "at": "2026-11-02T10:17:00+09:00",
+          "text": "연락 끝, 현장 조치 중"
+        }
+      ]
+    },
+    {
+      "alertId": "A-6",
+      "actions": [
+        "부하 감소 요청"
+      ],
+      "memo": "",
+      "requester": {
+        "name": "(로그인한 관제사 이름)",
+        "role": "관제사"
+      },
+      "requestedAt": "2026-11-02T10:14:40+09:00",
+      "stage": "done",
+      "contacts": [
+        {
+          "action": "부하 감소 요청",
+          "recipient": {
+            "team": "운전원",
+            "contact": "내선 2201"
+          },
+          "channel": "extension",
+          "status": "delivered",
+          "at": "2026-11-02T10:15:00+09:00",
+          "receivedBy": "오승현 운전원",
+          "failReason": null
+        }
+      ],
+      "stageHistory": [
+        {
+          "stage": "contact",
+          "at": "2026-11-02T10:14:40+09:00"
+        },
+        {
+          "stage": "work",
+          "at": "2026-11-02T10:16:00+09:00"
+        },
+        {
+          "stage": "done",
+          "at": "2026-11-02T10:18:00+09:00"
+        }
+      ],
+      "result": {
+        "type": "repaired",
+        "label": "수리함",
+        "note": "",
+        "confirmedAt": "2026-11-02T10:18:00+09:00"
+      },
+      "history": [
+        {
+          "at": "2026-11-02T10:14:00+09:00",
+          "text": "조치 요청, 연락 1곳"
+        },
+        {
+          "at": "2026-11-02T10:15:00+09:00",
+          "text": "부하 감소 요청 전달함, 오승현 운전원"
+        },
+        {
+          "at": "2026-11-02T10:16:00+09:00",
+          "text": "연락 끝, 현장 조치 중"
+        },
+        {
+          "at": "2026-11-02T10:18:00+09:00",
+          "text": "조치 완료 확인, 수리함"
+        }
+      ]
     }
   ]
 }

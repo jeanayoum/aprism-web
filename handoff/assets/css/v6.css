@@ -162,7 +162,7 @@ body.ver-6 .sb-tab.is-on::after {
     radial-gradient(circle at 100% 0, transparent 7.5px, var(--sb-tab-on) 8px) right bottom / 8px 8px no-repeat;
 }
 
-body.ver-6:has(.sb-tab.is-on:first-child) .content-surface { border-top-left-radius: 0; }
+body.ver-6[data-first-tab-on] .content-surface { border-top-left-radius: 0; }
 body.ver-6 .sb-tabs { padding-left: 0; }
 
 body.ver-6 .sb-tab.is-on:first-child { border-top-left-radius: 8px; }
@@ -273,7 +273,7 @@ body.ver-6 .sfx-row.warn b { color: var(--status-warning-text); }
 body.ver-6 .sfx-dot { display: inline-block; width: 8px; height: 8px; margin: 0 var(--space-4); border-radius: 50%; background-color: var(--text-tertiary); }
 body.ver-6 .sfx-row.zero b { color: var(--text-disabled); font-weight: 400; }
 
-body.ver-6:has(.sb-tab.is-on:first-child) .sf { border-top-left-radius: 0; }
+body.ver-6[data-first-tab-on] .sf { border-top-left-radius: 0; }
 
 body.ver-6 .sf .ewrap, body.ver-6 .sf .mtbw { border: 0; border-radius: 0; }
 
@@ -1376,11 +1376,11 @@ body.ver-6 .map-bot .rr-pause > svg { display: none !important; }
 
 body.ver-6 .rr-dock { display: none !important; }
 
-body.ver-6 .map-bot .rr-pause-go { left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border: 0; border-radius: calc(6px * var(--bot-zoom, 1)); background: #ffb020; box-shadow: 0 0 calc(10px * var(--bot-zoom, 1)) rgba(255, 176, 32, .55); }
+body.ver-6 .map-bot .rr-pause-go { left: 50%; top: calc(50% - 50px * var(--bot-zoom, 1)); width: calc(22px * var(--bot-zoom, 1)); height: calc(22px * var(--bot-zoom, 1)); border: 0; border-radius: calc(var(--radius-control, 4px) * var(--bot-zoom, 1));    background: #ffb020; box-shadow: 0 0 calc(10px * var(--bot-zoom, 1)) rgba(255, 176, 32, .55); }
 body.ver-6 .map-bot .rr-pause-go svg { display: none; }
 body.ver-6 .map-bot .rr-pause-go::before { content: ""; width: 44%; height: 50%; background: linear-gradient(to right, #1a1300 0 34%, transparent 34% 66%, #1a1300 66% 100%); }
 
-body.ver-6:has(.map-bot[data-rr="lost"]) .robot-strip .robot-card[aria-pressed="true"] .robot-thumb { opacity: .4; }
+body.ver-6[data-bot-rr="lost"] .robot-strip .robot-card[aria-pressed="true"] .robot-thumb { opacity: .4; }
 
 body.ver-6 [data-md-again] { display: none !important; }
 
@@ -1392,10 +1392,10 @@ body.ver-6 .rr-pin.is-ok { animation: rr-ok-pop 1.4s ease-out forwards; }
 @keyframes rr-ok-pop { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.15); } 30% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { body.ver-6 .rr-pin.is-ok { animation-duration: .01s; } }
 
-body.ver-6:has(.map-bot[data-rr="lost"]) .robot-strip .robot-card[aria-pressed="true"] .robot-thumb * { animation-play-state: paused !important; }
-body.ver-6:has(.map-bot[data-rr="lost"]) .progress-bar .progress-fill { background-color: var(--color-gray-450, #9ea8bb); }
-body.ver-6:has(.map-bot[data-rr="lost"]) .progress-bar .progress-knob { background-color: var(--color-gray-450, #9ea8bb); }
-body.ver-6:has(.map-bot[data-rr="lost"]) .progress-bar .progress-percent, body.ver-6:has(.map-bot[data-rr="lost"]) .progress-bar .progress-count { color: var(--text-tertiary, #9ea8bb); }
+body.ver-6[data-bot-rr="lost"] .robot-strip .robot-card[aria-pressed="true"] .robot-thumb * { animation-play-state: paused !important; }
+body.ver-6[data-bot-rr="lost"] .progress-bar .progress-fill { background-color: var(--color-gray-450, #9ea8bb); }
+body.ver-6[data-bot-rr="lost"] .progress-bar .progress-knob { background-color: var(--color-gray-450, #9ea8bb); }
+body.ver-6[data-bot-rr="lost"] .progress-bar .progress-percent, body.ver-6[data-bot-rr="lost"] .progress-bar .progress-count { color: var(--text-tertiary, #9ea8bb); }
 
 body.ver-6 .rr-wp-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; flex: none; margin: 0; padding: var(--space-12, 12px) var(--space-16, 16px); border: 0; border-radius: var(--radius-v22, 8px); background-color: var(--bg-well); box-shadow: none; color: var(--text-secondary); font: inherit; font-size: 14px; cursor: pointer; }
 body.ver-6:not(.rr-wp-closed) .rr-wp-toggle { border-radius: var(--radius-v22, 8px) var(--radius-v22, 8px) 0 0; box-shadow: none; }

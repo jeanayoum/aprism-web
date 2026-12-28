@@ -1,10 +1,39 @@
 (function() {
   "use strict";
   var RX = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html(?=$|[?#])/;
+  var V71 = /-v7-1[^\/]*\.html$/.test(location.pathname) || !/(mission-setup|mission-precheck|building|main|control|alert-center)-v7[^\/]*\.html$/.test(location.pathname);
+  var RX71 = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v[67]\.html(?=$|[?#])/;
+  var ON8 = /\/(mission-setup|mission-precheck|building|main|control|alert-center)-v8\.html$/.test(location.pathname);
+  var ON71 = ON8 || /-v7-[12][^\/]*\.html$/.test(location.pathname) || /\/report-v7\.html$/.test(location.pathname);
+  var BK = "aprism-bundle", MEM = null;
+  try {
+    MEM = sessionStorage.getItem(BK);
+  } catch (e) {
+    MEM = null;
+  }
+  var RP = /\/report-v7\.html$/.test(location.pathname), V8 = ON8 || RP && MEM !== "v7-1" && MEM !== "v7-2", NEW = V8 ? "v8" : "v7-2";
+  var V72 = V8 || /-v7-2[^\/]*\.html$/.test(location.pathname) || RP && MEM !== "v7-1";
+  if (ON8 || /-v7-[12][^\/]*\.html$/.test(location.pathname)) {
+    try {
+      sessionStorage.setItem(BK, V72 ? NEW : "v7-1");
+    } catch (e) {}
+  }
+  var RXSF = /(^|\/)safety-v[67]\.html(?=$|[?#])/;
   function to7(u) {
-    return typeof u === "string" ? u.replace(RX, "$1$2-v7.html") : u;
+    if (typeof u !== "string") {
+      return u;
+    }
+    if (V72) {
+      return u.replace(RXSF, "$1safety-v6-2.html").replace(/(^|\/)safety-v6-1\.html(?=$|[?#])/, "$1safety-v6-2.html").replace(RX, "$1$2-v7.html").replace(RX71, "$1$2-" + NEW + ".html").replace(V8 ? /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v7-[12]\.html(?=$|[?#])/ : /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v7-1\.html(?=$|[?#])/, "$1$2-" + NEW + ".html");
+    }
+    if (ON71) {
+      u = u.replace(RXSF, "$1safety-v6-1.html");
+    }
+    u = u.replace(RX, "$1$2-v7.html");
+    return V71 ? u.replace(RX71, "$1$2-v7-1.html") : u;
   }
   window.APRISM_VER = 7;
+  window.APRISM_SUB = V72 ? NEW : V71 ? "v7-1" : "v7";
   window.aprismHref = to7;
   var ATTRS = [ "href", "src", "data-goto", "data-monitor-href", "data-modal-confirm", "action" ];
   var KO = document.documentElement.lang !== "en";
@@ -66,8 +95,11 @@
     }
     for (var i = 0; i < ATTRS.length; i++) {
       var v = el.getAttribute(ATTRS[i]);
-      if (v && RX.test(v)) {
-        el.setAttribute(ATTRS[i], to7(v));
+      if (v) {
+        var t = to7(v);
+        if (t !== v) {
+          el.setAttribute(ATTRS[i], t);
+        }
       }
     }
   }
@@ -103,28 +135,22 @@
       if (!e.cancelable || e.hashChange || e.downloadRequest) {
         return;
       }
-      var u = e.destination.url;
-      if (!RX.test(new URL(u).pathname)) {
+      var u = e.destination.url, t = to7(u);
+      if (t === u) {
         return;
       }
       e.preventDefault();
-      location.href = to7(u);
+      location.href = t;
     });
   }
 })();
 
 document.addEventListener("DOMContentLoaded", function() {
   "use strict";
-  var off = document.querySelectorAll('.gnb-item[href="#"]:not([aria-current]), .account-menu a.menu-item[href="#"]');
-  for (var i = 0; i < off.length; i++) {
-    off[i].removeAttribute("href");
-    off[i].setAttribute("aria-disabled", "true");
-    off[i].setAttribute("title", "개발 전");
-  }
   var home = document.querySelectorAll(".gnb-item[href]");
   for (var j = 0; j < home.length; j++) {
-    if (/control-v[67]\.html$/.test(home[j].getAttribute("href"))) {
-      home[j].setAttribute("href", "./control-v7.html?view=last");
+    if (/control-v([67](-1)?|8)\.html$/.test(home[j].getAttribute("href"))) {
+      home[j].setAttribute("href", "./control-" + (window.APRISM_SUB || "v7") + ".html?view=last");
     }
   }
 });
@@ -244,7 +270,7 @@ document.addEventListener("DOMContentLoaded", function() {
 document.addEventListener("DOMContentLoaded", function() {
   "use strict";
   var menu = document.querySelector(".account-menu");
-  if (!menu || document.documentElement.lang === "en" || !/-v7[^\/]*\.html$/.test(location.pathname)) {
+  if (!menu || document.documentElement.lang === "en" || !/-v[78][^\/]*\.html$/.test(location.pathname)) {
     return;
   }
   var ss = {
@@ -523,7 +549,7 @@ document.addEventListener("DOMContentLoaded", function() {
       ss.set("aprism.who", id);
       ss.set("aprism.user", id);
       ss.set("aprism.handover", "1");
-      top.location.href = "control-v7.html";
+      top.location.href = "control-" + (window.APRISM_SUB || "v7") + ".html";
     }, 700);
   });
   shItem.addEventListener("click", function() {

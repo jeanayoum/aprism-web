@@ -1222,6 +1222,17 @@
       t.querySelector("button").onclick = onAct;
     }
     clearTimeout(tT);
+    if (document.body.classList.contains("ver-7") && window.ds && ds.toastPlace) {
+      t.classList.remove("is-top");
+      t.style.minHeight = "";
+      ds.toastPlace(t, document.querySelector(".rp-detail"));
+      tT = setTimeout(function() {
+        ds.toastHide(t, function() {
+          t.remove();
+        });
+      }, act ? ds.TOAST_ACT_MS : ds.TOAST_MS);
+      return;
+    }
     tT = setTimeout(function() {
       t.remove();
     }, top ? 2600 : 5000);

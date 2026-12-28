@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-vt-nav data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   
-  <script src="../assets/js/demo-base-v7.js?v=ee53bd21"></script>
-  <script src="../assets/js/v7.js?v=da9a63a9"></script>
+  <script src="../assets/js/demo-base-v7.js?v=0bf7c168"></script>
+  <script src="../assets/js/v7.js?v=57bb4e76"></script>
   
-  <script src="../assets/js/alert-data-v7.js?v=34239894"></script>
+  <script src="../assets/js/alert-data-v7.js?v=1dd4951d"></script><script src="../assets/js/req-contact-v7.js?v=429fdbc2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>v7 알림 센터 — APRISM</title>
+  <title>v8 알림 센터 — APRISM</title>
   <meta name="description" content="SD-08 알림 센터 — 끝난 미션의 알림이 모인다. v2.2 통합 관제 메인의 [전체보기] 가 여는 화면이다." />
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,18 +18,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" />
   <link rel="stylesheet" href="../assets/css/tokens.css?v=22bec66d" />
   <link rel="stylesheet" href="../assets/css/app-shell.css?v=bfed5c13" />
-  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=87bf1d03" />
-  <link rel="stylesheet" href="../assets/css/text-parts.css?v=d6fa4e15" />
+  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=f901f17c" />
+  <link rel="stylesheet" href="../assets/css/text-parts.css?v=5a0ef2b4" />
   <link rel="stylesheet" href="../assets/css/alert-center.css?v=939cf96e" />
   
   <link rel="stylesheet" href="../assets/css/v3.css?v=ce9ec033" />
   
-  <link rel="stylesheet" href="../assets/css/v5.css?v=4a552ac8" />
+  <link rel="stylesheet" href="../assets/css/v5.css?v=1d98a2cf" />
   
-  <link rel="stylesheet" href="../assets/css/v6.css?v=aa7991ac" />
-  <link rel="stylesheet" href="../assets/css/v7.css?v=f9aaece5" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=769e6c3d" />
-  <script src="../assets/js/ds-v7.js?v=3e78334f"></script>
+  <link rel="stylesheet" href="../assets/css/v6.css?v=f8c6daf7" />
+  <link rel="stylesheet" href="../assets/css/v7.css?v=d0e1af47" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=923a421c" />
+  <script src="../assets/js/ds-v7.js?v=716352d1"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -45,10 +45,10 @@
 </style>
   
   <style>@view-transition { navigation: auto; }</style>
-  <script src="../assets/js/morph-v6.js?v=4a357dfd"></script>
+  <script src="../assets/js/morph-v6.js?v=4321fe9b"></script>
 </head>
 
-<body class="v2-2 ac-page ver-3 ver-5 ver-6 ver-7">
+<body class="v2-2 ac-page ver-3 ver-5 ver-6 ver-7 ver-7-1 ver-7-2 ver-8">
 
 <div class="app">
 
@@ -158,9 +158,13 @@
                 <span class="t-label-1">조치 필요 알림</span>
                 <span class="ac-tab-count ac-mono" data-ac-count-open>11건</span>
               </button>
+              <button type="button" class="ac-tab ds-tab" role="tab" aria-selected="false" data-ac-tab="prog">
+                <span class="t-label-1">진행 중</span>
+                <span class="ac-tab-count ac-mono" data-ac-count-prog>0건</span>
+              </button>
               <button type="button" class="ac-tab ds-tab" role="tab" aria-selected="false" data-ac-tab="done">
                 
-                <span class="t-label-1">조치 요청된 알림</span>
+                <span class="t-label-1">조치 완료된 알림</span>
                 <span class="ac-tab-count ac-mono" data-ac-count-done>11건</span>
               </button>
             </div>
@@ -257,11 +261,11 @@
   </div>
 </div>
 
-<script src="../assets/js/theme.js?v=52be0b2d"></script>
+<script src="../assets/js/theme.js?v=8dcdd9d2"></script>
 
-<script src="../assets/js/alert-text-v6.js?v=8816ceed"></script>
-<script src="../assets/js/verdict-v6.js?v=8df13f94"></script>
-<script src="../assets/js/alert-center-data-v6.js?v=acc71518"></script>
-<script src="../assets/js/alert-center.js?v=afab64fd"></script>
+<script src="../assets/js/alert-text-v6.js?v=30392706"></script>
+<script src="../assets/js/verdict-v6.js?v=0e4eaaf8"></script>
+<script src="../assets/js/alert-center-data-v6.js?v=bb06026c"></script>
+<script src="../assets/js/alert-center.js?v=a7307ccd"></script>
 </body>
 </html>

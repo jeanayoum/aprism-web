@@ -1,5 +1,11 @@
 (function() {
   "use strict";
+  function setTxt(el, s) {
+    s = s == null ? "" : String(s);
+    if (el.textContent !== s) {
+      el.textContent = s;
+    }
+  }
   var MODES = [ [ "run", "이동 중" ], [ "inspect", "지점 측정 중" ], [ "alert", "위험 감지" ], [ "pause", "일시정지" ], [ "estop", "긴급정지" ], [ "return", "자동복귀" ], [ "lost", "통신 끊김" ], [ "done", "미션 완료" ] ];
   var box = document.createElement("section");
   box.className = "rsim";
@@ -93,6 +99,7 @@
       } catch (e) {}
       try {
         localStorage.removeItem("aprism-v7-requested");
+        localStorage.removeItem("aprism-v7-requested-b");
         sessionStorage.removeItem("aprism-handled");
       } catch (e) {}
       location.reload();
@@ -100,7 +107,24 @@
   })();
   var api = null, range = box.querySelector("input"), pct = box.querySelector(".rsim-pct"), play = box.querySelector(".rsim-play");
   var mode = "run", playing = false, dwell = null, last = 0, modeAt = performance.now(), touched = false;
+  var skipAt = null;
+  var trip = null;
+  function endTrip() {
+    if (!trip) {
+      return;
+    }
+    trip = null;
+    if (api && api.keep) {
+      api.keep(null);
+    }
+    if (api && api.back) {
+      api.back(false);
+    }
+    badgeMode = null;
+    lastProg = null;
+  }
   var SPEED_SEC = 70;
+  var TRIP_X = 3;
   function press(m) {
     if (m !== mode) {
       modeAt = performance.now();
@@ -117,7 +141,7 @@
     }
     var t = api.total() || 1, f = Math.max(0, Math.min(1, api.get() / t));
     range.value = Math.round(f * 1000);
-    pct.textContent = Math.round(f * 100) + "%";
+    setTxt(pct, Math.round(f * 100) + "%");
   }
   function stop() {
     playing = false;
@@ -190,6 +214,7 @@
       return;
     }
     stop();
+    endTrip();
     setMode(b.getAttribute("data-m"));
   });
   range.addEventListener("input", function() {
@@ -201,6 +226,7 @@
       press("run");
       api.mode("run");
     }
+    endTrip();
     touched = true;
     api.set(range.value / 1000 * api.total());
     show();
@@ -233,6 +259,23 @@
     last = 0;
     dwell = null;
     play.textContent = "멈춤";
+  });
+  document.addEventListener("aprism:estop", function() {
+    if (!api || !document.body.classList.contains("ver-7-1")) {
+      return;
+    }
+    stop();
+    endTrip();
+    setMode("estop");
+  });
+  document.addEventListener("aprism:recall", function() {
+    if (!api || !document.body.classList.contains("ver-7-1")) {
+      return;
+    }
+    stop();
+    endTrip();
+    setMode("return");
+    go();
   });
   var NS = "http://www.w3.org/2000/svg";
   function ringOf() {
@@ -293,7 +336,7 @@
         return st7("red", "", "위험 감지", '<span data-rr="eta"></span>');
       }
       if (m === "pause") {
-        return st7("gray", "", '일시정지 <span data-rr="held">1:24</span>', "", '<button type="button" class="rr-resume">재개</button>');
+        return st7("gray", "", '일시정지 <span data-rr="held">1:24</span>', "", '<button type="button" class="rr-go btn btn-secondary is-xs" data-rr-resume>재개</button>');
       }
       if (m === "estop") {
         return st7("red", "", "긴급정지", "현장 복구 필요");
@@ -339,7 +382,7 @@
         wrap.className = "rr-notes";
         wrap.innerHTML = html;
         card.appendChild(wrap);
-        var rb = wrap.querySelector(".rr-resume");
+        var rb = wrap.querySelector(".rr-resume, [data-rr-resume]");
         if (rb) {
           rb.addEventListener("click", function(e) {
             e.stopPropagation();
@@ -361,7 +404,7 @@
     }
     var items = rail.querySelectorAll(".timeline-item[data-waypoint]"), done = rail.querySelectorAll(".timeline-item[data-waypoint].is-done").length;
     var run = rail.querySelector(".timeline-item[data-waypoint].is-running .step-title");
-    var key = done + "/" + items.length + "|" + (run ? run.textContent : "") + "|" + (mode === "inspect");
+    var key = done + "/" + items.length + "|" + (run ? run.textContent : "") + "|" + (mode === "inspect") + "|" + (trip ? trip.phase : "");
     if (key === lastProg) {
       return;
     }
@@ -373,19 +416,33 @@
     }
     var pe = document.querySelector("[data-progress-percent]");
     if (pe) {
-      pe.textContent = Math.round(p) + "%";
+      setTxt(pe, Math.round(p) + "%");
     }
     var ce = document.querySelector("[data-progress-count]");
     if (ce) {
-      ce.textContent = done + "/" + items.length;
+      setTxt(ce, done + "/" + items.length);
     }
     var te = document.querySelector("[data-progress-title]");
     if (te && run) {
-      te.textContent = document.body.classList.contains("ver-6") ? wpAct(run.textContent.trim(), mode !== "inspect") : run.textContent + " 판독";
+      setTxt(te, document.body.classList.contains("ver-6") ? wpAct(run.textContent.trim(), mode !== "inspect") : run.textContent + " 판독");
     }
     var lf = document.querySelector("[data-progress-left]");
     if (te && lf && mode === "alert" && document.body.classList.contains("ver-6")) {
-      lf.textContent = te.textContent;
+      setTxt(lf, te.textContent);
+    }
+    if (trip && trip.phase === "dock") {
+      if (te) {
+        setTxt(te, "충전 스테이션으로 이동 중");
+      }
+      if (lf) {
+        setTxt(lf, "충전한 뒤 멈췄던 지점으로 돌아옴");
+      }
+    } else if (trip && trip.phase === "charge") {
+      if (te) {
+        setTxt(te, "충전 스테이션에서 충전 중");
+      }
+    } else if (trip && trip.phase === "back" && lf) {
+      setTxt(lf, "충전 마침, 멈췄던 지점으로 돌아가는 중");
     }
   }
   var ACT6 = [ [ /압력계|유량계|차압계|온도계|계기|gauge|meter/i, "판독", "reading" ], [ /열교환기|heat exchanger/i, "출구 온도 측정", "outlet temperature" ], [ /펌프|모터|발전기|터빈|pump|motor|generator|turbine/i, "진동 · 온도 측정", "vibration & temperature" ], [ /배전반|MCC|변압기|panel|switchgear|transformer/i, "발열 스캔", "thermal scan" ], [ /밸브|배관|valve|pipe/i, "누출 점검", "leak check" ], [ /발판|작업|scaffold|work/i, "안전 장구 확인", "PPE check" ] ];
@@ -549,7 +606,7 @@
         lost: "마지막 통신 " + (V7T ? "10:18:00" : "11:16:42"),
         done: spent() + " 소요"
       };
-      left.textContent = v6 && left6[m] || LEFTTXT[m] || left.getAttribute("data-rr-orig");
+      setTxt(left, v6 && left6[m] || LEFTTXT[m] || left.getAttribute("data-rr-orig"));
     }
     var rec = document.querySelector("[data-recall-button]"), es = document.querySelector('.rc-actions [data-modal-open="estop"]');
     if (rec) {
@@ -601,7 +658,7 @@
     }
     var left = document.querySelector("[data-progress-left]");
     if (left && home) {
-      left.textContent = "점검 끝, 충전 스테이션으로 이동 중";
+      setTxt(left, "점검 끝, 충전 스테이션으로 이동 중");
     } else {
       badgeMode = null;
     }
@@ -634,7 +691,7 @@
       if (!sigTxt.hasAttribute("data-rr-orig")) {
         sigTxt.setAttribute("data-rr-orig", sigTxt.textContent);
       }
-      sigTxt.textContent = m === "lost" ? "끊김" : sigTxt.getAttribute("data-rr-orig");
+      setTxt(sigTxt, m === "lost" ? "끊김" : sigTxt.getAttribute("data-rr-orig"));
       sigTxt.classList.toggle("rr-sig-lost", m === "lost");
     }
     var es = document.querySelector('.rc-actions [data-modal-open="estop"]');
@@ -874,6 +931,7 @@
     if (playing) {
       stop();
     }
+    endTrip();
     if (touched) {
       press("run");
       if (api.reset) {
@@ -927,7 +985,7 @@
       if (he) {
         var sec = Math.max(1, Math.round(api.get() / (api.total() / SPEED_SEC)));
         var hs = (sec >= 60 ? Math.floor(sec / 60) + "분 " : "") + sec % 60 + "초";
-        he.textContent = document.body.classList.contains("ver-7") ? "약 " + hs + " 남음" : "도착 약 " + hs;
+        setTxt(he, document.body.classList.contains("ver-7") ? "약 " + hs + " 남음" : "도착 약 " + hs);
       }
     }
     var card = mode === "return" ? null : placeNote(mode);
@@ -950,7 +1008,7 @@
           v.setAttribute("stroke-dashoffset", (circ * (1 - fr)).toFixed(2));
         }
         if (pe) {
-          pe.textContent = Math.round(fr * 100) + "%";
+          setTxt(pe, Math.round(fr * 100) + "%");
         }
         if (no7) {
           no7.classList.add("is-measuring");
@@ -962,20 +1020,21 @@
         })[0], eta = card.querySelector('[data-rr="eta"]');
         var etaSec = next === undefined ? 0 : Math.max(1, Math.round((next - s) / (api.total() / SPEED_SEC)));
         if (eta) {
-          eta.textContent = next === undefined ? "" : document.body.classList.contains("ver-7") ? "약 " + etaSec + "초 남음" : "도착 약 " + etaSec + "초";
+          setTxt(eta, next === undefined ? "" : document.body.classList.contains("ver-7") ? "약 " + etaSec + "초 남음" : "도착 약 " + etaSec + "초");
         }
       } else if (mode === "pause") {
         var held = 84 + e / 1000, he = card.querySelector('[data-rr="held"]'), au = card.querySelector('[data-rr="auto"]');
         if (he) {
-          he.textContent = mmss(held);
+          setTxt(he, mmss(held));
         }
         if (au) {
-          au.textContent = mmss(600 - held);
+          setTxt(au, mmss(600 - held));
         }
         if (document.body.classList.contains("ver-7")) {
           var lf7 = document.querySelector("[data-progress-left]");
           if (lf7) {
-            lf7.textContent = "자동복귀까지 " + mmss(600 - held);
+            var pn7 = window.APRISM_PAUSE_NOTE && window.APRISM_PAUSE_NOTE();
+            setTxt(lf7, pn7 || "자동복귀까지 " + mmss(600 - held));
           }
         }
       }
@@ -1001,12 +1060,23 @@
       show();
       return;
     }
-    var total = api.total(), speed = total / SPEED_SEC, s0 = api.get(), back = mode === "return";
+    var total = api.total(), speed = total / SPEED_SEC * (trip && (trip.phase === "dock" || trip.phase === "back") ? TRIP_X : 1), s0 = api.get(), back = mode === "return" || !!(trip && trip.phase === "dock");
     var s1 = s0 + (back ? -1 : 1) * speed * dt;
+    if (trip && trip.phase === "back" && s1 >= trip.at) {
+      trip = null;
+      if (api.keep) {
+        api.keep(null);
+      }
+      badgeMode = null;
+      lastProg = null;
+    }
     if (!back) {
       var hit = api.stops().filter(function(x) {
-        return x > s0 + 1e-6 && x <= s1;
+        return x > s0 + 1e-6 && x <= s1 && x !== skipAt && !(trip && trip.phase === "back" && x <= trip.at + 1e-6);
       })[0];
+      if (skipAt !== null && s1 > skipAt + 1e-6) {
+        skipAt = null;
+      }
       if (hit !== undefined) {
         api.set(hit);
         press("inspect");
@@ -1025,6 +1095,19 @@
         return;
       }
     } else if (s1 <= 0) {
+      if (trip && trip.phase === "dock") {
+        api.set(0);
+        stop();
+        if (api.back) {
+          api.back(false);
+        }
+        trip.phase = "charge";
+        setMode("pause");
+        if (trip.onDock) {
+          trip.onDock();
+        }
+        return;
+      }
       api.set(0);
       setMode("done");
       stop();
@@ -1033,6 +1116,92 @@
     api.set(s1);
     show();
   }
+  function go() {
+    playing = true;
+    last = 0;
+    play.textContent = "멈춤";
+  }
+  window.APRISM_RSIM = {
+    retake: function(sec) {
+      if (!api) {
+        return;
+      }
+      var s = api.get(), st = api.stops();
+      if (!st.length) {
+        return;
+      }
+      var at = st.filter(function(x) {
+        return x >= s - api.total() * 0.001;
+      })[0];
+      if (at === undefined) {
+        at = st[st.length - 1];
+      }
+      api.set(at);
+      press("inspect");
+      api.mode("inspect");
+      go();
+      dwell = {
+        at: at,
+        until: performance.now() + Math.max(3600, (sec || 0) * 1000)
+      };
+      show();
+    },
+    dockTrip: function(onDock) {
+      if (!api) {
+        return;
+      }
+      var at = api.get();
+      trip = {
+        phase: "dock",
+        at: at,
+        onDock: onDock
+      };
+      if (api.keep) {
+        api.keep(at);
+      }
+      if (api.back) {
+        api.back(true);
+      }
+      dwell = null;
+      skipAt = null;
+      press("run");
+      api.mode("run");
+      go();
+      show();
+    },
+    dockBack: function() {
+      if (!api || !trip) {
+        return;
+      }
+      trip.phase = "back";
+      dwell = null;
+      press("run");
+      api.mode("run");
+      api.set(api.get() + api.total() * 0.0005);
+      go();
+      show();
+    },
+    trip: function() {
+      return trip ? trip.phase : null;
+    },
+    skipNext: function() {
+      if (!api) {
+        return;
+      }
+      var s = api.get();
+      skipAt = api.stops().filter(function(x) {
+        return x > s + 1e-6;
+      })[0];
+      if (skipAt === undefined) {
+        skipAt = null;
+      }
+      dwell = null;
+      press("run");
+      api.mode("run");
+      go();
+      show();
+    }
+  };
   var tries = 0;
   (function wait() {
     var a = window.APRISM_RR;

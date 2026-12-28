@@ -1,6 +1,17 @@
 (function() {
   "use strict";
   var KEY = "aprism-morph";
+  window.APRISM_MORPH = true;
+  function vtNav() {
+    if (!document.documentElement.hasAttribute("data-vt-nav")) {
+      return false;
+    }
+    try {
+      return Date.now() - (+sessionStorage.getItem("aprism-vt-nav") || 0) < 3000;
+    } catch (err) {
+      return false;
+    }
+  }
   var go = false;
   var CARRY = "aprism-ma-carry";
   document.addEventListener("click", function(e) {
@@ -87,6 +98,9 @@
       return;
     }
     if (!go) {
+      if (vtNav()) {
+        return;
+      }
       e.viewTransition.skipTransition();
       return;
     }
@@ -100,7 +114,7 @@
       ok = sessionStorage.getItem(KEY) === "1";
       sessionStorage.removeItem(KEY);
     } catch (err) {}
-    if (e.viewTransition && !ok) {
+    if (e.viewTransition && !ok && !vtNav()) {
       e.viewTransition.skipTransition();
     }
   });

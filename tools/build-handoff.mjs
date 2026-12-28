@@ -1,4 +1,4 @@
-// 개발 인계판 만들기 — v7 화면(+ 진입 v2 화면)과 그 화면이 실제로 쓰는 파일만 handoff/ 로 복사하고 주석을 뺀다.
+// 개발 인계판 만들기 — 최신 한 벌(관제 v8, 안전진단 v6.2, 보고서 v7, 진입 v2 화면)과 그 화면이 실제로 쓰는 파일만 handoff/ 로 복사하고 주석을 뺀다.
 //   원래 파일(screens/ · assets/)은 건드리지 않는다. 주석(작업 기록)은 원래 파일에 그대로 남는다.
 //
 //   준비   npm i --no-save --no-package-lock terser      (저장소 맨 위에서 한 번, node_modules 는 .gitignore)
@@ -17,17 +17,16 @@ const OUT = path.join(ROOT, "handoff");
 // 인계하는 화면 — 정의서(Figma UI_99 00.룰)에 장이 있는 화면
 export const SCREENS = [
   ["splash-v2.html", "CM-01 스플래시"],
-  ["login-v2.html", "CM-02 · CM-03 · CM-07 · CM-13 로그인 · 인증 실패 · 첫 화면 · 교대"],
+  ["login-v2.html", "CM-02, CM-03, CM-07, CM-13 로그인, 인증 실패, 첫 화면, 교대"],
   ["password-expired-v2.html", "CM-05 비밀번호 변경 강제"],
-  ["control-v7.html", "관제 껍데기 (GNB 관제), 안에 전체 미션 · 미션 화면"],
-  ["building-v7.html", "공통-01 전체 미션 · 관제화면-03 통합 순회 현황"],
-  ["mission-setup-v7.html", "관제화면-01 미션 설정 · CM-06 자동 로그아웃"],
-  ["mission-precheck-v7.html", "관제화면-02 사전 점검"],
-  ["main-v7.html", "관제화면-04 미션 관제 · 지도-01 · 로봇현황-01/02 · Delta-01"],
-  ["main-v7-chat.html", "Delta-02 Delta 챗봇형"],
-  ["alert-center-v7.html", "알림센터-01 알림 센터"],
-  ["report-v7.html", "보고서-01 보고서 (관제의 보고서 모달도 이 화면)"],
-  ["safety-v7.html", "안전진단 (정의서 보류)"],
+  ["control-v8.html", "관제 껍데기(GNB 관제), 안에 전체 미션과 미션 화면"],
+  ["building-v8.html", "공통-01 전체 미션, 관제화면-03 통합 순회 현황"],
+  ["mission-setup-v8.html", "관제화면-01 미션 설정, CM-06 자동 로그아웃"],
+  ["mission-precheck-v8.html", "관제화면-02 사전 점검"],
+  ["main-v8.html", "관제화면-04 미션 관제(디지털 트윈 지도), 지도-01, 로봇현황-01/02, Delta-01"],
+  ["alert-center-v8.html", "알림센터-01 알림 센터"],
+  ["safety-v6-2.html", "안전진단(조치 요청, 연락, 조치 완료 확인 포함)"],
+  ["report-v7.html", "보고서-01 보고서(관제의 보고서 모달도 이 화면)"],
 ];
 // 글자를 이어 붙여 만들어 자동으로 못 찾는 파일 — 화면을 열어 404 로 찾은 것. 끝이 / 면 폴더 통째, * 는 이름 일부
 const EXTRA_RAW = [
@@ -36,6 +35,9 @@ const EXTRA_RAW = [
   "assets/img/detect-v7/",      // 감지 종류별 그림
   "assets/img/report/",         // 보고서 증거 사진
   "assets/img/safety/",         // 안전진단 그림 · 로봇 위에서 본 모습
+  "assets/twin-v8/room/",       // 관제 v8 디지털 트윈 지도, 바닥 그늘(map-Fao) 등 이름을 이어 붙여 부른다
+  "assets/twin-v8/robot/",      // 관제 v8 로봇 3D, 평소 hi와 가벼운 모드 lod0 를 골라 부른다
+  "assets/twin-v8/robot/display/",   // 관제 v8 로봇 몸 화면 움직임(run.json, run.bin)
 ];
 const EXTRA = EXTRA_RAW.flatMap(e => {
   const dir = e.endsWith("/") ? e : path.posix.dirname(e) + "/";

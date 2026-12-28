@@ -33,6 +33,9 @@
     var m = /(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec((document.querySelector(".status-bar") || document.body).textContent || "");
     return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
   }();
+  window.APRISM_SHOW_NOW = function() {
+    return BASE ? new Date(BASE + Date.now() - T0) : new Date;
+  };
   function clock(date) {
     var d = date || (BASE ? new Date(BASE + Date.now() - T0) : new Date);
     return [ d.getHours(), d.getMinutes(), d.getSeconds() ].map(function(n) {
@@ -742,6 +745,20 @@
     work: "현장 조치 중",
     done: "조치 완료"
   };
+  if (body.classList.contains("ver-7-1") || body.classList.contains("ver-7-2")) {
+    DONE_ST.wait = "연락 중";
+  }
+  var V72L = body.classList.contains("ver-7-2");
+  function stOf7(d) {
+    var rq = d && d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null;
+    return rq && DONE_ST[rq.st] && rq.st || d && d.st || "wait";
+  }
+  var FLOW_B = body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b";
+  if (FLOW_B) {
+    DONE_ST.done = "조치 요청 완료";
+  }
+  var A71F = body.classList.contains("ver-7-1") && !FLOW_B;
+  var V71R = body.classList.contains("ver-7-1");
   if (V7Q) {
     DONE_BASE = window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.doneBase().map(function(d) {
       delete d.mission;
@@ -976,7 +993,7 @@
       var wpPin = el("span", "mbt-pin is-plain ah-wp-pin" + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : ""));
       wpPin.setAttribute("data-n", String(parseInt(wpNo[1], 10)));
       wpPin.setAttribute("role", "img");
-      wpPin.setAttribute("aria-label", "WP-" + wpNo[1]);
+      wpPin.setAttribute("aria-label", V72L ? parseInt(wpNo[1], 10) + "번" : "WP-" + wpNo[1]);
       where.appendChild(wpPin);
     }
     var place = scoped ? wpPlace(a) : a.where;
@@ -1021,6 +1038,12 @@
     var row = el("div", "ah-row");
     row.setAttribute("role", "listitem");
     node.removeAttribute("role");
+    var report = mkReport(a);
+    row.appendChild(node);
+    row.appendChild(report);
+    return row;
+  }
+  function mkReport(a) {
     var v5 = body.classList.contains("ver-5"), report;
     if (v5) {
       report = el("a", "btn btn-ghost is-xs ah-report");
@@ -1042,9 +1065,20 @@
     report.setAttribute("aria-label", body.classList.contains("ver-6") ? "진단 상세" : "안전진단");
     report.appendChild(icon("shield"));
     report.appendChild(el("span", "ah-report-label", body.classList.contains("ver-6") ? "진단 상세" : "안전진단"));
-    row.appendChild(node);
-    row.appendChild(report);
-    return row;
+    return report;
+  }
+  function alertOfReq(id) {
+    var S = window.APRISM_ALERTS7;
+    if (!S || !id) {
+      return null;
+    }
+    var all = [ CRITICAL ].concat(WARNINGS, R01_MORE, ROUTE_ALERTS);
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] && S.req.idOf(all[i]) === id) {
+        return all[i];
+      }
+    }
+    return null;
   }
   function doneItem(d) {
     var V6 = body.classList.contains("ver-6");
@@ -1055,6 +1089,15 @@
       node.addEventListener("click", function() {
         if (pickedDone === d) {
           pickedDone = null;
+          if (V72L) {
+            document.dispatchEvent(new CustomEvent("aprism:waypoint", {
+              detail: {
+                id: null,
+                from: "panel",
+                done: true
+              }
+            }));
+          }
           render();
           return;
         }
@@ -1078,14 +1121,87 @@
     }
     var head = el("span", "done-title");
     head.appendChild(el("span", "t-label-2", window.APRISM_ALERT6 ? window.APRISM_ALERT6.title(d.title) : d.title));
-    head.appendChild(el("span", "t-caption num done-time", d.time));
+    head.appendChild(el("span", "t-caption num done-time", V72L ? String(d.time || "").replace(/^(\d{1,2}:\d{2}):\d{2}$/, "$1") : d.time));
     if (V7Q) {
       var rq = d.reqId && window.APRISM_ALERTS7 ? window.APRISM_ALERTS7.req.all()[d.reqId] : null;
       var st = rq && DONE_ST[rq.st] && rq.st || d.st || "wait";
+      if (V72L) {
+        var a7 = alertOfReq(d.reqId), acts7 = rq && rq.how && rq.how.length ? rq.how : String(d.how || "").split(/\s*·\s*/).filter(Boolean);
+        node.classList.add("is-p72");
+        var ic7 = el("span", "done-stage is-" + st + " done-p72-ic");
+        ic7.setAttribute("aria-hidden", "true");
+        head.insertBefore(ic7, head.firstChild);
+        var ln7 = el("span", "done-how done-p72-line t-caption"), def7 = el("span", "done-p72-def");
+        var fl7 = a7 && a7.floor || d.floor;
+        if (fl7) {
+          def7.appendChild(el("span", "floor-tag num ds-floor", fl7));
+        }
+        if (st === "wait") {
+          var tg7 = [];
+          (rq && rq.contacts || []).forEach(function(c) {
+            if (c.st === "done") {
+              return;
+            }
+            var t0 = String(c.to || "").split(",")[0].trim();
+            if (t0 && tg7.indexOf(t0) < 0) {
+              tg7.push(t0);
+            }
+          });
+          if (!tg7.length) {
+            tg7.push(String(rq && rq.to || d.to || "현장 작업자").split(" ")[0]);
+          }
+          var tgEl7 = el("span", "done-p72-to", tg7[0]);
+          tgEl7.appendChild(el("span", "done-p72-js", (tg7.length > 1 ? " 외 " + (tg7.length - 1) + "건" : "") + "에"));
+          def7.appendChild(tgEl7);
+          def7.appendChild(el("span", "done-p72-st", DONE_ST[st]));
+        } else {
+          var got7 = [], nm7 = "";
+          (rq && rq.contacts || []).forEach(function(c) {
+            if (c.st !== "done") {
+              return;
+            }
+            var r0 = String(c.to || "").split(",")[0].trim(), by0 = String(c.by || "").trim();
+            var n0 = by0 && by0 !== r0 ? (by0.slice(-r0.length) === r0 && r0 ? by0.slice(0, by0.length - r0.length) : by0.split(" ")[0]).trim() : "";
+            var k0 = n0 || r0;
+            if (k0 && got7.indexOf(k0) < 0) {
+              got7.push(k0);
+            }
+            if (n0 && !nm7) {
+              nm7 = n0;
+            }
+          });
+          var to7 = nm7 || got7[0] || rq && rq.to || d.to || "현장 작업자";
+          if (got7.length > 1) {
+            to7 += " 외 " + (got7.length - 1) + "건";
+          }
+          var lc7 = to7.charCodeAt(to7.length - 1);
+          var js7 = lc7 >= 0xAC00 && lc7 <= 0xD7A3 && (lc7 - 0xAC00) % 28 ? "이" : "가";
+          var toEl7 = el("span", "done-p72-to", to7);
+          toEl7.appendChild(el("span", "done-p72-js", js7));
+          def7.appendChild(toEl7);
+          var res7 = st === "done" ? rq && rq.res || d.res || "" : "";
+          def7.appendChild(el("span", "done-p72-st", st === "done" ? res7 === "이상 없음" ? "이상 없음 확인함" : res7 || DONE_ST.done : DONE_ST[st]));
+        }
+        ln7.appendChild(def7);
+        if (acts7.length) {
+          ln7.appendChild(el("span", "done-p72-req", "요청: " + acts7[0] + (acts7.length > 1 ? " 외 " + (acts7.length - 1) + "건" : "")));
+        }
+        if (st === "done") {
+          ln7.appendChild(el("span", "done-p72-who", rq && rq.who || d.who || ""));
+        }
+        node.appendChild(head);
+        node.appendChild(ln7);
+        node._a7 = a7;
+        return node;
+      }
       var line = el("span", "done-how done-stage t-caption is-" + st);
       var res = st === "done" ? rq && rq.res || d.res || "" : "";
+      var nxt = st === "work" && rq && rq.next && body.classList.contains("ver-7-1") ? String(rq.next).replace(/^오늘\s*/, "") + " 재측정으로 확인" : "";
+      if (V72L && st === "work" && rq && rq.next) {
+        nxt = String(rq.next).replace(/^오늘\s*/, "") + " 재측정";
+      }
       var stw = el("span", "done-st");
-      stw.appendChild(el("span", "done-st-t", DONE_ST[st] + (res ? ", " + res : "")));
+      stw.appendChild(el("span", "done-st-t", DONE_ST[st] + (res ? ", " + res : "") + (nxt ? ", " + nxt : "")));
       line.appendChild(stw);
       line.appendChild(el("span", null, rq && rq.to || d.to || "현장 작업자"));
       var acts = rq && rq.how && rq.how.length ? rq.how : String(d.how || "").split(/\s*·\s*/).filter(Boolean);
@@ -1252,6 +1368,19 @@
     shown.forEach(function(a) {
       list.appendChild(item(a));
     });
+    var here7 = function(d) {
+      if (!scoped) {
+        return true;
+      }
+      var a7 = alertOfReq(d.reqId);
+      return !a7 || missionOf(a7) === mission;
+    };
+    var act7 = V72L ? DONE.filter(function(d) {
+      return stOf7(d) !== "done" && here7(d);
+    }) : [];
+    var fin7 = V72L ? DONE.filter(function(d) {
+      return stOf7(d) === "done" && here7(d);
+    }) : DONE;
     if (V7Q) {
       Array.prototype.forEach.call(document.querySelectorAll("[data-map-floor]"), function(btn) {
         var f = btn.getAttribute("data-map-floor"), top = null;
@@ -1281,6 +1410,39 @@
       em.setAttribute("role", "status");
       list.appendChild(em);
     }
+    if (act7.length) {
+      var sep = el("div", "ah-prog-sep t-caption");
+      sep.innerHTML = '<span>진행 중</span><span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num">' + act7.length + '건</span></span>';
+      sep.setAttribute("role", "presentation");
+      list.appendChild(sep);
+      act7.forEach(function(d) {
+        var n = doneItem(d);
+        n.classList.add("is-prog");
+        d.fresh = false;
+        if (!n._a7) {
+          list.appendChild(n);
+          return;
+        }
+        var row7 = el("div", "ah-row ah-p72-row");
+        row7.setAttribute("role", "listitem");
+        n.removeAttribute("role");
+        row7.appendChild(n);
+        row7.appendChild(mkReport(n._a7));
+        list.appendChild(row7);
+      });
+    }
+    var progN = $("[data-ah-prog]");
+    if (V72L && !progN) {
+      var ttl = $("#ah-title");
+      if (ttl) {
+        progN = el("span", "ah-prog-n ds-badge is-plain is-neutral ds-i-none");
+        progN.setAttribute("data-ah-prog", "");
+        ttl.parentNode.insertBefore(progN, ttl.nextSibling);
+      }
+    }
+    if (progN) {
+      progN.hidden = true;
+    }
     $("[data-ah-count='all']").textContent = mine.length;
     $("[data-ah-count='critical']").textContent = crit;
     $("[data-ah-count='warning']").textContent = warn;
@@ -1299,11 +1461,11 @@
       detail: window.APRISM_FLOOR_COUNTS
     }));
     doneList.textContent = "";
-    DONE.forEach(function(d) {
+    fin7.forEach(function(d) {
       doneList.appendChild(doneItem(d));
       d.fresh = false;
     });
-    doneCount.textContent = DONE.length + "건";
+    doneCount.textContent = fin7.length + "건";
     $$(".ah-box").forEach(shade);
     var top = highest(all);
     body.setAttribute("data-level", top);
@@ -1349,12 +1511,35 @@
         was[a.wp] = true;
       }
     });
+    var prog = {};
+    if (V72L && window.APRISM_ALERTS7) {
+      var RA = window.APRISM_ALERTS7.req.all();
+      cleared.forEach(function(a) {
+        if (a.robot === robot && a.wp) {
+          var id = window.APRISM_ALERTS7.req.idOf(a), r = id && RA[id];
+          if (r && r.st !== "done") {
+            prog[a.wp] = r.st || "wait";
+          }
+        }
+      });
+      DONE.forEach(function(d) {
+        if (!d.reqId && d.wp && d.st && d.st !== "done") {
+          was[d.wp] = true;
+          prog[d.wp] = d.st;
+        }
+      });
+    }
     $$("[data-waypoint]", rail).forEach(function(node) {
       var sev = hits[node.getAttribute("data-waypoint")];
       if (!sev && was[node.getAttribute("data-waypoint")]) {
         node.setAttribute("data-wp-cleared", "");
       } else {
         node.removeAttribute("data-wp-cleared");
+      }
+      if (!sev && prog[node.getAttribute("data-waypoint")]) {
+        node.setAttribute("data-wp-prog", prog[node.getAttribute("data-waypoint")]);
+      } else {
+        node.removeAttribute("data-wp-prog");
       }
       if (sev) {
         node.setAttribute("data-wp-alert", WP_ALERT[sev]);
@@ -1504,15 +1689,16 @@
   document.addEventListener("aprism:estop", function() {
     var chosen = $(".robot-strip .robot-card[aria-pressed='true'] .robot-id");
     var name = chosen ? chosen.textContent : "로봇";
+    var sp = document.body.classList.contains("ver-7-1") ? ", " : " · ";
     var a = {
       sev: "critical",
-      where: name + " · 현재 위치",
+      where: name + sp + "현재 위치",
       time: clock(),
-      title: "비상정지 발동 · 로봇 구동 차단",
+      title: "비상정지 발동" + sp + "로봇 구동 차단",
       robot: activeRobot(),
       wp: currentWp(),
       sum: "모터 전원이 차단되었습니다. 현장 안전을 확인한 뒤 해제 절차를 진행하세요.",
-      acts: [ "현장 무전 연락 · 안전 확인", "해제 절차 진행", "로봇 회수 요청" ],
+      acts: [ "현장 무전 연락" + sp + "안전 확인", "해제 절차 진행", "로봇 회수 요청" ],
       brief: [ name + josa(name) + " 멈췄어요.", "현장 안전부터 확인하세요." ],
       estop: true
     };
@@ -1588,6 +1774,13 @@
       reason7.hidden = true;
       deltaCard7.parentNode.insertBefore(reason7, deltaCard7);
     }
+    var zone7 = null;
+    if (reason7 && body.classList.contains("ver-7-1") && window.ds && window.ds.zone) {
+      zone7 = document.createElement("div");
+      zone7.className = "ma-zone";
+      zone7.hidden = true;
+      deltaCard7.parentNode.insertBefore(zone7, deltaCard7);
+    }
     var confirm = $("[data-ma-confirm]", box);
     var opening = false;
     var V3 = box.classList.contains("ma-v3");
@@ -1660,6 +1853,10 @@
         reason7.textContent = "";
         reason7.hidden = true;
       }
+      if (zone7) {
+        zone7.innerHTML = "";
+        zone7.hidden = true;
+      }
       var kind = $("[data-ma-kind]", box);
       if (kind && body.classList.contains("ver-6")) {
         var rs = maResult(a);
@@ -1676,6 +1873,16 @@
           if (reason7) {
             reason7.textContent = vd || "";
             reason7.hidden = !vd;
+          }
+          if (zone7) {
+            var zo = window.APRISM_VERDICT.zone && window.APRISM_VERDICT.zone(kind.textContent, rs[1]);
+            if (zo) {
+              zo.st = a.sev === "critical" ? "crit" : "warn";
+              zo.label = rs[0] + " " + rs[1];
+              zo.cls = "is-thin";
+            }
+            zone7.innerHTML = zo ? window.ds.zone(zo) : "";
+            zone7.hidden = !zo;
           } else if (vd) {
             var vs = document.createElement("span");
             vs.className = "ma-vd";
@@ -1695,27 +1902,34 @@
         }
         stamp.textContent = "";
         stamp.classList.add("ma-stamp6");
-        var pin6 = document.createElement("span");
-        pin6.className = "mbt-pin" + (document.body.classList.contains("ver-7") ? " ds-wp" : "");
-        pin6.setAttribute("data-n", isNaN(wn) ? "" : String(wn));
-        pin6.setAttribute("role", "img");
-        pin6.setAttribute("aria-label", a.wp);
-        if (ph) {
-          pin6.setAttribute("style", ph.getAttribute("style") || "");
+        if (window.ds && window.ds.wpStamp) {
+          stamp.innerHTML = window.ds.wpStamp(wn, where6, when6);
+          if (headTime7) {
+            headTime7.textContent = when6;
+          }
         } else {
-          pin6.classList.add("is-plain");
-        }
-        var pl6 = document.createElement("span");
-        pl6.className = "ma-st-place";
-        pl6.textContent = where6;
-        var tm6 = document.createElement("span");
-        tm6.className = "ma-st-time num";
-        tm6.textContent = when6;
-        stamp.appendChild(pin6);
-        stamp.appendChild(pl6);
-        stamp.appendChild(tm6);
-        if (headTime7) {
-          headTime7.textContent = when6;
+          var pin6 = document.createElement("span");
+          pin6.className = "mbt-pin" + (document.body.classList.contains("ver-7") ? " ds-wp" : "");
+          pin6.setAttribute("data-n", isNaN(wn) ? "" : String(wn));
+          pin6.setAttribute("role", "img");
+          pin6.setAttribute("aria-label", a.wp);
+          if (ph) {
+            pin6.setAttribute("style", ph.getAttribute("style") || "");
+          } else {
+            pin6.classList.add("is-plain");
+          }
+          var pl6 = document.createElement("span");
+          pl6.className = "ma-st-place";
+          pl6.textContent = where6;
+          var tm6 = document.createElement("span");
+          tm6.className = "ma-st-time num";
+          tm6.textContent = when6;
+          stamp.appendChild(pin6);
+          stamp.appendChild(pl6);
+          stamp.appendChild(tm6);
+          if (headTime7) {
+            headTime7.textContent = when6;
+          }
         }
       }
       $("[data-ma-wp]", box).textContent = a.wp || "";
@@ -1836,7 +2050,7 @@
       "부분방전 · 이상 점수 9.41": "alert/wp06-pd-941.webp",
       ["진동 상승 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl02") : "냉각 펌프 P-2")]: "alert/wp12-vib.webp",
       "이상음향 · 이상 점수 21.6": "alert/wp12-sound-216.webp",
-      ["과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃"]: "alert/wp02-temp-684.webp",
+      ["과열 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl07") : "발전기 베어링") + " 68.4℃"]: document.body.classList.contains("ver-6") ? "alert/wp02-temp-684-ir.png" : "alert/wp02-temp-684.webp",
       ["압력 편차 · " + (window.APRISM_PLACE ? APRISM_PLACE("pl08") : "공기 압축기 C-1")]: "alert/wp13-gauge-comp.webp",
       "지하발전소 B3 터빈 2 NG 1건 발견": "alert/wp04-gauge-spiral.webp",
       "지하발전소 터빈 2 NG 1건 발견": "alert/wp04-gauge-spiral.webp",
@@ -2022,6 +2236,9 @@
       }
     }
     function open(a) {
+      if (box && box._acOff) {
+        box._acOff();
+      }
       if (V7 && reqBox7 !== undefined) {
         reqReset7();
       }
@@ -2069,6 +2286,7 @@
     var toastMsg = $("[data-ma-toast-msg]");
     var undoBtn = $("[data-ma-undo]");
     var toastTimer = null;
+    var toastGo = null;
     var lastDone = null;
     var busy = false;
     function showToast(a) {
@@ -2076,14 +2294,31 @@
         return;
       }
       toastMsg.textContent = (window.APRISM_ALERT6 ? window.APRISM_ALERT6.title(a.title) : a.title) + " 조치 요청됨";
+      var T71 = document.body.classList.contains("ver-7-1") && window.ds && ds.toastPlace;
+      if (T71) {
+        toast.classList.remove("is-out");
+        ds.toastPlace(toast);
+      }
       toast.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 5000);
+      toastTimer = setTimeout(hideToast, T71 ? ds.TOAST_ACT_MS : 5000);
     }
     function hideToast() {
       clearTimeout(toastTimer);
+      if (toastGo) {
+        toastGo = null;
+        if (undoBtn) {
+          setTimeout(function() {
+            undoBtn.textContent = "되돌리기";
+          }, 400);
+        }
+      }
       if (toast) {
-        toast.hidden = true;
+        if (toast.classList.contains("ds-toast") && window.ds && ds.toastHide) {
+          ds.toastHide(toast);
+        } else {
+          toast.hidden = true;
+        }
       }
       lastDone = null;
     }
@@ -2132,15 +2367,25 @@
       if (id7) {
         rec.reqId = id7;
         selfReq = true;
-        S7r.req.set(id7, {
+        var how7 = rec.how ? rec.how.split(" · ") : [], r7 = {
           t: rec.time,
-          how: rec.how ? rec.how.split(" · ") : [],
+          how: how7,
           memo: rec.memo || "",
           who: rec.who,
           to: S7r.req.to ? S7r.req.to(a).text : "현장 작업자",
-          st: "wait",
+          st: FLOW_B ? "done" : "wait",
+          t3: FLOW_B ? rec.time : undefined,
           src: "ctl"
-        });
+        };
+        if (A71F && window.APRISM_CT) {
+          var rows7 = (a.acts || a.monitor && a.monitor.acts || []).map(function(x) {
+            return [ x.t, x.ai ? 1 : 0, x.to ];
+          });
+          r7.contacts = APRISM_CT.from(rows7, how7, "wait");
+          r7.log = [ [ String(rec.time || "").slice(0, 5), "조치 요청, 연락 " + r7.contacts.length + "곳" ] ];
+          r7.t0 = Date.now();
+        }
+        S7r.req.set(id7, r7);
         selfReq = false;
       } else {
         hAdd(a, rec);
@@ -2235,11 +2480,39 @@
       confirm.classList.remove("is-sent");
       confirm.textContent = "조치 요청";
     }
+    function drawReqA7(a) {
+      a = a || reqA7;
+      if (!reqBox7 || !a || !window.APRISM_CT) {
+        return;
+      }
+      var S = window.APRISM_ALERTS7, id = S && S.req.idOf(a), R = id && S.req.all()[id], stp = $(".ma-req-steps", reqBox7);
+      if (!R) {
+        return;
+      }
+      var tmp = document.createElement("div");
+      tmp.innerHTML = APRISM_CT.steps(R, stp._ctui);
+      stp.className = tmp.firstChild.className + " ma-req-steps";
+      stp.innerHTML = tmp.firstChild.innerHTML;
+      if (body.classList.contains("ver-7-2") && R.st !== "wait") {
+        var ub = $("[data-req-undo]", reqBox7);
+        if (ub) {
+          ub.hidden = true;
+        }
+      }
+    }
+    document.addEventListener("aprism:requested", function() {
+      if (A71F && reqBox7 && !reqBox7.hidden && !selfReq) {
+        drawReqA7();
+      }
+    });
     function reqShow7(a, rec, picks) {
       if (!reqBox7) {
         reqBox7 = el("div", "ma-req");
-        reqBox7.innerHTML = '<div class="ma-req-head ds-notice" role="status"><span class="i i-16" style="--i:var(--ic-check-circle)" aria-hidden="true"></span><span class="body"><p class="ma-req-to title"></p><ul class="ma-req-acts desc"></ul></span></div>' + '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-primary" data-req-ok>확인함</button></div>';
+        reqBox7.innerHTML = '<div class="ma-req-head ds-notice" role="status"><span class="i i-16" style="--i:var(--ic-check-circle)" aria-hidden="true"></span><span class="body"><p class="ma-req-to title"></p><ul class="ma-req-acts desc"></ul></span></div>' + '<ol class="mwp-steps is-full is-wait ma-req-steps" hidden></ol>' + '<div class="ma-req-actions"><button type="button" class="btn btn-secondary" data-req-undo></button><button type="button" class="btn btn-secondary" data-req-close hidden>닫기</button><button type="button" class="btn btn-primary" data-req-ok>확인함</button></div>';
         $(".ma-lower", box).appendChild(reqBox7);
+        if (body.classList.contains("ver-7-2")) {
+          $("[data-req-undo]", reqBox7).className = "btn btn-ghost is-xs rq61-undo";
+        }
         $("[data-req-undo]", reqBox7).addEventListener("click", function() {
           var p = reqA7;
           undoLast();
@@ -2257,45 +2530,87 @@
             close();
           });
         });
+        $("[data-req-close]", reqBox7).addEventListener("click", function() {
+          maSlide(false, function() {
+            reqReset7();
+            close();
+          });
+        });
+        if (window.APRISM_CT) {
+          APRISM_CT.bind($(".ma-req-steps", reqBox7), {
+            get: function() {
+              var S = window.APRISM_ALERTS7, id = S && reqA7 && S.req.idOf(reqA7);
+              return id ? {
+                id: id,
+                R: S.req.all()[id]
+              } : null;
+            },
+            save: function(g) {
+              selfReq = true;
+              window.APRISM_ALERTS7.req.set(g.id, g.R);
+              selfReq = false;
+              render();
+            },
+            render: function() {
+              drawReqA7();
+            },
+            done: function() {
+              APRISM_CT.autoClose(box, function() {
+                maSlide(false, function() {
+                  reqReset7();
+                  close();
+                });
+              });
+            }
+          });
+        }
       }
       var S7t = window.APRISM_ALERTS7, to = S7t && S7t.req.to ? S7t.req.to(a).text : "현장 작업자";
-      $(".ma-req-to", reqBox7).textContent = to + "에게 조치 요청됨";
-      var acts = $(".ma-req-acts", reqBox7);
-      acts.textContent = "";
-      picks.forEach(function(h) {
-        String(h).split("·").forEach(function(t) {
-          t = t.trim();
-          if (!t) {
-            return;
-          }
-          var li = el("li");
-          li.textContent = t;
-          acts.appendChild(li);
-        });
-      });
-      if (rec.memo) {
-        var mm = el("li", "is-memo");
-        mm.textContent = "메모 " + rec.memo;
-        acts.appendChild(mm);
+      $(".ma-req-to", reqBox7).textContent = to + (FLOW_B ? "에게 문자 발송됨" : "에게 조치 요청됨");
+      var A71 = A71F && !!window.APRISM_CT, stp = $(".ma-req-steps", reqBox7);
+      $(".ma-req-head", reqBox7).hidden = A71;
+      stp.hidden = !A71;
+      $("[data-req-ok]", reqBox7).hidden = A71 || V71R;
+      $("[data-req-close]", reqBox7).hidden = true;
+      if (A71) {
+        drawReqA7(a);
       }
       var undo = $("[data-req-undo]", reqBox7);
       undo.hidden = false;
-      var left = 5;
-      var tick = function() {
-        undo.textContent = "되돌리기 " + left;
-      };
-      tick();
-      reqTick7 = setInterval(function() {
-        left -= 1;
-        if (left > 0) {
-          tick();
-        }
-      }, 1000);
-      reqTimer7 = setTimeout(function() {
-        clearInterval(reqTick7);
-        undo.hidden = true;
-        lastDone = null;
-      }, 5000);
+      if (V71R) {
+        undo.textContent = "되돌리기";
+        undo.classList.remove("is-drain");
+        void undo.offsetWidth;
+        undo.classList.add("is-drain");
+        reqTimer7 = setTimeout(function() {
+          undo.hidden = true;
+          undo.classList.remove("is-drain");
+          lastDone = null;
+          if (!A71) {
+            maSlide(false, function() {
+              reqReset7();
+              close();
+            });
+          }
+        }, 5000);
+      } else {
+        var left = 5;
+        var tick = function() {
+          undo.textContent = "되돌리기 " + left;
+        };
+        tick();
+        reqTick7 = setInterval(function() {
+          left -= 1;
+          if (left > 0) {
+            tick();
+          }
+        }, 1000);
+        reqTimer7 = setTimeout(function() {
+          clearInterval(reqTick7);
+          undo.hidden = true;
+          lastDone = null;
+        }, 5000);
+      }
       reqBox7.hidden = false;
       box.classList.add("is-requested");
     }
@@ -2469,7 +2784,7 @@
       setTimeout(function() {
         commit(a, rec, true);
         var ds = doneList.closest("[data-done-sec]");
-        if (ds && ds.classList.contains("is-folded") && !slow.matches) {
+        if (ds && ds.classList.contains("is-folded") && !slow.matches && !V72L) {
           ds.classList.remove("is-landed");
           void ds.offsetWidth;
           ds.classList.add("is-landed");
@@ -2601,7 +2916,54 @@
       render();
     }
     if (undoBtn) {
-      undoBtn.addEventListener("click", undoLast);
+      undoBtn.addEventListener("click", function() {
+        if (toastGo) {
+          var u = toastGo;
+          hideToast();
+          (window.top || window).location.href = u;
+          return;
+        }
+        undoLast();
+      });
+    }
+    if (body.classList.contains("ver-7-1") && toast) {
+      var sfBack = null;
+      try {
+        sfBack = JSON.parse(sessionStorage.getItem("aprism-sf-back") || "null");
+        sessionStorage.removeItem("aprism-sf-back");
+      } catch (e) {
+        sfBack = null;
+      }
+      if (sfBack && sfBack.wp) {
+        setTimeout(function() {
+          var wpLead = sfBack.wp;
+          if (V72L) {
+            var wn = /\d+/.exec(sfBack.wp || "");
+            toastMsg.textContent = "";
+            if (wn && window.ds && ds.wp) {
+              toastMsg.insertAdjacentHTML("beforeend", ds.wp(parseInt(wn[0], 10), {
+                small: true
+              }));
+            }
+            wpLead = sfBack.nm ? " " + sfBack.nm : wn ? "" : sfBack.wp;
+          }
+          if (!V72L) {
+            toastMsg.textContent = "";
+          }
+          toastMsg.appendChild(document.createTextNode(wpLead + " " + sfBack.k + (sfBack.st === "done" ? " " + DONE_ST.done : sfBack.st === "work" ? " 현장 조치 중" + (sfBack.next && !V72L ? ", " + sfBack.next + " 재측정이 정상이면 자동 닫힘" : "") : " 연락 중")));
+          if (undoBtn) {
+            undoBtn.textContent = "다시 보기";
+          }
+          toastGo = sfBack.url;
+          if (window.ds && ds.toastPlace) {
+            toast.classList.remove("is-out");
+            ds.toastPlace(toast);
+          }
+          toast.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(hideToast, window.ds && ds.TOAST_ACT_MS ? ds.TOAST_ACT_MS : 5000);
+        }, 600);
+      }
     }
     document.addEventListener("aprism:monitor-reset", hideToast);
     var closeBtn = $("[data-ma-close]", box);
@@ -2648,6 +3010,10 @@
   }();
   document.addEventListener("aprism:waypoint", function(event) {
     var d = event.detail || {};
+    if (V72L && d.from === "map" && pickedDone && pickedDone.wp !== d.id) {
+      pickedDone = null;
+      render();
+    }
     if (d.from !== "map" && d.from !== "panel" || !d.id) {
       return;
     }

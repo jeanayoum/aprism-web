@@ -222,10 +222,8 @@
     }
     return g + "</g></svg>";
   }
-  function svgHQ(o) {
-    var P = PLAN2[o.floor] || PLAN2.B4, L = o.mission && routeL(o.mission, o.floor, Math.max(1, o.n)) || tour2(o.floor in TOUR2 ? o.floor : "B4", Math.max(1, o.n));
-    var W0 = o.w || 300, H0 = o.h || 480, M = 44;
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  function hqView(L, W0, H0) {
+    var M = 44, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     L.pts.forEach(function(q) {
       x0 = Math.min(x0, q[0]);
       y0 = Math.min(y0, q[1]);
@@ -233,16 +231,20 @@
       y1 = Math.max(y1, q[1]);
     });
     var sc = Math.min((W0 - 2 * M) / Math.max(1, x1 - x0), (H0 - 2 * M) / Math.max(1, y1 - y0));
-    var vw = W0 / sc, vh = H0 / sc, vx = (x0 + x1) / 2 - vw / 2, vy = (y0 + y1) / 2 - vh / 2;
-    var px = 1 / sc, u = function(v) {
-      return +(v * px).toFixed(1);
+    var vw = W0 / sc, vh = H0 / sc, vx = (x0 + x1) / 2 - vw / 2, vy = (y0 + y1) / 2 - vh / 2, px = 1 / sc;
+    return {
+      vx: vx,
+      vy: vy,
+      vw: vw,
+      vh: vh,
+      px: px,
+      u: function(v) {
+        return +(v * px).toFixed(1);
+      }
     };
-    var n = o.n, done = Math.max(0, Math.min(n, o.done));
-    var sCut = done <= 0 ? 0 : done >= n ? L.len : L.sAt[done - 1];
-    var sR = o.robot && done < n ? done > 0 ? L.sAt[done - 1] + (L.sAt[done] - L.sAt[done - 1]) * 0.35 : L.sAt[0] * 0.5 : null;
-    if (sR !== null) {
-      sCut = sR;
-    }
+  }
+  function hqTags(L, o, V) {
+    var vx = V.vx, vy = V.vy, vw = V.vw, vh = V.vh, u = V.u, n = o.n, done = Math.max(0, Math.min(n, o.done));
     var cx = 0, cy = 0;
     L.pts.forEach(function(q) {
       cx += q[0];
@@ -250,34 +252,10 @@
     });
     cx /= L.pts.length;
     cy /= L.pts.length;
-    var all = cut2(L, 0, L.len);
     var esc = function(t) {
       return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     };
-    var g = '<svg class="mini-plan mp-hq" viewBox="' + [ vx, vy, vw, vh ].map(function(v) {
-      return v.toFixed(1);
-    }).join(" ") + '" role="img" aria-label="' + esc(o.label || "") + '">' + '<defs><filter id="mphq-gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + u(2.2) + '"/></filter>' + '<filter id="mpbl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
-    g += road(L, u);
-    P.equipment.forEach(function(r) {
-      if (r[2] < 12 || r[3] < 12) {
-        return;
-      }
-      var d = u(3.5);
-      g += eqRects(r, u);
-    });
-    P.wall.forEach(function(r) {
-      g += wallRect(r);
-    });
-    var sNext = sR !== null && done < n ? Math.max(sCut, L.sAt[done]) : sCut;
-    var labels = "", placed = [], dots = [], tags = [], boxes = [], wps = [];
-    for (var k0 = 0; k0 < n; k0 += 1) {
-      var q0 = pos2(L, L.sAt[k0]);
-      dots.push({
-        x: q0.x,
-        y: q0.y
-      });
-    }
-    g += route(L, sCut, sNext, u, dots);
+    var placed = [], tags = [], boxes = [], wps = [];
     var WV = wpVals();
     var order = [];
     for (var j0 = 0; j0 < n; j0 += 1) {
@@ -344,7 +322,7 @@
       });
       var tone = mk === "crit" ? "c" : mk === "warn" ? "w" : cur ? "now" : j < done ? "past" : "plan";
       var wcls = "ds-wp is-map" + (cur ? "" : " is-s") + (tone === "c" ? " is-crit" : tone === "w" ? " is-warn" : tone === "now" ? " is-current" : tone === "past" ? " is-done" : "");
-      wps.push('<span class="' + wcls + '" style="left:' + ((lx - vx) / vw * 100).toFixed(2) + '%;top:' + ((ly - vy) / vh * 100).toFixed(2) + '%">' + (o.nos && o.nos[j] || j + 1) + '</span>');
+      wps.push('<span class="' + wcls + '"' + (o.ws ? ' data-w="' + esc(o.ws[j]) + '"' : "") + ' style="left:' + ((lx - vx) / vw * 100).toFixed(2) + '%;top:' + ((ly - vy) / vh * 100).toFixed(2) + '%">' + (o.nos && o.nos[j] || j + 1) + '</span>');
       var name = j === 0 && !cur ? "출발" : cur && o.names ? o.names[j] : "";
       if (name) {
         var bwPx = 16 + Array.prototype.reduce.call(name, function(a, ch) {
@@ -375,14 +353,64 @@
         tags.push('<span class="ds-badge is-onmap ds-i-none' + (cur ? " is-strong" : "") + '" style="left:' + ((bcx - vx) / vw * 100).toFixed(2) + '%;top:' + ((by - vy) / vh * 100).toFixed(2) + '%;transform:translate(-50%,' + (up ? "-100%" : "0") + ')">' + esc(name) + '</span>');
       }
     }
+    return wps.join("") + tags.join("");
+  }
+  function svgHQ(o) {
+    var P = PLAN2[o.floor] || PLAN2.B4, L = o.mission && routeL(o.mission, o.floor, Math.max(1, o.n)) || tour2(o.floor in TOUR2 ? o.floor : "B4", Math.max(1, o.n));
+    var W0 = o.w || 300, H0 = o.h || 480, V = hqView(L, W0, H0);
+    var vx = V.vx, vy = V.vy, vw = V.vw, vh = V.vh, u = V.u;
+    var n = o.n, done = Math.max(0, Math.min(n, o.done));
+    var sCut = done <= 0 ? 0 : done >= n ? L.len : L.sAt[done - 1];
+    var sR = o.robot && done < n ? done > 0 ? L.sAt[done - 1] + (L.sAt[done] - L.sAt[done - 1]) * 0.35 : L.sAt[0] * 0.5 : null;
+    if (sR !== null) {
+      sCut = sR;
+    }
+    var cx = 0, cy = 0;
+    L.pts.forEach(function(q) {
+      cx += q[0];
+      cy += q[1];
+    });
+    cx /= L.pts.length;
+    cy /= L.pts.length;
+    var all = cut2(L, 0, L.len);
+    var esc = function(t) {
+      return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    };
+    var g = '<svg class="mini-plan mp-hq" viewBox="' + [ vx, vy, vw, vh ].map(function(v) {
+      return v.toFixed(1);
+    }).join(" ") + '" role="img" aria-label="' + esc(o.label || "") + '">' + '<defs><filter id="mphq-gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + u(2.2) + '"/></filter>' + '<filter id="mpbl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
+    g += road(L, u);
+    P.equipment.forEach(function(r) {
+      if (r[2] < 12 || r[3] < 12) {
+        return;
+      }
+      var d = u(3.5);
+      g += eqRects(r, u);
+    });
+    P.wall.forEach(function(r) {
+      g += wallRect(r);
+    });
+    var sNext = sR !== null && done < n ? Math.max(sCut, L.sAt[done]) : sCut;
+    var dots = [];
+    for (var k0 = 0; k0 < n; k0 += 1) {
+      var q0 = pos2(L, L.sAt[k0]);
+      dots.push({
+        x: q0.x,
+        y: q0.y
+      });
+    }
+    g += route(L, sCut, sNext, u, dots);
+    var labels = "", wpsTags = hqTags(L, o, V);
     if (sR !== null) {
       var rq = pos2(L, sR), S = u(30), h = (S / 2).toFixed(1);
       g += '<g transform="translate(' + rq.x.toFixed(1) + "," + rq.y.toFixed(1) + ") rotate(" + (rq.ang * 180 / Math.PI).toFixed(1) + ')">' + '<ellipse class="ds-map-robot-sh" cx="' + u(1) + '" cy="' + u(1.5) + '" rx="' + u(13) + '" ry="' + u(8) + '" filter="url(#mpbl2)"/>' + '<image href="../assets/img/safety/robot-top-' + (o.kind || "spot") + '.png" x="-' + h + '" y="-' + h + '" width="' + S + '" height="' + S + '" transform="rotate(90)"/></g>';
     }
-    return '<div class="mp-hq-box">' + g + labels + '</svg><div class="mp-hq-tags">' + wps.join("") + tags.join("") + "</div></div>";
+    return '<div class="mp-hq-box">' + g + labels + '</svg><div class="mp-hq-tags">' + wpsTags + "</div></div>";
   }
   window.APRISM_MINI = {
     svgHQ: svgHQ,
+    hqView: hqView,
+    hqTags: hqTags,
     svg: svg,
     PLAN2: PLAN2,
     tour2: tour2,

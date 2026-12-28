@@ -60,7 +60,27 @@
 
 (function() {
   var HEIGHTS = [ 5, 8, 11, 14 ];
-  function draw(b) {
+  function draw(b, force) {
+    var svg = paint(b, force);
+    if (svg) {
+      align([ svg ]);
+    }
+  }
+  function align(svgs) {
+    var d = window.devicePixelRatio || 1;
+    var rs = svgs.map(function(svg) {
+      return svg.getBoundingClientRect();
+    });
+    svgs.forEach(function(svg, i) {
+      var r = rs[i];
+      var ox = (Math.round(r.left * d) - r.left * d) / d;
+      var oy = (Math.round(r.top * d) - r.top * d) / d;
+      if (Math.abs(ox) > 0.001 || Math.abs(oy) > 0.001) {
+        svg.style.transform = "translate(" + ox.toFixed(4) + "px," + oy.toFixed(4) + "px)";
+      }
+    });
+  }
+  function paint(b, force) {
     var d = window.devicePixelRatio || 1;
     var w = Math.round(3 * d), g = Math.round(2 * d);
     var hs = HEIGHTS.map(function(h) {
@@ -79,6 +99,11 @@
       svg.setAttribute("aria-hidden", "true");
       b.appendChild(svg);
     }
+    var key = level + "|" + d;
+    if (!force && svg.getAttribute("data-key") === key) {
+      return null;
+    }
+    svg.setAttribute("data-key", key);
     svg.setAttribute("width", String(W / d));
     svg.setAttribute("height", String(H / d));
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
@@ -87,28 +112,40 @@
     }).join("");
     b.classList.add("is-svg");
     svg.style.transform = "";
-    var r = svg.getBoundingClientRect();
-    var ox = (Math.round(r.left * d) - r.left * d) / d;
-    var oy = (Math.round(r.top * d) - r.top * d) / d;
-    if (Math.abs(ox) > 0.001 || Math.abs(oy) > 0.001) {
-      svg.style.transform = "translate(" + ox.toFixed(4) + "px," + oy.toFixed(4) + "px)";
+    return svg;
+  }
+  function all(force) {
+    var svgs = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".signal-bars"), function(b) {
+      var svg = paint(b, force === true);
+      if (svg) {
+        svgs.push(svg);
+      }
+    });
+    if (svgs.length) {
+      align(svgs);
     }
   }
-  function all() {
-    Array.prototype.forEach.call(document.querySelectorAll(".signal-bars"), draw);
+  function allForce() {
+    all(true);
   }
   var t = null;
   function later() {
     clearTimeout(t);
     t = setTimeout(all, 30);
   }
+  var tf = null;
+  function laterForce() {
+    clearTimeout(tf);
+    tf = setTimeout(allForce, 30);
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", all);
   } else {
     all();
   }
-  window.addEventListener("load", later);
-  window.addEventListener("resize", later);
+  window.addEventListener("load", laterForce);
+  window.addEventListener("resize", laterForce);
   if (window.matchMedia) {
     (function watch() {
       var mq = window.matchMedia("(resolution: " + (window.devicePixelRatio || 1) + "dppx)");
@@ -118,7 +155,7 @@
         } else {
           mq.removeListener(on);
         }
-        all();
+        all(true);
         watch();
       };
       if (mq.addEventListener) {
@@ -134,7 +171,7 @@
         var m = ms[i];
         if (m.type === "attributes" && m.target.classList && m.target.classList.contains("signal-bars")) {
           draw(m.target);
-        } else if (m.type === "childList") {
+        } else if (m.type === "childList" && !(m.target.closest && m.target.closest(".signal-bars"))) {
           later();
         }
       }

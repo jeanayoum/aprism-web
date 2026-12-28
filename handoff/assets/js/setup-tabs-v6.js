@@ -95,7 +95,8 @@
     });
   }
   var V7KO = body.classList.contains("ver-7") && document.documentElement.lang !== "en";
-  var BUSY = "사전 점검 중이에요. 끝나면 이동할 수 있어요";
+  var T71 = body.classList.contains("ver-7-1");
+  var BUSY = T71 ? "사전 점검 중, 끝나면 이동 가능" : "사전 점검 중이에요. 끝나면 이동할 수 있어요";
   var toastTimer = 0;
   function toast(msg) {
     Array.prototype.forEach.call(body.querySelectorAll(".toast.sb-toast"), function(t) {
@@ -110,6 +111,15 @@
     t.appendChild(s);
     body.appendChild(t);
     window.clearTimeout(toastTimer);
+    if (T71 && window.ds && ds.toastPlace) {
+      ds.toastPlace(t, document.querySelector(".two-col"));
+      toastTimer = window.setTimeout(function() {
+        ds.toastHide(t, function() {
+          t.remove();
+        });
+      }, ds.TOAST_MS);
+      return;
+    }
     toastTimer = window.setTimeout(function() {
       t.remove();
     }, 2600);

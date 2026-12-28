@@ -221,7 +221,7 @@
     mission: window.APRISM_MISSION ? APRISM_MISSION("m2") : "발전기실 설비 점검",
     detect: "온도감지",
     robot: window.APRISM_ROBOT ? APRISM_ROBOT("r05") : "Robot 05",
-    img: "alert/wp02-temp-684.webp",
+    img: "alert/wp02-temp-684-ir.png",
     why: [ "표면 온도 68.4 ℃ · 주의 기준 65 ℃ 초과", "주변 온도보다 31 ℃ 높음", "어제 09:00 에도 주의(66.1 ℃) — 부하 감소 뒤에도 다시 오름" ],
     lead: "윤활 상태 점검을 요청하세요.",
     fp: 25,

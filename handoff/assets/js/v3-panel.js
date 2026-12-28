@@ -7,22 +7,28 @@
   }
   var V7 = document.body.classList.contains("ver-7");
   var KEY = V7 ? "aprism.v7.doneFolded" : "aprism.v3.doneFolded";
+  var V71 = document.body.classList.contains("ver-7-1");
   function set(folded) {
     sec.classList.toggle("is-folded", folded);
     btn.setAttribute("aria-expanded", folded ? "false" : "true");
     var name = (sec.querySelector("h3") || {}).textContent || "오늘 확인 완료";
     btn.setAttribute("aria-label", name + (folded ? " 펼치기" : " 접기"));
+    if (V71) {
+      return;
+    }
     try {
       window.localStorage.setItem(KEY, folded ? "1" : "0");
     } catch (e) {}
   }
   var start = V7;
-  try {
-    var kept = window.localStorage.getItem(KEY);
-    if (kept !== null) {
-      start = kept === "1";
-    }
-  } catch (e) {}
+  if (!V71) {
+    try {
+      var kept = window.localStorage.getItem(KEY);
+      if (kept !== null) {
+        start = kept === "1";
+      }
+    } catch (e) {}
+  }
   sec.classList.add("no-motion");
   set(start);
   requestAnimationFrame(function() {
@@ -281,7 +287,12 @@
     }
     var robotBtn = document.querySelector("[data-map-floor].has-robot");
     var back = robotBtn && fl.indexOf(robotBtn.getAttribute("data-map-floor")) >= 0 ? robotBtn.getAttribute("data-map-floor") : fl[0];
-    text.textContent = m + "은 " + f + "을 지나지 않아요";
+    if (document.body.classList.contains("ver-7-1")) {
+      var last = f.slice(-1), jo = /[013678]/.test(last) ? "은" : "는";
+      text.textContent = f + jo + " " + m + " 경로 아님";
+    } else {
+      text.textContent = m + "은 " + f + "을 지나지 않아요";
+    }
     go.textContent = back + "로 돌아가기";
     go.onclick = function() {
       var b = document.querySelector("[data-map-floor='" + back + "']");

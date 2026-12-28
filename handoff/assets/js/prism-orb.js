@@ -579,8 +579,26 @@
       if (needsResize) resize();
       draw(STILL_T);
     }
+    var lastDraw = 0;
     function tick(now) {
       if (dead) return;
+      try {
+        var bf = global.frameElement;
+        if (bf && /^v-(building|main)$/.test(bf.id) && !bf.classList.contains("is-on")) {
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+      } catch (e) {}
+      if (global.APRISM_OFF && global.APRISM_OFF.orb) {
+        raf = 0;
+        running = false;
+        return;
+      }
+      if (lastDraw && now - lastDraw < 29) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
       if (!start) start = now;
       if (needsResize) resize();
       draw((now - start) / 1000);
@@ -596,7 +614,7 @@
     var held = false;
     function play() {
       if (dead || running || held) return;
-      if (reduce && reduce.matches) {
+      if (reduce && reduce.matches || global.APRISM_LITE && global.APRISM_LITE_ON) {
         still();
         return;
       }
@@ -621,6 +639,7 @@
     }
     document.addEventListener("visibilitychange", onVisibility);
     if (reduce && reduce.addEventListener) reduce.addEventListener("change", onMotionChange);
+    global.addEventListener("aprism:lite", onMotionChange);
     canvas.addEventListener("webglcontextlost", function(event) {
       event.preventDefault();
       destroy();
@@ -632,6 +651,7 @@
       if (ro) ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       if (reduce && reduce.removeEventListener) reduce.removeEventListener("change", onMotionChange);
+      global.removeEventListener("aprism:lite", onMotionChange);
       host.classList.remove("has-orb");
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     }

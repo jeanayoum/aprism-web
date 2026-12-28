@@ -26,7 +26,7 @@
     return EN[k];
   });
   var IDLE = [ window.APRISM_MISSION ? APRISM_MISSION("m4") : "소방 설비 점검", window.APRISM_MISSION ? APRISM_MISSION("m5") : "주간 설비 점검" ];
-  var V7KO = document.body.classList.contains("ver-7") && document.documentElement.lang !== "en";
+  var V7KO = document.body.classList.contains("ver-7") && !document.body.classList.contains("ver-6-1") && document.documentElement.lang !== "en";
   var FIT_GAP = 24;
   var SPARE = 40;
   var MORE_W = 80;
@@ -152,6 +152,7 @@
       first.href = overview.getAttribute("href") || "building-v6.html";
     }
     bar.appendChild(first);
+    document.body.toggleAttribute("data-first-tab-on", !!onOverview);
     var saved = loadOrder();
     var items = Array.prototype.slice.call(menu.querySelectorAll(".scope-item")).filter(function(item) {
       return item.querySelector(".scope-name .t-label-2");

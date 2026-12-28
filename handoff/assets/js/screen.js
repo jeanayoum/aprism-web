@@ -1720,7 +1720,9 @@ window.APRISM_TEXT = function() {
       drawer.hidden = false;
       current = index;
       if (closeButton) {
-        closeButton.focus();
+        closeButton.focus(document.body.classList.contains("ver-7-2") ? {
+          focusVisible: false
+        } : undefined);
       }
     }
     function close() {

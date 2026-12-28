@@ -21,6 +21,8 @@
     shadow: 2048,
     shadowSoft: 5,
     res: 1,
+    bloomScale: 1,
+    msaa: 4,
     bake: true,
     bakeR: 1.6,
     bakeAmt: 1.4,
@@ -38,6 +40,9 @@
   var LAB = document.documentElement.hasAttribute("data-fx-lab");
   var FPS = LAB || /[?&]fps/.test(window.location.search);
   if (/[?&]fx=off/.test(window.location.search)) {
+    S.on = false;
+  }
+  if (/[?&]lite=1/.test(window.location.search) || window.APRISM_LITE === true) {
     S.on = false;
   }
   ((window.location.search.match(/[?&]fxset=([^&]+)/) || [])[1] || "").split(",").forEach(function(kv) {
@@ -65,8 +70,73 @@
   window.APRISM_MAP_FX = {
     init: init,
     render: render,
-    S: S
+    S: S,
+    tier: tier,
+    stats: stats,
+    lite: lite
   };
+  function lite() {
+    S.on = false;
+    pr0 = 1;
+    sync();
+  }
+  var TIERS = {
+    high: {
+      on: true,
+      bloom: true,
+      bloomScale: 1,
+      msaa: 4
+    },
+    mid: {
+      on: true,
+      bloom: true,
+      bloomScale: 0.5,
+      msaa: 2
+    },
+    low: {
+      on: true,
+      bloom: false,
+      bloomScale: 0.5,
+      msaa: 0
+    },
+    off: {
+      on: false
+    }
+  };
+  function tier(name) {
+    var t = TIERS[name];
+    if (!t) {
+      return;
+    }
+    Object.keys(t).forEach(function(k) {
+      S[k] = t[k];
+    });
+    if (composer) {
+      [ composer.renderTarget1, composer.renderTarget2 ].forEach(function(r) {
+        if (r.samples !== S.msaa) {
+          r.samples = S.msaa;
+          r.dispose();
+        }
+      });
+      size = {
+        w: 0,
+        h: 0,
+        pr: 0
+      };
+    }
+    sync();
+  }
+  var info = {
+    calls: 0,
+    tris: 0
+  };
+  function stats() {
+    return {
+      fps: fps.v,
+      calls: info.calls,
+      tris: info.tris
+    };
+  }
   function init(c) {
     ctx = c;
     T = c.THREE;
@@ -79,7 +149,7 @@
     var r = ctx.renderer;
     rt = new T.WebGLRenderTarget(1, 1, {
       type: T.HalfFloatType,
-      samples: 4
+      samples: S.msaa
     });
     composer = new m[0].EffectComposer(r, rt);
     P.render = new m[1].RenderPass(ctx.scene, ctx.camera);
@@ -146,6 +216,10 @@
     };
     composer.addPass(P.ao);
     P.bloom = new m[3].UnrealBloomPass(new T.Vector2(1, 1), S.bloomAmt, S.bloomRadius, S.bloomTh);
+    var bloomSize = P.bloom.setSize;
+    P.bloom.setSize = function(w, h) {
+      bloomSize.call(this, Math.max(1, Math.round(w * S.bloomScale)), Math.max(1, Math.round(h * S.bloomScale)));
+    };
     composer.addPass(P.bloom);
     P.out = new m[4].OutputPass;
     composer.addPass(P.out);
@@ -305,7 +379,13 @@
       cam.far = Math.min(f0, z[1]);
       cam.updateProjectionMatrix();
     }
+    var ri = ctx.renderer.info;
+    ri.autoReset = false;
+    ri.reset();
     composer.render();
+    info.calls = ri.render.calls;
+    info.tris = ri.render.triangles;
+    ri.autoReset = true;
     if (z) {
       cam.near = n0;
       cam.far = f0;
@@ -568,7 +648,7 @@
       document.body.appendChild(tag);
     }
     var c = ctx.renderer.domElement;
-    tag.textContent = LAB ? (S.on ? "효과 켜짐" + (fps.v ? " · " + fps.v + " fps" : "") : "효과 꺼짐 · 운영 화면과 같음") + "  ·  B 로 전환" : "지도 " + (fps.v || "–") + " fps · 화면 배율 " + window.devicePixelRatio + " · 캔버스 " + c.width + "×" + c.height + (S.on ? "" : " · 효과 꺼짐");
+    tag.textContent = LAB ? (S.on ? "효과 켜짐" + (fps.v ? " · " + fps.v + " fps" : "") : "효과 꺼짐 · 운영 화면과 같음") + "  ·  B 로 전환" : "지도 " + (fps.v || "–") + " fps · 화면 배율 " + window.devicePixelRatio + " · 캔버스 " + c.width + "×" + c.height + (S.on ? "" : " · 효과 꺼짐") + (window.APRISM_MAP_GOV && window.APRISM_MAP_GOV.cap ? ", 느린 기기 30fps 묶음" : "");
     tag.classList.toggle("is-off", !S.on);
   }
   function panel(GUI) {

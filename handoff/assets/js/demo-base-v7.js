@@ -30,6 +30,34 @@
       sa1: {
         name: "최서연",
         team: "안전관리팀"
+      },
+      sv1: {
+        name: "정민호",
+        team: "작업 감독자"
+      },
+      sv2: {
+        name: "한지수",
+        team: "작업 감독자"
+      },
+      wk1: {
+        name: "오승현",
+        team: "운전원"
+      },
+      wk2: {
+        name: "강유진",
+        team: "운전원"
+      },
+      ms1: {
+        name: "윤태호",
+        team: "계측팀"
+      },
+      ms2: {
+        name: "서하늘",
+        team: "계측팀"
+      },
+      el2: {
+        name: "문가영",
+        team: "전기팀"
       }
     },
     robots: {

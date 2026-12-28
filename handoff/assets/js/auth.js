@@ -18,7 +18,7 @@
         signed = false;
       }
       if (signed) {
-        next = "./control-v7.html";
+        next = "./control-v8.html";
       }
     }
     var leave = function() {
@@ -87,7 +87,7 @@
     var toast = document.createElement("div");
     toast.className = "auth-toast";
     toast.setAttribute("role", "status");
-    toast.textContent = by === "user" ? "로그아웃됐어요" : "사용 기록이 없어 로그아웃됐어요";
+    toast.textContent = by === "user" ? "로그아웃됨" : "사용 기록이 없어 로그아웃됨";
     document.body.appendChild(toast);
     window.setTimeout(function() {
       toast.classList.add("is-out");
@@ -120,7 +120,7 @@
   });
   function landing() {
     if (/-v2\.html$/.test(location.pathname)) {
-      return "./control-v7.html";
+      return "./control-v8.html";
     }
     var running = "0";
     try {
@@ -128,7 +128,7 @@
     } catch (e) {
       running = "0";
     }
-    var v = /-en\.html$/.test(location.pathname) ? "v6" : "v7";
+    var v = /-en\.html$/.test(location.pathname) ? "v6" : "v8";
     return running === "1" ? "./main-" + v + ".html" : "./mission-setup-" + v + ".html";
   }
   var form = document.querySelector("[data-login-form]");

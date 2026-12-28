@@ -38,6 +38,9 @@
   };
   const MD = (k, st, mi) => {
     const s3 = st === 'crit' ? 'crit' : st === 'warn' || st === 'done' ? 'warn' : 'ok';
+    if (String(mi) === '2' && k === '온도감지' && s3 === 'warn' && document.body.classList.contains('ver-6')) {
+      return [ '', '<img src="../assets/img/alert/wp02-temp-684-ir.png" alt="">' ];
+    }
     const i7 = s3 !== 'ok' && document.body.classList.contains('ver-7') && window.APRISM_ALERTS7 && window.APRISM_ALERTS7.img(k);
     if (i7) return [ '', `<img src="../assets/img/${i7}" alt="">` ];
     return [ '', `<img src="../assets/img/safety/${MV[mi + '|' + k + '|' + s3] || MDF[k].replace('%', s3)}" alt="">` ];
@@ -206,12 +209,29 @@
     done: 1,
     ok: 0
   };
-  const V7 = document.body.classList.contains('ver-7');
+  const V61 = document.body.classList.contains('ver-6-1');
+  const FIN72 = document.body.classList.contains('ver-6-2');
+  const wpT = (i, w) => {
+    const n = (String(w || '').match(/\d+/) || [])[0];
+    if (!n) return w;
+    const nm = i == null ? '' : wpName61(i, w);
+    return `${+n}번${nm ? ' ' + nm : ''}`;
+  };
+  const wpIn = s => String(s || '').replace(/WP-(\d+)\s*/g, (a, n) => (window.ds ? window.ds.wp(+n, {
+    small: true
+  }) : `${+n}번`) + ' ');
+  const V7 = document.body.classList.contains('ver-7') && !V61;
+  const D7 = V7 || V61;
+  const MNO = n => {
+    const no = V61 && window.APRISM_MISSION_NO && window.APRISM_MISSION_NO(n);
+    return no ? `<span class="ds-mno">${no}</span> ` : '';
+  };
+  let histPer = '14D';
   const WORD = {
     crit: '위험',
     warn: '주의',
     done: '요청됨',
-    ok: V7 ? '정상' : '정상 범위',
+    ok: D7 ? '정상' : '정상 범위',
     plan: '예정'
   };
   const COLR = {
@@ -222,17 +242,18 @@
   };
   let M, scope, menu, fired, toasts, drawer, newSeen, lay = 'card', dt = null, bigD = false;
   let REQ = {}, reqT = {};
+  const FB = V61 && window.APRISM_FLOW === 'b';
   const RQ_WORD = {
-    wait: '현장 응답 대기',
+    wait: V61 ? '연락 중' : '현장 응답 대기',
     work: '현장 조치 중',
-    done: '조치 완료'
+    done: FB ? '조치 요청 완료' : '조치 완료'
   };
   const RQ_BADGE = {
     wait: '',
     work: 'badge-info',
     done: 'badge-normal'
   };
-  const rqBadge = R => `<span class="badge badge-mode ${RQ_BADGE[R.st]} jrq${V7 && window.ds ? ' ' + window.ds.statusCls(R.st, {
+  const rqBadge = R => `<span class="badge badge-mode ${RQ_BADGE[R.st]} jrq${D7 && window.ds ? ' ' + window.ds.statusCls(R.st, {
     face: true
   }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span>`;
   const rqLine = R => `${R.st === 'done' ? R.t3 : R.st === 'work' ? R.t2 : R.t} ${RQ_WORD[R.st]}`;
@@ -249,19 +270,122 @@
       done: cur > 1 ? R.t3 : ''
     };
     const steps = ord.map((s, n) => `<li class="${n < cur ? 'is-past' : n === cur ? 'is-now' : ''}"${n === cur ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><b>${RQ_WORD[s]}</b><span>${sub[s]}</span></div><time>${tm[s]}</time></li>`).join('');
-    return `<div class="dl is-light-scope is-dark-scope is-sent${V7 ? ' ds-delta-card' : ''}"><div class="hh${V7 ? ' ds-delta-head' : ''}"><span${V7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span></div><div class="ti ds-delta-lead">${sug[0]}</div>\n        ${V7 && window.ds ? `<div class="cks ds-acts" role="list">${sug[1].filter(([l]) => R.acts.includes(l)).map(([l, a2, to]) => window.ds.act(l, {
+    return `<div class="dl is-light-scope is-dark-scope is-sent${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span></div><div class="ti ds-delta-lead">${sug[0]}</div>\n        ${D7 && window.ds ? `<div class="cks ds-acts" role="list">${sug[1].filter(([l]) => R.acts.includes(l)).map(([l, a2, to]) => window.ds.act(l, {
       result: true,
       ai: a2
     })).join('')}</div>` : `<div class="cks">${sug[1].map(([l, a2, to]) => `<label class="c1x"><input type="checkbox" disabled ${R.acts.includes(l) ? 'checked' : ''}><span><b>${l}</b><small>${to}</small></span>${a2 ? '<em class="ma-check-tag">AI 추천</em>' : ''}</label>`).join('')}</div>`}\n        ${R.memo ? `<span class="mm">메모</span><p class="fd rq-memo">${R.memo.replace(/[<>&]/g, c => ({
       '<': '&lt;',
       '>': '&gt;',
       '&': '&amp;'
-    }[c]))}</p>` : ''}</div>\n      <button type="button" class="btn btn-accent rqx" disabled><span class="i i-16" style="--i:var(--ic-check)" aria-hidden="true"></span>${R.t} ${S7 ? '요청됨' : '요청 전송됨'}</button>\n      <section class="rqp" aria-label="조치 진행"><div class="rqp-h"><b>조치 진행</b><span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${V7 && window.ds ? ' ' + window.ds.statusCls(R.st, {
+    }[c]))}</p>` : ''}</div>\n      <button type="button" class="btn btn-accent rqx" disabled><span class="i i-16" style="--i:var(--ic-check)" aria-hidden="true"></span>${R.t} ${S7 ? '요청됨' : '요청 전송됨'}</button>\n      <section class="rqp" aria-label="조치 진행"><div class="rqp-h"><b>조치 진행</b><span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${D7 && window.ds ? ' ' + window.ds.statusCls(R.st, {
       face: true
     }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}</span></div>\n        <ol class="rqp-st is-${R.st}">${steps}</ol>\n        ${R.st === 'work' ? '<button type="button" class="btn btn-secondary rqd" data-reqdone="1">조치 완료 확인</button>' : ''}</section>`;
   }
+  const CT_IC = {
+    radio: '--ic-radio',
+    phone: '--ic-phone',
+    msg: '--ic-message'
+  };
+  const ctMode = to => /무전/.test(to) ? 'radio' : /내선|전화/.test(to) ? 'phone' : 'msg';
+  const CT_WHO = {
+    '작업 감독자': [ 'sv1', 'sv2' ],
+    '운전원': [ 'wk1', 'wk2' ],
+    '계측팀': [ 'ms1', 'ms2' ],
+    '설비팀': [ 'fe1', 'fe2' ],
+    '전기팀': [ 'el1', 'el2' ],
+    '안전관리팀': [ 'sa1' ]
+  };
+  const NM = id => window.APRISM_NAME ? APRISM_NAME(id) : id;
+  const CT_WHY = {
+    phone: [ '받지 않음', '통화 중', '번호 틀림' ],
+    radio: [ '응답 없음', '수신 불량' ],
+    msg: [ '읽지 않음' ]
+  };
+  const esc61 = q => String(q == null ? '' : q).replace(/[<>&"]/g, c => ({
+    '<': '&lt;',
+    '>': '&gt;',
+    '&': '&amp;',
+    '"': '&quot;'
+  }[c]));
+  const tAdd = (t, d) => {
+    const mm = /(\d+):(\d+)/.exec(t || '10:17'), n = (mm ? +mm[1] * 60 + +mm[2] : 617) + d;
+    return String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  };
+  const tNext = R => tAdd(R.log && R.log.length ? R.log[R.log.length - 1][0] : R.t, 2);
+  let logEdit = null, ctType = null, whyType = null;
+  const ctRow = (c, i, lead, stuck) => window.APRISM_CT.row(c, i, lead, {
+    ctType: ctType,
+    whyType: whyType,
+    stuck: stuck
+  });
+  function smsTo(mi, k, w) {
+    const id = S7 && S7.req.find(M[mi].mis, k, w), a = id && S7.list.find(x => x.id === id);
+    return a && S7.req.to ? S7.req.to(a).text : '현장 담당자';
+  }
+  function reqSideB(sug, R, nextM, k, key) {
+    const me = NM('op1') || '홍길동', mi = +key.split('|')[0], others = preList(mi, key), nx = String(nextM).replace(/^오늘\s*/, '');
+    const step = (cls, name, t, sub, body) => `<li class="${cls}"${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div><time class="ms-t">${t || ''}</time></li>`;
+    const steps = step('is-past', '조치 요청', R.t, `${esc61(me)}, 고른 조치 ${R.acts.length}건`, `<ul class="ms-acts">${R.acts.map(l => `<li>${esc61(l)}</li>`).join('')}</ul>`) + step('is-now', RQ_WORD.done, R.t3 || R.t, `${esc61(R.who)}에게 문자 발송${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`);
+    const badge = `<span class="badge badge-mode ${RQ_BADGE.done} rqp-b${window.ds ? ' ' + window.ds.statusCls('done', {
+      face: true
+    }) : ''}"><span class="badge-dot"></span>${RQ_WORD.done}</span>`;
+    return `<div class="dl ds-delta-card is-sent61 rq61 is-flow-b"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>\n        <p class="rq61-lead">${sug[0]}</p>\n        <ol class="mwp-steps is-full is-done">${steps}</ol>\n      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다음 알림 조치하기</button>' : ''}<a class="btn btn-accent is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div><p class="rq61-help">${others.length ? `조치 전 ${others.length}건 남음` : '이 미션의 조치 전 알림 없음'}</p></div></div>`;
+  }
+  function reqSide61(sug, R, nextM, k, key) {
+    if (FB) return reqSideB(sug, R, nextM, k, key);
+    const me = NM('op1') || '홍길동', cts = R.contacts || [];
+    let lead = R.st === 'wait' ? cts.findIndex(c => c.st === 'todo' || c.st === 'call' || c.st === 'pick') : -1;
+    if (R.st === 'wait' && lead < 0) lead = cts.findIndex(c => c.st === 'fail');
+    const rest = sug[1].filter(([l]) => !cts.some(c => c.l === l));
+    const ord = [ 'wait', 'work', 'done' ], cur = ord.indexOf(R.st), cl = n => n < cur ? 'is-past' : n === cur ? 'is-now' : '';
+    const nx = String(nextM).replace(/^오늘\s*/, ''), mi = +key.split('|')[0];
+    const others = R.st !== 'wait' ? preList(mi, key) : [];
+    const step = (cls, name, t, sub, body) => `<li${cls ? ` class="${cls}"` : ''}${cls === 'is-now' ? ' aria-current="step"' : ''}><i aria-hidden="true"></i><div><span class="ms-l">${name}</span>${sub ? `<span class="ms-s">${sub}</span>` : ''}${body || ''}</div>${FIN72 ? t === 'UNDO' ? undoBtn72() : '' : `<time class="ms-t">${t || ''}</time>`}</li>`;
+    const add = rest.length && R.st !== 'done' ? `<div class="rq61-add">${FIN72 ? '' : '<span class="rq61-al">조치 추가</span>'}<div class="ds-chips">${rest.map(([l]) => `<button type="button" class="ds-chip" data-ctadd="${esc61(l)}"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>${esc61(l)}</button>`).join('')}</div></div>` : '';
+    const undoBtn72 = () => `<button type="button" class="btn btn-ghost is-xs rq61-undo is-drain" data-rqundo="${esc61(key)}" style="--drain-at:-${Math.max(0, 5000 - (undo72.until - Date.now()))}ms">되돌리기</button>`;
+    const steps = step('is-past', '조치 요청', FIN72 ? undo72 && undo72.key === key && undo72.until > Date.now() && R.st === 'wait' ? 'UNDO' : '' : R.t, `${esc61(me)}${FIN72 ? '' : `, 고른 조치 ${cts.length}건`}${R.memo ? `, 전할 말 "${esc61(R.memo)}"` : ''}`, FIN72 ? add : '') + step(cl(0), FIN72 ? window.APRISM_CT.lab(0, cur) : RQ_WORD.wait, cur > 0 ? R.t2 : '', '', `<ol class="rq61-cts">${cts.map((c, i) => ctRow(c, i, i === lead, window.APRISM_CT.stuck && window.APRISM_CT.stuck(R))).join('')}</ol>${R.st === 'wait' && !FIN72 ? add : ''}`) + (FIN72 ? step(cl(1), window.APRISM_CT.lab(1, cur), '', '', cur === 1 ? window.APRISM_CT.finBox(R) : '') + step(cl(2), window.APRISM_CT.lab(2, cur), cur === 2 ? R.t3 : '', window.APRISM_CT.finSub(R, cur, nx)) : step(cl(1), RQ_WORD.work, '', cur === 1 ? `현장에서 조치, ${nx} 재측정으로 확인` : cur > 1 ? '현장 조치' : '연락이 끝나면 시작', cur === 1 ? add : '') + step(cl(2), RQ_WORD.done, cur === 2 ? R.t3 : '', cur === 2 ? '재측정 정상으로 닫힘' : `${nx} 재측정이 정상이면 자동으로 닫힘`));
+    const log = (R.log || []).map(([t, q]) => `<li><time>${t}</time><span>${esc61(q)}</span></li>`).join('');
+    const badge = `<span class="badge badge-mode ${RQ_BADGE[R.st]} rqp-b${window.ds ? ' ' + window.ds.statusCls(R.st, {
+      face: true
+    }) : ''}"><span class="badge-dot"></span>${RQ_WORD[R.st]}${R.st !== 'done' ? `<time class="rq61-bt" data-el0="${R.st === 'work' && R.tw || R.t0 || Date.now()}">${elT(R.st === 'work' && R.tw || R.t0)}</time>` : ''}</span>`;
+    const help = FIN72 ? R.st === 'wait' ? '돌아가도 연락 중으로 남음' : others.length ? `조치 전 ${others.length}건 남음` : '' : R.st === 'wait' ? '연락 중에 돌아가도 관제에 "연락 중"으로 남음' : (others.length ? `조치 전 ${others.length}건 남음, ` : '') + (FIN72 ? R.st === 'done' ? `${R.t3 || ''} 관제사 확인으로 닫힘, ${nx} 재측정에서 다시 넘으면 다시 표시` : '이 건은 현장 결과를 듣고 [조치 완료 확인]' : R.st === 'done' ? `${R.t3 || ''} 재측정 정상으로 닫힘` : `이 건은 ${nx} 재측정이 정상이면 자동으로 닫힘`);
+    const main = R.st === 'wait' || FIN72 && R.st === 'work' ? 'btn-secondary' : 'btn-accent';
+    return `<div class="dl ds-delta-card is-sent61 rq61"><div class="hh ds-delta-head"><span class="ds-delta-mark"><span class="dlogo" aria-hidden="true"></span>DELTA 조치 진행</span>${badge}</div>\n        ${FIN72 ? '' : `<p class="rq61-lead">${sug[0]}</p>`}\n        <ol class="mwp-steps is-full is-${R.st}">${steps}</ol>\n        <details class="rq61-logd"${logEdit === key ? ' open' : ''}><summary>기록 ${(R.log || []).length}건</summary>\n          <ol class="rq61-log">${log}</ol>\n          ${logEdit === key ? '<input class="field-box rq61-in" data-login="1" placeholder="기록할 내용, Enter 저장, Esc 취소" aria-label="기록 추가">' : '<button type="button" class="btn btn-ghost is-xs ds-bleed rq61-la" data-logadd="1"><span class="i i-12" style="--i:var(--ic-plus)" aria-hidden="true"></span>기록 추가</button>'}</details>\n      <div class="rq61-foot"><div class="rq61-btns">${others.length ? '<button type="button" class="btn btn-secondary is-md" data-other="1">다음 알림 조치하기</button>' : ''}<a class="btn ${main} is-md" data-toctl="1" href="${ctlUrl(mi)}">관제로 돌아가기</a></div>${help ? `<p class="rq61-help">${help}</p>` : ''}</div></div>`;
+  }
+  function preList(mi, skip) {
+    const out = [];
+    K.forEach(k2 => {
+      if (!M[mi].r[k2]) return;
+      itemsOf(mi, k2).forEach(it => {
+        const w2 = wpOf(it), key = mi + '|' + k2 + '|' + w2;
+        if ((it[0] === 'crit' || it[0] === 'warn') && !it[4] && !REQ[key] && key !== skip) out.push({
+          k: k2,
+          w: w2,
+          s: it[0]
+        });
+      });
+    });
+    return out.sort((a, b) => (a.s === 'crit' ? 0 : 1) - (b.s === 'crit' ? 0 : 1));
+  }
+  function ctlUrl(mi) {
+    const vf = viewF(mi);
+    return (window.aprismHref || String)('./control-v6.html?mission=' + encodeURIComponent(M[mi].mis) + '&floor=' + (PLANOF[vf.cur] || vf.cur));
+  }
+  function ctSettle(key) {
+    if (window.APRISM_CT.settle(REQ[key])) toast(`${reqName(key)} 현장 조치 중`);
+  }
+  function elT(t0) {
+    const s = Math.max(0, Math.floor((Date.now() - (+t0 || Date.now())) / 1000)), h = Math.floor(s / 3600), mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+    return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+  if (V61) setInterval(() => {
+    document.querySelectorAll('[data-el0]').forEach(n => {
+      const q = elT(n.dataset.el0);
+      if (n.textContent !== q) n.textContent = q;
+    });
+  }, 1000);
   let tst = null, tstTimer = null, tstUndo = null;
-  function toast(msg, undo) {
+  function toast(msg, undo, label) {
     if (!tst) {
       tst = document.createElement('div');
       tst.className = 'toast sf-toast';
@@ -277,18 +401,24 @@
       document.body.appendChild(tst);
     }
     const box = document.getElementById('sfv'), r = box && box.getBoundingClientRect();
-    if (r) tst.style.left = r.left + r.width / 2 + 'px';
+    if (V61 && window.ds && ds.toastPlace) {
+      tst.classList.remove('is-out');
+      ds.toastPlace(tst, box);
+    } else if (r) tst.style.left = r.left + r.width / 2 + 'px';
     tst.querySelector('.toast-msg').textContent = msg;
     tstUndo = undo || null;
     tst.querySelector('.toast-undo').hidden = !undo;
+    tst.querySelector('.toast-undo').textContent = label || '되돌리기';
     tst.hidden = false;
     clearTimeout(tstTimer);
-    tstTimer = setTimeout(hideToast, undo ? 5000 : 4000);
+    tstTimer = setTimeout(hideToast, V61 && window.ds && ds.TOAST_MS ? undo ? ds.TOAST_ACT_MS : ds.TOAST_MS : undo ? 5000 : 4000);
   }
   function hideToast() {
     clearTimeout(tstTimer);
     tstUndo = null;
-    if (tst) tst.hidden = true;
+    if (tst) {
+      if (V61 && window.ds && ds.toastHide) ds.toastHide(tst); else tst.hidden = true;
+    }
   }
   const reqName = key => {
     const [, k, w] = key.split('|');
@@ -319,12 +449,12 @@
     return mi >= 0 && M[mi].r[a.detect] ? mi + '|' + a.detect + '|' + a.wp : null;
   };
   function hPut(key) {
-    if (!V7) return;
+    if (!D7) return;
     const R = REQ[key], [mi, k, w] = key.split('|');
     if (S7) {
       const id = S7.req.find(M[+mi].mis, k, w);
       if (!id) return;
-      if (R) S7.req.set(id, {
+      if (R) S7.req.set(id, Object.assign({
         t: R.t,
         how: R.acts,
         memo: R.memo,
@@ -334,7 +464,15 @@
         t2: R.t2,
         t3: R.t3,
         src: R.src || 'sf'
-      }); else S7.req.clear(id);
+      }, V61 && R.contacts ? {
+        contacts: R.contacts,
+        log: R.log,
+        t0: R.t0,
+        tw: R.tw,
+        next: R.next,
+        res: R.res,
+        resNote: R.resNote
+      } : {})); else S7.req.clear(id);
       return;
     }
     const l = hRead().filter(e => !hSame(e, key));
@@ -354,7 +492,7 @@
     hWrite(l);
   }
   function hLoad() {
-    if (!V7) return;
+    if (!D7) return;
     if (S7) {
       const all = S7.req.all(), seen = {};
       const setT = (mi, k, w, t) => {
@@ -383,7 +521,16 @@
           who: e.to || '현장 작업자',
           src: e.src
         };
-        if (REQ[key].st === 'wait') {
+        if (V61) {
+          const R = REQ[key];
+          R.contacts = e.contacts || (FB ? [] : ctFrom(mi, k, R.acts, R.st));
+          R.log = e.log || (FB ? [] : [ [ t, `조치 요청, 연락 ${R.contacts.length}곳` ] ]);
+          R.t0 = e.t0 || Date.now();
+          R.tw = e.tw;
+          R.next = e.next;
+          R.res = e.res;
+          R.resNote = e.resNote;
+        } else if (REQ[key].st === 'wait') {
           if (!reqT[key]) reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000);
         } else if (reqT[key]) {
           clearTimeout(reqT[key]);
@@ -423,12 +570,52 @@
       if (REQ[key].st === 'wait') reqT[key] = setTimeout(() => reqStep(key, 'work'), 5000);
     }));
   }
+  function ctFrom(mi, k, acts, st) {
+    const SG = window.APRISM_ALERTS7 && APRISM_ALERTS7.sug && APRISM_ALERTS7.sug(M[mi].mis, k) || SUG[k] || [ '', [] ];
+    return window.APRISM_CT.from(SG[1], acts, st);
+  }
+  let undo72 = null, undo72T = 0;
   function reqSend(mi, k, w, info) {
     const key = mi + '|' + k + '|' + w;
     REQ[key] = Object.assign({
       st: 'wait',
       t: '10:17'
     }, info);
+    if (FB) {
+      const R = REQ[key];
+      R.st = 'done';
+      R.t3 = R.t;
+      R.t0 = Date.now();
+      R.who = smsTo(mi, k, w);
+      R.contacts = [];
+      R.log = [];
+      hPut(key);
+      toast(`${reqName(key)} 조치 요청 완료, ${R.who}에게 문자 발송`, () => reqUndo(key));
+      return;
+    }
+    if (V61) {
+      const R = REQ[key];
+      R.t0 = Date.now();
+      R.contacts = ctFrom(mi, k, R.acts, 'wait');
+      R.log = [ [ R.t, `조치 요청, 연락 ${R.contacts.length}곳` ] ];
+      if (FIN72) {
+        undo72 = {
+          key: key,
+          until: Date.now() + 5000
+        };
+        clearTimeout(undo72T);
+        undo72T = setTimeout(() => {
+          undo72 = null;
+          render();
+        }, 5000);
+        hPut(key);
+        toast(`${reqName(key)} 조치 요청됨, 연락 ${R.contacts.length}곳`);
+        return;
+      }
+      hPut(key);
+      toast(`${reqName(key)} 조치 요청됨, 연락 ${R.contacts.length}곳`, () => reqUndo(key));
+      return;
+    }
     hPut(key);
     toast(`${reqName(key)} ${S7 ? '조치 요청됨' : '현장 조치 요청 전송됨'}`, () => reqUndo(key));
     clearTimeout(reqT[key]);
@@ -450,8 +637,87 @@
     hPut(key);
     if (!dt || dt.mi + '|' + dt.k + '|' + dt.wp === key) render();
   }
+  function ctAct(key, i, ca, who) {
+    if (ca === 'res' || ca === 'fin') {
+      const R = REQ[key];
+      if (window.APRISM_CT.finish(R, ca, who)) {
+        hPut(key);
+        if (ca === 'fin') toast(`${reqName(key)} 조치 완료 확인됨`);
+      }
+      render();
+      return;
+    }
+    const R = REQ[key], c = R && R.contacts[i];
+    if (!c) return;
+    const role = (c.to || '').split(',')[0].trim(), how = (c.to || '').split(',').slice(1).join(',').trim();
+    if (ca === 'type') {
+      ctType = i;
+      render();
+      const q = v.querySelector('[data-ctin]');
+      if (q) q.focus();
+      return;
+    }
+    if (ca === 'whytype') {
+      whyType = i;
+      render();
+      const q = v.querySelector('[data-whyin]');
+      if (q) q.focus();
+      return;
+    }
+    ctType = whyType = null;
+    window.APRISM_CT.apply(R, i, ca, who);
+    ctSettle(key);
+    hPut(key);
+  }
+  document.addEventListener('focusout', e => {
+    if (!V61 || !dt) return;
+    const lin = e.target.closest && e.target.closest('[data-login], [data-ctin], [data-whyin]');
+    if (!lin || lin.value.trim()) return;
+    const to = e.relatedTarget;
+    if (to && to.closest && to.closest('.rq61') && to.matches('button, a')) return;
+    logEdit = ctType = whyType = null;
+    render();
+  });
+  document.addEventListener('keydown', e => {
+    if (!V61 || !dt) return;
+    const lin = e.target.closest && e.target.closest('[data-login], [data-ctin], [data-whyin]');
+    if (!lin) return;
+    const key = dt.mi + '|' + dt.k + '|' + dt.wp, R = REQ[key];
+    if (!R) return;
+    if (e.key === 'Escape') {
+      logEdit = ctType = whyType = null;
+      render();
+      return;
+    }
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const q = lin.value.trim();
+    e.preventDefault();
+    if (lin.dataset.login) {
+      logEdit = null;
+      if (q) {
+        R.log.push([ tNext(R), q ]);
+        hPut(key);
+      } else render();
+      return;
+    }
+    if (lin.dataset.whyin) {
+      if (q) ctAct(key, +lin.dataset.whyin, 'why', q); else {
+        whyType = null;
+        render();
+      }
+      return;
+    }
+    if (q) ctAct(key, +lin.dataset.ctin, 'name', q); else {
+      ctType = null;
+      render();
+    }
+  });
   function reqUndo(key) {
     const [mi0, k, w] = key.split('|'), mi = +mi0, m = M[mi];
+    if (undo72 && undo72.key === key) {
+      undo72 = null;
+      clearTimeout(undo72T);
+    }
     clearTimeout(reqT[key]);
     delete REQ[key];
     hPut(key);
@@ -467,6 +733,9 @@
     hLoad();
     render();
   });
+  if (V61) document.addEventListener('aprism:mission-no', () => {
+    if (M) render();
+  });
   const COND = {
     '안전감지': null,
     '누출감지': [ 0, 100, 55, 70, '%' ],
@@ -478,6 +747,14 @@
   if (V6) {
     COND['온도감지'] = [ 18, 90, 40, 70, ' ℃' ];
     COND['부분방전'] = [ 0, 12, 8.6, 9.6, '' ];
+  }
+  if (V61 && window.APRISM_VERDICT && APRISM_VERDICT.limits) {
+    Object.keys(APRISM_VERDICT.limits).forEach(k => {
+      if (COND[k]) {
+        COND[k][2] = APRISM_VERDICT.limits[k][0];
+        COND[k][3] = APRISM_VERDICT.limits[k][1];
+      }
+    });
   }
   const SUG = {
     '안전감지': [ '작업자에게 즉시 착용을 안내하고 고소 작업을 멈춰야 함', [ [ '작업자 즉시 착용 안내', 1, '현장 작업자, 무전 2채널' ], [ '고소 작업 일시 중지', 1, '작업 감독자, 내선 2214' ], [ '안전관리팀 전달', 0, '안전관리팀, 업무 메신저' ] ] ],
@@ -505,7 +782,7 @@
     const isHit = !!hx, here = cellOf(k, wp), spi = sp.find(p => p[0] === wp) || [ wp, '' ];
     const x = isHit ? hx : [ here && here[0] === 'plan' ? 'plan' : 'ok', here && here[1] ? here[1] : '정상 범위', wp, spi[1] ];
     const st = x[0];
-    const allDone = k2 => V7 && (() => {
+    const allDone = k2 => (V7 || V61) && (() => {
       const hs = itemsOf(mi, k2).filter(it => it[0] === 'crit' || it[0] === 'warn');
       return hs.length > 0 && hs.every(it => (REQ[mi + '|' + k2 + '|' + wpOf(it)] || {}).st === 'done');
     })();
@@ -513,16 +790,21 @@
       const y = m.r[k2];
       if (!y) return `<span class="tb na">${k2}</span>`;
       const s2 = y[0] === 'ok' || allDone(k2) ? '' : y[0];
-      return `<button type="button" class="tb${V7 ? ' ds-tab' : ''} ${k2 === k ? 'on' : ''}" data-dk="${k2}">${k2}<i class="d ${s2}"></i></button>`;
+      const R2 = V61 && Object.keys(REQ).filter(q => q.startsWith(mi + '|' + k2 + '|')).map(q => REQ[q]).find(r => r.st === 'wait' || r.st === 'work');
+      if (R2) return `<button type="button" class="tb ds-tab ${k2 === k ? 'on' : ''}" data-dk="${k2}" aria-label="${k2}, ${RQ_WORD[R2.st]}">${k2}<span class="rq61-tic i i-16 is-${R2.st}" style="--i:var(${R2.st === 'done' ? '--ic-check' : '--ic-spinner'})" aria-hidden="true"></span></button>`;
+      if (V61) return `<button type="button" class="tb ds-tab ${k2 === k ? 'on' : ''}" data-dk="${k2}" aria-pressed="${k2 === k}">${k2}${s2 === 'crit' || s2 === 'warn' ? `<span class="dtab-ic i i-16 is-${s2}" style="--i:var(${s2 === 'crit' ? '--ic-error' : '--ic-warning'})" role="img" aria-label="${WORD[s2]}"></span>` : ''}</button>`;
+      return `<button type="button" class="tb${D7 ? ' ds-tab' : ''} ${k2 === k ? 'on' : ''}" data-dk="${k2}">${k2}<i class="d ${s2}"></i></button>`;
     }).join('');
     const md = MD(k, st, mi), canBig = !md[1].includes('canvas'), heat = k !== '안전감지';
-    const media = bigD && canBig ? `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}<button type="button" class="bigb on" data-bigd="1">원본 크게 끄기</button></div>` : `<div class="dmw"><div class="md ${md[0]}">${md[1]}</div>${canBig ? `<button type="button" class="bigb" data-bigd="1">${heat ? '원본과 히트맵 크게' : '원본 크게'}</button>` : ''}</div>`;
+    const DLAB = FIN72 ? 'dlab ds-badge is-onmap is-strong' : 'dlab';
+    const bigIn = `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="${DLAB}">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="${DLAB}">히트맵</span></div>` : ''}</div>`;
+    const media = bigD && canBig && !V61 ? `<div class="dmw ${heat ? 'two' : ''}"><div class="md ${md[0]}">${md[1]}<span class="dlab">원본</span></div>${heat ? `<div class="md hm ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}<span class="heat"></span><span class="dlab">히트맵</span></div>` : ''}<button type="button" class="bigb on" data-bigd="1">원본 크게 끄기</button></div>` : `<div class="dmw"><div class="md ${md[0]}">${md[1]}</div>${canBig ? `<button type="button" class="bigb" data-bigd="1">${heat ? '원본과 히트맵 크게' : '원본 크게'}</button>` : ''}</div>`;
     const cd = COND[k], num = parseFloat(SHORT[x[1]] || x[1]);
     const cond = !isHit ? `<span class="why1">기준: ${STD[k]}</span>` : cd && !isNaN(num) ? (() => {
       const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
       return `<span class="sm2 ${st}">${x[1].includes(String(num)) ? '' : num + u + ', '}${num >= c2 ? '위험 기준 ' + c2 + u + ' 초과' : '주의 기준 ' + w2 + u + ' 초과'}</span><div class="trk"><span class="f ${st}" style="width:${p(num)}%"></span><span class="m w" style="left:${p(w2)}%"><span>주의 ${w2}${u}</span></span><span class="m c" style="left:${p(c2)}%"><span>위험 ${c2}${u}</span></span></div><span class="why1">기준: ${STD[k]}</span>`;
     })() : `<span class="why1">기준: ${STD[k]}</span>`;
-    const SG = V7 && window.APRISM_ALERTS7 && window.APRISM_ALERTS7.sug && window.APRISM_ALERTS7.sug(m.mis, k) || mi === 0 && SUG0[k] || SUG[k];
+    const SG = D7 && window.APRISM_ALERTS7 && window.APRISM_ALERTS7.sug && window.APRISM_ALERTS7.sug(m.mis, k) || mi === 0 && SUG0[k] || SUG[k];
     const prevAct = (SG ? SG[1][0][0] : '현장 조치').replace(/ 요청$/, '') + ' 요청';
     const nowAct = !isHit ? st === 'plan' ? '' : '조치 없음' : st === 'done' ? (x[4] || '10:17') + ' ' + RQ_DONE : '';
     const D6 = V6 ? [ '10/31', '10/31', '11/01' ] : [ '10/22', '10/22', '10/23' ];
@@ -533,12 +815,12 @@
       const i = t.lastIndexOf(' ');
       return i < 0 ? t : `<span class="hdt">${t.slice(0, i)}</span><span class="htm">${t.slice(i + 1)}</span>`;
     };
-    const hiRow = ([t, val, s2, a], n) => `<div class="hi ${n === 3 ? 'now' : ''}"><span class="t">${V6 ? tSplit(t) : t}</span><span>${val}</span><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${s2}">${WORD[s2]}</span><span class="hia ${a && a !== '조치 없음' ? 'on' : ''}">${a}</span></div>`;
+    const hiRow = ([t, val, s2, a], n) => `<div class="hi ${n === 3 ? 'now' : ''}"><span class="t">${V6 ? tSplit(t) : t}</span><span>${val}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${V61 && s2 === 'done' ? 'crit' : s2}">${WORD[V61 && s2 === 'done' ? 'crit' : s2]}</span><span class="hia ${a && a !== '조치 없음' ? 'on' : ''}">${a}</span></div>`;
     const rep3 = hist.slice(0, 3).some(h => h[2] !== 'ok');
     const histHtml = !V6 || rep3 ? `${V6 ? '<p class="hsum is-rep"><b>반복</b> 지난 순회에서도 기준을 넘었음</p>' : ''}<div class="hist">${hist.map(hiRow).join('')}</div>` : `<p class="hsum"><b>${isHit ? '처음 넘음' : '계속 정상 범위'}</b></p><div class="hist">${hiRow(hist[3], 3)}</div>\n        <details class="hmore"><summary>지난 3회 모두 정상 범위<span class="i i-14" style="--i:var(--ic-chevron-down)" aria-hidden="true"></span></summary><div class="hist">${hist.slice(0, 3).map(hiRow).join('')}</div></details>`;
     const rel = K.filter(k2 => k2 !== k && m.r[k2] && (m.r[k2][0] === 'crit' || m.r[k2][0] === 'warn'));
     const sug = SG;
-    const side = !isHit ? `<div class="donec"><b>${st === 'plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st === 'plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st === 'done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>` : `<div class="dl${V6 ? ' is-light-scope is-dark-scope' : ''}${V7 ? ' ds-delta-card' : ''}"><div class="hh${V7 ? ' ds-delta-head' : ''}"><span${V7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>\n        <div class="cks${V7 ? ' ds-acts' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${V7 ? ' ds-act' : ''}"><input type="checkbox"${V7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${V7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? V6 ? V7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>' : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>' : ''}</label>`).join('')}</div>\n        <label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`;
+    const side = !isHit ? `<div class="donec"><b>${st === 'plan' ? '아직 측정 전' : '조치 필요 없음'}</b><span>${st === 'plan' ? '로봇이 도착하면 결과가 표시됨' : '정상 범위의 측정값'}</span></div>` : st === 'done' ? `<div class="donec"><b>${x[4] || '10:17'} ${RQ_DONE}</b><span>재측정에서 다시 넘으면 다시 표시</span></div>` : `<div class="dl${V6 && !V61 ? ' is-light-scope is-dark-scope' : ''}${D7 ? ' ds-delta-card' : ''}"><div class="hh${D7 ? ' ds-delta-head' : ''}"><span${D7 ? ' class="ds-delta-mark"' : ''}><span class="dlogo" aria-hidden="true"></span>DELTA 조치 제안</span>${V7 || FIN72 ? "" : "<span>오탐 가능성 <b>낮음</b></span>"}</div><div class="ti ds-delta-lead">${sug[0]}</div>\n        <div class="cks${D7 ? ' ds-acts' : ''}${V61 ? ' is-light-scope is-dark-scope' : ''}">${sug[1].map(([l, a2, to]) => `<label class="c1x${D7 ? ' ds-act' : ''}"><input type="checkbox"${D7 ? ' class="ds-act-box"' : ''} ${a2 ? 'checked' : ''}><span${D7 ? ' class="ds-act-text"' : ''}><b>${l}</b>${V7 ? '' : `<small>${to}</small>`}</span>${a2 ? V6 ? D7 ? '<em class="ma-check-tag ds-badge is-neutral ds-i-delta">AI 추천</em>' : '<em class="ma-check-tag">AI 추천</em>' : '<em class="badge badge-mode badge-info t-caption">AI 추천</em>' : ''}</label>`).join('')}</div>\n        ${V61 ? '<label class="mm" for="sfMemo">전할 말 (선택)</label><textarea class="fd ds-memo" id="sfMemo" rows="2" placeholder="' + (FB ? '문자에 함께 보낼 말' : '연락할 때 전할 말, 기록에 남음') + '"></textarea><div class="rq61-foot"><button type="button" class="btn btn-accent is-md rqx" data-req="1">조치 요청</button><p class="rq61-help">' + (FB ? `누르면 고른 조치가 ${smsTo(dt.mi, k, wp)}에게 문자로 발송됨` : '누르면 고른 조치가 연락 목록이 됨, 내선 번호는 연락 줄에 표시') + '</p></div></div>' : `<label class="mm" for="sfMemo">메모 (선택)</label><textarea class="fd" id="sfMemo" rows="2" placeholder="현장에 전달할 내용"></textarea></div><button type="button" class="btn btn-accent rqx" data-req="1">${RQ_BTN}</button>`}`;
     const step = q => `<div class="sth"><b>${q}</b></div>`;
     const lks = (LINKS[dt.mi] || []).filter(l => l[0] === k || l[1] === k).map(l => {
       const k2 = l[0] === k ? l[1] : l[0], y = m.r[k2];
@@ -552,10 +834,10 @@
       } : null;
     }).filter(Boolean);
     const rest = rel.filter(k2 => !lks.some(l => l.k2 === k2));
-    const lkRow = V6 ? l => `<button type="button" class="rlx lk" data-dk="${l.k2}" data-dw="${l.w2}" data-rel="1"><span class="rlt"><span class="rlw"><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${l.y[0]}">${WORD[l.y[0]]}</span><b>${l.k2}</b>${V7 ? `<span class="rmi" title="${m.mis}">같은 미션</span>` : `<span class="rwv"><span class="rwp">${l.w2}</span><span class="rv">${SHORT[l.y[1]] || l.y[1]}</span></span>`}</span><span class="rlr"><em class="rr r0">${l.role}</em><small class="lp">가능성 ${l.p}</small></span></span><span class="rwhy">${l.why}</span></button>` : l => `<button type="button" class="rlx lk" data-dk="${l.k2}" data-dw="${l.w2}" data-rel="1"><span class="rlt"><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${l.y[0]}">${WORD[l.y[0]]}</span><b>${l.k2}</b><span>${l.w2}</span><em class="rr r0">${l.role}</em><small class="lp">가능성 ${l.p}</small><span class="t">${SHORT[l.y[1]] || l.y[1]}</span></span><span class="rwhy">${l.why}</span></button>`;
+    const lkRow = V6 ? l => `<button type="button" class="rlx lk" data-dk="${l.k2}" data-dw="${l.w2}" data-rel="1"><span class="rlt"><span class="rlw"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${l.y[0]}">${WORD[l.y[0]]}</span><b>${l.k2}</b>${V7 ? `<span class="rmi" title="${m.mis}">같은 미션</span>` : `<span class="rwv"><span class="rwp">${l.w2}</span><span class="rv">${V61 && (res6(l.k2, l.y) || [])[1] || SHORT[l.y[1]] || l.y[1]}</span></span>`}</span><span class="rlr"><em class="rr r0">${l.role}</em><small class="lp">가능성 ${l.p}</small></span></span><span class="rwhy">${l.why}</span></button>` : l => `<button type="button" class="rlx lk" data-dk="${l.k2}" data-dw="${l.w2}" data-rel="1"><span class="rlt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${l.y[0]}">${WORD[l.y[0]]}</span><b>${l.k2}</b><span>${l.w2}</span><em class="rr r0">${l.role}</em><small class="lp">가능성 ${l.p}</small><span class="t">${SHORT[l.y[1]] || l.y[1]}</span></span><span class="rwhy">${l.why}</span></button>`;
     const restRow = k2 => {
       const y = m.r[k2], w2 = y[2].split(' ')[0];
-      return `<button type="button" class="rlx" data-dk="${k2}" data-dw="${w2}" data-rel="1"><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${y[0]}">${WORD[y[0]]}</span><b>${k2}</b><span>${w2}</span><span class="t">${SHORT[y[1]] || y[1]}</span></button>`;
+      return `<button type="button" class="rlx" data-dk="${k2}" data-dw="${w2}" data-rel="1"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${y[0]}">${WORD[y[0]]}</span><b>${k2}</b><span>${w2}</span><span class="t">${SHORT[y[1]] || y[1]}</span></button>`;
     };
     const relB = lks.length ? `<div class="rl b">${lks.map(lkRow).join('')}</div>` : '<span class="why1">연관 근거가 있는 감지 없음</span>';
     const relHead = `<div class="sth"><b>연관 감지</b><span class="qt" tabindex="0" role="button" aria-label="연관 감지 설명">?<span class="tip" role="tooltip">DELTA가 같은 계통 정보와 함께 움직이는 감지 짝으로 고른 연관 후보다. 확정된 원인이 아니라 판단을 돕는 참고용 가설이다. 시안의 계통 정보는 예시 값이다.</span></span></div>`;
@@ -571,7 +853,36 @@
     const numU = (x[1] || '').match(/(-?\d+(?:\.\d+)?)\s*(℃|%|MPa|kPa|Pa|bar|명|곳|건)?/);
     const jvalT = !isHit ? '' : cd && !isNaN(num) ? `${num}${cd[4] === '%' ? '%' : cd[4]}` : k === '계기인식' && numU ? numU[1] + (numU[2] ? ' ' + numU[2] : '') : SHORT[x[1]] || x[1];
     let jwhat = !isHit ? st === 'plan' ? '측정 전' : '정상 범위' : LAB7[k] || MLAB[k] ? LAB7[k] || MLAB[k] : k === '계기인식' ? (x[1] || '').split(/\s*-?\d/)[0].trim() || '측정값' : (x[1] || '').replace(jvalT, '').trim() || '미착용 인원';
-    const jtrk = isHit && cd && !isNaN(num) ? (() => {
+    const zv = k === '계기인식' && numU ? parseFloat(numU[1]) : num;
+    const gr = k === '계기인식' && window.APRISM_VERDICT && APRISM_VERDICT.gaugeRange ? APRISM_VERDICT.gaugeRange(jvalT) : null;
+    const zg = k === '계기인식' ? gr && (gr[0] === null ? {
+      c: gr[1]
+    } : {
+      lo: gr[0],
+      hi: gr[1]
+    }) : cd && {
+      w: cd[2],
+      c: cd[3]
+    };
+    const zd = k === '계기인식' ? {
+      MPa: 2,
+      bar: 1
+    }[numU && numU[2]] || 0 : ((STD[k] || '').match(/\d+\.(\d+)/) || [ , '' ])[1].length;
+    const jtrk61 = V61 && isHit && k !== '안전감지' && zg && !isNaN(zv) && window.ds && ds.zone ? ds.zone(Object.assign({
+      v: zv,
+      st: st,
+      fmt: q => q ? q.toFixed(zd) : "0",
+      label: `${jwhat} ${jvalT}`
+    }, zg)) : '';
+    const eqv = V61 && isHit && k === '안전감지' && window.ds && ds.equip ? (() => {
+      const it = [ [ '안전모', 0, 'helmet' ], [ '안전조끼', 0, 'vest' ], [ '안전화', 0, 'boot' ] ], bad = (jwhat || '').replace(/\s*미착용.*$/, '').trim(), n = parseInt(jvalT, 10) || 1;
+      const hit = it.find(t => t[0] === bad);
+      if (hit) hit[1] = n; else if (bad) it[2] = [ bad, n, '' ];
+      return ds.equip(it, {
+        label: `장비별 미착용 인원, ${jwhat} ${jvalT}`
+      });
+    })() : '';
+    const jtrk = V61 ? jtrk61 || eqv : isHit && cd && !isNaN(num) ? (() => {
       const [lo, hi, w2, c2, u] = cd, p = q => Math.max(0, Math.min(100, (q - lo) / (hi - lo) * 100)).toFixed(1);
       return `<div class="jtrk"><span class="f ${st}" style="width:${p(num)}%"></span><span class="jm w" style="left:${p(w2)}%"><span>주의 ${w2}${u}</span></span><span class="jm c" style="left:${p(c2)}%"><span>위험 ${c2}${u}</span></span></div>`;
     })() : '';
@@ -593,21 +904,31 @@
     const histN = [ pastV(0), pastV(1), pastV(2), String(jvalT) ].map(parseFloat);
     const rising = isHit && histN.every(q => !isNaN(q)) && histN.slice(1).every((q, n) => q > histN[n]);
     const falling = isHit && histN.every(q => !isNaN(q)) && histN.slice(1).every((q, n) => q < histN[n]);
-    const why6 = `<span class="why1">기준 ${stdK}${rising ? ' · 최근 3회 계속 오름' : falling ? ' · 최근 3회 계속 내림' : ''}</span>`;
-    const jv = V6 && isHit ? `<div class="jmain"><h5>${jwhat}</h5><b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}</div>${jtrk}${!jtrk || rising || falling ? why6 : ''}` : `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b>${jdet}` : `<span class="why1">기준: ${stdK}</span>`}</div>${jtrk}${isHit && !jtrk ? `<span class="why1">기준: ${stdK}</span>` : ''}`;
+    const why6 = V61 ? rising || falling ? `<span class="why1">${rising ? '최근 3회 계속 오름' : '최근 3회 계속 내림'}</span>` : '' : `<span class="why1">기준 ${stdK}${rising ? ' · 최근 3회 계속 오름' : falling ? ' · 최근 3회 계속 내림' : ''}</span>`;
+    const jv = V61 ? `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}` : ''}</div>${FIN72 ? '' : `<span class="jstd">기준 ${stdK}${rising ? ', 최근 3회 계속 오름' : falling ? ', 최근 3회 계속 내림' : ''}</span>`}${jtrk}` : V6 && isHit ? `<div class="jmain"><h5>${jwhat}</h5><b class="jn ${st}">${jvalT}</b><span class="jvd ${st}">${verdict}</span>${jdet}</div>${jtrk}${!jtrk || rising || falling ? why6 : ''}` : `<div class="jmain"><h5>${jwhat}</h5>${isHit ? `<b class="jn ${st}">${jvalT}</b>${jdet}` : `<span class="why1">기준: ${stdK}</span>`}</div>${jtrk}${isHit && !jtrk ? `<span class="why1">기준: ${stdK}</span>` : ''}`;
     if (V6 && isHit) hist.forEach((h, n) => {
       if (n < 3 && h[2] !== 'plan') h[1] = pastV(n);
     });
     const tm = (x[3] || '').match(/(\d+):(\d+)/), mins = tm ? +tm[1] * 60 + +tm[2] : null;
     const nextM = st === 'plan' ? '이번 순회 중' : mins === null ? '—' : mins < 14 * 60 ? '오늘 14:00' : '내일 09:00';
-    const RQ = V7 && isHit && st !== 'done' ? REQ[dt.mi + '|' + k + '|' + wp] : null;
+    if (V61) dt.next = nextM;
+    const RQ = (V7 || V61) && isHit && st !== 'done' ? REQ[dt.mi + '|' + k + '|' + wp] : null;
+    const DN = FIN72 && RQ && RQ.st === 'done';
     const spots = V7 && its.length > 1 ? `<div class="jsp" role="group" aria-label="기준을 넘은 지점 ${its.length}곳">${its.map(it => {
       const w2 = wpOf(it), on = w2 === wp, R2 = REQ[dt.mi + '|' + k + '|' + w2];
-      return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}<b>${w2}</b><span>${it[2].split(' ').slice(1).join(' ')}</span></button>`;
+      return `<button type="button" class="jsp-b${on ? ' on' : ''}" data-dk="${k}" data-dw="${w2}" aria-pressed="${on}">${R2 ? rqBadge(R2) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${it[0]}">${WORD[it[0]]}</span>`}${FIN72 && window.ds ? window.ds.wp(+(String(w2).match(/\d+/) || [ 0 ])[0], {
+        small: true
+      }) : `<b>${w2}</b>`}<span>${it[2].split(' ').slice(1).join(' ')}</span></button>`;
     }).join('')}</div>` : '';
-    const actS = RQ ? RQ_WORD[RQ.st] : !isHit ? st === 'plan' ? '—' : '필요 없음' : st === 'done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';
-    const jinfo = [ [ '발생위치', `${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}`, '' ], [ isHit ? '발생시간' : '측정 시간', x[3] || '—', '' ], [ '조치 상태', actS, '' ], [ '다음 측정', nextM, '' ] ].map(([l, v, c], n) => {
-      const m = n === 0 && V7 && window.ds && /^WP-(\d+)\s*(.*)$/.exec(v);
+    const actS = RQ ? V61 ? rqLine(RQ) : RQ_WORD[RQ.st] : !isHit ? st === 'plan' ? '—' : '필요 없음' : st === 'done' || x[4] ? `${x[4] || '10:17'} 요청됨` : '요청 전';
+    const wpNm = isHit ? x[2].split(' ').slice(1).join(' ') : '', wpNo = /^WP-(\d+)/.exec(wp);
+    const jloc = V61 ? `<span class="jloc">${wpNo && window.ds ? window.ds.wp(parseInt(wpNo[1], 10), {
+      tone: !DN && (st === 'crit' || st === 'warn') ? st : '',
+      cls: 'jloc-wp',
+      attrs: `role="img" aria-label="${FIN72 ? wpT(dt.mi, wp) : wp}"`
+    }) : `<b>${wp}</b>`}${wpNm ? `<span>${wpNm}</span>` : ''}${FIN72 ? '' : `<time class="jloc-t">${DN ? '' : x[3] ? `<span class="ds-meas">${x[3]}</span> 측정` : st === 'plan' ? '이번 순회 중' : ''}</time>`}</span>` : '';
+    const jinfo = [ [ '발생위치', `${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}`, '' ], [ isHit ? '발생시간' : '측정 시간', x[3] || '—', '' ], [ '조치 상태', actS, '' ], [ '다음 측정', nextM, '' ] ].filter(([l]) => !(V61 && l === '발생위치')).map(([l, v, c], n) => {
+      const m = n === 0 && D7 && window.ds && /^WP-(\d+)\s*(.*)$/.exec(v);
       const h = m ? `<span class="sf-wpv">${window.ds.wp(parseInt(m[1], 10), {
         small: true,
         cls: 'sf-wp',
@@ -615,9 +936,90 @@
       })}<span>${m[2]}</span></span>` : v;
       return `<div><span>${l}</span><b class="${c}" title="${v}">${h}</b></div>`;
     }).join('');
-    const judge = V6 ? `<div class="lvA s1 jx ${st}"><div class="jtop"><div class="jrow">${RQ ? rqBadge(RQ) : `<span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${jv}</div><div class="jinfo">${jinfo}</div></div>` : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st === 'plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
-    const histV6 = `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="hist">${hist.map((h, n) => n === 3 && RQ ? hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ)).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}</div>`;
-    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>돌아가기</button><div class="tbs${V7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>\n      <div class="dB">\n        <div class="dBm">\n          ${judge}\n          <div class="dBr2${V6 && bigD && canBig ? ' is-big' : ''}">\n            <div class="lvA s2">${step('영상 확인')}${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${media}</div>\n            <div class="dBc"><div class="lvB">${V6 ? histV6 : step('재발 여부') + histHtml}${again}</div>\n              ${V7 || V6 && !lks.length ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>\n          </div>\n        </div>\n        <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? reqSide(sug, RQ, nextM) : side}</div>\n      </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}`;
+    const jv62 = !DN ? jv : (() => {
+      const pv = k === '안전감지' ? '0' : isRange ? String((limLo + limHi) / 2) : OKV[k] || pastV(0), lvN = parseFloat(pv);
+      const lv = k === '안전감지' ? '0명' : isNaN(lvN) ? pv : cd ? `${lvN.toFixed(decs)}${cd[4] === '%' ? '%' : cd[4]}` : `${lvN.toFixed(decs)}${vUnit}`;
+      const trk = k === '안전감지' ? window.ds && ds.equip ? ds.equip([ [ '안전모', 0, 'helmet' ], [ '안전조끼', 0, 'vest' ], [ '안전화', 0, 'boot' ] ], {
+        label: '장비별 미착용 인원, 모두 0명, 정상'
+      }) : '' : zg && !isNaN(lvN) && window.ds && ds.zone ? ds.zone(Object.assign({
+        v: lvN,
+        st: 'ok',
+        cls: 'is-mono',
+        fmt: q => q ? q.toFixed(zd) : '0',
+        label: `${jwhat} ${lv}, 정상`
+      }, zg)) : '';
+      return `<div class="jmain"><h5>${k === '안전감지' ? '보호구 미착용' : jwhat}</h5><b class="jn ok">${lv}</b></div>${trk}`;
+    })();
+    const judge = V6 ? `<div class="lvA s1 jx ${DN ? 'ok is-closed is-live-ok' : st}"><div class="jtop"><div class="jrow">${V61 ? jloc : RQ ? rqBadge(RQ) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span>`}${V7 || V61 ? '' : `<span class="jk">${k}</span>`}${spots}</div>${FIN72 ? `<div class="jlv"><span class="lvh ds-badge is-plain ds-i-dot is-live jlive" title="영상과 센서를 실시간으로 받는 중">라이브</span>${DN ? '' : x[3] ? `<time class="jlv-t"><span class="ds-meas">${x[3]}</span> 측정</time>` : st === 'plan' ? '<time class="jlv-t">이번 순회 중</time>' : ''}</div>` : ''}${jv62}</div>${V61 ? '' : `<div class="jinfo">${jinfo}</div>`}</div>` : `<div class="lvA s1 ${st}">${step('이상 판정')}<div class="tt"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><h5>${k}, ${isHit ? x[1] : st === 'plan' ? '측정 전' : '정상 범위 ' + x[1]}</h5></div>${loc}${cond}</div>`;
+    const H8 = V61 && window.APRISM_HIST ? (() => {
+      const cd = COND[k], numOf = q => {
+        const mm = String(q || '').match(/-?\d+(?:\.\d+)?/);
+        return mm ? +mm[0] : NaN;
+      };
+      const o = {
+        k: k,
+        wp: wp,
+        mono: FIN72,
+        st: st === 'done' ? 'crit' : st,
+        t: x[3] || '',
+        hist: hist.slice(0, 3),
+        todayAct: RQ ? rqLine(RQ) : st === 'done' ? RQ_DONE : '요청 전'
+      };
+      if (k === '안전감지') Object.assign(o, {
+        g: 'count',
+        v: st === 'ok' || st === 'plan' ? 0 : 1
+      }); else if (k === '계기인식') Object.assign(o, {
+        range: [ .6, .8 ],
+        c: .85,
+        v: isNaN(numOf(x[1])) ? .7 : numOf(x[1])
+      }); else if (cd) Object.assign(o, {
+        w: cd[2],
+        c: cd[3],
+        u: cd[4],
+        v: isNaN(numOf(x[1])) ? cd[2] * .8 : numOf(x[1])
+      }); else return '';
+      if (RQ) o.req = Object.assign({
+        t: DN ? RQ.t3 : RQ.t,
+        lab: FB ? '요청' : DN ? '완료' : '시작',
+        next: String(nextM).replace(/^오늘\s*/, '')
+      }, FB ? {
+        nlab: '다음 측정'
+      } : {}); else if (/\d:\d\d/.test(nextM)) o.req = {
+        nlab: '다음 측정',
+        next: String(nextM).replace(/^오늘\s*/, '')
+      };
+      return `<div class="h61-g">${APRISM_HIST.html(o, histPer, {
+        compact: true,
+        head: FIN72,
+        note: histPer === '6M' ? '발생 지점 주 최고값' : '발생 지점 하루 최고값'
+      })}</div>`;
+    })() : '';
+    const t61 = (() => {
+      if (!V61) return '';
+      const SEV = {
+        crit: 'critical',
+        warn: 'warning',
+        done: 'critical'
+      }, ICO = {
+        critical: '--ic-error',
+        warning: '--ic-warning'
+      }, LB = {
+        crit: '위험',
+        warn: '주의',
+        done: '위험',
+        ok: '정상',
+        plan: '예정'
+      };
+      const row = ([t, val, s2, a], n) => {
+        const sv = SEV[s2] || s2, act = n === 3 && RQ ? rqLine(RQ) : a;
+        return `<div class="ds-table-row h61-row${DN && n === 3 ? ' is-closed' : ''}" role="row" data-sev="${sv}"><span class="ac-stripe" aria-hidden="true"></span><span class="h61-t" role="gridcell">${FIN72 ? String(t).replace(/^(.*?)\s*(\d{1,2}:\d\d)$/, '<span class="h61-d">$1</span><span class="h61-hm">$2</span>') : t}</span><span class="h61-v" role="gridcell" aria-label="${LB[s2] || ''} ${val}">${ICO[sv] ? `<span class="i i-16 h61-ic" style="--i:var(${ICO[sv]})" title="${LB[s2]}" aria-hidden="true"></span>` : ''}${val}</span><span class="h61-a${act && act !== '조치 없음' && s2 !== 'plan' ? ' on' : ''}" role="gridcell" title="${act || ''}">${act || ''}</span></div>`;
+      };
+      const rows = hist.map(row).join('') + (/\d:\d\d/.test(nextM) ? row([ nextM, '', 'plan', '다음 측정 예정' ], 4).replace('h61-row"', DN ? 'h61-row is-next is-up"' : 'h61-row is-next"') : '');
+      return `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div><div class="h61-tb" role="grid"><div class="ds-table-head h61-row" role="row"><span class="h61-t" role="columnheader">측정 시각</span><span class="h61-v" role="columnheader">측정값</span><span class="h61-a" role="columnheader">조치</span></div><div class="h61-body ds-scroll">${rows}</div></div>` + H8;
+    })();
+    const histV6 = t61 || (V61 ? '' : H8) || `<div class="sth"><b>측정 이력</b>${V7 ? '' : `<span class="hfl ${rep3 ? 'is-rep' : ''}">${rep3 ? '반복' : isHit ? '처음 넘음' : '계속 정상 범위'}</span>`}</div>${V61 ? '<div class="hist-hd" aria-hidden="true"><span>측정 시각</span><span>측정값</span><span>판정</span><span>조치</span></div>' : ''}<div class="hist${V61 ? ' ds-scroll' : ''}">${hist.map((h, n) => n === 3 && RQ ? (V61 ? hiRow(h, n) : hiRow(h, n).replace(/<span class="verdict-chip [^"]*">[^<]*<\/span>/, rqBadge(RQ))).replace(/<span class="hia[^"]*">[^<]*<\/span>/, `<span class="hia on">${rqLine(RQ)}</span>`) : hiRow(h, n)).join('')}${V61 && /\d:\d\d/.test(nextM) ? hiRow([ nextM, '다음 측정', 'plan', '' ], 4).replace('class="hi ', 'class="hi is-next ') : ''}</div>` + (V61 ? H8 : '');
+    const backTo = V61 ? scope === 'all' ? '전체 미션' : window.APRISM_MISSION_NO && APRISM_MISSION_NO(M[scope].mis) || M[scope].mis : '';
+    return `<div class="dtop"><button type="button" class="btn btn-secondary bkx" data-dback="1"${backTo ? ` aria-label="${backTo}${scope === 'all' ? '으로' : '로'} 돌아가기"` : ''}><span class="i i-16" style="--i:var(--ic-chevron-left)" aria-hidden="true"></span>${backTo || '돌아가기'}</button><div class="tbs${V61 ? ' ds-seg dtab61' : D7 ? ' ds-tab-chip is-fill' : ''}">${tabs}</div></div>\n      <div class="dB${FIN72 ? ' is-3c' : ''}">${FIN72 ? `\n        <div class="dBm is-one">${judge}<div class="lvA s2">${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${DN ? media.replace(md[1], MD(k, 'ok', mi)[1]) : media}</div></div>\n        <div class="dBc"><div class="lvB${H8 ? ' is-h61' : ''}">${histV6}${again}</div></div>` : `\n        <div class="dBm">\n          ${judge}\n          <div class="dBr2${V6 && bigD && canBig && !V61 ? ' is-big' : ''}">\n            <div class="lvA s2">${step('영상 확인')}${!isHit ? '<span class="why1">시안용 예시 이미지(같은 감지의 사진)</span>' : ''}${media}</div>\n            <div class="dBc"><div class="lvB${V61 && H8 ? ' is-h61' : ''}">${V6 ? histV6 : step('재발 여부') + histHtml}${again}</div>\n              ${V7 || V61 || V6 && !lks.length ? '' : `<div class="lvB s4 ref">${relHead}${relB}</div>`}</div>\n          </div>\n        </div>`}\n        <div class="lvD">${V6 ? '' : step('조치 결정')}${RQ ? V61 ? reqSide61(sug, RQ, nextM, k, dt.mi + '|' + k + '|' + wp) : reqSide(sug, RQ, nextM) : side}</div>\n      </div>${dt.from ? `<div class="rtbar" role="group" aria-label="동시 발생에서 이동함"><span class="ri" aria-hidden="true">↩</span><button type="button" class="rtb" data-dret="1">${dt.from.k}로 돌아가기</button><button type="button" class="rtx" data-dretx="1" aria-label="돌아가기 닫기">✕</button></div>` : ''}${V61 && bigD && canBig ? `<div class="modal-scrim sf-big" data-bigx="1"><div class="modal sf-big-m" role="dialog" aria-modal="true" aria-labelledby="sfBigT">\n        <div class="modal-head"><div class="modal-titles is-stacked"><h2 class="t-heading-3" id="sfBigT">${k} ${heat ? '원본과 히트맵' : '원본'}</h2><p class="t-body-2 modal-sub">${wp}${isHit ? ' ' + x[2].split(' ').slice(1).join(' ') : ''}, ${DN ? (RQ.t3 || '') + ' 조치 완료, ' : x[3] ? x[3] + ' 측정, ' : ''}${m.robot}</p></div>\n        <button type="button" class="icon-button modal-close" data-bigd="1" aria-label="닫기"><span class="i i-16" style="--i:var(--ic-close)" aria-hidden="true"></span></button></div>${DN ? bigIn.split(md[1]).join(MD(k, 'ok', mi)[1]).replace(/<span class="heat"><\/span>/, '') : bigIn}</div></div>` : ''}`;
   }
   const STD = {
     '안전감지': '미착용 0명',
@@ -772,11 +1174,11 @@
     '이상음향': '마이크',
     '부분방전': 'PD 센서'
   };
-  const OKV = {
+  const OKV = window.APRISM_ALERTS7 && window.APRISM_ALERTS7.okv || {
     '안전감지': '0명',
     '누출감지': '9%',
     '온도감지': '31.0',
-    '계기인식': '0.71',
+    '계기인식': '0.70',
     '이상음향': '7.9',
     '부분방전': '6.4'
   };
@@ -899,31 +1301,92 @@
       rows: rows
     };
   }
+  function tableOne61(i) {
+    const {sp: sp, now: now, rows: rows} = eData(i), nm = {};
+    K.forEach(k => itemsOf(i, k).forEach(y => {
+      if (y && y[2]) {
+        const w = y[2].split(' ')[0];
+        if (/^WP-?\d/.test(w)) nm[w] = y[2].slice(w.length).trim();
+      }
+    }));
+    const ic = k => window.ds && ds.detectIcon ? ds.detectIcon(k) : '';
+    const head = `<tr><th class="c-wp">지점</th><th class="c-t">측정 시각</th>${rows.map(r => `<th class="c-k r-${r.s}"><span class="kh"><b>${ic(r.n)}${r.n}</b></span><small>${r.s === 'na' ? NAW[r.na] : r.std}</small></th>`).join('')}</tr>`;
+    const body = sp.map(([w, t, , pl]) => `<tr class="${w === now ? 'now' : ''}${pl ? ' plan' : ''}"><td class="c-wp">${window.ds ? `<span class="cw61">${ds.wp(+(String(w).match(/\d+/) || [ 0 ])[0], {
+      small: true
+    })}<span>${FIN72 ? nm[w] || '' : nm[w] || w}</span></span>` : `<b>${w}</b>${nm[w] ? `<span>${nm[w]}</span>` : ''}`}</td><td class="c-t">${pl ? '예정 ' : ''}${t}</td>${rows.map(r => {
+      const v = r.c[w];
+      if (r.s === 'na') return '<td class="c-k na"></td>';
+      if (!v) return '<td class="c-k"><i class="nil"></i></td>';
+      if (v[0] === 'plan') return '<td class="c-k tc61 is-plan"><div class="t61b"><span class="t61-ok">예정</span></div></td>';
+      const lab = `${r.n} ${WORD[v[0]] || ''} ${v[1]}, ${FIN72 ? wpT(i, w) : w}`;
+      if (FIN72 && (v[0] === 'crit' || v[0] === 'warn') && (REQ[i + '|' + r.n + '|' + w] || {}).st === 'done' && OKV[r.n]) return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${OKV[r.n]}" tabindex="0" role="button" aria-label="${r.n} 정상 ${OKV[r.n]}, ${FIN72 ? wpT(i, w) : w}, 조치 완료"><div class="t61b"><span class="t61-ok ds-meas">${OKV[r.n]}</span></div></td>`;
+      if (v[0] === 'ok') return `<td class="c-k tc61 is-ok" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-ok ds-meas">${v[1]}</span></div></td>`;
+      return `<td class="c-k tc61 is-${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}" data-val="${v[1]}" tabindex="0" role="button" aria-label="${lab}"><div class="t61b"><span class="t61-v"><span class="i i-12" style="--i:var(--ic-${v[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span><span class="t61-n"><b class="ds-meas">${v[1]}</b></span></span></div></td>`;
+    }).join('')}</tr>`).join('');
+    const memo = `<tr class="memo"><td class="c-m0" colspan="2"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</td>${rows.map(r => `<td class="c-k"><div class="mm61" title="${String(r.memo || '').replace(/<[^>]*>/g, '').replace(/WP-(\d+)/g, (a, n) => FIN72 ? `${+n}번` : a).replace(/"/g, '&quot;')}">${FIN72 ? wpIn(r.memo) : r.memo}</div></td>`).join('')}</tr>`;
+    return `<div class="ewrap is-t61"><table class="mx2">${head}${memo}${body}</table></div>`;
+  }
   function tableOne(i) {
+    if (V61) return tableOne61(i);
     const {sp: sp, now: now, rows: rows} = eData(i);
     const head = `<tr><th class="c-n">감지</th><th>판정</th><th>기준</th>${sp.map(([w, t, r, p]) => `<th class="c-wp ${w === now ? 'now' : ''} ${p ? 'plan' : ''}" data-col="${w}"><b>${w}</b><span>${p ? '예정 ' : ''}${t}</span><span class="rb">${r}</span></th>`).join('')}<th class="c-m dmh"><span class="dlogo"><i></i><i></i><i></i></span>DELTA 메모</th></tr>`;
-    const body = rows.map(r => `<tr class="r-${r.s}"><td class="c-n"><span class="bar"></span><b>${r.n}</b><span class="src">${r.src}</span></td>\n      <td><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${r.s}">${r.s === 'na' ? NAW[r.na] : WORD[r.s]}</span></td><td class="c-std">${r.std}</td>\n      ${sp.map(([w]) => {
+    const body = rows.map(r => `<tr class="r-${r.s}"><td class="c-n"><span class="bar"></span><b>${r.n}</b><span class="src">${r.src}</span></td>\n      <td><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${r.s}">${r.s === 'na' ? NAW[r.na] : WORD[r.s]}</span></td><td class="c-std">${r.std}</td>\n      ${sp.map(([w]) => {
       const v = r.c[w], cls = `c-wp ${w === now ? 'now' : ''}`;
       if (!v) return `<td class="${cls}" data-col="${w}"><i class="nil"></i></td>`;
-      if (v[0] === 'plan') return `<td class="${cls}" data-col="${w}"><span class="cv plan">예정</span></td>`;
-      return `<td class="${cls}" data-col="${w}"><span class="cv ${v[0]}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}"><i></i>${v[1]}</span></td>`;
+      if (v[0] === 'plan') return `<td class="${cls}" data-col="${w}"><span class="cv plan${D7 ? ' ds-badge is-plan' : ''}">예정</span></td>`;
+      return `<td class="${cls}" data-col="${w}"><span class="cv ${v[0]}${D7 ? ' ds-badge is-' + v[0] : ''}" data-dk="${r.n}" data-dm="${i}" data-dw="${w}">${D7 ? '' : '<i></i>'}${v[1]}</span></td>`;
     }).join('')}\n      <td class="c-m">${r.s === 'na' ? r.memo : '<span class="dmm"><span class="dlogo"><i></i><i></i><i></i></span><span>' + r.memo + '</span></span>'}</td></tr>`).join('');
     return `<div class="ewrap"><table class="mx">${head}${body}</table></div>`;
   }
+  const wpNo = w => +(String(w).match(/\d+/) || [ 0 ])[0];
+  function wpName61(i, w) {
+    for (const k of K) for (const y of itemsOf(i, k)) if (y && y[2] && y[2].split(' ')[0] === w) return y[2].slice(w.length).trim();
+    return '';
+  }
+  function atLine61(i) {
+    const m = M[i], sp = eData(i).sp || [], nw = nowOf(i), nx = sp.find(p => p[3]);
+    const pt = w => `${ds.wp(wpNo(w), {
+      small: true
+    })}<span class="sfx-an">${wpName61(i, w) || (FIN72 ? '' : w)}</span>`;
+    if (m.done >= m.total || !nw) return `<div class="sfx-at"><span class="sfx-ar"><span class="k">지금</span><span class="sfx-an">순회 끝</span></span></div>`;
+    return `<div class="sfx-at"><span class="sfx-ar"><span class="k">지금</span>${pt(nw)}</span>${nx ? `<span class="sfx-ar"><span class="k">다음</span>${pt(nx[0])}<span class="sfx-atm">${nx[1]}</span></span>` : ''}</div>`;
+  }
+  function row61(m, i, w) {
+    const fl = (m.fls ? m.fls.map(f => f[0]) : [ m.ab ]).map(a => ds.floor(a)).join('');
+    const nw = nowOf(i), nn = nw ? wpName61(i, nw) : '';
+    const rb = `<small class="trb61">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>`;
+    const at = `<span class="tfl">${fl}${nw ? `${ds.wp(wpNo(nw), {
+      small: true
+    })}${nn ? `<span class="trn">${nn}</span>` : ''}` : ''}</span>`;
+    return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b>${rb}${at}${i === 1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>\n        ${K.map(k => {
+      const x = m.r[k];
+      if (!x) return '<td class="tc tc61 is-na"><div class="t61b"><span class="nat">' + NAW[naOf(i, k)] + '</span></div></td>';
+      if (x[0] === 'ok') return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;
+      const ww = x[2].split(' ')[0], nm = x[2].slice(ww.length).trim(), v = SHORT[x[1]] || x[1];
+      if (FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' && !moreTxt(i, k)) return `<td class="tc tc61 is-ok" data-dk="${k}" data-dm="${i}" data-val="정상" tabindex="0" role="button" aria-label="${k} 정상, 조치 완료"><div class="t61b"><span class="t61-ok">정상</span></div></td>`;
+      const mm = String(v).match(/^([\d.]+)\s*(.*)$/), num = mm ? mm[1] : v, unit = mm && mm[2] || ((String(x[1]).match(/[\d.]+\s*(MPa|℃)/) || [])[1] || '');
+      const ic = `<span class="i i-12" style="--i:var(--ic-${x[0] === 'crit' ? 'error' : 'warning'})" aria-hidden="true"></span>`;
+      return `<td class="tc tc61 is-${x[0]}" data-dk="${k}" data-dm="${i}" data-val="${v}" tabindex="0" role="button" aria-label="${k} ${x[0] === 'crit' ? '위험' : '주의'} ${v}, ${FIN72 ? wpT(i, ww) : ww}"><div class="t61b"><span class="t61-v">${ic}<span class="t61-n"><b class="ds-meas">${num}</b>${unit ? `<small>${unit}</small>` : ''}</span></span><span class="t61-w">${ds.wp(wpNo(ww), {
+        small: true,
+        tone: FIN72 && (REQ[i + '|' + k + '|' + ww] || {}).st === 'done' ? '' : x[0]
+      })}<span>${nm || ww}</span></span><small class="t61-t"><time class="ds-meas">${x[3]}</time>${moreTxt(i, k) ? `, ${moreTxt(i, k).trim()}` : ''}</small></div></td>`;
+    }).join('')}</tr>`;
+  }
   function tableAll() {
-    const head = `<tr><th class="tn">미션, 층</th>${K.map(k => `<th class="tw"><b>${k}</b><span>${STD[k]}</span></th>`).join('')}</tr>`;
+    const head = `<tr><th class="tn">미션, 층</th>${K.map(k => `<th class="tw"><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b><span>${STD[k]}</span></th>`).join('')}</tr>`;
     const body = M.map((m, i) => {
       const w = worst(i);
+      if (V61 && window.ds) return row61(m, i, w);
       return `<tr class="${w}"><td class="tn"><span class="bar"></span><div class="tnw"><div class="tnt"><b class="fl2">${m.mis}</b><small>${flN(m)}</small><span class="trb"><i></i>${m.robot}${nowOf(i) ? ', ' + nowOf(i) + ' 지나 이동 중' : V6 ? '' : ', 순회 끝'}</span><small>측정 ${m.done}/${m.total}곳</small>${i === 1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div></div></td>\n        ${K.map(k => {
         const x = m.r[k];
         if (!x) return '<td class="tc"><span class="nat">' + NAW[naOf(i, k)] + '</span></td>';
-        if (x[0] === 'ok') return `<td class="tc"><span class="cv ok" data-dk="${k}" data-dm="${i}"><i></i>정상 범위</span></td>`;
-        return `<td class="tc"><span class="cv ${x[0]}" data-dk="${k}" data-dm="${i}"><i></i>${SHORT[x[1]] || x[1]}</span><small class="twp">${x[2].split(' ')[0]}${moreTxt(i, k)}, ${x[3]}</small></td>`;
+        if (x[0] === 'ok') return `<td class="tc"><span class="cv ok${D7 ? ' ds-badge is-ok' : ''}" data-dk="${k}" data-dm="${i}">${D7 ? '' : '<i></i>'}${D7 ? '정상' : '정상 범위'}</span></td>`;
+        return `<td class="tc"><span class="cv ${x[0]}${D7 ? ' ds-badge is-' + x[0] : ''}" data-dk="${k}" data-dm="${i}">${D7 ? '' : '<i></i>'}${SHORT[x[1]] || x[1]}</span><small class="twp">${x[2].split(' ')[0]}${moreTxt(i, k)}, ${x[3]}</small></td>`;
       }).join('')}</tr>`;
     }).join('');
     return `<div class="mtbw"><table class="mtb">${head}${body}</table></div>`;
   }
-  const LAYB = () => `<span class="lyseg${V7 ? ' ds-seg' : ''}"><button type="button" data-lay="card" class="${V7 ? 'ds-tab ' : ''}${lay === 'card' ? 'on' : ''}">카드</button><button type="button" data-lay="table" class="${V7 ? 'ds-tab ' : ''}${lay === 'table' ? 'on' : ''}">표</button></span>`;
+  const LAYB = () => `<span class="lyseg${D7 ? ' ds-seg' : ''}"><button type="button" data-lay="card" class="${D7 ? 'ds-tab ' : ''}${lay === 'card' ? 'on' : ''}">카드</button><button type="button" data-lay="table" class="${D7 ? 'ds-tab ' : ''}${lay === 'table' ? 'on' : ''}">표</button></span>`;
   const isOpen = it => (it[0] === 'crit' || it[0] === 'warn') && !it[4];
   const wpOf = it => it[2].split(' ')[0];
   const flN = m => m.fls ? m.fls.map(f => f[1]).join(' → ') : m.fl;
@@ -964,17 +1427,18 @@
   };
   const robotTop = (m, u) => {
     const kind = robotKind(m), S = +u(30), h = (S / 2).toFixed(1);
-    return `<ellipse class="${V7 ? 'ds-map-robot-sh' : 'rsh'}" cx="${u(1)}" cy="${u(1.5)}" rx="${u(13)}" ry="${u(8)}" filter="url(#m2bl)"/><image href="../assets/img/safety/robot-top-${kind}.png" x="-${h}" y="-${h}" width="${S}" height="${S}" transform="rotate(90)"/>`;
+    return `<ellipse class="${D7 ? 'ds-map-robot-sh' : 'rsh'}" cx="${u(1)}" cy="${u(1.5)}" rx="${u(13)}" ry="${u(8)}" filter="url(#m2bl)"/><image href="../assets/img/safety/robot-top-${kind}.png" x="-${h}" y="-${h}" width="${S}" height="${S}" transform="rotate(90)"/>`;
   };
   function svg2(i, ab, big, w, sel, lk) {
     const m = M[i], ed = eData(i), sp = ed.sp, rows = ed.rows, pf = PLANOF[ab] || 'B4', P = PLAN2[pf];
     const list = sp.filter(p => flOf(m, p[0]) === ab);
     if (m.fls) list.sort((p, q) => p[0] < q[0] ? -1 : 1);
     const L = V6 && window.APRISM_MINI && window.APRISM_MINI.routeL(m.mis, pf, list.length) || tour2(pf, list.length);
-    const px = big ? 888 / 560 : 888 / (w || 220), u = v => (v * px).toFixed(1);
+    const HQ = V61 && !big && (w || 220) >= 200, HV = HQ ? window.APRISM_MINI.hqView(L, w, Math.round(w * 1418 / 888)) : null;
+    const px = HQ ? HV.px : big ? 888 / 560 : 888 / (w || 220), u = v => (v * px).toFixed(1);
     const stOf = w => rows.reduce((a, r) => {
-      const c = r.c[w];
-      return c && RANK[c[0]] !== undefined && RANK[c[0]] > RANK[a] ? c[0] : a;
+      const c = r.c[w], s0 = c && FIN72 && (c[0] === 'crit' || c[0] === 'warn') && (REQ[i + '|' + r.n + '|' + w] || {}).st === 'done' ? 'done' : c && c[0];
+      return c && RANK[s0] !== undefined && RANK[s0] > RANK[a] ? s0 : a;
     }, 'ok');
     const ksOf = w => rows.filter(r => r.c[w] && r.c[w][0] !== 'plan').map(r => r.n).join(',');
     const now = nowOf(i), nowF = now ? flOf(m, now) : '';
@@ -983,14 +1447,14 @@
     if (ab === nowF && idx >= 0) sR = idx < list.length - 1 ? L.sAt[idx] + (L.sAt[idx + 1] - L.sAt[idx]) * .35 : L.sAt[idx];
     const allDone = list.length && list.every(p => !p[3]), noneDone = list.every(p => p[3]);
     const sCut = sR !== null ? sR : allDone ? L.len : noneDone ? 0 : L.sAt[list.filter(p => !p[3]).length - 1];
-    let g = `<svg class="m2v" viewBox="-24 -24 888 1418" role="img" aria-label="${m.mis} ${ab} 평면, 지점 ${list.length}곳">`;
+    let g = `<svg class="m2v${HQ ? ' mp-hq' : ''}" viewBox="${HQ ? [ HV.vx, HV.vy, HV.vw, HV.vh ].map(v => v.toFixed(1)).join(' ') : '-24 -24 888 1418'}" role="img" aria-label="${m.mis} ${ab} 평면, 지점 ${list.length}곳">`;
     g += '<rect class="bg" x="-24" y="-24" width="888" height="1418"/>';
     const rich = V6 && !big && (w || 220) >= 200;
     if (rich) {
       g += '<defs><filter id="m2sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter><filter id="m2bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
-      g += V7 ? window.APRISM_MINI.road(L, u) : `<polyline class="road" points="${cut2(L, 0, L.len)}" stroke-width="${u(13)}"/>`;
+      g += V7 || HQ ? window.APRISM_MINI.road(L, u) : `<polyline class="road" points="${cut2(L, 0, L.len)}" stroke-width="${u(13)}"/>`;
     }
-    if (rich && V7) {
+    if (rich && (V7 || HQ)) {
       P.equipment.forEach((r, ei) => {
         if (r[2] >= 12 && r[3] >= 12) g += window.APRISM_MINI.eqRects(r, u, {
           cls: 'eqr',
@@ -1004,7 +1468,7 @@
       if (rich && (r[2] < 12 || r[3] < 12)) return;
       g += `<rect class="${big ? 'eqb' : 'eq'}${rich ? ' eqr' : ''}"${rich ? ` data-e="${ei}"` : ''} x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"${rich ? ' rx="4"' : ''}/>`;
     });
-    if (rich && !V7) P.wall.forEach(r => {
+    if (rich && !V7 && !HQ) P.wall.forEach(r => {
       g += `<rect class="wlr" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`;
     });
     if (big) {
@@ -1016,7 +1480,7 @@
       });
     }
     const sw = big ? 1 : 1.15;
-    if (rich && V7) {
+    if (rich && (V7 || HQ)) {
       const ni = next ? list.indexOf(next) : -1, sNext = sR !== null && ni >= 0 ? Math.max(sCut, L.sAt[ni]) : sCut;
       g += window.APRISM_MINI.route(L, sCut, sNext, u, list.map((p, j) => pos2(L, L.sAt[j])));
     } else if (rich) {
@@ -1049,9 +1513,9 @@
     list.forEach((p, j) => {
       const w = p[0], q = pos2(L, L.sAt[j]), s2 = p[3] ? 'plan' : stOf(w), isNext = next && next[0] === w && ab === nowF;
       let mk;
-      if (s2 === 'plan') mk = `<circle r="${u(isNext ? 3.4 : 2.6)}" class="mk-p ${isNext ? 'nx' : ''}" stroke-width="${u(isNext ? 1.6 : 1)}"/>`; else if (s2 === 'crit' || s2 === 'warn') mk = rich ? `<path d="M0 ${u(-4.4)} ${u(4.2)} ${u(2.8)} ${u(-4.2)} ${u(2.8)}Z" class="mk-${s2 === 'crit' ? 'c' : 'w'} mk-tri" stroke-width="${u(.9)}" stroke-linejoin="round"/>` : `<circle r="${u(3.6)}" class="mk-${s2 === 'crit' ? 'c' : 'w'}" stroke-width="${u(.8)}"/>`; else if (s2 === 'done') mk = `<circle r="${u(3)}" class="mk-d" fill="none" stroke-width="${u(1.4)}"/>`; else mk = `<circle r="${u(2.4)}" class="mk-o"/>`;
-      const nm = sel === w ? `<circle class="mk-sel" r="${u(6.5)}" fill="none" stroke-width="${u(1.4)}"/><text class="wpn" x="${q.x > 420 ? -u(9) : u(9)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(-7)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : big ? `<text class="wpn" x="${u(7)}" y="${u(-6)}" font-size="${u(11)}" stroke-width="${u(3)}">${w}</text>` : '';
-      g += `<g class="wpm" data-w="${w}" data-ks="${ksOf(w)}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${w}, ${s2 === 'plan' ? '예정' : WORD[s2]}</title><circle r="${u(9)}" fill="transparent"/><circle class="hlr" r="${u(8)}" fill="none" stroke-width="${u(2.4)}"/>${sel && sel !== w ? `<text class="wpn hlr" x="${q.x > 420 ? -u(10) : u(10)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(4)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : ''}${mk}${nm}</g>`;
+      if (HQ) mk = ''; else if (s2 === 'plan') mk = `<circle r="${u(isNext ? 3.4 : 2.6)}" class="mk-p ${isNext ? 'nx' : ''}" stroke-width="${u(isNext ? 1.6 : 1)}"/>`; else if (s2 === 'crit' || s2 === 'warn') mk = rich ? `<path d="M0 ${u(-4.4)} ${u(4.2)} ${u(2.8)} ${u(-4.2)} ${u(2.8)}Z" class="mk-${s2 === 'crit' ? 'c' : 'w'} mk-tri" stroke-width="${u(.9)}" stroke-linejoin="round"/>` : `<circle r="${u(3.6)}" class="mk-${s2 === 'crit' ? 'c' : 'w'}" stroke-width="${u(.8)}"/>`; else if (s2 === 'done') mk = `<circle r="${u(3)}" class="mk-d" fill="none" stroke-width="${u(1.4)}"/>`; else mk = `<circle r="${u(2.4)}" class="mk-o"/>`;
+      const nm = HQ ? '' : sel === w ? `<circle class="mk-sel" r="${u(6.5)}" fill="none" stroke-width="${u(1.4)}"/><text class="wpn" x="${q.x > 420 ? -u(9) : u(9)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(-7)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : big ? `<text class="wpn" x="${u(7)}" y="${u(-6)}" font-size="${u(11)}" stroke-width="${u(3)}">${w}</text>` : '';
+      g += `<g class="wpm" data-w="${w}" data-ks="${ksOf(w)}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${FIN72 ? wpT(i, w) : w}, ${s2 === 'plan' ? '예정' : WORD[s2]}</title><circle r="${u(9)}" fill="transparent"/><circle class="hlr" r="${u(8)}" fill="none" stroke-width="${u(2.4)}"/>${sel && sel !== w ? `<text class="wpn hlr" x="${q.x > 420 ? -u(10) : u(10)}" text-anchor="${q.x > 420 ? 'end' : 'start'}" y="${u(4)}" font-size="${u(12)}" font-weight="800" stroke-width="${u(3)}">${w}</text>` : ''}${mk}${nm}</g>`;
     });
     if (sR !== null) {
       const q = pos2(L, sR);
@@ -1066,7 +1530,7 @@
           const right = q.x < 420, down = q.y < 260;
           const x0 = right ? q.x + gap : q.x - gap - tw, y0 = down ? q.y + gap * .4 : q.y - gap * .4 - th;
           const cx = right ? x0 : x0 + tw, cy = down ? y0 + r2 : y0 + th - r2;
-          g += `<g class="thb" data-thumb="1" role="button" tabindex="0" aria-label="${sel} 영상 확인으로"><title>${sel} 영상 확인 보기</title>` + `<line class="thl" x1="${q.x.toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke-width="${u(1.4)}"/>` + `<clipPath id="m2clip${i}"><rect x="${(x0 + bd).toFixed(1)}" y="${(y0 + bd).toFixed(1)}" width="${(tw - bd * 2).toFixed(1)}" height="${(th - bd * 2).toFixed(1)}" rx="${(r2 - bd).toFixed(1)}"/></clipPath>` + `<rect class="thf" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${tw}" height="${th}" rx="${r2}" filter="url(#m2sh)"/>` + `<image href="${src}" x="${(x0 + bd).toFixed(1)}" y="${(y0 + bd).toFixed(1)}" width="${(tw - bd * 2).toFixed(1)}" height="${(th - bd * 2).toFixed(1)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#m2clip${i})"/></g>`;
+          g += `<g class="thb" data-thumb="1" role="button" tabindex="0" aria-label="${FIN72 ? wpT(i, sel) : sel} 영상 확인으로"><title>${FIN72 ? wpT(i, sel) : sel} 영상 확인 보기</title>` + `<line class="thl" x1="${q.x.toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke-width="${u(1.4)}"/>` + `<clipPath id="m2clip${i}"><rect x="${(x0 + bd).toFixed(1)}" y="${(y0 + bd).toFixed(1)}" width="${(tw - bd * 2).toFixed(1)}" height="${(th - bd * 2).toFixed(1)}" rx="${(r2 - bd).toFixed(1)}"/></clipPath>` + `<rect class="thf" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${tw}" height="${th}" rx="${r2}" filter="url(#m2sh)"/>` + `<image href="${src}" x="${(x0 + bd).toFixed(1)}" y="${(y0 + bd).toFixed(1)}" width="${(tw - bd * 2).toFixed(1)}" height="${(th - bd * 2).toFixed(1)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#m2clip${i})"/></g>`;
         }
       }
     }
@@ -1092,11 +1556,37 @@
           d: Math.max(0, Math.abs(mk.q.x - cx) - r[2] / 2) + Math.max(0, Math.abs(mk.q.y - cy) - r[3] / 2)
         })).sort((a, b) => a.d - b.d)[0];
         const name = near && near.d < 70 ? `${near.w} ${nm[near.w]}` : `설비 ${String(no).padStart(2, '0')}`;
-        const above = r[1] > 60, ty = above ? r[1] - +u(5) : r[1] + r[3] + +u(13);
-        g += `<text class="eql" data-e="${ei}" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${u(11)}" stroke-width="${u(3.2)}">${name}</text>`;
+        const above = r[1] > 60, ty = HQ ? cy : above ? r[1] - +u(5) : r[1] + r[3] + +u(13);
+        g += `<text class="eql" data-e="${ei}" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle"${HQ ? ' dominant-baseline="central"' : ''} font-size="${u(11)}" stroke-width="${u(3.2)}">${name}</text>`;
       });
     }
     g += '</svg>';
+    if (HQ) {
+      const place = w2 => {
+        let t = '';
+        K.some(k => itemsOf(i, k).some(x => {
+          if (x && x[2] && x[2].split(' ')[0] === w2) {
+            t = x[2].split(' ').slice(1).join(' ');
+          }
+          return !!t;
+        }));
+        return t || w2;
+      };
+      const cj = sel ? list.findIndex(p => p[0] === sel) : ab === nowF ? idx : -1;
+      const tags = window.APRISM_MINI.hqTags(L, {
+        n: list.length,
+        done: list.filter(p => !p[3]).length,
+        cur: cj,
+        marks: list.map(p => {
+          const s2 = p[3] ? 'plan' : stOf(p[0]);
+          return s2 === 'crit' || s2 === 'warn' ? s2 : '';
+        }),
+        names: list.map(p => place(p[0])),
+        nos: list.map(p => parseInt(p[0].replace(/\D/g, ''), 10) || ''),
+        ws: list.map(p => p[0])
+      }, HV);
+      return `<div class="mp-hq-box">${g}<div class="mp-hq-tags">${tags}</div></div>`;
+    }
     return g;
   }
   function viewF(i) {
@@ -1111,9 +1601,9 @@
   function floorBar(i, big) {
     const {fls: fls, robotF: robotF, cur: cur} = viewF(i);
     if (fls.length < 2 && !V7) return `<span class="m2f"><span>${fls[0]}</span></span>`;
-    return `<span class="m2f${V7 ? ' ds-seg' : ''}" role="group" aria-label="층">${fls.map(f => `<button type="button" data-mf="${f}" data-mi="${i}" class="${V7 ? 'ds-tab ' : ''}${f === cur ? 'on' : ''}" aria-pressed="${f === cur}"${V7 && f === robotF ? ` aria-label="${f}, 로봇 있는 층"` : ''}>${f}${f === robotF ? V7 ? '<i class="ds-dot is-info" title="로봇 있는 층"></i>' : '<i title="로봇 있는 층"></i>' : ''}</button>`).join('')}</span>`;
+    return `<span class="m2f${D7 ? ' ds-seg' : ''}" role="group" aria-label="층">${fls.map(f => `<button type="button" data-mf="${f}" data-mi="${i}" class="${D7 ? 'ds-tab ' : ''}${f === cur ? 'on' : ''}" aria-pressed="${f === cur}"${V7 && f === robotF ? ` aria-label="${f}, 로봇 있는 층"` : ''}>${f}${f === robotF ? V7 ? '<i class="ds-dot is-info" title="로봇 있는 층"></i>' : '<i title="로봇 있는 층"></i>' : ''}</button>`).join('')}</span>`;
   }
-  const LEG = '<div class="mlg"><span class="mli"><i class="c"></i>위험</span> <span class="mli"><i class="w"></i>주의</span> <span class="mli"><i class="o"></i>정상 범위</span> <span class="mli"><i class="p"></i>예정</span> <span class="mli"><svg viewBox="-9 -9 20 18" width="11" height="10"><path class="rbt" d="M10 0-7.5 8.5-3.6 0-7.5-8.5Z" stroke="none"/></svg>로봇</span></div>';
+  const LEG = '<div class="mlg"><span class="mli"><i class="c"></i>위험</span> <span class="mli"><i class="w"></i>주의</span> <span class="mli"><i class="o"></i>' + (D7 ? '정상' : '정상 범위') + '</span> <span class="mli"><i class="p"></i>예정</span> <span class="mli"><svg viewBox="-9 -9 20 18" width="11" height="10"><path class="rbt" d="M10 0-7.5 8.5-3.6 0-7.5-8.5Z" stroke="none"/></svg>로봇</span></div>';
   const robotKind = m => /Robot 05/.test(m.robot) ? 'wheel' : 'spot';
   const LEG6 = m => LEG.replace(/<svg[^]*?<\/svg>/, `<img class="mlg-rb" src="../assets/img/safety/robot-top-${robotKind(m)}.png" alt="" width="16" height="16">`);
   function sideHtml() {
@@ -1125,7 +1615,7 @@
     const top = `<button type="button" class="sf-mrow sf-all ${scope === 'all' ? 'on' : ''}" data-sc="all" aria-current="${scope === 'all'}"><span class="sf-mt1"><b>${V6 ? '전체 미션' : '미션 전체'}</b></span><span class="sf-mbody"><span class="sf-mmap sf-allsum" aria-hidden="true">${cnt('crit', nc, '위험')}${cnt('warn', nw0, '주의')}${cnt('ok', M.length - nc - nw0, '정상')}</span><span class="sf-meta">${kv('미션', M.length + '개')}${kv('측정', sumD + '/' + sumT + '곳')}${kv('요청 전', allN + '건')}</span></span></button>`;
     const rows = M.map((m, i) => {
       const w = worst(i), h = hits(i), nw = i === 1 && !newSeen, on = scope === i;
-      const t1 = `<span class="sf-mt1"><i class="ixd ${w} ${nw ? 'blink' : ''}"></i><b>${m.mis}</b>${nw ? '<em class="nwm">새로</em>' : ''}</span>`;
+      const t1 = `<span class="sf-mt1"><i class="ixd ${w} ${nw ? 'blink' : ''}"></i><b>${MNO(m.mis)}${m.mis}</b>${nw ? '<em class="nwm">새로</em>' : ''}</span>`;
       const meta = `<span class="sf-meta">${kv('층', flN(m))}${kv('측정', `${m.done}/${m.total}곳${m.done === m.total ? ', 순회 끝' : ''}`)}${kv('로봇', m.robot)}${kv('요청 전', h + '건')}</span>`;
       if (!on && V6) return '';
       if (!on) return `<button type="button" class="sf-mrow ${w}" data-sc="${i}">${t1}<span class="sf-mbody"><span class="sf-mmap">${svg2(i, viewF(i).robotF, false, 96)}</span>${meta}</span></button>`;
@@ -1136,13 +1626,13 @@
     if (V6) {
       const sub = (...a) => `<span class="sfx-s">${a.filter(Boolean).join(', ')}</span>`;
       if (scope === 'all') {
-        return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">전체 미션</b>${sub('미션 ' + M.length + '개', '측정 ' + sumD + '/' + sumT + '곳', '요청 전 ' + allN + '건')}</div>\n          <div class="sfx-rows">${[ [ 'crit', 'error', '위험', nc ], [ 'warn', 'warning', '주의', nw0 ], [ 'ok', '', '정상', M.length - nc - nw0 ] ].map(([w, ic, t, n]) => `<div class="sfx-row ${w} ${n ? '' : 'zero'}"><span class="sfx-rl">${ic ? `<span class="i i-16" style="--i:var(--ic-${ic})" aria-hidden="true"></span>` : '<i class="sfx-dot" aria-hidden="true"></i>'}${t}</span><b>${n}<small>개 미션</small></b></div>`).join('')}</div></div>`;
+        return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">전체 미션</b>${sub('미션 ' + M.length + '개', '측정 ' + sumD + '/' + sumT + '곳', (V61 ? '조치 전 ' : '요청 전 ') + allN + '건')}</div>\n          <div class="sfx-rows">${[ [ 'crit', 'error', '위험', nc ], [ 'warn', 'warning', '주의', nw0 ], [ 'ok', '', '정상', M.length - nc - nw0 ] ].map(([w, ic, t, n]) => `<div class="sfx-row${V61 ? ' ds-list-item is-m' : ''} ${w} ${n ? '' : 'zero'}"><span class="sfx-rl">${ic ? `<span class="i i-16" style="--i:var(--ic-${ic})" aria-hidden="true"></span>` : '<i class="sfx-dot" aria-hidden="true"></i>'}${t}</span><b>${n}<small>개 미션</small></b></div>`).join('')}</div></div>`;
       }
       const i = scope, m = M[i], h = hits(i);
       const cur = dt && dt.wp ? flOf(m, dt.wp) : viewF(i).cur, sel = dt ? dt.wp : undefined, lk = dt ? dt.lk : undefined;
-      const fl = m.fls && m.fls.length > 1 || V7 ? floorBar(i) : `<span class="sfx-fl${V7 ? ' ds-floor' : ''}">${m.ab}</span>`;
+      const fl = m.fls && m.fls.length > 1 || V7 ? floorBar(i) : `<span class="sfx-fl${D7 ? ' ds-floor' : ''}">${m.ab}</span>`;
       const kv3 = (k, v) => `<span class="sfx-kv"><span class="k">${k}</span><span class="v">${v}</span></span>`;
-      return `<div class="sfx"><div class="sfx-h"><b class="sfx-t">${m.mis}</b></div>\n        <div class="sfx-map ds-map-panel"><div class="sfx-f">${fl}<a class="sfx-go" href="${mainUrl(i, cur)}" title="관제 3D 지도에서 이 미션과 층을 연다">관제에서 보기<span class="i i-14" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></a></div>\n        <div class="sfx-plan">${svg2(i, cur, false, 316, sel, lk)}</div>\n        <div class="sfx-info">${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}</div></div>${LEG6(m)}</div>`;
+      return `<div class="sfx"><div class="sfx-h${V61 ? ' is-cnt' : ''}"><b class="sfx-t">${MNO(m.mis)}${m.mis}</b>${V61 ? `<span class="sfx-cnt">${h ? `조치 전 <b>${h}</b>건` : '조치 전 없음'}</span>` : ''}</div>\n        <div class="sfx-map ds-map-panel"><div class="sfx-f">${fl}<a class="sfx-go" href="${mainUrl(i, cur)}" title="관제 3D 지도에서 이 미션과 층을 연다">관제에서 보기<span class="i i-14" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></a></div>\n        <div class="sfx-plan">${svg2(i, cur, false, 316, sel, lk)}</div>\n        <div class="sfx-info">${V61 && window.ds ? `<small class="sfx-rb">${m.robot} ${m.done >= m.total ? '완료' : '수행 중'}, 측정 ${m.done}/${m.total}곳</small>${atLine61(i)}` : `${kv3('로봇', m.robot)}${kv3('측정', m.done + '/' + m.total + '곳')}${kv3('요청 전', h + '건')}`}</div></div>${V61 ? '' : LEG6(m)}</div>`;
     }
     return `${LEG}<div class="sf-mwrap"><div class="sf-mlist"><div class="sf-mwell">${top}${rows}</div></div><span class="sf-mthumb" aria-hidden="true"></span></div>`;
   }
@@ -1192,8 +1682,12 @@
   function cardNA(i, k) {
     const m = M[i], why = naOf(i, k), md = MD(k, 'ok', i);
     const judged = K.filter(k2 => m.r[k2]).map(k2 => k2.replace('감지', '').replace('인식', '')).join(', ');
-    if (why === 'sensor') return `<div class="kd${V7 ? ' ds-card is-press' : ''} na" data-n="${k}"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-na">센서 없음</span></div><div class="big">센서 없음</div><span class="sm">${m.robot}에 ${k === '부분방전' ? 'PD' : k} 센서가 달려 있지 않음</span><div class="md naempty"><span><b>송출할 센서 없음</b>센서를 단 로봇이 순회하면 표시</span></div></div>`;
-    return `<div class="kd${V7 ? ' ds-card is-press' : ''} na" data-n="${k}"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-na">대상 아님</span></div><div class="big">판정하지 않음</div><span class="sm">${m.mis}는 ${judged}만 판정</span><div class="md nadim ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div></div>`;
+    if (V61) {
+      const tip = why === 'sensor' ? `${m.robot}에 ${k === '부분방전' ? 'PD' : k} 센서가 달려 있지 않음` : `${m.mis}는 ${judged}만 판정`;
+      return why === 'sensor' ? `<div class="kd ds-card is-press na" data-n="${k}" title="${tip}"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip ds-badge is-na">센서 없음</span></div><div class="big">센서 없음</div><div class="md naempty"><span><b>송출할 센서 없음</b>센서를 단 로봇이 순회하면 표시</span></div></div>` : `<div class="kd ds-card is-press na" data-n="${k}" title="${tip}"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip ds-badge is-na">대상 아님</span></div><div class="big">판정하지 않음</div><div class="md nadim ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div></div>`;
+    }
+    if (why === 'sensor') return `<div class="kd${D7 ? ' ds-card is-press' : ''} na" data-n="${k}"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-na">센서 없음</span></div><div class="big">센서 없음</div><span class="sm">${m.robot}에 ${k === '부분방전' ? 'PD' : k} 센서가 달려 있지 않음</span><div class="md naempty"><span><b>송출할 센서 없음</b>센서를 단 로봇이 순회하면 표시</span></div></div>`;
+    return `<div class="kd${D7 ? ' ds-card is-press' : ''} na" data-n="${k}"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-na">대상 아님</span></div><div class="big">판정하지 않음</div><span class="sm">${m.mis}는 ${judged}만 판정</span><div class="md nadim ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div></div>`;
   }
   function cardM(i, k) {
     const m = M[i], x = m.r[k];
@@ -1249,21 +1743,40 @@
     return [ lab, val, det ];
   }
   const KD_SEEN = new Set;
+  const OKV61 = {
+    '안전감지': '안전모 미착용',
+    '누출감지': '누출 의심도',
+    '온도감지': '최고 온도',
+    '계기인식': '압력',
+    '이상음향': '이상음향 점수',
+    '부분방전': '부분방전 점수'
+  }, OKU = {
+    '온도감지': ' ℃',
+    '계기인식': ' MPa'
+  };
+  const okVal = k => OKV61[k] && OKV[k] ? `${LAB7[k] || OKV61[k]} <b class="ds-val">${OKV[k]}${OKU[k] || ''}</b>` : WORD.ok;
   function cardC(k, x, extra, mi) {
-    if (!x) return `<div class="kd${V7 ? ' ds-card is-press' : ''} ok" data-n="${k}"><div class="rw"><span class="nm">${k}</span></div><div class="big">재지 않음</div></div>`;
+    if (!x) return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok" data-n="${k}"><div class="rw"><span class="nm">${k}</span></div><div class="big">재지 않음</div></div>`;
     const [s, sent, loc, t, rq] = x, md = MD(k, s, mi);
-    if (s === 'ok') return `<div class="kd${V7 ? ' ds-card is-press' : ''} ok" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-ok">정상 범위</span></div><div class="big">정상 범위</div><span class="sm">${loc}</span>${extra || ''}<div class="md ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div><span class="more">자세히 보기 →</span></div>`;
+    if (s === 'ok') return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-ok">${WORD.ok}</span></div><div class="big">${V61 ? okVal(k) : WORD.ok}</div><span class="sm">${loc}</span>${extra || ''}<div class="md ${md[0]}">${md[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div><span class="more">자세히 보기 →</span></div>`;
     const todo = V6 && s === 'crit' && !rq, seenK = mi + '|' + k, fresh = todo && !KD_SEEN.has(seenK);
     if (todo) KD_SEEN.add(seenK);
     const R = V7 && s !== 'done' ? REQ[mi + '|' + k + '|' + wpOf(x)] : null;
-    return `<div class="kd${V7 ? ' ds-card is-press' : ''} ${s} ${s === 'done' ? 'dim' : ''}${todo ? ' is-todo' : ''}${fresh ? ' is-new' : ''}" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span>${R ? rqBadge(R) : `<span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${s}">${WORD[s]}</span>`}</div>\n      <div class="big">${(() => {
+    const R72 = FIN72 && s !== 'done' ? REQ[mi + '|' + k + '|' + wpOf(x)] : null, cls72 = R72 && R72.st === 'done' ? ' is-closed' : '';
+    if (R72 && R72.st === 'done') {
+      const mo = MD(k, 'ok', mi);
+      return `<div class="kd${D7 ? ' ds-card is-press' : ''} ok is-closed" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-ok">${WORD.ok}</span>${rqBadge(R72)}</div><div class="big">${okVal(k)}</div><span class="sm">${loc}, ${R72.t3 || t}</span><div class="md ${mo[0]}">${mo[1].replace(/<span class="bx"[^>]*><\/span>/, '')}</div><span class="more">자세히 보기 →</span></div>`;
+    }
+    return `<div class="kd${D7 ? ' ds-card is-press' : ''} ${s} ${s === 'done' ? 'dim' : ''}${todo ? ' is-todo' : ''}${fresh ? ' is-new' : ''}${cls72}" data-n="${k}" tabindex="0" role="button"><div class="rw"><span class="nm">${k}</span>${R ? rqBadge(R) : `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${s}">${WORD[s]}</span>`}${R72 ? rqBadge(R72) : V61 && rq && s !== 'done' ? rqBadge({
+      st: 'wait'
+    }) : ''}</div>\n      <div class="big">${(() => {
       const r6 = V6 && res6(k, x);
-      return r6 ? `${r6[0]} ${r6[1]}${r6[2] ? `<span class="kdt">${r6[2]}</span>` : ''}` : sent;
-    })()}</div><span class="sm">${loc}, ${t}</span>${R ? `<span class="req">${rqLine(R)}</span>` : rq ? `<span class="req">${rq} ${RQ_DONE}</span>` : ''}${extra || ''}<div class="md ${md[0]}">${md[1]}</div><span class="more">자세히 보기 →</span></div>`;
+      return r6 ? `${r6[0]} ${V61 && (s === 'crit' || s === 'warn') ? `<b class="ds-val is-${s}">${r6[1]}</b>` : r6[1]}${r6[2] ? `<span class="kdt">${r6[2]}</span>` : ''}` : sent;
+    })()}</div><span class="sm">${loc}, ${t}</span>${R ? `<span class="req">${rqLine(R)}</span>` : rq && !V61 ? `<span class="req">${rq} ${RQ_DONE}</span>` : ''}${V61 ? '' : extra || ''}<div class="md ${md[0]}">${md[1]}</div><span class="more">자세히 보기 →</span></div>`;
   }
   function head(title, done, total, n) {
     if (V7) return '';
-    return `<div class="hd"><span class="lvh t-caption" title="6종 영상과 센서를 실시간으로 받는 중"><span class="lvd" aria-hidden="true"></span>라이브</span><span class="sp"></span>${LAYB()}</div>`;
+    return `<div class="hd">${V61 ? '<span class="lvh ds-badge is-plain ds-i-dot is-live" title="6종 영상과 센서를 실시간으로 받는 중">라이브</span>' : '<span class="lvh t-caption" title="6종 영상과 센서를 실시간으로 받는 중"><span class="lvd" aria-hidden="true"></span>라이브</span>'}<span class="sp"></span>${LAYB()}</div>`;
   }
   function crumb() {
     const isAll = scope === 'all';
@@ -1275,7 +1788,7 @@
     const ord = M.map((m, i) => i).sort((x, y) => parseInt(M[x].robot.replace(/\D+/g, '')) - parseInt(M[y].robot.replace(/\D+/g, '')));
     const items = head + ord.map(i => [ M[i], i ]).map(([m, i]) => {
       const w = worst(i), on = String(scope) === String(i), sv = SEV[w], run = m.done < m.total ? 'run' : 'done';
-      const fls = (m.fls ? m.fls.map(f => f[0]) : [ m.ab ]).map(f => `<span class="floor-tag num${V7 ? ' ds-floor' : ''}">${f}</span>`).join('');
+      const fls = (m.fls ? m.fls.map(f => f[0]) : [ m.ab ]).map(f => `<span class="floor-tag num${D7 ? ' ds-floor' : ''}">${f}</span>`).join('');
       return `<button type="button" class="menu-item scope-item is-${run}" role="menuitemradio" aria-checked="${on}" data-sc="${i}"${i === 1 && !newSeen ? ' data-new="1"' : ''}><span class="scope-run" data-run="${run}" title="${run === 'run' ? '수행중' : '완료'}"></span><span class="scope-name"><span class="t-label-2">${m.mis}</span>${sv ? `<span class="i i-16 scope-sev" data-sev="${sv[0]}" style="--i:var(--ic-${sv[1]})" title="${sv[2]} 알림 있음"></span>` : ''}${i === 1 && !newSeen ? '<em class="nwm">새 위험</em>' : ''}</span><span class="scope-floors">${fls}</span><span class="scope-robots num">${m.robot.replace(/\D+/g, '')}</span></button>`;
     }).join('');
     return `<button type="button" class="sb-overview t-title-2 ${isAll ? 'is-on' : ''}" data-sc="all">통합 순회 현황</button><span class="status-bar-sep t-title-2" aria-hidden="true">›</span>\n      <div class="scope-menu-box"><button type="button" class="scope-trigger" data-menu="1" aria-haspopup="true" aria-expanded="${menu}"><span class="t-title-2">${isAll ? '미션 고르기' : M[scope].mis}</span><span class="i i-16" style="--i:var(--ic-chevron-down)" aria-hidden="true"></span></button><div class="dropdown-menu scope-menu sf-scope" role="menu" aria-label="미션"${menu ? '' : ' hidden'}>${items}</div></div>${dt ? `<span class="status-bar-sep t-title-2" aria-hidden="true">›</span><span class="t-title-2 sf-crumb-k">${dt.k}</span>` : ''}`;
@@ -1284,17 +1797,26 @@
     let c = h.replace(/<span class="nm">([^<]*)<\/span>(<span class="verdict-chip(?: ds-badge)? is-([a-z]+)">([^<]*)<\/span>)?/, (a, t, pl, st, w) => {
       const mm = t.match(/(\d+)개(?:·(\d+))?/) || [], n = mm[1], sm = mm[2];
       const cnt = sm && +sm < +n ? ' ' + sm + ' 외 ' + (n - sm) + '곳' : n ? ' ' + n : '';
-      return '<span class="nm"></span>' + (pl && st !== 'ok' ? `<span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${st}">${w}${cnt}</span>` : '');
+      return '<span class="nm"></span>' + (pl && (st !== 'ok' || V61) ? `<span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${w}${cnt}</span>` : '');
     });
     if (named) c = c.replace('</div>', `</div><span class="knm">${k}</span>`);
+    if (V61 && window.ds && ds.wpStamp) {
+      const lc = c.match(/<span class="sm">([^<]*), (\d\d:\d\d)<\/span>/) || [], wp = (lc[1] || '').match(/^(WP-?\d+)\s*(.*)$/), tone = /class="kd[^"]*\bis-closed\b/.test(c) ? '' : (c.match(/class="kd[^"]*\b(crit|warn)\b/) || [])[1];
+      if (lc[0]) {
+        const pill = `<p class="ma-stamp t-caption ma-stamp6">${ds.wpStamp(wp ? wp[1] : null, wp ? wp[2] : lc[1], lc[2], tone)}</p>`;
+        c = c.replace(lc[0], '').replace(/<div class="md( [^"]*)?">/, m => m + pill);
+      }
+      c = c.replace(/(<span class="req">[^<]*<\/span>)/, '<span class="mt trow">$1</span>');
+      return c;
+    }
     return c.replace(/<span class="sm">([^<]*), (\d\d:\d\d)<\/span>/, '<span class="mt lc">$1</span><span class="mt tm">$2</span>').replace(/<span class="mt tm">([^<]*)<\/span>(<span class="req">[^<]*<\/span>)?/, (q, t, r) => `<span class="mt trow"><span class="tm">${V7 ? '<span class="tm-k">발생 시간</span>' : ''}${t}</span>${r || ''}</span>`);
   }
   function secsAll() {
-    const mh = `<div class="mhead" aria-hidden="true">${K.map(k => `<span><b>${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</span>`).join('')}</div>`;
+    const mh = `<div class="mhead" aria-hidden="true">${K.map(k => `<span${V61 ? ' class="ds-sec-head is-s"' : ''}><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</span>`).join('')}</div>`;
     return '<div class="msecs">' + mh + M.map((m, i) => {
       const fl = K;
       const w = worst(i);
-      return `<section class="msec ${w}" data-mi="${i}"><div class="msh2">${V6 ? `<button type="button" class="msh-go" data-sc="${i}" aria-label="${m.mis} 미션 보기"><b>${m.mis}</b><span class="i i-16" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></button>` : `<b>${m.mis}</b>`}${i === 1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div>\n        <div class="mrow cx vC">${fl.map(k => cardX(cardM(i, k), k, false)).join('')}</div></section>`;
+      return `<section class="msec ${w}" data-mi="${i}"><div class="msh2">${V6 ? `<button type="button" class="msh-go${V61 ? ' ds-bleed' : ''}" data-sc="${i}" aria-label="${m.mis} 미션 보기"><b>${MNO(m.mis)}${m.mis}</b><span class="i i-16" style="--i:var(--ic-chevron-right)" aria-hidden="true"></span></button>` : `<b>${m.mis}</b>`}${i === 1 && !newSeen ? '<em class="nwm">새로</em>' : ''}</div>\n        <div class="mrow cx vC">${fl.map(k => cardX(cardM(i, k), k, false)).join('')}</div></section>`;
     }).join('') + '</div>';
   }
   function cardsAll() {
@@ -1312,7 +1834,7 @@
       return head((window.APRISM_MISSION ? APRISM_MISSION('m9') : '통합 순회') + ' 현황', done, total, n) + (lay === 'table' ? tableAll() : secsAll());
     }
     const m = M[scope];
-    return head(m.mis, m.done, m.total, hits(scope)) + (lay === 'table' ? tableOne(scope) : `<div class="g6 cx vC mmg">${K.map(k => `<div class="mcell"><div class="mch"><b>${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</div>${cardX(cardM(M.indexOf(m), k), k, false)}</div>`).join('')}</div>`);
+    return head(m.mis, m.done, m.total, hits(scope)) + (lay === 'table' ? tableOne(scope) : `<div class="g6 cx vC mmg">${K.map(k => `<div class="mcell"><div class="mch${V61 ? ' ds-sec-head is-s' : ''}"><b>${V61 && window.ds && ds.detectIcon ? ds.detectIcon(k) : ''}${k}</b>${V7 ? '' : `<small>${STD[k]}</small>`}</div>${cardX(cardM(M.indexOf(m), k), k, false)}</div>`).join('')}</div>`);
   }
   function spec3(cv) {
     const W = cv.clientWidth || 400, H = cv.clientHeight || 160;
@@ -1340,8 +1862,8 @@
     const k = el.dataset.dk, mi = +el.dataset.dm, m = M[mi], x = m.r[k];
     if (!x) return;
     const wp = el.dataset.dw || (x[0] !== 'ok' ? wpOf(x) : ''), hx = el.dataset.dw ? itemsOf(mi, k).find(y => y[0] !== 'ok' && wpOf(y) === el.dataset.dw) : x[0] !== 'ok' ? x : null, hit = !!hx;
-    const st = hit ? hx[0] : el.classList.contains('plan') ? 'plan' : 'ok', val = el.textContent.trim(), md = MD(k, st, mi);
-    pv.innerHTML = `<div class="pvh"><b>${k}</b><span>${m.mis} ${m.fl}${wp ? ', ' + wp : ''}${hit ? ', ' + hx[3] : ''}</span></div><div class="pvm md ${md[0]}">${md[1]}</div>\n      <div class="pvf"><span class="verdict-chip${V7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><b>${val}</b><span>기준 ${STD[k]}</span></div><span class="pvn">${hit ? '누르면 자세히 보기' : '시안용 예시 이미지(같은 감지의 사진), 누르면 자세히 보기'}</span>`;
+    const st = hit ? hx[0] : el.classList.contains('plan') ? 'plan' : 'ok', val = el.dataset.val || el.textContent.trim(), md = MD(k, st, mi);
+    pv.innerHTML = `<div class="pvh"><b>${k}</b><span>${m.mis} ${m.fl}${wp ? ', ' + wp : ''}${hit ? ', ' + hx[3] : ''}</span></div><div class="pvm md ${md[0]}">${md[1]}</div>\n      <div class="pvf"><span class="verdict-chip${D7 ? ' ds-badge' : ''} is-${st}">${WORD[st]}</span><b>${val}</b><span>기준 ${STD[k]}</span></div><span class="pvn">${hit ? '누르면 자세히 보기' : '시안용 예시 이미지(같은 감지의 사진), 누르면 자세히 보기'}</span>`;
     pv.querySelectorAll('canvas[data-spec3]').forEach(spec3);
     const sr = sf.getBoundingClientRect(), cr = el.getBoundingClientRect();
     let px = cr.right - sr.left + 12, py = cr.top - sr.top - 40;
@@ -1351,13 +1873,20 @@
     pv.style.top = py + 'px';
     pv.hidden = false;
   }
+  scr.addEventListener('keydown', e => {
+    const c = e.target.closest && e.target.closest('.tc61[data-dk]');
+    if (c && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      c.click();
+    }
+  });
   scr.addEventListener('mouseover', e => {
     if (dt) return;
-    const c = e.target.closest('.cv[data-dk][data-dm]');
+    const c = e.target.closest('.cv[data-dk][data-dm], .tc61[data-dk][data-dm]');
     if (c) showPv(c);
   });
   scr.addEventListener('mouseout', e => {
-    const c = e.target.closest('.cv[data-dk][data-dm]');
+    const c = e.target.closest('.cv[data-dk][data-dm], .tc61[data-dk][data-dm]');
     if (c && !c.contains(e.relatedTarget)) pv.hidden = true;
   });
   const RM2 = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1432,6 +1961,11 @@
   function render() {
     pv.hidden = true;
     v.innerHTML = view();
+    if (V61 && dt && window.APRISM_HIST) requestAnimationFrame(() => APRISM_HIST.draw(v));
+    if (V61) {
+      const hl = v.querySelector('.lvB > .hist');
+      if (hl) hl.scrollTop = hl.scrollHeight;
+    }
     const top = document.createElement('div'), sc = document.createElement('div'), hd = v.querySelector(':scope > .hd'), mh = v.querySelector('.mhead');
     top.className = 'sftop';
     sc.className = 'sfsc';
@@ -1449,6 +1983,19 @@
     scope = sc0;
     bindThumb();
     if (gnbMain && V6) gnbMain.href = (window.aprismHref || String)('./control-v6.html' + (scope === 'all' ? '?view=building' : '?mission=' + encodeURIComponent(M[scope].mis) + '&floor=' + (PLANOF[viewF(scope).cur] || viewF(scope).cur))); else if (gnbMain) gnbMain.href = scope === 'all' ? './building-v5.html' : mainUrl(scope, viewF(scope).cur);
+    if (V61) try {
+      const u = new URL(location.href), mi = dt ? dt.mi : scope;
+      u.searchParams.delete('detect');
+      if (mi === 'all') {
+        u.searchParams.delete('mission');
+        u.hash = 'all';
+      } else {
+        u.searchParams.set('mission', M[mi].mis);
+        if (dt) u.searchParams.set('detect', dt.k);
+        u.hash = '';
+      }
+      if (u.href !== location.href) history.replaceState(null, '', u.href);
+    } catch (e) {}
     requestAnimationFrame(() => v.querySelectorAll('canvas[data-spec3]').forEach(spec3));
   }
   function bindThumb() {
@@ -1590,6 +2137,11 @@
     if (svg && !svg.contains(e.relatedTarget)) svg.querySelectorAll('.eql.on, .eqr.on').forEach(n => n.classList.remove('on'));
   });
   scr.addEventListener('click', e => {
+    const hpb = e.target.closest('[data-hpp]');
+    if (hpb && V61) {
+      histPer = hpb.dataset.hpp;
+      return render();
+    }
     const mfb = e.target.closest('[data-mf]');
     if (mfb) {
       return pickF(+mfb.dataset.mi, mfb.dataset.mf);
@@ -1628,7 +2180,7 @@
         }
         return;
       }
-      if (e.target.closest('[data-bigd]')) {
+      if (e.target.closest('[data-bigd]') || e.target.matches && e.target.matches('[data-bigx]')) {
         bigD = !bigD;
         return render();
       }
@@ -1637,6 +2189,10 @@
         const acts = [ ...v.querySelectorAll('.lvD .c1x') ].filter(l => l.querySelector('input:checked')).map(l => l.querySelector('b').textContent);
         const c0 = v.querySelector('.lvD .c1x input:checked'), to0 = c0 ? c0.closest('.c1x').querySelector('small').textContent : '현장 작업자';
         const memo = (v.querySelector('#sfMemo') || {}).value || '';
+        if (V61 && !acts.length) {
+          toast('고른 조치 없음, 하나 이상 고름');
+          return;
+        }
         if (m.rs && m.rs[dt.k]) {
           const w = dt.w || wpOf(m.r[dt.k]), it = m.rs[dt.k].find(y => wpOf(y) === w);
           if (it) {
@@ -1647,12 +2203,78 @@
         } else {
           m.r[dt.k][4] = '10:17';
         }
-        if (V7) reqSend(dt.mi, dt.k, dt.wp, {
+        if (D7) reqSend(dt.mi, dt.k, dt.wp, Object.assign({
           acts: acts,
           memo: memo.trim(),
           who: to0.split(',')[0].trim()
-        });
+        }, V61 ? {
+          next: dt.next
+        } : {}));
         return render();
+      }
+      const dkey = dt.mi + '|' + dt.k + '|' + dt.wp, R61 = V61 && REQ[dkey];
+      const ctb = R61 && e.target.closest('[data-ca]');
+      if (ctb) {
+        return ctAct(dkey, +ctb.dataset.ct, ctb.dataset.ca, ctb.dataset.who);
+      }
+      const cta = R61 && e.target.closest('[data-ctadd]');
+      if (cta) {
+        const l = cta.dataset.ctadd, c = ctFrom(dt.mi, dt.k, [ l ], 'wait')[0];
+        R61.contacts.push(c);
+        if (!R61.acts.includes(l)) R61.acts.push(l);
+        if (R61.st === 'work') {
+          R61.st = 'wait';
+        }
+        R61.log.push([ tNext(R61), `조치 추가: ${l}` ]);
+        hPut(dkey);
+        return;
+      }
+      if (R61 && e.target.closest('[data-logadd]')) {
+        logEdit = dkey;
+        render();
+        const q = v.querySelector('[data-login]');
+        if (q) q.focus();
+        return;
+      }
+      if (R61 && e.target.closest('[data-other]')) {
+        const nx = preList(dt.mi, dkey)[0];
+        if (!nx) return;
+        const from = {
+          mi: dt.mi,
+          k: dt.k,
+          w: dt.wp
+        };
+        dt = {
+          mi: dt.mi,
+          k: nx.k,
+          w: nx.w
+        };
+        render();
+        toast(`${from.k} ${RQ_WORD[R61.st]}, 다음 조치 전: ${nx.k}(${WORD[nx.s]})`, () => {
+          dt = from;
+          render();
+        }, `${from.k} 보기`);
+        return;
+      }
+      if (R61 && e.target.closest('[data-toctl]')) {
+        try {
+          sessionStorage.setItem('aprism-sf-back', JSON.stringify({
+            wp: dt.wp,
+            nm: wpName61(dt.mi, dt.wp),
+            k: dt.k,
+            st: R61.st,
+            next: String(R61.next || '').replace(/^오늘\s*/, ''),
+            url: location.pathname + '?mission=' + encodeURIComponent(M[dt.mi].mis) + '&detect=' + encodeURIComponent(dt.k)
+          }));
+        } catch (x) {}
+        return;
+      }
+      {
+        const ub = e.target.closest('[data-rqundo]');
+        if (ub) {
+          reqUndo(ub.dataset.rqundo);
+          return;
+        }
       }
       if (e.target.closest('[data-reqdone]')) {
         reqStep(dt.mi + '|' + dt.k + '|' + dt.wp, 'done');
@@ -1721,6 +2343,11 @@
     const ly = !V7 && e.target.closest('[data-lay]');
     if (ly) {
       lay = ly.dataset.lay;
+      if (V61) {
+        try {
+          localStorage.setItem('aprism-sf-lay', lay);
+        } catch (x) {}
+      }
       return render();
     }
     const sc = e.target.closest('[data-sc]');
@@ -1730,13 +2357,26 @@
       bc.innerHTML = crumb();
     }
   });
+  function remeasure() {
+    if (FIN72) return;
+    Object.keys(REQ).forEach(key => {
+      const R = REQ[key];
+      if (!R || R.st !== 'work') return;
+      R.st = 'done';
+      R.t3 = String(R.next || '오늘 14:00').replace(/^오늘\s*/, '');
+      (R.log = R.log || []).push([ R.t3, '재측정 정상, 조치 완료' ]);
+      hPut(key);
+      toast(`${reqName(key)} 재측정 정상, 조치 완료`);
+    });
+  }
   window.APRISM_SAFETY = S7 ? {
     reset() {
       mapF = {};
       init();
       dt = null;
       render();
-    }
+    },
+    remeasure: remeasure
   } : {
     fire() {
       if (fired) return;
@@ -1776,13 +2416,24 @@
       menu = false;
       bc.innerHTML = crumb();
     }
+    if (e.key === 'Escape' && V61 && bigD && dt) {
+      bigD = false;
+      render();
+    }
   });
   const h = location.hash.slice(1);
+  if (V61) {
+    try {
+      const sl = localStorage.getItem('aprism-sf-lay');
+      if (sl === 'table' || sl === 'card') lay = sl;
+    } catch (x) {}
+  }
   if (h === 'table' && !V7) lay = 'table'; else if (h === 'all') scope = 'all'; else if (h === 'detail') dt = {
     mi: 0,
     k: '안전감지'
   };
   const qs = new URLSearchParams(location.search), qm = qs.get('mission'), qk = qs.get('detect');
+  if (V61 && qs.get('remeasure') === '1') setTimeout(remeasure, 800);
   if (qm || qk) {
     let mi = qm ? M.findIndex(m => m.mis === qm) : -1;
     if (mi < 0 && qm) mi = M.findIndex(m => qm.includes(m.mis) || m.mis.includes(qm));

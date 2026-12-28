@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 
-<html lang="ko" data-theme="dark" data-delta="glass" data-glow="top">
+<html lang="ko" data-vt-nav data-theme="dark" data-delta="glass" data-glow="top">
 <head>
   <meta charset="UTF-8" />
   
-  <script src="../assets/js/demo-base-v7.js?v=ee53bd21"></script>
-  <script src="../assets/js/v7.js?v=da9a63a9"></script>
+  <script src="../assets/js/demo-base-v7.js?v=0bf7c168"></script>
+  <script src="../assets/js/v7.js?v=57bb4e76"></script>
   
-  <script src="../assets/js/alert-data-v7.js?v=34239894"></script>
+  <script src="../assets/js/alert-data-v7.js?v=1dd4951d"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>v7 전체 층 현황 — APRISM</title>
+  <title>v8 전체 층 현황 — APRISM</title>
   <meta name="description" content="v2.2 — 건물 전체를 층으로 쌓아 본다. 층에 올리면 요약, 누르면 그 층 미션 모니터링으로 들어간다" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,21 +27,23 @@
   <link rel="stylesheet" href="../assets/css/tokens.css?v=22bec66d" />
   <link rel="stylesheet" href="../assets/css/app-shell.css?v=bfed5c13" />
   <link rel="stylesheet" href="../assets/css/map-overlays.css?v=70275a94" />
-  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=87bf1d03" />
-  <link rel="stylesheet" href="../assets/css/text-parts.css?v=d6fa4e15" />
+  <link rel="stylesheet" href="../assets/css/icons-outline.css?v=f901f17c" />
+  <link rel="stylesheet" href="../assets/css/text-parts.css?v=5a0ef2b4" />
   <link rel="stylesheet" href="../assets/css/monitor.css?v=777b69a4" />
-  <link rel="stylesheet" href="../assets/css/palette-neutral.css?v=5195d725" />
+  <link rel="stylesheet" href="../assets/css/palette-neutral.css?v=54f6df91" />
   <link rel="stylesheet" href="../assets/css/delta-v3.css?v=8039c4fd" />
-  <link rel="stylesheet" href="../assets/css/building.css?v=29c1da92" />
+  <link rel="stylesheet" href="../assets/css/building.css?v=a8ab52f6" />
   
   <link rel="stylesheet" href="../assets/css/v3.css?v=ce9ec033" />
   
-  <link rel="stylesheet" href="../assets/css/v5.css?v=4a552ac8" />
+  <link rel="stylesheet" href="../assets/css/v5.css?v=1d98a2cf" />
   
-  <link rel="stylesheet" href="../assets/css/v6.css?v=aa7991ac" />
-  <link rel="stylesheet" href="../assets/css/v7.css?v=f9aaece5" />
-  <link rel="stylesheet" href="../assets/css/components-v7.css?v=769e6c3d" />
-  <script src="../assets/js/ds-v7.js?v=3e78334f"></script>
+  <link rel="stylesheet" href="../assets/css/v6.css?v=f8c6daf7" />
+  <link rel="stylesheet" href="../assets/css/v7.css?v=d0e1af47" />
+  <link rel="stylesheet" href="../assets/css/components-v7.css?v=923a421c" />
+  
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="../assets/js/ds-v7.js?v=716352d1"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -57,7 +59,7 @@
 </style>
 </head>
 
-<body class="v2 v3 v2-2 is-building ver-3 ver-5 ver-6 ver-7" data-level="critical" data-delta-copy="brief">
+<body class="v2 v3 v2-2 is-building ver-3 ver-5 ver-6 ver-7 ver-7-1 ver-7-2 ver-8" data-level="critical" data-delta-copy="brief">
 
 <div class="app">
 
@@ -199,10 +201,10 @@
           <section class="ah-sec done-sec" aria-labelledby="done-title" data-done-sec>
             <div class="done-head" data-done-head>
               
-              <h3 class="t-title-2" id="done-title">조치 요청된 알림</h3>
+              <h3 class="t-title-2" id="done-title">조치 완료된 알림</h3>
               <span class="done-count ds-badge is-plain is-neutral ds-i-none"><span class="num" data-done-count>0건</span></span>
               <button type="button" class="done-fold" data-done-fold
-                      aria-expanded="true" aria-controls="done-box" aria-label="조치 요청된 알림 접기">
+                      aria-expanded="true" aria-controls="done-box" aria-label="조치 완료된 알림 접기">
                 <span class="i i-16" aria-hidden="true" style="--i:var(--ic-chevron-down)"></span>
               </button>
             </div>
@@ -350,27 +352,27 @@
   </div>
 </div>
 
-<script src="../assets/js/delta-form.js?v=808b7941"></script>
-<script src="../assets/js/theme.js?v=52be0b2d"></script>
-<script src="../assets/js/prism-orb.js?v=1f3a1fc8"></script>
-<script src="../assets/js/screen.js?v=b179a300"></script>
-<script src="../assets/js/map-model.js?v=34aadd3f"></script>
+<script src="../assets/js/delta-form.js?v=1efa7f63"></script>
+<script src="../assets/js/theme.js?v=8dcdd9d2"></script>
+<script src="../assets/js/prism-orb.js?v=f0aefd34"></script>
+<script src="../assets/js/screen.js?v=80a573a4"></script>
+<script src="../assets/js/map-model.js?v=98d68a22"></script>
 
-<script src="../assets/js/bld-fx-v6.js?v=60716bec"></script>
+<script src="../assets/js/bld-fx-v6.js?v=0158b71c"></script>
 
-<script src="../assets/js/mini-routes.js?v=e59a0105"></script>
-<script src="../assets/js/mini-plan.js?v=1da26d49"></script>
-<script src="../assets/js/ah-sort.js?v=30e6bdad"></script>
-<script src="../assets/js/alert-text-v6.js?v=8816ceed"></script>
-<script src="../assets/js/building.js?v=3d98c35d"></script>
+<script src="../assets/js/mini-routes.js?v=5caa2399"></script>
+<script src="../assets/js/mini-plan.js?v=105c6ac9"></script>
+<script src="../assets/js/ah-sort.js?v=db330198"></script>
+<script src="../assets/js/alert-text-v6.js?v=30392706"></script>
+<script src="../assets/js/building.js?v=bcb5e186"></script>
 
-<script src="../assets/js/mission-tabs-v6.js?v=5bd076db"></script>
-<script src="../assets/js/delta-pulse.js?v=6dc5b2de"></script>
-<script src="../assets/js/delta-answer-v6.js?v=3c13c6db"></script>
-<script src="../assets/js/delta-chat.js?v=c8b17e04"></script>
-<script src="../assets/js/delta-v3.js?v=7a78c578"></script>
-<script src="../assets/js/delta-resize.js?v=d7529b14"></script>
-<script src="../assets/js/grid-overlay.js?v=11492724"></script>
-<script src="../assets/js/v3-panel.js?v=8bcae51e"></script>
+<script src="../assets/js/mission-tabs-v6.js?v=a8191672"></script>
+<script src="../assets/js/delta-pulse.js?v=ce2c555e"></script>
+<script src="../assets/js/delta-answer-v6.js?v=130c800f"></script>
+<script src="../assets/js/delta-chat.js?v=7c53b8b9"></script>
+<script src="../assets/js/delta-v3.js?v=d22036ee"></script>
+<script src="../assets/js/delta-resize.js?v=919a8ad0"></script>
+<script src="../assets/js/grid-overlay.js?v=e7506005"></script>
+<script src="../assets/js/v3-panel.js?v=ee21e7bc"></script>
 </body>
 </html>

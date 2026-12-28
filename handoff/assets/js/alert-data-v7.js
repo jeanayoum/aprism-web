@@ -204,7 +204,7 @@
       btn: "윤활 상태 점검 요청"
     },
     center: {
-      img: "alert/wp02-temp-684.webp",
+      img: "alert/wp02-temp-684-ir.png",
       why: [ "표면 온도 68.4 ℃ · 주의 기준 65 ℃ 초과", "주변 온도보다 31 ℃ 높음", "어제 09:00 에도 주의(66.1 ℃) — 부하 감소 뒤에도 다시 오름" ]
     }
   }, {
@@ -615,7 +615,80 @@
     }
     return null;
   }
-  var KEY = "aprism-v7-requested";
+  (function() {
+    var FK = "aprism-flow", q = null, cur = null;
+    try {
+      q = /[?&]flow=([ab])(?:&|$)/.exec(location.search) || (window.top !== window ? /[?&]flow=([ab])(?:&|$)/.exec(window.top.location.search) : null);
+    } catch (e) {
+      q = null;
+    }
+    try {
+      cur = sessionStorage.getItem(FK);
+    } catch (e) {
+      cur = null;
+    }
+    if (q) {
+      cur = q[1];
+      try {
+        sessionStorage.setItem(FK, cur);
+      } catch (e) {}
+    }
+    var P72 = /(-v7-2[^\/]*|\/(?:mission-setup|mission-precheck|building|main|control|alert-center)-v8|\/safety-v6-2)\.html$/;
+    var on72 = P72.test(location.pathname);
+    try {
+      on72 = on72 || window.top !== window && P72.test(window.top.location.pathname);
+    } catch (e) {}
+    window.APRISM_FLOW = on72 ? "a" : cur === "b" ? "b" : "a";
+    window.APRISM_REQ72 = on72;
+  })();
+  var KEY = "aprism-v7-requested" + (window.APRISM_REQ72 ? "-72" : window.APRISM_FLOW === "b" ? "-b" : "");
+  function seed72() {
+    var NMx = function(id, d) {
+      return window.APRISM_NAME ? APRISM_NAME(id) : d;
+    }, me = NMx("op1", "홍길동");
+    return {
+      "A-5": {
+        t: "10:15:10",
+        how: [ "진동 정밀 측정 요청" ],
+        memo: "",
+        who: me,
+        to: "설비팀 " + NMx("fe1", "김현우"),
+        st: "work",
+        t2: "10:17",
+        src: "seed",
+        contacts: [ {
+          l: "진동 정밀 측정 요청",
+          to: "설비팀, 내선 2310",
+          mode: "phone",
+          st: "done",
+          t: "10:16",
+          by: NMx("fe1", "김현우") + " 설비팀"
+        } ],
+        log: [ [ "10:15", "조치 요청, 연락 1곳" ], [ "10:16", "진동 정밀 측정 요청 전달함, " + NMx("fe1", "김현우") + " 설비팀" ], [ "10:17", "연락 끝, 현장 조치 중" ] ]
+      },
+      "A-6": {
+        t: "10:14:40",
+        how: [ "부하 감소 요청" ],
+        memo: "",
+        who: me,
+        to: "설비팀 " + NMx("fe2", "박지훈"),
+        st: "done",
+        t2: "10:16",
+        t3: "10:18",
+        res: "수리함",
+        src: "seed",
+        contacts: [ {
+          l: "부하 감소 요청",
+          to: "운전원, 내선 2201",
+          mode: "phone",
+          st: "done",
+          t: "10:15",
+          by: NMx("wk1", "운전원") + " 운전원"
+        } ],
+        log: [ [ "10:14", "조치 요청, 연락 1곳" ], [ "10:15", "부하 감소 요청 전달함, " + NMx("wk1", "운전원") + " 운전원" ], [ "10:16", "연락 끝, 현장 조치 중" ], [ "10:18", "조치 완료 확인, 수리함" ] ]
+      }
+    };
+  }
   function today() {
     var d = new Date;
     return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
@@ -623,7 +696,7 @@
   function loadReq() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || "null");
-      return s && s.day === today() && s.items ? s.items : {};
+      return s && s.day === today() && s.items ? s.items : window.APRISM_REQ72 ? seed72() : {};
     } catch (e) {
       return {};
     }
@@ -752,17 +825,30 @@
     return IMG7[detect] || null;
   }
   function doneBase() {
+    if (window.APRISM_REQ72) {
+      return [];
+    }
     var to = "설비팀 " + (window.APRISM_NAME ? APRISM_NAME("fe2") : "박지훈"), me = window.APRISM_NAME ? APRISM_NAME("op1") : "홍길동", m1 = window.APRISM_MISSION ? APRISM_MISSION("m1") : "정기 순회 점검";
+    var fb = window.APRISM_FLOW === "b" && document.body && document.body.classList.contains("ver-7-1");
     return [ {
       time: "10:08:30",
       title: "이상음향 점수 19.6",
       wp: "WP-02",
       how: "현장 점검 요청",
       who: me,
-      st: "work",
+      st: fb ? "done" : "work",
       to: to,
       mission: m1
-    }, {
+    }, fb ? {
+      time: "10:05:12",
+      title: "최고 온도 44.2 ℃",
+      wp: "WP-01",
+      how: "다음 순회 재측정",
+      who: me,
+      st: "done",
+      to: to,
+      mission: m1
+    } : {
       time: "10:05:12",
       title: "최고 온도 44.2 ℃",
       wp: "WP-01",
@@ -776,6 +862,18 @@
   }
   window.APRISM_ALERTS7 = {
     doneBase: doneBase,
+    okv: {
+      '안전감지': '0명',
+      '누출감지': '9%',
+      '온도감지': '31.0',
+      '계기인식': '0.70',
+      '이상음향': '7.9',
+      '부분방전': '6.4'
+    },
+    oku: {
+      '온도감지': ' ℃',
+      '계기인식': ' MPa'
+    },
     robotLabel: robotLabel,
     list: ALERTS,
     img: img7,

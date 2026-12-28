@@ -1,16 +1,10 @@
-
-
-
 body.ver-5 .map-bot .rr-khead,
 body.ver-5 .map-bot .rr-spot,
 body.ver-5 .map-bot .map-bot-halo { display: none !important; }
 
-
-
 body.ver-5 .robot-strip.is-carousel .robot-thumb { overflow: visible; }
 
 body.ver-5 .robot-strip.is-carousel .robot-thumb > .robot-dog { visibility: hidden; }
-
 
 body.ver-5 .robot-strip.is-carousel { container-type: inline-size; }
 body.ver-5 .robot-strip.is-carousel .robot-thumb { justify-content: flex-start; }
@@ -23,7 +17,6 @@ body.ver-5 .robot-strip.is-carousel .robot-2d {
   margin-left: calc(15.07 * 100cqw / 336 - 24px);
   overflow: visible;
 }
-
 
 body.ver-5 .robot-strip.is-carousel { position: relative; }
 body.ver-5 .robot-strip.is-carousel::before {
@@ -58,7 +51,6 @@ body.ver-5 .robot-2d .r2-bob,
 body.ver-5 .robot-2d .r2-hip,
 body.ver-5 .robot-2d .r2-knee { transform-box: view-box; }
 
-
 body.ver-5 [data-r2="walk"] .robot-2d {
   --r2-dur: 1.2s;
   --r2-amp: 16deg;
@@ -84,14 +76,12 @@ body.ver-5 [data-r2="walk"] .r2-p4 { animation-delay: calc(var(--r2-dur) * -0.25
 }
 @keyframes r2-bob { 50% { transform: translateY(calc(var(--r2-bob) * -1)); } }
 
-
 body.ver-5 [data-r2="sit"] .r2-all { animation: r2-sit-all 0.9s 0.15s ease-in-out both; }
 body.ver-5 [data-r2="sit"] .r2-hip { animation: r2-sit-hip 0.9s 0.15s ease-in-out both; }
 body.ver-5 [data-r2="sit"] .r2-knee { animation: r2-sit-knee 0.9s 0.15s ease-in-out both; }
 @keyframes r2-sit-all { to { transform: translateY(32px); } }
 @keyframes r2-sit-hip { to { transform: rotate(-40.94deg); } }
 @keyframes r2-sit-knee { to { transform: rotate(58.25deg); } }
-
 
 body.ver-5 .robot-2d .r2-foot-s,
 body.ver-5 .robot-2d .r2-body-sh { transform-box: fill-box; transform-origin: center; }
@@ -113,7 +103,6 @@ body.ver-5 [data-r2="sit"] .r2-foot { animation: r2-sit-foot 0.9s 0.15s ease-in-
 body.ver-5 [data-r2="sit"] .r2-body-sh { animation: r2-sit-sh 0.9s 0.15s ease-in-out both; }
 @keyframes r2-sit-foot { to { transform: translateX(7.4px); } }
 @keyframes r2-sit-sh { to { opacity: 1; transform: scaleX(0.94); } }
-
 
 body.ver-5 .robot-2d .mb-spin { transform-box: fill-box; transform-origin: center; }
 body.ver-5 .robot-2d .mb-body { transform-box: view-box; }
@@ -137,23 +126,19 @@ body.ver-5 [data-r2="sit"] .mb-spin-r { animation: mb-sit-spin-r 0.9s 0.15s ease
   body.ver-5 .robot-2d * { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
 
-
 body.ver-5 .ah-box,
 :root[data-theme="light"] body.ver-5 .ah-box { background-color: var(--bg-map-chip); }
 :root[data-theme="light"] body.ver-5 .ah-box::before { content: none; }
 :root[data-theme="light"] body.ver-5 .ah-box.is-scrolled { box-shadow: inset 0 10px 8px rgb(0 0 0 / 8%); }
 :root[data-theme="light"] body.ver-5 .ah-box.has-fade::after { background: linear-gradient(rgb(0 0 0 / 0%), rgb(0 0 0 / 6%)); }
 
-
 body.ver-5 .rr-pin-head::after { font-family: var(--font-family-mono); font-weight: 700; letter-spacing: -0.4px; }
 body.ver-5 .step-no { font-family: var(--font-family-mono); font-weight: 700; }
-
 
 :root[data-theme="light"] body.ver-5 {
   --v5-n-0: #FFFFFF; --v5-n-50: #F2F4F5; --v5-n-100: #E8EBEF; --v5-n-150: #E0E2E6; --v5-n-200: #D5D7DB; --v5-n-300: #BFC4CC;
   --v5-n-400: #A4A9B0; --v5-n-450: #959AA1; --v5-n-500: #868C93; --v5-n-600: #63686F; --v5-n-650: #565B61; --v5-n-700: #494E54;
   --v5-n-750: #3D4247; --v5-n-800: #31363B; --v5-n-850: #262A30; --v5-n-900: #1C2025; --v5-n-950: #0B0E13;
-
 
   --bg-page: var(--v5-n-100);
   --comp-gnb-bg: var(--v5-n-100);
@@ -171,7 +156,6 @@ body.ver-5 .step-no { font-family: var(--font-family-mono); font-weight: 700; }
   --v5-critical-row: #FDF2F1;
   --v5-map-bg: var(--v5-n-400);
 
-
   --text-primary: var(--v5-n-950);
   --text-secondary: var(--v5-n-850);
   --text-tertiary: var(--v5-n-600);
@@ -182,11 +166,9 @@ body.ver-5 .step-no { font-family: var(--font-family-mono); font-weight: 700; }
   --v5-gnb-brand: #1D6CF0;
   --status-info-text: #1B64DE;
 
-
   --border-divider: rgb(11 14 19 / 8%);
   --border-default: rgb(11 14 19 / 14%);
   --border-strong: var(--v5-n-500);
-
 
   --step-now-bg: var(--v5-now-bg);
   --step-now-fg: var(--v5-now-text);
@@ -194,7 +176,6 @@ body.ver-5 .step-no { font-family: var(--font-family-mono); font-weight: 700; }
   --step-now-no-fg: var(--v5-n-100);
   --step-now-sub: var(--v5-n-300);
 }
-
 
 :root[data-theme="light"] body.ver-5 .gnb-rail { background-color: var(--comp-gnb-bg); }
 :root[data-theme="light"] body.ver-5 .gnb-item:not([aria-current="page"]):not(:hover) { color: var(--v5-gnb-text); }
@@ -211,9 +192,6 @@ body.ver-5 .step-no { font-family: var(--font-family-mono); font-weight: 700; }
 
 :root[data-theme="light"] body.ver-5 .two-col,
 :root[data-theme="light"] body.ver-5 .map-view { background-color: var(--v5-map-bg); }
-
-
-
 
 body.ver-5[data-delta-copy="brief"] .delta3 .delta3-body > .ai-line-2 { white-space: pre-line; }
 body.ver-5.v2-2.v3[data-delta-copy="brief"]:not(.d3-bar) .delta3:not(.is-open) .delta3-body {
@@ -236,7 +214,6 @@ body.ver-5[data-delta-copy="brief"] .delta3 .ai-line-2 .dl1 { font-weight: var(-
 body.ver-5[data-delta-copy="brief"] .delta3.is-open .ai-line-2 .dl { display: inline; }
 body.ver-5[data-delta-copy="brief"] .delta3.is-open .ai-line-2 .dl1::after { content: " "; }
 
-
 body.ver-5.v2-2.v3 .delta3-clue.is-said .delta3-clue-txt { animation: none; background-image: none; color: var(--text-secondary); }
 body.ver-5.v2-2.v3 .delta3-clue.is-scope { height: auto; min-height: 40px; }
 body.ver-5.v2-2.v3 .delta3-clue.is-scope .delta3-clue-txt {
@@ -249,7 +226,6 @@ body.ver-5.v2-2.v3 .delta3-clue.is-scope .delta3-clue-txt {
 }
 body.ver-5.v2-2.v3 .delta3-clue.is-scope[data-scope="critical"] .delta3-clue-txt { color: var(--status-critical-text); }
 body.ver-5.v2-2.v3 .delta3-clue.is-scope[data-scope="warning"] .delta3-clue-txt { color: var(--status-warning-text); }
-
 
 body.ver-5 .dc-v5 { display: flex; flex-direction: column; gap: var(--space-8); }
 body.ver-5 .dc-v5 .dc-lead { font-weight: var(--font-weight-bold); min-height: var(--font-line-height-22); }
@@ -299,7 +275,6 @@ body.ver-5 .dc-dmark .f3 { animation-delay: 0.8s; }
 
 body.ver-5[data-delta-copy="brief"] .delta3:not(.is-open) .delta3-body { cursor: pointer; }
 
-
 body.ver-5 .delta3 .delta3-talk {
   flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
   border: var(--border-width-thin) solid rgb(255 255 255 / 18%); border-radius: var(--radius-pill);
@@ -315,6 +290,5 @@ body.ver-5 .delta3 .delta3-talk[hidden], body.ver-5 .delta3.is-open .delta3-talk
 
 body.ver-5.v2-2.v3 .delta3:not(.is-open) .delta3-plus.is-answer { background-color: rgb(255 255 255 / 20%); }
 body.ver-5.v2-2.v3 .delta3:not(.is-open) .delta3-plus.is-answer .delta3-plus-label { font-weight: var(--font-weight-bold); background-image: none; color: var(--text-primary); }
-
 
 body.ver-5.v2-2, body.ver-5.v2-2 .i-16 { --ic-delta: var(--ic-delta-hex); }
