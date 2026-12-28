@@ -1182,10 +1182,10 @@
    *   휠, 핀치, 지도 조작 [+][-]: 로봇과의 거리(기본의 1 ~ 8배, 기본이 가장 가까움). 로봇은 늘 화면 아래 가운데쯤에 남음
    *   자동 복귀(12/07 디자이너 결정): 로봇이 멈춰 있는 동안(질문에 답을 기다리는 중 등)은 돌려 둔 시점을 그대로 둠
    *     로봇이 걷는 시간이 손을 뗀 뒤로 4초 쌓이면 방향과 기울기만 뒤쪽 기본값으로 천천히 돌아옴(거리는 유지) — 가는 쪽을 놓치지 않게
-   *   [진행 방향] 로봇이 가는 쪽이 화면 위, [지도 방향] 도면 위쪽이 화면 위로 고정. [다시 따라가기] 거리까지 처음 값
+   *   [12/28 디자이너] 위쪽 [진행 방향][지도 방향][로봇 뒤로] 버튼과 안내 글은 뺌. 처음 시점으로 = 지도 도구 [로봇]을 껐다 켬
    */
   var CH_E0 = Math.atan2(1.2, 2.1), CH_R0 = Math.sqrt(2.1 * 2.1 + 1.2 * 1.2), CH_IDLE = 4000;   // [12/28 디자이너] 기본 거리 4.84 → 2.42 m(예전에 가장 가까이 당긴 값), 기울기는 그대로
-  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, walked: 0, lastHere: null, north: false, ui: null };
+  var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, walked: 0, lastHere: null };
   function chaseKick() {
     if (chase.kick) { return; }
     chase.kick = 1;
@@ -1196,10 +1196,9 @@
   }
   function chaseSet(on) {
     if (!TWIN) { return; }
-    if (on && !chase.want) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; }
+    if (on && !chase.want) { chase.oy = 0; chase.op = CH_E0; chase.od = 1; chase.touchAt = 0; }   // 껐다 켜면 거리까지 처음 값
     chase.want = on ? 1 : 0; chase.t = performance.now();
     document.documentElement.toggleAttribute("data-map-chase", !!on);
-    chaseUi();
     chaseKick();
   }
   function chaseNudge(dy, dp, kd) {
@@ -1207,40 +1206,7 @@
     chase.op = Math.min(80 * Math.PI / 180, Math.max(4 * Math.PI / 180, chase.op + dp));
     chase.od = Math.min(8, Math.max(1, chase.od * kd));   // 실제 거리 범위는 예전과 같음(2.4 ~ 19 m)
     chase.touchAt = performance.now(); chase.walked = 0;
-    chaseUi();
     chaseKick();
-  }
-  function chaseReset() { chase.oy = 0; chase.op = CH_E0; chase.od = 1; chase.touchAt = 0; chaseUi(); chaseKick(); }
-  function chaseUi() {
-    if (!chase.ui) {
-      var st = document.createElement("style");
-      st.textContent =
-        ".map-chase-ui { position: absolute; left: 50%; top: var(--space-16, 16px); transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: var(--space-16, 16px); font-size: var(--font-size-12, 12px); line-height: var(--font-line-height-18, 18px); color: var(--text-secondary, #9ea8bb); text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.6); white-space: nowrap; }" +
-        "html[data-map-chase] .map-chase-ui { display: flex; }" +
-        ".map-chase-ui button { padding: var(--space-4, 4px) 0; border: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; }" +
-        ".map-chase-ui button:hover { color: var(--text-primary, #fff); }" +
-        ".map-chase-ui button[aria-pressed=true] { color: var(--text-primary, #fff); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }" +
-        ".map-chase-ui [data-cv=back] { color: var(--text-primary, #fff); }" +
-        ".map-chase-ui .map-chase-sep { width: 1px; height: 12px; background: currentColor; opacity: .4; }";
-      document.head.appendChild(st);
-      var ui = document.createElement("div");
-      ui.className = "map-chase-ui";
-      ui.innerHTML = '<button type="button" data-cv="head">진행 방향</button><button type="button" data-cv="north">지도 방향</button>' +
-        '<span class="map-chase-sep"></span><span data-cv="hint">끌어서 둘러보기, 휠로 거리 조절</span>' +
-        '<button type="button" data-cv="back" hidden>로봇 뒤로</button>';
-      ui.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-cv]"), k = b && b.getAttribute("data-cv");
-        if (k === "head" || k === "north") { chase.north = k === "north"; chase.oy = 0; chaseUi(); chaseKick(); }
-        if (k === "back") { chaseReset(); }
-      });
-      hit.appendChild(ui);
-      chase.ui = ui;
-    }
-    var off = Math.abs(chase.oy) > 0.01 || Math.abs(chase.op - CH_E0) > 0.01 || Math.abs(chase.od - 1) > 0.01;
-    chase.ui.querySelector("[data-cv=head]").setAttribute("aria-pressed", String(!chase.north));
-    chase.ui.querySelector("[data-cv=north]").setAttribute("aria-pressed", String(chase.north));
-    chase.ui.querySelector("[data-cv=back]").hidden = !off;
-    chase.ui.querySelector("[data-cv=hint]").hidden = off;
   }
   /*
    * [12/22 디자이너] 로봇 시점이 설비에 가리지 않게 — 로봇 둘레 40m 를 10cm 칸으로 나눠 설비가 지나는 칸을 적어 두고(층, 방 모습이 바뀔 때 한 번),
@@ -1363,9 +1329,9 @@
       var kk = 1 - Math.exp(-dt / 400);
       chase.oy = Math.atan2(Math.sin(chase.oy), Math.cos(chase.oy));
       chase.oy += (0 - chase.oy) * kk; chase.op += (CH_E0 - chase.op) * kk;
-      if (Math.abs(chase.oy) < 0.003 && Math.abs(chase.op - CH_E0) < 0.003) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; chase.walked = 0; chaseUi(); }
+      if (Math.abs(chase.oy) < 0.003 && Math.abs(chase.op - CH_E0) < 0.003) { chase.oy = 0; chase.op = CH_E0; chase.touchAt = 0; chase.walked = 0; }
     }
-    var d = chase.north ? new THREE.Vector3(upOnGround.x, 0, upOnGround.z).normalize() : chase.dir;
+    var d = chase.dir;
     d = d.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), chase.oy);
     // [12/22] 설비에 가리면 돌고, 올라가고, 다가감(chaseFit). 가까워질 때는 빠르게, 멀어질 때는 천천히
     var want = CH_R0 * chase.od, A = chase.arm, fit = null;
@@ -1531,7 +1497,7 @@
     // 도구 레일과 설비 카드 · 알림 쪽지 위에서 시작한 것은 그쪽 몫이다. 지도를 끌면 안 된다.
     // (여기서 붙잡으면 setPointerCapture 때문에 클릭이 지도로 넘어가 쪽지 안 버튼이 눌리지 않는다.)
     // [11/02] 층 안내([B4로 돌아가기]) 위도 제외 — 지도가 포인터를 잡아 단추 클릭이 지도로 넘어가 눌리지 않았다
-    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .map-chase-ui, .talk, .ask-card, button, a, input")) { return; }
+    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .talk, .ask-card, button, a, input")) { return; }
     // 왼쪽 · 가운데 · 오른쪽까지만. 옆구리 버튼(뒤로·앞으로)은 브라우저 몫으로 둔다.
     if (event.button > 2) { return; }
     if (seat(event.pointerId) >= 0) { return; }
@@ -1644,7 +1610,7 @@
   // 설비 위에서는 손 모양이 바뀐다 — 누를 수 있다는 것을 알려 주는 유일한 표시다.
   hit.addEventListener("pointermove", function (event) {
     if (down.length || !renderer) { return; }
-    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .map-chase-ui, .talk, .ask-card, button, a, input")) {
+    if (event.target.closest(".map-tools, .map-card, .map-bot, .map-wp, .map-alert, .floor-note, .talk, .ask-card, button, a, input")) {
       hit.classList.remove("is-picking");
       return;
     }
