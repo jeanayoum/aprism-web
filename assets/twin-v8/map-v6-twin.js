@@ -1173,18 +1173,18 @@
   /*
    * [12/02] 로봇 시점(3인칭) — 트윈 구역 실험실(APRISM_TWIN_SLOT)만. 디자이너: 게임, 테슬라 FSD 처럼 로봇 뒤 3인칭을 시험
    *   기본은 전체 시점(관제사는 여러 로봇을 맡는 지휘관 쪽). 3인칭은 로봇 한 대에 집중하는 순간(질의 응답, 이상 지점 다가가기)용 보기
-   *   켜면 0.9초 동안 카메라가 로봇 뒤 4.2 m, 위 2.4 m 로 붙고(화각 50도) 로봇은 실제 크기. 다시 누르거나 Esc 면 전체 시점으로
+   *   켜면 0.9초 동안 카메라가 로봇 뒤 2.1 m, 위 1.2 m 로 붙고(화각 50도) 로봇은 실제 크기. 다시 누르거나 Esc 면 전체 시점으로
    *   가는 쪽은 길의 다음 꺾임(onLane.ahead) — 꺾일 때 확 돌지 않게 방향을 천천히 따라감
    */
   /*
    * [12/07] 차량 내비처럼 시점 조작(디자이너 요청)
    *   끌기: 좌우 = 로봇 둘레를 돎, 위아래 = 눕히기(낮게) ~ 세우기(위에서 내려다봄, 80도까지)
-   *   휠, 핀치, 지도 조작 [+][-]: 로봇과의 거리(0.5 ~ 4배). 로봇은 늘 화면 아래 가운데쯤에 남음
+   *   휠, 핀치, 지도 조작 [+][-]: 로봇과의 거리(기본의 1 ~ 8배, 기본이 가장 가까움). 로봇은 늘 화면 아래 가운데쯤에 남음
    *   자동 복귀(12/07 디자이너 결정): 로봇이 멈춰 있는 동안(질문에 답을 기다리는 중 등)은 돌려 둔 시점을 그대로 둠
    *     로봇이 걷는 시간이 손을 뗀 뒤로 4초 쌓이면 방향과 기울기만 뒤쪽 기본값으로 천천히 돌아옴(거리는 유지) — 가는 쪽을 놓치지 않게
    *   [진행 방향] 로봇이 가는 쪽이 화면 위, [지도 방향] 도면 위쪽이 화면 위로 고정. [다시 따라가기] 거리까지 처음 값
    */
-  var CH_E0 = Math.atan2(2.4, 4.2), CH_R0 = Math.sqrt(4.2 * 4.2 + 2.4 * 2.4), CH_IDLE = 4000;
+  var CH_E0 = Math.atan2(1.2, 2.1), CH_R0 = Math.sqrt(2.1 * 2.1 + 1.2 * 1.2), CH_IDLE = 4000;   // [12/28 디자이너] 기본 거리 4.84 → 2.42 m(예전에 가장 가까이 당긴 값), 기울기는 그대로
   var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, walked: 0, lastHere: null, north: false, ui: null };
   function chaseKick() {
     if (chase.kick) { return; }
@@ -1205,7 +1205,7 @@
   function chaseNudge(dy, dp, kd) {
     chase.oy += dy;
     chase.op = Math.min(80 * Math.PI / 180, Math.max(4 * Math.PI / 180, chase.op + dp));
-    chase.od = Math.min(4, Math.max(0.5, chase.od * kd));
+    chase.od = Math.min(8, Math.max(1, chase.od * kd));   // 실제 거리 범위는 예전과 같음(2.4 ~ 19 m)
     chase.touchAt = performance.now(); chase.walked = 0;
     chaseUi();
     chaseKick();
@@ -1380,7 +1380,7 @@
     d.applyAxisAngle(new THREE.Vector3(0, 1, 0), A.az);
     var op = chase.op + A.up, R = A.R * u, ce = Math.cos(op), near = Math.min(1, A.R / want);   // 다가가면 보는 점도 로봇 쪽으로
     var pos = here.clone().addScaledVector(d, -R * ce); pos.y = here.y + R * Math.sin(op);
-    var look = here.clone().addScaledVector(d, 3 * u * chase.od * near * ce / Math.cos(CH_E0)); look.y = here.y + 0.4 * u;
+    var look = here.clone().addScaledVector(d, 1.5 * u * chase.od * near * ce / Math.cos(CH_E0)); look.y = here.y + 0.4 * u;
     camera.position.lerp(pos, a);
     var L = lookN.clone().lerp(look, a);
     camera.up.lerp(new THREE.Vector3(0, 1, 0), a).normalize();
