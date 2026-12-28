@@ -610,17 +610,18 @@
    */
   var twinRoomG = null, twinRoomLite = null, twinRoomReal = null, twinRoomWait = null, twinRoomOn = false;
   function twinRoomBtn() {
-    var b3 = document.querySelector("[data-map-3d]"); if (!b3 || document.querySelector("[data-map-real]")) { return; }
+    var box = document.querySelector(".ds-maptools"); if (!box || document.querySelector("[data-map-real]")) { return; }
     var b = document.createElement("button");
     b.type = "button"; b.className = "icon-button map-dim"; b.setAttribute("data-map-real", ""); b.setAttribute("aria-pressed", "false");
     b.setAttribute("aria-label", "기계실 실사로 보기"); b.title = "기계실 실사로 보기";
     b.innerHTML = '<span class="map-dim-txt t-label-1" style="white-space:nowrap">실사</span>';
-    b3.after(b);
+    var sep = document.createElement("span"); sep.className = "map-tools-sep"; sep.setAttribute("role", "separator");
+    box.append(sep, b);
     b.addEventListener("click", function () { twinRoomShow(!twinRoomOn); });
     twinRoomBtnFloor();
     if (/[?&]real=1/.test(location.search)) { twinRoomShow(true); }
   }
-  function twinRoomBtnFloor() { var b = document.querySelector("[data-map-real]"); if (b) { b.hidden = floorNow !== TWIN.floor; b.style.display = b.hidden ? "none" : ""; } }   // 방이 있는 층에서만
+  function twinRoomBtnFloor() { var b = document.querySelector("[data-map-real]"); if (b) { b.hidden = floorNow !== TWIN.floor; b.style.display = b.hidden ? "none" : ""; b.previousElementSibling.hidden = b.hidden; } }   // 방이 있는 층에서만
   function twinRoomShow(on) {
     twinRoomOn = on;
     var b = document.querySelector("[data-map-real]"); if (b) { b.setAttribute("aria-pressed", String(on)); }
@@ -1773,6 +1774,7 @@
   if (reset) {
     reset.addEventListener("click", function () {
       clearFocus();               // 전체 보기는 기준을 푼다
+      overKeep = null;
       // [11/11 v7 디자이너] 2D(탑뷰)로 보는 중이면 2D 를 지킨 채 줄여서 전체를 보인다 — 3D 처음 각도로 튀지 않게
       if (document.body.classList.contains("ver-7") && pitch >= TOP_PITCH - 2 * Math.PI / 180) {
         unwind(0);
@@ -1782,6 +1784,36 @@
       unwind(HOME_YAW);
       glide(HOME_YAW, HOME_PITCH, 1, home);
     });
+  }
+
+  /*
+   * [12/28 v8 디자이너] 위에서 보기 — 켜고 끄는 단추 하나(예전 [2D][3D]). 켜면 바로 위, 끄면 켜기 전 각도로.
+   *   층 전체를 보던 중이면 위에서도 층 전체가 들어오게 맞추고, 확대해 보던 중이면 확대와 자리를 그대로 둠. 로봇 시점과는 하나만 켜짐
+   */
+  var overKeep = null, over = document.querySelector("[data-map-over]");
+  if (over) {
+    var overFlat = function () { return pitch >= TOP_PITCH - 2 * Math.PI / 180; };
+    var overSync = function () { var v = String(overFlat() && !follow.on); if (over.getAttribute("aria-pressed") !== v) { over.setAttribute("aria-pressed", v); } };
+    over.addEventListener("click", function () {
+      if (follow.on) {   // 로봇 시점에서 누르면 늘 위에서 보기로
+        followSet(false);
+        if (overFlat()) { overSync(); return; }
+      }
+      if (!overFlat()) {
+        var all = zoom <= 1.02;   // 확대하지 않았으면 층 전체에 맞춤(로봇 시점에서 와도)
+        overKeep = { yaw: yaw, pitch: pitch };
+        over.setAttribute("aria-pressed", "true");
+        unwind(0);
+        glide(0, TOP_PITCH, all ? TOP_FIT : zoom, all ? home : null, 480);
+        return;
+      }
+      var b0 = overKeep || { yaw: HOME_YAW, pitch: HOME_PITCH }, fit = zoom <= TOP_FIT * 1.02;
+      overKeep = null;
+      over.setAttribute("aria-pressed", "false");
+      unwind(b0.yaw);
+      glide(b0.yaw, b0.pitch, fit ? 1 : zoom, fit ? home : null, 480);
+    });
+    setInterval(function () { if (!trip) { overSync(); } }, 400);   // 손으로 기울여도 눌림이 따라감
   }
 
   // 탑뷰 — 바로 위에서 내려다본다. yaw 도 0 으로 돌려 벽이 화면 축과 나란해진다.
