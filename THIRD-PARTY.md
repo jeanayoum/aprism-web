@@ -150,12 +150,11 @@ CDN 이 죽으면 서체가 무너지고, 사용자 브라우저가 외부에 �
   `unpkg.com` 에서 React · Babel 을 불러옵니다. **이 저장소의 화면과는 무관합니다.**
   오브 원본(`assets/prism-orb/project/Prism Orb.dc.html`)이 불러오는 three.js 도 마찬가지입니다 —
   화면이 쓰는 것은 그걸 옮긴 `assets/js/prism-orb.js` 이고, 거기엔 외부 의존이 없습니다.
-- `_backup/` — 작업 중 남긴 백업본입니다.
 - `assets/source/` — Figma 에서 내보낸 파일을 그냥 두는 곳입니다.
   쓰는 파일은 `assets/icons/` · `assets/img/` 등 제자리로 옮겨지므로,
   **여기 남아 있는 것은 화면이 참조하지 않는 파일입니다.**
 
-판매용 빌드를 만들 때는 위 셋을 **제외**하는 편이 깔끔합니다.
+판매용 빌드를 만들 때는 위 폴더들을 **제외**하는 편이 깔끔합니다.
 
 ---
 
@@ -165,7 +164,7 @@ CDN 이 죽으면 서체가 무너지고, 사용자 브라우저가 외부에 �
 - [ ] **아이콘 26개의 출처 확인** — 자체 제작인지, 어떤 세트를 바탕으로 했는지
 - [x] React Bits 를 실제 화면에서 뺐는지 — 2026-11-25 엣지 글로우 · Delta 홀로그램 모두 우리 구현, 화면에 남은 React Bits 코드 없음
 - [ ] 웹폰트 **자체 호스팅**으로 전환 (CDN 의존 · 외부 요청 제거)
-- [ ] 배포 빌드에서 `assets/robot-dog/` · `assets/prism-orb/` · `_backup/` · `assets/source/` 제외
+- [ ] 배포 빌드에서 `assets/robot-dog/` · `assets/prism-orb/` · `assets/source/` 제외
 - [ ] 디자인 시스템을 **따로 떼어 파는 계획**이 생기면 React Bits 조항 재검토
 
 ---

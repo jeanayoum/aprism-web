@@ -1652,7 +1652,7 @@ body.v2-2 .context-panel.is-collapsed .panel-head::after { opacity: 0; }
  *   closed  → 한 줄 메시지(Body/2)
  *   opened  → 헤드라인(Body/1) + 추천 캡슐 3개 + 입력창
  * 스펙트럼 파형·흐르는 상단선·alert Type 변형은 이 컴포넌트에 없다.
- * 직전 구현(스펙트럼 버전)은 _backup/ai-panel-spectrum-*.html 에 스냅샷.
+ * 직전 구현(스펙트럼 버전) 스냅샷 _backup/ai-panel-spectrum-*.html 은 12/28 정리 때 지움(git 기록에 남음).
  */
 /*
  * 5컬럼 폭으로 지도 왼쪽에 놓는다.

@@ -1,68 +1,56 @@
 # 함께 작업하는 방법
 
-main 에는 직접 올리지 않고, 작업마다 브랜치를 만들어 PR(Pull Request)로 합칩니다.
+두 사람이 `main` 에 바로 올린다(12/01 확인). 크게 손대거나 검토를 받고 싶은 일은 `edit/할일` 브랜치와 PR(Pull Request)로 나눠도 된다.
 
 ## 작업 순서
 
-### 1. 시작 전에 main 을 최신으로
+### 1. 시작 전에 최신으로 받기
 
 ```
-git checkout main
-git pull
+git pull --rebase
 ```
 
-### 2. 작업용 브랜치 만들기
+### 2. 수정하고 커밋하기
 
-이름은 `edit/할일` 형식으로 짓습니다.
-
-```
-git checkout -b edit/delta-wording
-```
-
-### 3. 수정하고 커밋하기
-
-CSS·JS 를 고쳤다면 **커밋 전에 꼭** 아래를 실행합니다.
+CSS, JS 를 고쳤다면 **커밋 전에 꼭** 아래를 실행한다.
 
 ```
 python tools/stamp-assets.py
 ```
 
-HTML 이 불러오는 CSS·JS 주소 뒤의 `?v=` 값을 새로 매기는 스크립트입니다.
-빠뜨리면 다른 사람 브라우저에는 캐시된 예전 CSS·JS 가 그대로 남아 화면이 어긋나 보입니다.
+HTML 이 불러오는 CSS, JS 주소 뒤의 `?v=` 값을 새로 매기는 스크립트다.
+빠뜨리면 다른 사람 브라우저에는 캐시된 예전 CSS, JS 가 그대로 남아 화면이 어긋나 보인다.
 
 ```
-git add .
+git add -u
 git commit -m "무엇을 왜 바꿨는지 한 줄"
 ```
 
-### 4. 올리고 PR 열기
+### 3. 올리기 전에 겹침 확인
 
 ```
-git push -u origin edit/delta-wording
+git fetch --all --prune
+git pull --rebase
 ```
 
-GitHub 저장소에 뜨는 **Compare & pull request** 버튼을 눌러 `main` 으로 PR 을 엽니다.
-PR 설명에는 바뀐 화면과 이유를 짧게 적습니다.
+- 마지막으로 받은 뒤 들어온 상대 커밋이 내가 고친 파일과 겹치는지 본다(`git log --since=...`)
+- `main` 에 아직 안 들어간 `edit/*` 브랜치(`git log origin/main..origin/edit/...`)와 열린 PR 이 같은 파일을 건드리는지 본다
+- 겹치면 올리지 말고 상대에게 먼저 알린다. `?v=` 값만 겹치면 받은 뒤 `tools/stamp-assets.py` 를 다시 돌린다
 
-### 5. 확인 뒤 합치기
+### 4. 올리고 배포 확인
 
-검토가 끝나면 **Merge pull request** 로 합치고, **Delete branch** 로 브랜치를 지웁니다.
+```
+git push
+```
+
+**덮어쓰기(`git push --force`)는 하지 않는다.** 올린 뒤 GitHub Pages 배포(Actions)가 끝나 화면에 반영됐는지 확인한다.
 
 ## 지켜 주세요
 
-- **PR 하나에 작업 하나.** 이미지 교체와 문구 수정처럼 성격이 다른 일은 PR 을 나눕니다.
-- **다시 고칠 때는 같은 브랜치에 커밋을 더합니다.** `-2` 같은 새 브랜치를 만들지 않습니다.
-  PR 이 열려 있으면 같은 브랜치에 push 한 내용이 그 PR 에 자동으로 붙습니다.
-- **PR 을 연 사이 main 이 바뀌었다면** 브랜치에서 최신 main 을 합친 뒤 push 합니다.
-
-  ```
-  git pull origin main
-  git push
-  ```
-
-  충돌이 나면 혼자 정하기 어려운 부분은 PR 댓글로 물어봐 주세요.
-- **main 에 직접 push 하지 않습니다.**
-- `_backup/` 폴더와 `archive/` 폴더(얼린 예전 버전)는 고치지 않습니다.
+- 최신판만 고친다. 예전 판(멈춘 판)과 `archive/` 폴더(얼린 예전 버전)는 고치지 않는다
+- 판 번호: 클라이언트가 새로 보는 전달 건은 앞 숫자(v7 → v8), 클라이언트 피드백 적용은 소수점 숫자(v7.2 → v7.3), 팀 안의 작은 수정은 지금 판 안에서 고친다(12/28)
+- 뽑아낸 결과물(`main-v8`, `assets/twin-v8/`, `*-en`, `handoff/` 등)은 손으로 고치지 않는다(README "손으로 고치지 않는 파일")
+- 화면 규칙은 `CLAUDE.md`, 지키는지는 `tools/ds-check/` 로 검사한다
 
 ## 예전 버전 보관 (archive)
 
