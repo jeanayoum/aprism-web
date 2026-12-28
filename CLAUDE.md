@@ -5,6 +5,7 @@
 ## 공통
 
 - 공통 CSS(`components-v7.css`, `ds-v7.js`)는 v7 이후 모든 버전에 적용한다(11/24 결정). 스위치가 `body.ver-7`이므로 v8 이후 화면도 body에 `ver-7`을 함께 둔다(예: `ver-7 ver-8`). 버전 전용 규칙은 그 버전 클래스(`body.ver-8`)나 화면 CSS에. v6 이하는 그대로
+- 관제 v8(12/28, 최신판): body 에 v7.2 표시(`ver-7-2`)까지 그대로 두고 `ver-8` 을 더함. v7.2 규칙을 이어받고 v8 에서만 바뀌는 규칙은 `body.ver-8` 에. v7.2 는 손대지 않음. 미션 관제(`main-v8.html`, `assets/twin-v8/`)는 `prompt-test-twin/tools/publish.mjs` 결과물이라 손으로 고치지 않음
 - 관제 v7.2, 안전진단 v6.2(12/21, 12/18 클라이언트 회신 반영본): body 에 예전 판 표시(`ver-7-1`, `ver-6-1`)를 그대로 두고 `ver-7-2`, `ver-6-2` 를 더함 — v7.1, v6.1 규칙이 그대로 걸리고, v7.2 에서만 바뀌는 규칙은 `body.ver-7-2`, `body.ver-6-2` 에. v7.1, v6.1 은 손대지 않음. 조치 흐름은 A 만(alert-data-v7.js 가 v7.2 묶음에서 ?flow=b 를 무시). 안전진단 v6.2 감지 상세(12/21): 판 줄 모서리 4 통일(측정 이력 목록 면, 옆 DELTA 카드와 버튼 줄도 4), DELTA 조치 진행의 [조치 추가]는 조치 요청 단계 아래 한 곳(완료 전까지)
 - v7 배지, 칩, 탭, 버튼의 값은 `assets/css/components-v7.css` 맨 위 "디자인 값" 블록(`--ds-*`) 한 곳에서 고친다. 토큰은 `assets/css/tokens.css`. 이 두 파일 밖에 같은 값을 다시 적지 않는다
 - 화면 코드의 칩과 탭은 공통 CSS 클래스를 쓴다: 칩 `.ds-chip`(묶음 `.ds-chips`, 체크형 `.is-check`), 1단 줄 탭 `.ds-tab-line > .ds-tab`, 2단 칩 탭 `.ds-tab-chip > .ds-tab`, 구간 전환 `.ds-seg > .ds-tab`(세로 `.is-vertical`). 새 칩, 탭도 이 클래스로 만든다(JS는 `assets/js/ds-v7.js`의 ds.chip, ds.tabsLine, ds.tabsChip, ds.seg)
