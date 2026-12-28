@@ -1144,6 +1144,7 @@
     var eye = span * EYE;
     camera.fov = 2 * Math.atan(halfH / eye) * 180 / Math.PI;
     camera.aspect = w / h;
+    if (camera.view) { camera.view = null; }   // 로봇 시점이 민 화면(chaseShift)을 되돌리고 시작
     camera.near = Math.max(0.1, eye - span * 5);
     camera.far = eye + span * 5;
     camera.updateProjectionMatrix();
@@ -1184,7 +1185,7 @@
    *     로봇이 걷는 시간이 손을 뗀 뒤로 4초 쌓이면 방향과 기울기만 뒤쪽 기본값으로 천천히 돌아옴(거리는 유지) — 가는 쪽을 놓치지 않게
    *   [12/28 디자이너] 위쪽 [진행 방향][지도 방향][로봇 뒤로] 버튼과 안내 글은 뺌. 처음 시점으로 = 지도 도구 [로봇]을 껐다 켬
    */
-  var CH_E0 = Math.atan2(1.2, 2.1), CH_R0 = Math.sqrt(2.1 * 2.1 + 1.2 * 1.2), CH_IDLE = 4000;   // [12/28 디자이너] 기본 거리 4.84 → 2.42 m(예전에 가장 가까이 당긴 값), 기울기는 그대로
+  var CH_E0 = Math.atan2(1.2, 2.1), CH_R0 = Math.sqrt(2.1 * 2.1 + 1.2 * 1.2), CH_IDLE = 4000, CH_MS = 1600, CH_EYE = 0.65, CH_PX = 0.008, CH_PIN = 1.4;   // [12/28 디자이너] 기본 거리 4.84 → 2.42 m(예전에 가장 가까이 당긴 값), 기울기는 그대로
   var chase = { want: 0, amt: 0, t: 0, dir: null, look: null, kick: 0, oy: 0, op: CH_E0, od: 1, touchAt: 0, walked: 0, lastHere: null };
   function chaseKick() {
     if (chase.kick) { return; }
@@ -1308,8 +1309,8 @@
   function chaseApply(lookN) {
     var now = performance.now(), dt = Math.min(100, now - (chase.last || now));
     chase.last = now;
-    chase.amt = Math.max(0, Math.min(1, chase.amt + (chase.want ? 1 : -1) * dt / 900));
-    var a = chase.amt * chase.amt * (3 - 2 * chase.amt);   // 부드럽게 들고 나기
+    chase.amt = Math.max(0, Math.min(1, chase.amt + (chase.want ? 1 : -1) * dt / (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : CH_MS)));
+    var q = chase.amt, a = q * q * q * (q * (q * 6 - 15) + 10); chase.a = a;   // 부드럽게 들고 나기 — 처음과 끝이 천천히
     if (!onLane || !onLane.here || a <= 0) { return; }
     var u = ((TWIN && TWIN.mapScale) || 1) / NAV.unit, here = onLane.here;   // 로봇 뒤 카메라 거리도 지도 배율로
     var tgt = new THREE.Vector3(onLane.ahead.x - here.x, 0, onLane.ahead.z - here.z);
@@ -1347,13 +1348,34 @@
     var op = chase.op + A.up, R = A.R * u, ce = Math.cos(op), near = Math.min(1, A.R / want);   // 다가가면 보는 점도 로봇 쪽으로
     var pos = here.clone().addScaledVector(d, -R * ce); pos.y = here.y + R * Math.sin(op);
     var look = here.clone().addScaledVector(d, 1.5 * u * chase.od * near * ce / Math.cos(CH_E0)); look.y = here.y + 0.4 * u;
-    camera.position.lerp(pos, a);
-    var L = lookN.clone().lerp(look, a);
-    camera.up.lerp(new THREE.Vector3(0, 1, 0), a).normalize();
-    camera.fov = camera.fov + (50 - camera.fov) * a;
-    camera.near = Math.min(camera.near, 0.05 * u + (camera.near - 0.05 * u) * (1 - a));
+    /*
+     * [12/28 디자이너] 들고 날 때 움직임을 부드럽게. 전에는 카메라 자리와 화각을 그대로 섞어, 지도가 한 번 작아졌다가 끝 0.2초에 확대와 회전이 몰렸음
+     *   지금은 보이는 너비(H)와 화각은 비율로 고르게, 방향은 각도로, 보는 점은 화면에서 고르게 옮김. 눕히기는 조금 늦게 해 벽 위로 내려옴
+     */
+    var back = pos.clone().sub(look), dB = back.length(), tB = Math.tan(25 * Math.PI / 180), tA = Math.tan(camera.fov * Math.PI / 360);
+    var hA = baseSize / zoom, hB = 2 * dB * tB, H = hA * Math.pow(hB / hA, a), t2 = tA * Math.pow(tB / tA, a), dist = H / (2 * t2);
+    var yA = yaw;
+    var dy = Math.atan2(back.x, back.z) - yA, ref = chase.dy === undefined || chase.amt < 0.02 ? 0 : chase.dy;
+    dy = ref + Math.atan2(Math.sin(dy - ref), Math.cos(dy - ref)); chase.dy = dy;   // 도는 쪽이 도중에 뒤집히지 않게
+    var pA = Math.asin(Math.min(1, dirV.y)), pB = Math.asin(back.y / dB), y2 = yA + dy * a, p2 = pA + (pB - pA) * a * a * a;
+    var L = look.clone().addScaledVector(lookN.clone().sub(look), H / hA * (1 - a));
+    var cp = Math.cos(p2), sp = Math.sin(p2);
+    camera.position.set(L.x + cp * Math.sin(y2) * dist, L.y + sp * dist, L.z + cp * Math.cos(y2) * dist);
+    camera.up.set(-sp * Math.sin(y2), cp, -sp * Math.cos(y2));
+    camera.fov = 2 * Math.atan(t2) * 180 / Math.PI;
+    camera.near = Math.max(0.05 * u, dist - span * 5); camera.far = dist + span * 5;
+    chase.H = H;
+    chaseShift(a);
     camera.updateProjectionMatrix();
     camera.lookAt(L);
+  }
+  // [12/28 디자이너] 로봇을 프레임 가운데가 아니라 가려지지 않은 너비(프레임 왼쪽 끝 ~ 지도 도구 왼쪽)의 가운데에 세움.
+  //   카메라를 돌리면 길이 비스듬해지므로 화면만 옆으로 밂. DELTA 카드는 위쪽만 가려 셈에서 뺌
+  //   시각 보정: 딱 가운데면 왼쪽으로 치우쳐 보임(지도 도구는 비쳐 빈 곳처럼, DELTA 카드는 무겁게 보임) → 미는 폭의 65%만(CH_EYE, 1920 에서 오른쪽으로 약 70px)
+  function chaseShift(a) {
+    var v = boxes().v, tl = hit.querySelector(".map-tools"), t = tl && tl.offsetWidth ? boxes().c.left + tl.offsetLeft : boxes().c.right;
+    var x = Math.round((v.right - Math.min(v.right, t)) / 2 * CH_EYE * a);
+    if (x > 0) { camera.setViewOffset(v.width, v.height, x, 0, v.width, v.height); }
   }
 
   /*
@@ -1385,13 +1407,22 @@
       follow.raf = requestAnimationFrame(function () { follow.raf = 0; if (!follow.on) { return; } if (follow.drew !== mark && performance.now() - follow.drew < 6) { followKick(); return; } plan(); frame(); });
     }
   }
-  window.APRISM_FOLLOW = function () { var h = onLane && onLane.here; return { arm: chase.arm, fit: chase.fit, grid: CG.ms, now: h && CG.a && chase.arm ? +cgFree(h, (h.x - camera.position.x) / Math.hypot(h.x - camera.position.x, h.z - camera.position.z), (h.z - camera.position.z) / Math.hypot(h.x - camera.position.x, h.z - camera.position.z), chase.op + chase.arm.up, chase.arm.R).toFixed(2) : -1, disp: dog3 && dog3.cur && dog3.cur.disp, scr: dog3 && dog3.cur && dog3.cur.ctx && dog3.cur.ctx.px, on: follow.on, chase: +chase.amt.toFixed(2), turn: chase.err || 0, px: h ? Math.round(target.distanceTo(h) / perPixel()) : -1, x: h ? +h.x.toFixed(2) : 0, z: h ? +h.z.toFixed(2) : 0, zoom: +zoom.toFixed(2), yaw: +yaw.toFixed(2), floor: floorNow }; };   // 확인용
+  window.APRISM_FOLLOW = function () { var h = onLane && onLane.here; return { pxm: perPixel() / ((TWIN && TWIN.mapScale) || 1) * NAV.unit,  arm: chase.arm, fit: chase.fit, grid: CG.ms, now: h && CG.a && chase.arm ? +cgFree(h, (h.x - camera.position.x) / Math.hypot(h.x - camera.position.x, h.z - camera.position.z), (h.z - camera.position.z) / Math.hypot(h.x - camera.position.x, h.z - camera.position.z), chase.op + chase.arm.up, chase.arm.R).toFixed(2) : -1, disp: dog3 && dog3.cur && dog3.cur.disp, scr: dog3 && dog3.cur && dog3.cur.ctx && dog3.cur.ctx.px, on: follow.on, chase: +chase.amt.toFixed(2), turn: chase.err || 0, px: h ? Math.round(target.distanceTo(h) / perPixel()) : -1, x: h ? +h.x.toFixed(2) : 0, z: h ? +h.z.toFixed(2) : 0, zoom: +zoom.toFixed(2), yaw: +yaw.toFixed(2), floor: floorNow }; };   // 확인용
   function followKick() { if (!follow.raf) { follow.raf = requestAnimationFrame(function () { follow.raf = 0; if (follow.on) { plan(); frame(); } }); } }
 
   // 창 한 픽셀이 월드에서 갖는 길이. 이동과 확대 셈이 전부 이 값으로 돈다.
   function perPixel() {
     var h = sizeH || view.clientHeight || 1;   // [12/09] 프레임 첫머리에 잰 높이 — 매번 읽으면 표식을 옮긴 뒤라 스타일, 배치를 다시 셈
     return (baseSize / zoom) / h;
+  }
+  // [12/28 디자이너] 길 띠, 점선, 흐름의 굵기에 쓰는 1px 길이. 로봇 시점에서는 들어오기 전 확대와 상관없이 늘 같은 굵기(CH_PX, m) — 전에는 전체 보기 확대 값이 그대로 남아 길이 두껍거나 얇았음
+  function seePx() {
+    var p = perPixel(); if (!chase.a) { return p; }
+    return p * Math.pow(CH_PX * ((TWIN && TWIN.mapScale) || 1) / NAV.unit / p, chase.a);
+  }
+  // 번호 핀, 바닥 지점 표식의 배율 — 로봇 시점에서는 늘 CH_PIN
+  function pinZoom() {
+    var z = Math.min(2.2, Math.max(0.8, Math.pow(zoom, 0.75))); return z + (CH_PIN - z) * (chase.a || 0);
   }
 
   // 모델 밖으로 너무 멀리 나가지 않게 가둔다. 완전히 놓치면 돌아오는 길이 없다.
@@ -2979,7 +3010,7 @@
     var mat = new THREE.MeshBasicMaterial({ color: color, map: tex, transparent: true, opacity: opacity == null ? 0.95 : opacity, depthWrite: false, depthTest: false });
     var m = new THREE.InstancedMesh(geo, mat, spots.length);
     _fsQ = _fsQ || new THREE.Quaternion(); _fsM = _fsM || new THREE.Matrix4(); _fsP = _fsP || new THREE.Vector3(); _fsS = _fsS || new THREE.Vector3();
-    var pz = Math.min(2.2, Math.max(0.8, Math.pow(zoom, 0.75)));   // 핀(rrPins)과 같은 확대 배율
+    var pz = pinZoom();   // 핀(rrPins)과 같은 확대 배율
     spots.forEach(function (s, i) {
       var w = sizePx * pz * floorPx(s);
       _fsP.copy(s);   // [10/29] 띄우지 않는다 — 깊이 검사를 안 해 묻힐 일이 없고, 띄우면 아이소 화면에서 위로 밀려 길에서 비켜 보였다
@@ -3382,15 +3413,15 @@
     mat.customProgramCacheKey = function () { return "rr-round-dots-floor"; };
   }
   function syncDots() {
-    if (chevMats.length) { var cpp = perPixel(), ck = (typeof RR !== "undefined" && RR && RR.k) || 1; chevMats.forEach(function (m) { m.dashSize = 12 * cpp * ck; m.gapSize = 0; }); }
-    var gk = (typeof RR !== "undefined" && RR && RR.k) || 1, gp = rrGhostMats.length ? perPixel() : 0;
+    if (chevMats.length) { var cpp = seePx(), ck = (typeof RR !== "undefined" && RR && RR.k) || 1; chevMats.forEach(function (m) { m.dashSize = 12 * cpp * ck; m.gapSize = 0; }); }
+    var gk = (typeof RR !== "undefined" && RR && RR.k) || 1, gp = rrGhostMats.length ? seePx() : 0;
     rrGhostMats.forEach(function (o) {   // 가려진 토막 — 1.3px 선, 3px 점 · 3px 쉼(시안 F)
       o.g.linewidth = o.p.linewidth || 1.2 * gk; o.g.dashSize = 3 * gp * gk; o.g.gapSize = 3 * gp * gk;   // 굵기는 경로와 같게
       o.g.color.copy(o.p.color); o.g.opacity = Math.min(0.4, Math.max(0.2, o.p.opacity * 0.45));   // 대신 옅게
       if (!RR.occl) { o.g.opacity = 0; }   // 보류 중 — 가려진 부분은 그리지 않는다
     });
     if (!dotMats.length) { return; }
-    var pp = perPixel();
+    var pp = seePx();
     var kk = (typeof RR !== "undefined" && RR && RR.k) || 1;   // [route-rules] 선 굵기와 같은 배율
     // [10/29] 점을 바닥에 눕히는 기울기 — 카메라가 바닥을 내려다보는 정도(위에서 곧장 보면 1, 눕힐수록 작다)
     var tilt = 0.6;
@@ -3567,7 +3598,7 @@
     var T = window.APRISM_TWIN_SLOT;
     if (!T || !T.realRobot) { return mark; }
     var r1 = (T.mapScale || 1) / NAV.unit;   // [12/07] mapScale = 지도 1칸이 실제보다 몇 배 크게 그려졌나(도면 대조 약 3) — 로봇도 같은 배율로
-    if (chase.amt > 0) { var a0 = chase.amt; return r1 * a0 + Math.min(mark, Math.max(r1, DOG_PX * (baseSize / zoom) / h)) * (1 - a0); }   // 로봇 시점에선 실제 크기
+    if (chase.amt > 0) { var m0 = Math.min(mark, DOG_PX * (chase.H || baseSize / zoom) / h) * (1 - chase.amt); var mx = Math.max(r1, m0); return mx + (Math.sqrt(r1 * r1 + m0 * m0) - mx) * chase.amt; }   // 표식 크기 → 실제 크기로 이어지게   // 로봇 시점에선 실제 크기
     var real = r1, keep = DOG_PX * (baseSize / zoom) / h;   // keep = 지금 확대에서 화면 46px 이 되는 배율
     return Math.min(mark, Math.max(real, keep));
   }
@@ -4754,7 +4785,7 @@
       ln.parts.push(ln.ribbon);
     }
     var P = ln.ribbon.geometry.attributes.position.array, Cc = ln.ribbon.geometry.attributes.color.array;
-    var hw = 2 * RR.k * RIB_K * perPixel();   // 지금 가는 길 리본(4 x k px × RIB_K)과 같은 폭의 절반
+    var hw = 2 * RR.k * RIB_K * seePx();   // 지금 가는 길 리본(4 x k px × RIB_K)과 같은 폭의 절반
     // [10/29] 흐름 점들은 굵은 선(comet)용으로 위로 띄워 둔 자리다(span*0.001). 위로 뜨면 아이소 화면에서 위로 밀려 길 띠와 어긋난다 —
     // 길 높이로 되돌리고 길 리본(ribGeo)처럼 카메라 쪽으로 당긴다. 화면 자리는 길과 같고 깊이만 앞선다
     var cam = camera.position, up = span * 0.001, pull = span * 0.0025;
@@ -4959,7 +4990,7 @@
   // 매 프레임 — 선을 따라 자리 · 굵기 · 색 · 보이기를 맞춘다. 자리나 배율이 바뀐 때만 판을 다시 짠다
   function rrRibbons() {
     if (!ribs.length) { return; }
-    var pp = perPixel();
+    var pp = seePx();
     ribs = ribs.filter(function (r) {
       var p = r.part, alive = !!p.parent;
       if (!alive) { ribDrop(r); return false; }
@@ -5095,7 +5126,7 @@
     var r = boxes().c;
     layer.setAttribute("viewBox", "0 0 " + Math.max(1, r.width) + " " + Math.max(1, r.height));
     // [11/05 디자이너] 꺾쇠 대신 우측 복귀 카드의 행진 점선(.rr-homebar — 8 칸 · 6 쉼, 0.9초에 28px)과 같은 점선이 충전 스테이션 쪽으로 흐른다
-    var ppx = perPixel(), z = 1.3, dash = ppx * 8 * z, period = ppx * 14 * z;
+    var ppx = seePx(), z = 1.3, dash = ppx * 8 * z, period = ppx * 14 * z;
     var off = rrReduce ? 0 : ((t / 1000) * ppx * 31 * z) % period;
     var col = isLight() ? "#eef0f3" : "#0a0f18", wdt = (3 * z).toFixed(1), ds = [];
     for (var d = off; d < drawn - dash * 0.5; d += period) {
@@ -5540,7 +5571,7 @@
     // 투명해진 설비가 바뀌면 가려진 지점을 다시 센다
     var fsig = meshes.map(function (it) { return it.faded ? 1 : 0; }).join("");
     if (fsig !== rrFadeSig) { rrFadeSig = fsig; clearTimeout(rrFadeT); rrFadeT = setTimeout(function () { if (onLane && onLane.turns) { layWaypoints(); frame(); } }, 120); }
-    rrPinBox.style.setProperty("--pz", Math.min(2.2, Math.max(0.8, Math.pow(zoom, 0.75))).toFixed(3));   // [10/22] 핀도 확대에 따라 커진다
+    rrPinBox.style.setProperty("--pz", pinZoom().toFixed(3));   // [10/22] 핀도 확대에 따라 커진다
     rrPinBox.setAttribute("data-pv", RR.pins);   // [10/22 실험] 번호 표현
     rrPinBox.setAttribute("data-past", RR.pastNo);   // [10/22 실험] 지나온 지점 번호
     if (camera) { var cdv = new THREE.Vector3(); camera.getWorldDirection(cdv); rrPinBox.style.setProperty("--tilt", Math.max(0.25, Math.abs(cdv.y)).toFixed(3)); }   // P2 — 바닥에 눕힌 만큼 납작하게
@@ -5593,7 +5624,7 @@
         rrPinBox.appendChild(el);
       });
     }
-    var placed = [], cand = [], pz = Math.min(2.2, Math.max(0.8, Math.pow(zoom, 0.75))), gap = 26 * pz, lastNo = 0;
+    var placed = [], cand = [], pz = pinZoom(), gap = 26 * pz, lastNo = 0;
     wpSpots.forEach(function (w) { if (!w.off) { lastNo = Math.max(lastNo, w.no); } });
     wpSpots.forEach(function (w) {
       if (!w.pinEl || w.off) { return; }
