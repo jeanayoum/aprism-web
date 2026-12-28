@@ -64,6 +64,7 @@
   var envTex = null, ready = false, size = { w: 0, h: 0, pr: 0 };
   var bgNow = null;    // 지금 바탕색(CSS) — 투명 캔버스를 메우는 데 쓴다
   var aoSig = "", aoPrev = "", aoMoved = 0, aoTimer = 0;   // AO 다시 쓰기 — 지난 계산 때 · 직전 프레임의 카메라 · 벽 상태, 마지막으로 바뀐 때
+  var msRt = null, msCopy = null;
   var fps = { n: 0, t0: 0, v: 0 };
   var pr0 = 0, shSig = "";   // 효과 없던 때의 캔버스 배율 · 그림자를 마지막으로 구운 때의 덩이 상태
 
@@ -86,7 +87,7 @@
     if (!t) { return; }
     Object.keys(t).forEach(function (k) { S[k] = t[k]; });
     if (composer) {
-      [composer.renderTarget1, composer.renderTarget2].forEach(function (r) { if (r.samples !== S.msaa) { r.samples = S.msaa; r.dispose(); } });
+      [msRt].forEach(function (r) { if (r.samples !== S.msaa) { r.samples = S.msaa; r.dispose(); } });
       size = { w: 0, h: 0, pr: 0 };   // 다음 그리기에서 판 크기(블룸 배율 포함)를 다시 잡는다
     }
     sync();
@@ -117,10 +118,19 @@
      * 후처리 판은 기본이 안티에일리어싱 없음이라 모서리 선이 계단진다.
      * WebGL2 의 MSAA(samples 4)를 판에 건다. HalfFloat 은 블룸 · 톤 매핑이 1 을 넘는 밝기를 다뤄야 해서다.
      */
-    rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: S.msaa });
+    rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false });
+    msRt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: S.msaa });
     composer = new m[0].EffectComposer(r, rt);
 
     P.render = new m[1].RenderPass(ctx.scene, ctx.camera);
+    /* [12/28] 외곽선 다듬기(MSAA)는 장면을 그릴 때 한 번만(msRt), 뒤 효과 단계는 다듬지 않는 판으로 — 예전엔 단계마다 4배로 그려 그래픽카드 시간 대부분을 씀 */
+    var rpRender = P.render.render;
+    P.render.setSize = function (w, h) { msRt.setSize(w, h); };
+    P.render.render = function (r, wb, rb, dt, mask) {
+      rpRender.call(this, r, null, msRt, dt, mask);
+      msCopy = msCopy || new m[5].ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tDiffuse, vUv); }" });
+      msCopy.render(r, rb, msRt);
+    };
     composer.addPass(P.render);
 
     P.ao = new m[2].GTAOPass(ctx.scene, ctx.camera, 1, 1);

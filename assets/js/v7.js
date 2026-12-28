@@ -18,26 +18,29 @@
   var RX71 = /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v[67]\.html(?=$|[?#])/;
   // [12/08] 안전진단은 v6 으로 결정(v7, v8 rejected) — v7.1 관제 화면에서 가는 안전진단은 v6.1(safety-v6-1.html)
   //   보고서 v7 도 작업판(v7.1 관제, v6.1 안전진단)과 같이 쓰므로 보고서에서 가는 안전진단도 v6.1
-  var ON71 = /-v7-[12][^\/]*\.html$/.test(location.pathname) || /\/report-v7\.html$/.test(location.pathname);
+  // [12/28 v8] v7.2 를 멈추고 관제 v8(*-v8.html, 미션 관제 지도 = 디지털 트윈)이 최신. v7.2 규칙을 그대로 이어받고(V72) 관제 주소만 v8 로. 안전진단 v6.2, 보고서 v7, 로그인 v2 는 같이 씀
+  var ON8 = /\/(mission-setup|mission-precheck|building|main|control|alert-center)-v8\.html$/.test(location.pathname);
+  var ON71 = ON8 || /-v7-[12][^\/]*\.html$/.test(location.pathname) || /\/report-v7\.html$/.test(location.pathname);
   /*
    * [12/21 v7.2] 12/18 클라이언트 회신 반영본 = 관제 v7.2 + 안전진단 v6.2 + 알림센터 v7.2 + 보고서 v7 + 로그인 v2.
    *   v7.2 화면에서는 관제 화면을 *-v7-2, 안전진단을 safety-v6-2 로 잇는다. 보고서, 로그인은 두 묶음이 같이 쓰므로
-   *   마지막에 본 묶음(sessionStorage aprism-bundle)으로 돌아가고, 기억이 없으면 최신 v7.2 로
+   *   마지막에 본 묶음(sessionStorage aprism-bundle)으로 돌아가고, 기억이 없으면 최신 v8 로
    */
   var BK = "aprism-bundle", MEM = null;
   try { MEM = sessionStorage.getItem(BK); } catch (e) { MEM = null; }
-  var V72 = /-v7-2[^\/]*\.html$/.test(location.pathname) || (/\/report-v7\.html$/.test(location.pathname) && MEM !== "v7-1");
-  if (/-v7-[12][^\/]*\.html$/.test(location.pathname)) { try { sessionStorage.setItem(BK, V72 ? "v7-2" : "v7-1"); } catch (e) { /* 저장 막힘 */ } }
+  var RP = /\/report-v7\.html$/.test(location.pathname), V8 = ON8 || (RP && MEM !== "v7-1" && MEM !== "v7-2"), NEW = V8 ? "v8" : "v7-2";
+  var V72 = V8 || /-v7-2[^\/]*\.html$/.test(location.pathname) || (RP && MEM !== "v7-1");
+  if (ON8 || /-v7-[12][^\/]*\.html$/.test(location.pathname)) { try { sessionStorage.setItem(BK, V72 ? NEW : "v7-1"); } catch (e) { /* 저장 막힘 */ } }
   var RXSF = /(^|\/)safety-v[67]\.html(?=$|[?#])/;
   function to7(u) {
     if (typeof u !== "string") { return u; }
-    if (V72) { return u.replace(RXSF, "$1safety-v6-2.html").replace(/(^|\/)safety-v6-1\.html(?=$|[?#])/, "$1safety-v6-2.html").replace(RX, "$1$2-v7.html").replace(RX71, "$1$2-v7-2.html").replace(/(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v7-1\.html(?=$|[?#])/, "$1$2-v7-2.html"); }
+    if (V72) { return u.replace(RXSF, "$1safety-v6-2.html").replace(/(^|\/)safety-v6-1\.html(?=$|[?#])/, "$1safety-v6-2.html").replace(RX, "$1$2-v7.html").replace(RX71, "$1$2-" + NEW + ".html").replace(V8 ? /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v7-[12]\.html(?=$|[?#])/ : /(^|\/)(mission-setup|mission-precheck|building|main|control|alert-center)-v7-1\.html(?=$|[?#])/, "$1$2-" + NEW + ".html"); }
     if (ON71) { u = u.replace(RXSF, "$1safety-v6-1.html"); }
     u = u.replace(RX, "$1$2-v7.html");
     return V71 ? u.replace(RX71, "$1$2-v7-1.html") : u;
   }
   window.APRISM_VER = 7;
-  window.APRISM_SUB = V72 ? "v7-2" : V71 ? "v7-1" : "v7";
+  window.APRISM_SUB = V72 ? NEW : V71 ? "v7-1" : "v7";
   window.aprismHref = to7;
   var ATTRS = ["href", "src", "data-goto", "data-monitor-href", "data-modal-confirm", "action"];
   /*
@@ -105,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Q4 비활성(개발 전)은 12/08 공통 ds-v7.js 로 옮김 — v7.js 를 싣지 않는 안전진단 v6.1 도 같게
   var home = document.querySelectorAll(".gnb-item[href]");
   for (var j = 0; j < home.length; j++) {
-    if (/control-v[67](-1)?\.html$/.test(home[j].getAttribute("href"))) { home[j].setAttribute("href", "./control-" + (window.APRISM_SUB || "v7") + ".html?view=last"); }
+    if (/control-v([67](-1)?|8)\.html$/.test(home[j].getAttribute("href"))) { home[j].setAttribute("href", "./control-" + (window.APRISM_SUB || "v7") + ".html?view=last"); }
   }
 });
 
@@ -186,7 +189,7 @@ document.addEventListener("DOMContentLoaded", function () {
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   var menu = document.querySelector(".account-menu");
-  if (!menu || document.documentElement.lang === "en" || !/-v7[^\/]*\.html$/.test(location.pathname)) { return; }
+  if (!menu || document.documentElement.lang === "en" || !/-v[78][^\/]*\.html$/.test(location.pathname)) { return; }
 
   var ss = {
     get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },

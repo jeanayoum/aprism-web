@@ -341,7 +341,7 @@
     try { cur = sessionStorage.getItem(FK); } catch (e) { cur = null; }
     if (q) { cur = q[1]; try { sessionStorage.setItem(FK, cur); } catch (e) { /* 저장 막힘 */ } }
     // [12/21] v7.2 묶음(관제 v7.2, 안전진단 v6.2)은 12/18 클라이언트 회신대로 A 만 — ?flow=b 는 v7.1, v6.1 에만 남음
-    var P72 = /(-v7-2[^\/]*|\/safety-v6-2)\.html$/;
+    var P72 = /(-v7-2[^\/]*|\/(?:mission-setup|mission-precheck|building|main|control|alert-center)-v8|\/safety-v6-2)\.html$/;
     var on72 = P72.test(location.pathname);
     try { on72 = on72 || (window.top !== window && P72.test(window.top.location.pathname)); } catch (e) { /* 다른 출처 */ }
     window.APRISM_FLOW = on72 ? "a" : cur === "b" ? "b" : "a";

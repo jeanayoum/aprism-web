@@ -3156,7 +3156,8 @@
         tone: item.getAttribute("data-wp-alert") ||
           (kind === "completed" ? (item.getAttribute("data-wp-result") || "safe") : kind),
         name: title ? title.textContent : "",
-        was: item.hasAttribute("data-wp-cleared"),   // [11/05] 해결한 알림이 있던 지점 — 번호를 회색으로 남긴다(rrPins)
+        was: item.hasAttribute("data-wp-cleared"),
+        prog: item.getAttribute("data-wp-prog") || "",   // [12/23 v7.2] 진행 중(연락 중 wait, 현장 조치 중 work) — 회색 번호에 진행 기호   // [11/05] 해결한 알림이 있던 지점 — 번호를 회색으로 남긴다(rrPins)
         // 측정 요약은 목록에 그리지 않는다. 값만 속성에 있고, 보여 주는 곳은 지도 쪽지다.
         read: item.getAttribute("data-wp-read") || "",
         // 시각 · 소요 — v2.2 타임라인은 지난 칸의 시각을 감추므로 쪽지가 말한다(10/19).
@@ -3999,7 +4000,7 @@
     // [11/06 디자이너] 지점은 글(WP-07) 대신 지도에 그려진 그 번호 원 — 지도 핀 머리의 색 · 테를 그대로 옮겨 와 지도와 바로 맞춰 본다
     var pinOf = function (wp) {
       var n = parseInt(String(wp).replace(/\D+/g, ""), 10), h = !isNaN(n) && document.querySelector('.rr-pin-head[data-n="' + n + '"]');
-      return h ? '<span class="mbt-pin' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" role="img" aria-label="' + esc(wp) + '" data-n="' + n + '" style="' + esc(h.getAttribute("style") || "") + '"></span>' : esc(wp);
+      return h ? '<span class="mbt-pin' + (document.body.classList.contains("ver-7") ? " ds-wp is-s" : "") + '" role="img" aria-label="' + (V72MA ? n + "번" : esc(wp)) + '" data-n="' + n + '" style="' + esc(h.getAttribute("style") || "") + '"></span>' : esc(wp);
     };
     var arrow = '<span class="mbt-arrow" aria-hidden="true">→</span>';
     var route = !to ? "" : measuring ? pinOf(to) + '<span class="mbt-meta">' + (en ? "Measuring" : "측정 중") + "</span>"
@@ -4093,6 +4094,8 @@
   // [11/10 v7 디자이너] 알림 팝오버 = 지도 아래쪽 고정 카드 — 위쪽 · 세로선 안을 거쳐 아래쪽으로 정했다.
   //   로봇 · 설비 팝오버는 대상 위로 열려 위쪽을 쓰고, Delta 는 왼쪽 위다 — 아래쪽은 그들과 부딪히지 않는 "처리할 것" 자리
   var V7MA = document.body.classList.contains("ver-7");
+  var V72MA = document.body.classList.contains("ver-7-2");   // [12/23] 조치 중 지점 팝오버도 왼쪽 아래 고정(placeWp)
+  var wpPanned = null;   // [12/23] 고정 팝오버 뒤에 가린 지점을 한 번 옮긴 지점 id
   /*
    * [11/10 v7] 고정 카드의 자리 — 가로는 지도 칸 왼쪽 끝 ~ 지도 도구 왼쪽의 한가운데(알림을 바꿔도 늘 같은 자리),
    * 아래 끝은 우측 패널 아래 여백과 같은 줄(시안의 시뮬레이션 막대가 떠 있으면 그 위). 위 끝(top)은 Delta 위 끝 — 카메라 보정이 쓴다.
@@ -4146,6 +4149,58 @@
    *   기록은 조치 요청 한 곳(alert-data-v7.js S7.req) — 이 로봇 · 이 지점의 알림 중 요청된 것. 없으면 예전 칸 그대로
    */
   var WP_ST = { wait: document.body.classList.contains("ver-7-1") ? "연락 중" : "현장 응답 대기", work: "현장 조치 중", done: document.body.classList.contains("ver-7-1") && window.APRISM_FLOW === "b" ? "조치 요청 완료" : "조치 완료" };   // [12/10] v7.1 첫 단계 = 관제사가 직접 연락하는 동안
+  /*
+   * [12/23 디자이너] v7.2 지점 팝오버 줄 이름 = 안전진단 감지 이름(안전감지, 누출감지, 온도감지, 계기인식, 이상음향, 부분방전).
+   *   경로 데이터의 측정 이름을 감지 이름으로. 안전감지 값은 "미착용 n명". 감지 6종에 없는 이름(진동 등)은 그대로
+   */
+  function wpDetRow(label, val) {
+    var l = String(label || "").trim();
+    if (/미착용/.test(l)) { return ["안전감지", "미착용 " + val]; }
+    if (/^CH\d|부분방전|PRPD/.test(l)) { return ["부분방전", val]; }
+    if (/누출/.test(l)) { return ["누출감지", val]; }
+    if (/온도|^최고$/.test(l)) { return ["온도감지", val]; }
+    if (/압력|차압|토출|계기/.test(l)) { return ["계기인식", val]; }
+    if (/이상음향|이상 점수/.test(l)) { return ["이상음향", val]; }
+    return [l, val];
+  }
+  // [12/23 디자이너] v7.2 줄 이름 앞 감지 아이콘 12(회색, 안전진단 칸 제목과 같은 그림). 측정 시각은 채운 시계, 아이콘 없는 줄(진동 등)은 12 자리를 비워 이름 왼쪽 끝을 맞춤
+  function wpDtFill(t, name) {
+    t.textContent = name;
+    if (!V72MA) { return; }
+    var ic = /^(안전감지|누출감지|온도감지|계기인식|이상음향|부분방전)$/.test(name) && window.ds && ds.detectIcon ? ds.detectIcon(name, 12) : "";
+    if (name === "측정 시각") { ic = '<span class="i i-12" style="--i:var(--ic-clock)" aria-hidden="true"></span>'; }   // [12/23 디자이너] 측정 시각 = 채운 시계 12
+    t.insertAdjacentHTML("afterbegin", ic || '<span class="i i-12 mwp-ic-gap" aria-hidden="true"></span>');
+    t.classList.add("has-ic");
+  }
+  function wpFin(box, hits, all, info, dl) {
+    var S7 = window.APRISM_ALERTS7, okv = S7.okv || {}, oku = S7.oku || {};
+    box.classList.add("is-fin");
+    box.textContent = "";
+    if (dl) {
+      var rows = hits.map(function (a) { var v = okv[a.detect] ? okv[a.detect] + (oku[a.detect] || "") : "정상"; return [a.detect, a.detect === "안전감지" ? "미착용 " + v : v]; });
+      var tm = info.time ? String(info.time).split(/\s*·\s*/) : null;
+      rows.push(["측정 시각", tm ? tm[0] + (tm[1] ? " (" + tm[1] + ")" : "") : String(hits[0].time || "").slice(0, 5)]);
+      dl.textContent = "";
+      rows.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); wpDtFill(t, r[0]); v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl.appendChild(d); });
+      dl.hidden = false;
+    }
+    if (wpRead) { wpRead.hidden = true; }
+    // [12/23 디자이너] 완료 줄은 한 줄 — 건수(여럿일 때)와 마지막으로 끝난 시각만. 결과, 받은 사람은 조치 완료된 알림, 알림 센터 기록에
+    var t3 = hits.map(function (a) { return all[a.id].t3 || ""; }).sort().pop();
+    var p = document.createElement("p"); p.className = "mwp-fin t-caption";
+    var ic = document.createElement("span"); ic.className = "i i-12"; ic.style.setProperty("--i", "var(--ic-check)"); ic.setAttribute("aria-hidden", "true");
+    var tx = document.createElement("span"); tx.textContent = "조치 완료 " + (hits.length > 1 ? hits.length + "건" + (t3 ? ", " : "") : "") + t3;
+    p.appendChild(ic); p.appendChild(tx); box.appendChild(p);
+    box.hidden = false;
+  }
+  // [12/23 디자이너] v7.2 예정 지점 = "측정 예정, n곳 뒤"(우측 목록에서 지금 지점과의 거리)
+  function wpAhead(id) {
+    var items = Array.prototype.slice.call(document.querySelectorAll("[data-timeline] .timeline-item[data-waypoint]"));
+    var run = items.filter(function (el) { return el.classList.contains("is-running"); })[0];
+    var me = items.filter(function (el) { return el.getAttribute("data-waypoint") === id; })[0];
+    var n = run && me ? items.indexOf(me) - items.indexOf(run) : 0;
+    return n > 0 ? "측정 예정, " + n + "곳 뒤" : "측정 예정";
+  }
   function wpProgress(info, dl) {
     var box = wpBox.querySelector(".mwp-prog");
     var S7 = window.APRISM_ALERTS7, all = S7 ? S7.req.all() : {}, rb = +activeRobot();
@@ -4156,6 +4211,16 @@
     // [12/15 디자이너] A 흐름(v7.1 기본): 지점 팝오버도 관제 알림 팝오버, 안전진단과 같은 네 단계 + 연락 줄(공통 req-contact-v7.js). 조치 요청된 알림 줄을 누르면 여기서 이어서 기록
     if (document.body.classList.contains("ver-7-1") && window.APRISM_FLOW !== "b" && window.APRISM_CT) {
       var idsA = hits.map(function (a) { return a.id; });
+      // [12/23 디자이너] v7.2 조치 완료만 남은 지점 = 지나간 지점과 같은 꼴(정상인 지금 값 + 측정 시각) + 회색 완료 한 줄, 번호 원 위에 뜸
+      if (V72MA) {
+        var open72 = idsA.filter(function (id) { return all[id].st !== "done"; });
+        // [12/23 디자이너] 이 팝오버에서 차례대로 진행해 방금 완료한 건은 왼쪽 아래에 단계째 남아 있다가 닫힘(알림 팝오버와 같음). 다시 열면 번호 원 위 짧은 꼴
+        if (!open72.length && box._liveWp === info.id && box._ctId && all[box._ctId]) { open72 = [box._ctId]; }
+        if (!open72.length) { box._liveWp = null; wpFin(box, hits, all, info, dl); return; }
+        idsA = open72;
+        box._liveWp = info.id;
+      }
+      box.classList.remove("is-fin");
       APRISM_CT.bind(box, {
         get: function () { var id = box._ctId; return id ? { id: id, R: S7.req.all()[id] } : null; },
         save: function (g) { S7.req.set(g.id, g.R); },
@@ -4215,11 +4280,11 @@
       // [11/06 디자이너] 꼬리표(예정 · 정상 · 주의 …)는 남긴다 — 로봇 · 설비 팝오버의 [로봇] · [설비] 꼬리표와 같은 자리. 번호 원은 이름 앞에
       var pin6 = wpBox.querySelector(".map-wp-pin");
       if (!pin6) { pin6 = document.createElement("span"); pin6.className = "mbt-pin map-wp-pin" + (document.body.classList.contains("ver-7") ? " ds-wp" : ""); pin6.setAttribute("role", "img"); wpName.parentNode.insertBefore(pin6, wpName); }
-      pin6.setAttribute("data-n", String(n6)); pin6.setAttribute("aria-label", info.id);
+      pin6.setAttribute("data-n", String(n6)); pin6.setAttribute("aria-label", V72MA ? n6 + "번" : info.id);
       pin6.setAttribute("style", ph6 ? (ph6.getAttribute("style") || "") : "");
       pin6.classList.toggle("is-plain", !ph6);
       wpName.textContent = nm6;
-      wpBox.setAttribute("aria-label", "웨이포인트 " + info.id + " " + nm6 + ", " + (WP_WORD[info.tone] || "예정"));   // 꼬리표를 감춰도(v6.css) 낭독기는 종류 · 상태를 읽는다
+      wpBox.setAttribute("aria-label", (V72MA ? (parseInt((/\d+/.exec(info.id) || [0])[0], 10) + "번") : "웨이포인트 " + info.id) + " " + nm6 + ", " + (WP_WORD[info.tone] || "예정"));   // 꼬리표를 감춰도(v6.css) 낭독기는 종류 · 상태를 읽는다
       var more6 = wpBox.querySelector("[data-map-wp-more]"); if (more6) { more6.hidden = true; }
       /*
        * [11/06 디자이너] 세 팝오버 한 차례 — 헤더(꼬리표 · 주체) → 핵심 한 줄 → 상세 목록. 결과는 한 줄 나열이 아니라 설비 팝오버처럼 줄 목록(이름 칸 + 값 왼쪽 정렬).
@@ -4231,7 +4296,7 @@
         var meas6 = !!(runRow && runRow.querySelector(".rr-note.is-measure"));
         var core6 = info.tone === "safe" ? ""   // [11/06 디자이너] 정상은 따로 말하지 않는다 — 지도에 세모가 없으면 정상이다. 측정값 목록만
           : /current|next|active|running/.test(info.tone) ? (meas6 ? "측정 항목 확인 중" : "로봇이 오는 중")
-          : info.kind === "upcoming" || info.tone === "upcoming" ? "아직 가지 않은 자리입니다." : (info.read || "");
+          : info.kind === "upcoming" || info.tone === "upcoming" ? (V72MA ? wpAhead(info.id) : "아직 가지 않은 자리입니다.") : (info.read || "");
         wpRead.textContent = core6;
         wpRead.hidden = !core6;
         /*
@@ -4253,14 +4318,14 @@
         if (info.tone === "safe") {
           String(info.read || "").split(/\s*·\s*/).forEach(function (part) {
             var m = /^(.*?)\s*(-?\d[\d.,]*\s*\S*)$/.exec(part.trim());
-            if (m && m[1]) { rows6.push([m[1], m[2]]); }
+            if (m && m[1]) { rows6.push(V72MA ? wpDetRow(m[1], m[2]) : [m[1], m[2]]); }
           });
           if (info.time) { var tm = String(info.time).split(/\s*·\s*/); rows6.push(["측정 시각", tm[0] + (tm[1] ? " (" + tm[1] + ")" : "")]); }
         }
         var dl6 = wpBox.querySelector(".mbt-wp-rows");
         if (!dl6) { dl6 = document.createElement("dl"); dl6.className = "map-card-rows mbt-wp-rows"; wpRead.parentNode.insertBefore(dl6, wpRead.nextSibling); }
         dl6.textContent = "";
-        rows6.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); t.textContent = r[0]; v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl6.appendChild(d); });
+        rows6.forEach(function (r) { var d = document.createElement("div"), t = document.createElement("dt"), v = document.createElement("dd"); wpDtFill(t, r[0]); v.textContent = r[1]; d.appendChild(t); d.appendChild(v); dl6.appendChild(d); });
         dl6.hidden = !rows6.length;
         var tEl = wpBox.querySelector("[data-map-wp-time]"); if (tEl) { tEl.hidden = true; }
         if (V7MA) { wpProgress(info, dl6); }
@@ -4293,6 +4358,37 @@
     var y = (-p.y * 0.5 + 0.5) * v.height + v.top - c.top;
 
     if (showAlert) { placeAlert(x, y, c.width, c.height); return; }
+
+    /*
+     * [12/23 디자이너] v7.2 조치 중(연락 중, 현장 조치 중, 조치 완료) 지점 팝오버 = 알림 팝오버와 같은 왼쪽 아래 자리.
+     *   왼쪽 끝 = Delta 왼쪽 끝, 아래 끝 = 우측 패널 아래 끝, 위로는 Delta 아래 + 8 까지(넘치면 처리 칸 안에서 스크롤). 꼬리 없음
+     *   번호 원이 팝오버 뒤에 가려지면 한 번만 지도를 옮겨 지점을 칸 가운데로
+     */
+    var progEl = V72MA && wpBox.querySelector(".mwp-prog");
+    var dock = !!(progEl && !progEl.hidden && !progEl.classList.contains("is-fin"));
+    wpBox.classList.toggle("is-dock", dock);
+    if (dock) {
+      var rm = v7Room(c.width, c.height);
+      var hb0 = hit.getBoundingClientRect(), op = wpBox.offsetParent ? wpBox.offsetParent.getBoundingClientRect() : hb0, opEl = wpBox.offsetParent;
+      wpBox.style.setProperty("--mwp-max", Math.floor(rm.floor - rm.below) + "px");
+      if (!progEl.classList.contains("ds-scroll")) { progEl.classList.add("ds-scroll"); if (window.ds && ds.scrollThumb) { ds.scrollThumb(progEl); } }
+      var dEl = document.querySelector(".delta3.is-open") || document.querySelector(".delta3 .delta3-card") || document.querySelector(".delta3");
+      var dRect = dEl && dEl.getClientRects().length ? dEl.getBoundingClientRect() : null;
+      var dx = (dRect ? dRect.left : hb0.left + rm.left) - op.left - (opEl ? opEl.clientLeft : 0);
+      var dh = wpBox.offsetHeight, dw = wpBox.offsetWidth;
+      var dy = rm.floor - dh + (hb0.top - op.top);
+      wpBox.style.setProperty("--x", snapPx(dx));
+      wpBox.style.setProperty("--y", snapPx(dy));
+      // 번호 원(점 위 약 40)이 팝오버 가로, 세로 범위에 들어가면 지도를 옮긴다 — 지점마다 한 번
+      var px = x + (hb0.left - op.left), py = y + (hb0.top - op.top);
+      if (wpPanned !== chosenWp && !alertAim && !trip && !floorBusy && px > dx - 24 && px < dx + dw + 24 && py > dy - 8 && py - 48 < dy + dh) {
+        wpPanned = chosenWp;
+        var z0 = zoom;
+        setFocusWorld(found.spot);
+        glide(yaw, pitch, z0, aimAt(found.spot, z0));
+      }
+      return;
+    }
 
     var half = wpBox.offsetWidth / 2 || 88;
     var tall = wpBox.offsetHeight + 12 || 96;
@@ -4427,6 +4523,8 @@
    */
   function chooseWaypoint(id, from) {
     if (id && follow.on && from === "panel") { followSet(false); }
+    if (typeof wpBox !== "undefined" && wpBox && wpBox._acOff && id !== chosenWp) { wpBox._acOff(); }   // [12/22] 다른 지점을 열면 앞 지점의 닫힘 타이머를 버림
+    if ((id || null) !== chosenWp) { wpPanned = null; var pb0 = wpBox && wpBox.querySelector(".mwp-prog"); if (pb0) { pb0._liveWp = null; } }   // [12/23] 닫거나 다른 지점이면 '방금 진행한 건' 표시를 버림
     chosenWp = id || null;
     alertSide = "";
     alertAim = !!(chosenWp && from === "panel");
@@ -5620,7 +5718,7 @@
       }
       rrToneWas[w.id] = w.info.tone;
     });
-    var key = wpSpots.map(function (w) { return w.id + w.info.tone + (w.info.was ? "w" : "") + (rrOk[w.id] > now ? "k" : "") + (w.buried ? "b" : "") + (w.off ? "x" : ""); }).join(",") + rrM(onLane) + light + blue;
+    var key = wpSpots.map(function (w) { return w.id + w.info.tone + (w.info.was ? "w" + (w.info.prog || "") : "") + (rrOk[w.id] > now ? "k" : "") + (w.buried ? "b" : "") + (w.off ? "x" : ""); }).join(",") + rrM(onLane) + light + blue;
     // 지점 목록은 시점이 바뀔 때마다 새로 깔린다(layWaypoints) — 새 목록에 핀이 안 붙어 있으면 다시 만든다(예전엔 처음 자리에 멈춰 있었다)
     if (key !== rrPinKey || wpSpots.some(function (w) { return !w.pinEl; })) {
       rrPinKey = key; rrPinBox.textContent = "";
@@ -5651,6 +5749,11 @@
         else if (document.body.classList.contains("ver-7")) { head.style.background = C.bg; head.style.borderColor = "var(--pin-plain)"; head.style.color = "var(--text-secondary)"; el.style.setProperty("--pin", "var(--pin-plain)"); }   // [11/10 v7 디자이너] 기본 핀 테 = 층 꼬리표 바탕보다 한 단계 밝은 회색(v7.css --pin-plain), 막대도 같은 색, 숫자 = 보조 글자색
         else { head.style.background = C.bg; head.style.borderColor = light ? "rgb(11 14 19 / 24%)" : "#AFB7C8"; head.style.color = light ? "#494E54" : "#E4E8EF"; }
         el.appendChild(head);
+        if (was && w.info.prog) {   // [12/23 v7.2 디자이너] 진행 단계 = 번호 원 테두리 자체를 3분의 1씩: 연락 중 1/3, 현장 조치 중 2/3(완료 = 한 바퀴 밝은 테, 위 was). 붙이는 기호 없음
+          el.classList.add("is-prog", "is-prog-" + w.info.prog);
+          head.style.borderColor = head.style.background || "var(--ds-pin-prog-dim)";   // [12/23 디자이너] 채워지지 않은 테 = 머리 바탕색(흐린 테 대신)
+          if (w.info.prog === "work" || w.info.prog === "wait") { var pg = document.createElementNS("http://www.w3.org/2000/svg", "svg");   /* [12/23 디자이너] 연락 중 1/3, 현장 조치 중 2/3(CSS stroke-dasharray, 1배율 계단 없게 SVG 원 선) */ pg.setAttribute("class", "rr-pin-arc"); pg.setAttribute("aria-hidden", "true"); var pc = document.createElementNS("http://www.w3.org/2000/svg", "circle"); pc.setAttribute("pathLength", "3"); pg.appendChild(pc); pg.style.setProperty("--arc", col); head.appendChild(pg); }
+        }
         if (w.off) { el.hidden = true; }
         w.pinEl = el;
         rrPinBox.appendChild(el);

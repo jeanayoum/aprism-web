@@ -54,20 +54,20 @@ aprism-web/
 
 이름은 `화면-판.html` 이다.
 
-- `-v7`: 지금 작업판
-- `-v8`: 안전진단 다음 판 시안(`safety-v8-a`, `safety-v8-b`, 비교판 `safety-v8-study`)
+- `-v8`: 관제 최신판(여섯 장, 12/28~). 미션 관제 지도는 디지털 트윈
+- `-v7`, `-v7-1`, `-v7-2`: 멈춘 판. 보고서만 `report-v7` 이 최신
+- `safety-v8-*`: 안전진단 시안(`safety-v8-a`, `safety-v8-b`, 비교판 `safety-v8-study`)
 - `-v6`: 멈춘 판. `-v6-en` 은 영문판(v6 한글판에서 생성)
 - 판 표시가 없거나 `-v2` ~ `-v5`, `sian-*`: 대부분 archive/ 로 넘겨 주는 이동 페이지(제목 "이동"). 로그인, 스플래시, 비밀번호 변경은 그대로 쓰는 화면
 - `*-notes.html`: 퍼블리싱 노트
 - `lab-*`, `deid-lab`: 실험실. 본판에 넣기 전에 시험하는 곳
-  - 관제 실험: `lab-twin-v8-v7-2`(디지털 트윈 v8. v7.2 관제에 3D 지도와 로봇만 바꿈, 주소 끝 `-v7-2` 는 다른 화면을 v7.2 로 잇는 표시)
   - 감지 표현: `lab-detect-graphs-v8`, `deid-lab`(비식별화)
 
 **손으로 고치지 않는 파일**: 아래는 다른 파일에서 뽑아낸 결과물이다. 원본을 고친 뒤 스크립트를 다시 돌린다.
 
 | 결과물 | 원본 | 스크립트 |
 |---|---|---|
-| `lab-twin-v8-v7-2`, `assets/twin-v8/` | 저장소 밖 로컬 폴더 `prompt-test-twin` | 그 폴더의 `tools/publish.mjs` |
+| `main-v8`, `assets/twin-v8/` | 저장소 밖 로컬 폴더 `prompt-test-twin` | 그 폴더의 `tools/publish.mjs` |
 | `assets/js/safety-v8-study.js`(v8 GUI 스터디의 카드 그림) | `lab-detect-graphs-v8.html` | `tools/build-safety-v8-study.py` |
 | `*-en` (영문판) | 한글판 `splash`, `login`, `*-v6` | `tools/build-en.mjs` |
 | `handoff/` | v7 화면 | `tools/build-handoff.mjs` |

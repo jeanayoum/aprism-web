@@ -25,7 +25,7 @@
   var floor = (/[?&]floor=(B\d+)/.exec(q) || [])[1];
   var startMain = !!mission && !/[?&]view=building/.test(q);
   // [11/20 정의서 공통-00 Q5] v7 — GNB [관제](?view=last)는 마지막에 보던 탭으로 연다. 처음이면 전체 미션
-  var LAST = "aprism-v7-last-view", REMEMBER = /^v7/.test(VER) && !EN;
+  var LAST = "aprism-v7-last-view", REMEMBER = /^v[78]/.test(VER) && !EN;
   if (REMEMBER && /[?&]view=last/.test(q)) {
     var seen = null;
     try { seen = localStorage.getItem(LAST); } catch (e) { /* 저장소 막힘 */ }
@@ -92,9 +92,9 @@
     if (VER !== "v6" && !EN) {
       to = to.replace(/(\/)(mission-setup|mission-precheck|building|main|control|alert-center|safety|report)-v6\.html/, "$1$2-" + VER + ".html");
       // [12/07 v7.1] 보고서는 v7.1 판이 없어 v7 로. [12/08] 안전진단은 v6 으로 결정 — v6.1 로
-      to = to.replace(/(\/)report-v7-1\.html/, "$1report-v7.html");
+      to = to.replace(/(\/)report-v(?:7-1|8)\.html/, "$1report-v7.html");
       if (VER === "v7-1") { to = to.replace(/(\/)safety-v(?:6|7|7-1)\.html/, "$1safety-v6-1.html"); }
-      if (VER === "v7-2") { to = to.replace(/(\/)safety-v(?:6|7|7-1|7-2|6-1)\.html/, "$1safety-v6-2.html"); }   // [12/21] v7.2 는 안전진단 v6.2
+      if (VER === "v7-2" || VER === "v8") { to = to.replace(/(\/)safety-v(?:6|7|7-1|7-2|6-1|8)\.html/, "$1safety-v6-2.html"); }   // [12/21] v7.2 는 안전진단 v6.2
     }
     var path = new URL(to).pathname;
     if (/\/main-v\d+(-\d+)?(-en)?\.html$/.test(path)) { toMain(to); }   // [12/07] main-v7-1 도

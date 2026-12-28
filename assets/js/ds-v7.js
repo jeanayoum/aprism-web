@@ -424,7 +424,7 @@ window.APRISM_ROBOT_LABEL = function (x) {
  *   map-v6.js, building.js 보다 먼저 읽혀야 함(머리의 ds-v7.js) */
 (function () {
   "use strict";
-  if (!/(-v7-[12][^\/]*|\/safety-v6-[12]|\/report-v7)\.html$/.test(location.pathname)) { return; }
+  if (!/(-v7-[12][^\/]*|\/(?:mission-setup|mission-precheck|building|main|control|alert-center)-v8|\/safety-v6-[12]|\/report-v7)\.html$/.test(location.pathname)) { return; }
   var LQ = /[?&]lite=([01])(?![\w-])/.exec(location.search), force = null, auto = false;
   try {
     if (LQ) { sessionStorage.setItem("aprism-lite-force", LQ[1]); if (LQ[1] === "0") { localStorage.removeItem("aprism-lite-auto"); } }
@@ -549,10 +549,41 @@ window.APRISM_GLASS = (function () {
   }
   /* 지도 판에서 필요한 영역만 읽어 옴(readPixels). 예전 drawImage(지도 캔버스)는 크롬이 지도 그림 전체를 꺼내 와 무거웠음.
      읽은 값은 아래에서 위로, 알파가 곱해진 값이라 뒤집고 알파를 풀어 둠 */
-  function grab(gl, x, y, w, h, H) {
+  /* [12/28] 읽기는 맡겨 두고 기다리지 않음 — 그 자리에서 읽으면 그래픽카드가 다 그릴 때까지 화면 전체가 멈췄음(초당 10번).
+     WebGL2 면 그래픽카드 쪽 버퍼로 복사를 맡기고(ask) 끝난 것만 다음 프레임에 꺼내 씀(poll). WebGL1 이면 예전처럼 바로 읽음 */
+  var jobs = [], polling = false;
+  function ask(gl, x, y, w, h, H, done) {
     var n = w * h * 4;
-    if (!buf || buf.length < n) { buf = new Uint8Array(n); }
-    gl.readPixels(x, H - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    if (!gl.fenceSync) {
+      if (!buf || buf.length < n) { buf = new Uint8Array(n); }
+      gl.readPixels(x, H - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      toTmp(w, h); done(); return;
+    }
+    var b = gl.createBuffer();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_READ);
+    gl.readPixels(x, H - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    jobs.push({ gl: gl, b: b, f: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), w: w, h: h, done: done });
+    gl.flush();
+    if (!polling) { polling = true; requestAnimationFrame(poll); }
+  }
+  function poll() {
+    while (jobs.length) {
+      var q = jobs[0], gl = q.gl, n = q.w * q.h * 4, lost = gl.isContextLost();
+      if (!lost && gl.clientWaitSync(q.f, 0, 0) === gl.TIMEOUT_EXPIRED) { requestAnimationFrame(poll); return; }
+      jobs.shift();
+      if (lost) { continue; }
+      if (!buf || buf.length < n) { buf = new Uint8Array(n); }
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, q.b);
+      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, buf, 0, n);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      gl.deleteBuffer(q.b); gl.deleteSync(q.f);
+      toTmp(q.w, q.h); q.done();
+    }
+    polling = false;
+  }
+  function toTmp(w, h) {
     if (tmp.width !== w) { tmp.width = w; }
     if (tmp.height !== h) { tmp.height = h; }
     tg = tg || tmp.getContext("2d");
@@ -572,7 +603,7 @@ window.APRISM_GLASS = (function () {
   function tick(src, view, renderer) {
     if (OFF || window.APRISM_LITE || !src || !renderer || !document.body || !document.body.classList.contains("ver-7")) { return; }
     var now = performance.now();
-    if (now - last < STEP - 4) { lastDraw = now; return; }   // 지도는 그리고 있음 — 진짜 흐림으로 돌아가지 않게만
+    if (jobs.length || now - last < STEP - 4) { lastDraw = now; return; }   // 지도는 그리고 있음 — 진짜 흐림으로 돌아가지 않게만
     last = now;
     var sr = src.getBoundingClientRect();
     if (!sr.width || !sr.height) { return; }
@@ -580,9 +611,9 @@ window.APRISM_GLASS = (function () {
     var bg = getComputedStyle(view || src.parentElement).backgroundColor || "#070c10";
     var blur = blurPx(), list = document.querySelectorAll(SEL), seen = [];
     if (renderer.getRenderTarget && renderer.getRenderTarget()) { renderer.setRenderTarget(null); }
-    for (var i = 0; i < list.length; i++) {
-      var t = list[i], r = t.getBoundingClientRect();
-      if (!r.width || !r.height) { continue; }
+    Array.prototype.forEach.call(list, function (t) {
+      var r = t.getBoundingClientRect();
+      if (!r.width || !r.height) { return; }
       var c = fakeFor(t), cs = getComputedStyle(t);
       seen.push(c);
       c.style.zIndex = /^-?\d+$/.test(cs.zIndex) ? cs.zIndex : "-1";
@@ -593,22 +624,22 @@ window.APRISM_GLASS = (function () {
       c.style.top = (r.top - cr.top - cb.clientTop) + "px";
       c.style.width = r.width + "px"; c.style.height = r.height + "px";
       var w = Math.max(1, Math.round(r.width * SCALE)), h = Math.max(1, Math.round(r.height * SCALE));
-      if (c.width !== w) { c.width = w; }
-      if (c.height !== h) { c.height = h; }
-      var g = c.getContext("2d");
-      g.filter = "none"; g.fillStyle = bg; g.fillRect(0, 0, w, h);
       // 판보다 PAD 만큼 넓게(가장자리가 바닥색으로 번지지 않게), 지도 판 밖은 잘라 냄
       var x0 = Math.max(0, Math.floor((r.left - PAD - sr.left) * sx)), y0 = Math.max(0, Math.floor((r.top - PAD - sr.top) * sy));
       var x1 = Math.min(W, Math.ceil((r.right + PAD - sr.left) * sx)), y1 = Math.min(H, Math.ceil((r.bottom + PAD - sr.top) * sy));
-      if (x1 - x0 < 1 || y1 - y0 < 1) { continue; }
-      grab(gl, x0, y0, x1 - x0, y1 - y0, H);
-      g.filter = "blur(" + (blur * SCALE) + "px)";
-      var k = SCALE / sx;
-      g.drawImage(tmp, 0, 0, x1 - x0, y1 - y0, (x0 / sx + sr.left - r.left) * SCALE, (y0 / sy + sr.top - r.top) * SCALE, (x1 - x0) * k, (y1 - y0) * (SCALE / sy));
-    }
+      if (x1 - x0 < 1 || y1 - y0 < 1) { return; }
+      ask(gl, x0, y0, x1 - x0, y1 - y0, H, function () {
+        if (c.width !== w) { c.width = w; }
+        if (c.height !== h) { c.height = h; }
+        var g = c.getContext("2d"), k = SCALE / sx;
+        g.filter = "none"; g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        g.filter = "blur(" + (blur * SCALE) + "px)";
+        g.drawImage(tmp, 0, 0, x1 - x0, y1 - y0, (x0 / sx + sr.left - r.left) * SCALE, (y0 / sy + sr.top - r.top) * SCALE, (x1 - x0) * k, (y1 - y0) * (SCALE / sy));
+        root.classList.add("ds-glass-on");   // 첫 그림이 온 뒤에 진짜 흐림을 끔
+      });
+    });
     fakes.forEach(function (c) { if (seen.indexOf(c) < 0) { c.style.display = "none"; } });
     lastDraw = now;
-    root.classList.add("ds-glass-on");
   }
   setInterval(function () {
     if (!root.classList.contains("ds-glass-on")) { return; }
